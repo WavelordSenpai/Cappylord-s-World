@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "mango_tree",
-  "action": "inspect fallen leaves and fruit",
+  "place": "lookout",
+  "action": "breathe cool ridge wind",
   "category": "rest",
-  "target": "mango_tree",
+  "target": "lookout",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "inspect fallen leaves and fruit",
-  "pendingSay": "The fallen leaves retain a surprising damp coolness beneath the overarching canopy.",
-  "pendingReason": "Continuing to test canopy shade microclimates and leaf moisture retention.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "breathe cool ridge wind",
+  "pendingSay": "The high ridge wind carries a crisp evening coolness across the valley.",
+  "pendingReason": "Observing the valley shadow progression and ridge cooling patterns from the high vantage point.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The fallen leaves retain a surprising damp coolness beneath the overarching canopy.",
+  "lastSay": "The high ridge wind carries a crisp evening coolness across the valley.",
   "recentSays": [
-    "Let us check the temperature along the wooden shelves inside.",
-    "The wooden shelves keep the air remarkably still and steady.",
     "The wooden shelves do indeed buffer against rapid external temperature shifts.",
     "Let us see if the evening breeze has shifted down by the water.",
     "The calm water holds the fading light longer than the shadowed timber planks.",
     "The small pebble skips cleanly across the still evening surface.",
     "The dappled shade here offers a quiet, restful stillness.",
-    "The fallen leaves retain a surprising damp coolness beneath the overarching canopy."
+    "The fallen leaves retain a surprising damp coolness beneath the overarching canopy.",
+    "Let us see how the valley light shifts as evening approaches.",
+    "The high ridge wind carries a crisp evening coolness across the valley."
   ],
   "needs": {
-    "hunger": 0.5,
+    "hunger": 0.47,
     "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
+    "joy": 0.99,
+    "curiosity": 0.988,
     "chill": 1,
-    "loneliness": 0.056,
+    "loneliness": 0.072,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "canopy leaf moisture microclimates"
   ],
   "likes": [
-    "dappled shade thermal stability",
     "evening coastal wind currents",
     "evening timber warmth",
     "pier plank warmth",
@@ -116,26 +115,11 @@
     "evening water surface stillness",
     "flat pebble skipping ripples",
     "dappled shade stillness",
-    "damp leaf layer coolness"
+    "damp leaf layer coolness",
+    "cool ridge wind currents"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:49:19-04:00",
-      "place": "library",
-      "action": "write notes or lists",
-      "reflection": "The library shelves provide a stable thermal shelter, protecting the quiet air from outdoor drafts.",
-      "learned": "Enclosed library shelving creates a noticeably stable thermal microclimate compared to open elevations.",
-      "curiosityQuestion": "Does the density of the books on the shelves improve the localized thermal stability?"
-    },
-    {
-      "t": "2026-12-31T15:49:34-04:00",
-      "place": "library",
-      "action": "sketch ideas on scrap paper",
-      "reflection": "The library shelves offer a remarkably still atmosphere, free from the shifting drafts of the open ridge.",
-      "learned": "The enclosed library environment maintains a steady surface warmth on paper compared to exposed outdoor areas.",
-      "curiosityQuestion": "Does the paper texture hold warmth differently when sketched on inside the library enclosure?"
-    },
     {
       "t": "2026-12-31T15:50:04-04:00",
       "place": "food_court",
@@ -359,11 +343,27 @@
       "reflection": "Inspecting the fallen mango leaves under the canopy reveals how evenly they trap moisture.",
       "learned": "Fallen leaves under dense canopies maintain a distinct moisture cushion compared to exposed soil.",
       "curiosityQuestion": "Do fallen leaves trap ground heat differently under broad canopies than in the open?"
+    },
+    {
+      "t": "2026-12-31T15:58:04-04:00",
+      "place": "lookout",
+      "action": "walk up to lookout",
+      "reflection": "Leaving the mango tree, I head toward the lookout to observe how the late afternoon shadows stretch across the valley below.",
+      "learned": "Valley shadow progression creates a predictable, sweeping cooling gradient across Tunapuna.",
+      "curiosityQuestion": "Do valley shadow lines sync up with the cooling rates observed under dense tree canopies?"
+    },
+    {
+      "t": "2026-12-31T15:58:19-04:00",
+      "place": "lookout",
+      "action": "breathe cool ridge wind",
+      "reflection": "Standing on the high breezy ridge, I watch the long shadows roll across the valley, noting how the cool wind sweeps past.",
+      "learned": "Ridge wind currents accelerate as the evening shadows stretch deeper into the valley.",
+      "curiosityQuestion": "Do valley shadow lines sync up with the cooling rates observed under dense tree canopies?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do fallen leaves trap ground heat differently under broad canopies than in the open?",
-  "lastReflection": "Inspecting the fallen mango leaves under the canopy reveals how evenly they trap moisture.",
+  "openQuestion": "Do valley shadow lines sync up with the cooling rates observed under dense tree canopies?",
+  "lastReflection": "Standing on the high breezy ridge, I watch the long shadows roll across the valley, noting how the cool wind sweeps past.",
   "wants": [
     {
       "id": "w2",
@@ -416,20 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "walk down to dock",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:55:04-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "sit with feet near the water",
-      "category": "rest",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:55:19-04:00",
-      "by": "gemini"
-    },
     {
       "action": "stare across the horizon",
       "category": "float",
@@ -499,13 +485,27 @@
       "target": "mango_tree",
       "t": "2026-12-31T15:57:49-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "walk up to lookout",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T15:58:04-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "breathe cool ridge wind",
+      "category": "rest",
+      "target": "lookout",
+      "t": "2026-12-31T15:58:19-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
     "pond": 28,
     "lido_beach": 27,
     "market": 20,
-    "lookout": 91,
+    "lookout": 93,
     "library": 29,
     "garden": 20,
     "arcade": 20,
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 381,
-    "totalGeminiCalls": 381,
+    "geminiCallsToday": 383,
+    "totalGeminiCalls": 383,
     "refusedCount": 13,
     "fallbackCount": 33,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 472
+    "totalTicks": 474
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798747069490,
+    "lastGeminiCallMs": 1798747099493,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T15:57:38-04:00",
+  "lastSavedAt": "2026-12-31T15:57:50-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
