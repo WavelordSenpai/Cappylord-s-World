@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "mango_tree",
-  "action": "inspect fallen leaves and fruit",
-  "category": "rest",
-  "target": "mango_tree",
+  "place": "lookout",
+  "action": "map the world below by eye",
+  "category": "explore",
+  "target": "lookout",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "inspect fallen leaves and fruit",
-  "pendingSay": "The fallen leaves form a thick blanket that keeps the soil underneath surprisingly stable.",
-  "pendingReason": "Testing how leaf litter thermal retention compares to timber planks.",
+  "lastAction": "map the world below by eye",
+  "pendingSay": "The high ridge view shows how differently the air settles compared to the enclosed spaces below.",
+  "pendingReason": "Tracking how the valley shadows stretch upward as evening approaches.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The fallen leaves form a thick blanket that keeps the soil underneath surprisingly stable.",
+  "lastSay": "The high ridge view shows how differently the air settles compared to the enclosed spaces below.",
   "recentSays": [
-    "The evening surf laps gently against the cooler coastal sand.",
-    "The damp sand holds a different coolness than the wooden dock boards.",
-    "The evening breeze carries a distinct salt spray across the cooling beach.",
-    "Heading over to touch the dock timber and test its temperature retention against the evening breeze.",
-    "The wooden planks still hold a gentle warmth against the cooling air.",
-    "The water reflects the fading evening sky as the breeze settles over the dock.",
     "Heading over to the mango tree to see how the shaded leaves hold temperature.",
-    "The fallen leaves form a thick blanket that keeps the soil underneath surprisingly stable."
+    "The fallen leaves form a thick blanket that keeps the soil underneath surprisingly stable.",
+    "The accumulated leaf mulch feels surprisingly distinct beneath the canopy.",
+    "Heading over to the market to check the temperature around the produce crates.",
+    "The stacked crates seem to block the chill, keeping the air between them still and mild.",
+    "The rows of stacked produce boxes create little sheltered pockets that keep the evening chill at bay.",
+    "The cool ridge wind carries a completely different sharpness than the sheltered air down in the market.",
+    "The high ridge view shows how differently the air settles compared to the enclosed spaces below."
   ],
   "needs": {
-    "hunger": 0.44,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.268,
+    "hunger": 0.35,
+    "energy": 0.952,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9475,
+    "loneliness": 0.316,
     "boredom": 0
   },
   "interests": [
-    "coastal air thermodynamics",
     "freshwater thermal comparison",
     "valley thermal zoning",
     "soil heat retention",
@@ -74,10 +73,10 @@
     "timber-sand thermal differentials",
     "timber thermal retention",
     "water surface thermal stability",
-    "leaf litter insulation"
+    "leaf litter insulation",
+    "ridge convective cooling"
   ],
   "likes": [
-    "lingering pond warmth",
     "sun-warmed flat stones",
     "heavy salty surf breeze",
     "cool wet sand textures",
@@ -116,58 +115,11 @@
     "dappled shade thermal stability",
     "evening coastal wind currents",
     "evening timber warmth",
-    "pier plank warmth"
+    "pier plank warmth",
+    "sweeping evening ridge views"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:27:19-04:00",
-      "place": "market",
-      "action": "study colors and smells",
-      "reflection": "Comparing the thermal properties of stacked crates and fresh produce under the market stalls.",
-      "learned": "Packed market stalls create localized micro-climates distinct from open coastal docks.",
-      "curiosityQuestion": "Do stacked market crates retain ambient heat longer than open wooden benches?"
-    },
-    {
-      "t": "2026-12-31T15:27:34-04:00",
-      "place": "market",
-      "action": "wander between stalls",
-      "reflection": "Observing how stacked wooden crates in the market hold subtle warmth compared to open benches.",
-      "learned": "Stacked produce crates create minor thermal pockets distinct from open seating.",
-      "curiosityQuestion": "Do stacked fruit crates retain heat differently than single wooden planks?"
-    },
-    {
-      "t": "2026-12-31T15:28:04-04:00",
-      "place": "gym",
-      "action": "test balance or strength",
-      "reflection": "Checking if rubber mats at the gym hold onto body heat or ambient warmth compared to wooden docks.",
-      "learned": "Rubber gym mats trap a localized micro-climate of warmth compared to exposed wooden docks.",
-      "curiosityQuestion": "Do rubber fitness mats retain heat differently than weathered wooden planks?"
-    },
-    {
-      "t": "2026-12-31T15:28:19-04:00",
-      "place": "gym",
-      "action": "stretch on a mat",
-      "reflection": "Comparing rubber mat thermal retention to the wood planks of the dock.",
-      "learned": "Rubber gym mats maintain a consistent surface temperature distinct from open wooden docks.",
-      "curiosityQuestion": "Do rubber fitness mats retain heat differently than weathered wooden planks?"
-    },
-    {
-      "t": "2026-12-31T15:28:34-04:00",
-      "place": "boat_dock",
-      "action": "sit with feet near the water",
-      "reflection": "Leaving the gym to head toward the cool water of the dock to check evening temperature stability.",
-      "learned": "The water surface maintains a steadier thermal profile into the evening than rubber or wood surfaces.",
-      "curiosityQuestion": "Does dock timber retain daytime warmth longer than the nearby open water surface?"
-    },
-    {
-      "t": "2026-12-31T15:28:49-04:00",
-      "place": "boat_dock",
-      "action": "stare across the horizon",
-      "reflection": "I noticed the dock timber retains a different evening chill compared to the water surface.",
-      "learned": "Dock timber loses daytime warmth faster than the steady thermal profile of the water surface.",
-      "curiosityQuestion": "Does dock timber cool faster than open water once the sun dips completely?"
-    },
     {
       "t": "2026-12-31T15:29:04-04:00",
       "place": "boat_dock",
@@ -359,11 +311,59 @@
       "reflection": "Feeling the steady dappled shade under the mango tree compared to the open pier.",
       "learned": "Fallen leaves under the canopy insulate the soil against rapid temperature drops.",
       "curiosityQuestion": "Do thick layers of fallen mango leaves trap more heat than bare ground at dusk?"
+    },
+    {
+      "t": "2026-12-31T15:35:49-04:00",
+      "place": "mango_tree",
+      "action": "measure leaf litter warmth",
+      "reflection": "Comparing the thermal insulation of thick leaf litter under the mango tree to the bare soil nearby.",
+      "learned": "Deep leaf layers under large fruit trees maintain a stable micro-climate against surface air cooling.",
+      "curiosityQuestion": "Does a thicker layer of mango leaves create a measurable temperature gradient compared to thin layers?"
+    },
+    {
+      "t": "2026-12-31T15:36:04-04:00",
+      "place": "market",
+      "action": "walk to market",
+      "reflection": "Leaving the mango tree to test how the cool evening air settles across the open market stalls.",
+      "learned": "Canopy shade maintains more stable soil temperatures than exposed open spaces.",
+      "curiosityQuestion": "Do stacked produce crates in the market hold warmth longer than the open ground at dusk?"
+    },
+    {
+      "t": "2026-12-31T15:36:19-04:00",
+      "place": "market",
+      "action": "study colors and smells",
+      "reflection": "Checking whether the stacked produce crates create a sheltered thermal pocket as the evening cools down.",
+      "learned": "Stacked produce crates create small, protected micro-pockets that retain daytime warmth.",
+      "curiosityQuestion": "Do stacked produce crates in the market hold warmth longer than the open ground at dusk?"
+    },
+    {
+      "t": "2026-12-31T15:36:34-04:00",
+      "place": "market",
+      "action": "wander between stalls",
+      "reflection": "Observing how the stacked wooden crates at the market hold a subtle pocket of warmth compared to the open aisles.",
+      "learned": "Stacked produce crates create sheltered micro-pockets that retain residual daytime heat effectively.",
+      "curiosityQuestion": "Do taller stacks of wooden crates trap more heat than shallower baskets as night falls?"
+    },
+    {
+      "t": "2026-12-31T15:36:49-04:00",
+      "place": "lookout",
+      "action": "breathe cool ridge wind",
+      "reflection": "Leaving the market stalls to feel the cool, steady breeze rolling up from the high ridge at sunset.",
+      "learned": "Ridge elevations experience a much sharper evening cooling draft than sheltered market alleys.",
+      "curiosityQuestion": "Does the ridge wind cool faster than the air trapped near the ground in the valley below?"
+    },
+    {
+      "t": "2026-12-31T15:37:04-04:00",
+      "place": "lookout",
+      "action": "map the world below by eye",
+      "reflection": "Comparing the sharp, clean ridge wind here to the sheltered warmth of the market crates down below.",
+      "learned": "The open ridge experiences convective cooling much faster than enclosed valley pockets.",
+      "curiosityQuestion": "Does the valley floor retain heat longer than the exposed ridge crest after sunset?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do thick layers of fallen mango leaves trap more heat than bare ground at dusk?",
-  "lastReflection": "Feeling the steady dappled shade under the mango tree compared to the open pier.",
+  "openQuestion": "Does the valley floor retain heat longer than the exposed ridge crest after sunset?",
+  "lastReflection": "Comparing the sharp, clean ridge wind here to the sheltered warmth of the market crates down below.",
   "wants": [
     {
       "id": "w2",
@@ -417,48 +417,6 @@
   "addedSheetLines": [],
   "recentActions": [
     {
-      "action": "nap in the shade",
-      "category": "sleep",
-      "target": "mango_tree",
-      "t": "2026-12-31T15:32:49-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "sit with feet near the water",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:33:04-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "stare across the horizon",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:33:19-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "skip a flat pebble",
-      "category": "play",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:33:34-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "listen to waves",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2026-12-31T15:33:49-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "trace patterns in sand",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2026-12-31T15:34:04-04:00",
-      "by": "gemini"
-    },
-    {
       "action": "feel evening coastal wind currents",
       "category": "explore",
       "target": "lido_beach",
@@ -499,20 +457,62 @@
       "target": "mango_tree",
       "t": "2026-12-31T15:35:34-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "measure leaf litter warmth",
+      "category": "explore",
+      "target": "mango_tree",
+      "t": "2026-12-31T15:35:49-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "walk to market",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T15:36:04-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "study colors and smells",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T15:36:19-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "wander between stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T15:36:34-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "breathe cool ridge wind",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T15:36:49-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "map the world below by eye",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T15:37:04-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
     "pond": 28,
     "lido_beach": 24,
-    "market": 14,
-    "lookout": 70,
+    "market": 17,
+    "lookout": 72,
     "library": 12,
     "garden": 20,
     "arcade": 12,
     "gym": 14,
     "music_corner": 14,
     "food_court": 13,
-    "mango_tree": 17,
+    "mango_tree": 18,
     "boat_dock": 49
   },
   "seenPairs": {
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 292,
-    "totalGeminiCalls": 292,
+    "geminiCallsToday": 298,
+    "totalGeminiCalls": 298,
     "refusedCount": 9,
     "fallbackCount": 25,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 383
+    "totalTicks": 389
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798745734375,
+    "lastGeminiCallMs": 1798745824381,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The timber shelves shelter this space from sudden draft shifts.",
     "file": "creations/2026-12-31_0004.txt"
   },
-  "lastSavedAt": "2026-12-31T15:35:06-04:00",
+  "lastSavedAt": "2026-12-31T15:35:38-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
