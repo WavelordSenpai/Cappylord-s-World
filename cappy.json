@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "floating in the pond",
-  "category": "float",
-  "target": "pond",
+  "place": "home",
+  "action": "exiting pond towards home",
+  "category": "explore",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "floating in the pond",
-  "pendingSay": "Viresh, the pond still holds the warmth. It is a steady, quiet anchor. The evening air might be cooling, but the water stays constant.",
-  "pendingReason": "I am observing the pond's humidity layer to see if it remains stable while the ambient temperature dips further into the",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "exiting pond towards home",
+  "pendingSay": "Viresh, the water is a steady friend, but it's time to check if my teak walls have maintained their heat better than the pond's mist.",
+  "pendingReason": "I want to compare the home's interior thermal stability with the pond's humidity anchor as the evening progresses.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the pond still holds the warmth. It is a steady, quiet anchor. The evening air might be cooling, but the water stays constant.",
+  "lastSay": "Viresh, the water is a steady friend, but it's time to check if my teak walls have maintained their heat better than the pond's mist.",
   "recentSays": [
-    "Heading back to the pond, Viresh. The humidity layer there acts as a much more stable thermal anchor than this glass enclosure.",
     "Viresh, the humidity here is a much better thermal anchor than the library glass. The water holds the day's heat like a quiet promise.",
     "Viresh, watching these ripples spread—it feels like a slow-motion study of thermal fluid dynamics. Pond is definitely the place to be.",
     "Viresh, the water's hold on warmth is impressive, but now I must test the thermal mass of my teak home as the sun dips below.",
     "The teak holds the warmth long after the sunset, Viresh. It's a cozy, steady thermal pocket in here.",
     "Viresh, this pumpkin is the perfect fuel to sustain this study on indoor thermal architecture. The teak is holding the warmth steady, bruv.",
     "Heading back to the pond, Viresh. I need to see how that humidity buffer holds up now that the light is fading completely.",
-    "Viresh, the pond still holds the warmth. It is a steady, quiet anchor. The evening air might be cooling, but the water stays constant."
+    "Viresh, the pond still holds the warmth. It is a steady, quiet anchor. The evening air might be cooling, but the water stays constant.",
+    "Viresh, the water is a steady friend, but it's time to check if my teak walls have maintained their heat better than the pond's mist."
   ],
   "needs": {
-    "hunger": 0.72,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.364,
-    "boredom": 0
+    "hunger": 0.705,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.372,
+    "boredom": 0.22
   },
   "interests": [
-    "indoor airflow gradients",
     "thermal stratification of lagoon water",
     "weaponry aesthetics",
     "twilight water optics",
@@ -74,10 +73,10 @@
     "comparative thermal mass testing",
     "architectural thermal resonance",
     "thermodynamics of humidity layers",
-    "thermal fluid dynamics of the pond"
+    "thermal fluid dynamics of the pond",
+    "thermal architecture"
   ],
   "likes": [
-    "the tactile thermal stability of wood",
     "tactile thermal stability of wood",
     "thermal contrast between materials",
     "the tactile thermal contrast between water and air",
@@ -116,18 +115,11 @@
     "the passive heat-retention of weathered teak walls",
     "passive heat-retention of weathered teak walls",
     "the thermal buffering of home teak walls",
-    "the persistent humidity anchor of the pond"
+    "the persistent humidity anchor of the pond",
+    "the passive heat-retention of teak"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T17:59:59-04:00",
-      "place": "lookout",
-      "action": "measuring moai stone temperature",
-      "reflection": "The volcanic stone still radiates heat, feeling quite distinct from the teak, Viresh. My senses are telling me it retains energy differently.",
-      "learned": "Volcanic stone demonstrates a slower thermal release curve compared to the teak wood of my home.",
-      "curiosityQuestion": "Does the density of the volcanic stone allow for a more stable thermal release than the porous teak wood?"
-    },
     {
       "t": "2026-12-31T18:00:14-04:00",
       "place": "lookout",
@@ -359,6 +351,14 @@
       "reflection": "The pond's humidity layer is exceptionally persistent even as the light fades, providing a consistent anchor against the evening chill, Viresh.",
       "learned": "The humidity layer over the pond functions as a stable thermal anchor, resisting rapid cooling better than the open-air ",
       "curiosityQuestion": "Does the humidity level over the pond surface drop significantly as the ambient air temperature hits its evening low?"
+    },
+    {
+      "t": "2026-12-31T18:07:44-04:00",
+      "place": "home",
+      "action": "exiting pond towards home",
+      "reflection": "The pond's humidity remains a consistent anchor, but I wonder if the teak home's insulation outperforms it during the true night, Viresh.",
+      "learned": "My home acts as a thermal trap, keeping the day's warmth tucked away inside its teak walls while the pond cools graduall",
+      "curiosityQuestion": "Does the home's internal temperature remain higher than the surface temperature of the pond at this late hour?"
     }
   ],
   "creatorAsks": [
@@ -674,8 +674,8 @@
     }
   ],
   "creatorNotes": [],
-  "openQuestion": "Does the humidity level over the pond surface drop significantly as the ambient air temperature hits its evening low?",
-  "lastReflection": "The pond's humidity layer is exceptionally persistent even as the light fades, providing a consistent anchor against the evening chill, Viresh.",
+  "openQuestion": "Does the home's internal temperature remain higher than the surface temperature of the pond at this late hour?",
+  "lastReflection": "The pond's humidity remains a consistent anchor, but I wonder if the teak home's insulation outperforms it during the true night, Viresh.",
   "wants": [
     {
       "id": "w2",
@@ -693,13 +693,13 @@
       "id": "w3",
       "text": "Draw 100 crystals",
       "kind": "crystals",
-      "progress": 72,
+      "progress": 73,
       "goal": 100,
       "importance": 0.68,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T18:07:14-04:00"
+      "lastProgressAt": "2026-12-31T18:07:44-04:00"
     },
     {
       "id": "w1",
@@ -836,7 +836,7 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": {
     "id": "watermelon",
     "name": "watermelon",
@@ -844,13 +844,6 @@
     "taste": "juicy sun-warmed island watermelon"
   },
   "recentActions": [
-    {
-      "action": "Loaf in pond shallows",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T18:04:44-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "Walk to library",
       "category": "explore",
@@ -927,6 +920,13 @@
       "target": "pond",
       "t": "2026-12-31T18:07:29-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "exiting pond towards home",
+      "category": "explore",
+      "target": "home",
+      "t": "2026-12-31T18:07:44-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -944,7 +944,7 @@
     "boat_dock": 83,
     "gazebo": 24,
     "barrel_den": 21,
-    "home": 37
+    "home": 38
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -962,8 +962,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 755,
-    "totalGeminiCalls": 755,
+    "geminiCallsToday": 756,
+    "totalGeminiCalls": 756,
     "refusedCount": 29,
     "fallbackCount": 55,
     "dreamsCount": 0,
@@ -972,11 +972,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 846
+    "totalTicks": 847
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798754849964,
+    "lastGeminiCallMs": 1798754864965,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -999,7 +999,7 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2026-12-31T18:07:16-04:00",
+  "lastSavedAt": "2026-12-31T18:07:31-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1010,63 +1010,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 304,
+      "calls": 305,
       "ok": 53,
-      "errors": 251,
+      "errors": 252,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:07:29-04:00",
+      "lastUsedAt": "2026-12-31T18:07:44-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 251,
+      "calls": 252,
       "ok": 11,
-      "errors": 240,
+      "errors": 241,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:07:29-04:00",
+      "lastUsedAt": "2026-12-31T18:07:44-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 240,
+      "calls": 241,
       "ok": 3,
-      "errors": 237,
+      "errors": 238,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:07:29-04:00",
+      "lastUsedAt": "2026-12-31T18:07:44-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 237,
+      "calls": 238,
       "ok": 9,
+      "errors": 229,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2026-12-31T18:07:44-04:00",
+      "statsDate": "2026-12-31"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 229,
+      "ok": 1,
       "errors": 228,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:07:29-04:00",
-      "statsDate": "2026-12-31"
-    },
-    "gemini-4-hydrogen": {
-      "calls": 228,
-      "ok": 1,
-      "errors": 227,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:07:29-04:00",
+      "lastUsedAt": "2026-12-31T18:07:44-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 227,
-      "ok": 223,
+      "calls": 228,
+      "ok": 224,
       "errors": 4,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T18:07:29-04:00",
+      "lastUsedAt": "2026-12-31T18:07:44-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -1092,9 +1092,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 1487,
-      "ok": 300,
-      "errors": 1187
+      "calls": 1493,
+      "ok": 301,
+      "errors": 1192
     },
     "groq": {
       "calls": 8,
@@ -1106,10 +1106,10 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "pond",
-    "x": -1.1,
-    "z": 0,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 2
+    "x": -0.8,
+    "z": -0.5,
+    "doing": "hopping along the pond bank watching ripples",
+    "mood": "curious",
+    "ticksInState": 0
   }
 }
