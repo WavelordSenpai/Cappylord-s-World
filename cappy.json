@@ -1,27 +1,27 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "doubles_stand",
-  "action": "eat",
-  "target": "doubles_stand",
+  "place": "pond",
+  "action": "sleep",
+  "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
-  "actionTicksLeft": 2,
+  "actionTicksLeft": 20,
   "pendingSay": "...",
   "pendingReason": "fake_brain: least recently used",
   "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "wavelord energy",
+  "lastSay": "...",
   "recentSays": [
     "wavelord energy"
   ],
   "needs": {
-    "hunger": 0.781,
-    "energy": 0.9955,
-    "joy": 0.991,
-    "curiosity": 0.687,
-    "chill": 0.786,
-    "loneliness": 0.2055,
+    "hunger": 0.9462,
+    "energy": 0.9874,
+    "joy": 0.9982,
+    "curiosity": 0.6636,
+    "chill": 0.7608,
+    "loneliness": 0.2154,
     "boredom": 0
   },
   "wants": [
@@ -76,29 +76,45 @@
     {
       "action": "eat",
       "target": "doubles_stand",
-      "t": "2026-12-31T12:10:48-04:00",
+      "t": "2026-12-31T12:05:16-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "eat",
+      "target": "market",
+      "t": "2026-12-31T12:17:17-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "sleep",
+      "target": "pond",
+      "t": "2026-12-31T12:23:17-04:00",
       "by": "fallback"
     }
   ],
   "seenPairs": {
-    "eat@doubles_stand": 1
+    "eat@doubles_stand": 1,
+    "eat@market": 1,
+    "sleep@pond": 1
   },
   "pairLastUsed": {
-    "eat@doubles_stand": 1798733448662
+    "eat@doubles_stand": 1798733116148,
+    "eat@market": 1798733837815,
+    "sleep@pond": 1798734197821
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
     "geminiCallsToday": 0,
     "totalGeminiCalls": 0,
     "refusedCount": 0,
-    "fallbackCount": 1,
+    "fallbackCount": 3,
     "dreamsCount": 0,
     "drawingsCount": 0,
     "writingsCount": 0,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 5
+    "totalTicks": 14
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
