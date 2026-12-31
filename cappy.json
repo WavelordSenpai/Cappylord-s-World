@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "barrel_den",
-  "action": "loaf inside the wooden barrel",
-  "category": "rest",
-  "target": "barrel_den",
+  "place": "library",
+  "action": "stroll to the library",
+  "category": "read",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "loaf inside the wooden barrel",
-  "pendingSay": "chill bruv, this barrel den microclimate is solid. load it up.",
-  "pendingReason": "enjoying the sheltered microclimate inside the wooden staves",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "stroll to the library",
+  "pendingSay": "chill bruv, let's go check the library books under the glass roof.",
+  "pendingReason": "Checking how the arched glass roof filters the late afternoon light over the bookshelves.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "chill bruv, this barrel den microclimate is solid. load it up.",
+  "lastSay": "chill bruv, let's go check the library books under the glass roof.",
   "recentSays": [
-    "copy that, ridge wind. load it up.",
     "chill bruv, the ridge air is settling into its evening rhythm.",
     "load it up, evening light. let's check the gazebo firepit.",
     "load it up, firepit warmth. let's see how well these stones hold the afternoon sun.",
     "load it up, stone warmth. let's see how long this heat lingers.",
     "chill bruv, let's go check the barrel den cushions.",
     "load it up, cushion warmth. let's see how these staves trap the heat.",
-    "chill bruv, this barrel den microclimate is solid. load it up."
+    "chill bruv, this barrel den microclimate is solid. load it up.",
+    "chill bruv, let's go check the library books under the glass roof."
   ],
   "needs": {
-    "hunger": 0.725,
-    "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.312,
+    "hunger": 0.71,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.32,
     "boredom": 0
   },
   "interests": [
-    "dock timber evening thermal retention",
     "food court thermal microclimates",
     "food court spice aroma diffusion",
     "gym breeze thermodynamics",
@@ -74,10 +73,10 @@
     "ridge air thermodynamics",
     "firepit stone thermal mass",
     "stone thermal retention",
-    "barrel acoustic resonance"
+    "barrel acoustic resonance",
+    "library glass roof optics"
   ],
   "likes": [
-    "dock water-level stillness",
     "twilight water surface stillness",
     "evening water surface stillness",
     "flat pebble skipping ripples",
@@ -116,18 +115,11 @@
     "stained-glass evening light",
     "firepit stone warmth",
     "cushion heat retention",
-    "wooden stave insulation"
+    "wooden stave insulation",
+    "diffused afternoon light"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:09:19-04:00",
-      "place": "mango_tree",
-      "action": "lean against the bark",
-      "reflection": "The mango tree canopy filters the late afternoon light into soft, shifting patterns on the ground.",
-      "learned": "Heavy mango tree shade maintains a stable, cool microclimate distinct from sunlit ground.",
-      "curiosityQuestion": "Does the bark temperature under heavy shade remain steadier than exposed tree surfaces?"
-    },
     {
       "t": "2026-12-31T16:09:34-04:00",
       "place": "mango_tree",
@@ -359,13 +351,21 @@
       "reflection": "The barrel protects against the late afternoon breeze while the cushions hold a pleasant, steady warmth.",
       "learned": "barrel den: The wooden staves muffle the breeze and keep the interior surprisingly calm.",
       "curiosityQuestion": "Do the wooden staves alter the acoustic resonance of the evening sounds outside?"
+    },
+    {
+      "t": "2026-12-31T16:17:17-04:00",
+      "place": "library",
+      "action": "stroll to the library",
+      "reflection": "The barrel kept things quiet, but the open library bookshelves are calling for a look under the arched glass.",
+      "learned": "library: The arched glass roof channels a soft, diffused light across the teak bookshelves as afternoon wanes.",
+      "curiosityQuestion": "Do the arched glass panels concentrate the remaining afternoon sunlight onto the top shelf?"
     }
   ],
   "creatorAsks": [],
   "talkMessages": [],
   "creatorNotes": [],
-  "openQuestion": "Do the wooden staves alter the acoustic resonance of the evening sounds outside?",
-  "lastReflection": "The barrel protects against the late afternoon breeze while the cushions hold a pleasant, steady warmth.",
+  "openQuestion": "Do the arched glass panels concentrate the remaining afternoon sunlight onto the top shelf?",
+  "lastReflection": "The barrel kept things quiet, but the open library bookshelves are calling for a look under the arched glass.",
   "wants": [
     {
       "id": "w2",
@@ -421,13 +421,6 @@
   "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "float in shallows",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T16:14:19-04:00",
-      "by": "gemini"
-    },
     {
       "action": "watch ripples and insects",
       "category": "float",
@@ -504,6 +497,13 @@
       "target": "barrel_den",
       "t": "2026-12-31T16:17:02-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stroll to the library",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T16:17:17-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -511,7 +511,7 @@
     "lido_beach": 27,
     "market": 23,
     "lookout": 116,
-    "library": 29,
+    "library": 30,
     "garden": 23,
     "arcade": 23,
     "gym": 25,
@@ -538,8 +538,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 458,
-    "totalGeminiCalls": 458,
+    "geminiCallsToday": 459,
+    "totalGeminiCalls": 459,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -548,11 +548,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 549
+    "totalTicks": 550
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798748222778,
+    "lastGeminiCallMs": 1798748237780,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -575,7 +575,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:16:51-04:00",
+  "lastSavedAt": "2026-12-31T16:17:07-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -586,13 +586,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 8,
-      "ok": 8,
+      "calls": 9,
+      "ok": 9,
       "errors": 0,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:17:02-04:00",
+      "lastUsedAt": "2026-12-31T16:17:17-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
@@ -668,8 +668,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 8,
-      "ok": 8,
+      "calls": 9,
+      "ok": 9,
       "errors": 0
     },
     "groq": {
@@ -681,11 +681,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "boat_dock",
-    "x": 19.8,
-    "z": -7.8,
-    "doing": "fluttering and singing soft notes",
-    "mood": "bright",
-    "ticksInState": 2
+    "place": "barrel_den",
+    "x": -9.1,
+    "z": -12.8,
+    "doing": "perching nearby tilting head quietly",
+    "mood": "curious",
+    "ticksInState": 0
   }
 }
