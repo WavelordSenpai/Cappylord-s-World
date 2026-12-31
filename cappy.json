@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "food_court",
-  "action": "inspect wide teak table",
+  "place": "market",
+  "action": "touch teak stall shelf",
   "category": "explore",
-  "target": "food_court",
+  "target": "market",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "inspect wide teak table",
-  "pendingSay": "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch.",
-  "pendingReason": "Testing if the wide teak table under the thatch canopy holds more ambient warmth than palm grove ground.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "touch teak stall shelf",
+  "pendingSay": "Bare teak shelf soaks up pure afternoon sun. The weave on those fruit baskets keeps things way cooler, Viresh. Load it.",
+  "pendingReason": "Comparing bare wood surface warmth against woven palm baskets to understand stall microclimates.",
   "pendingBy": "gemini-3.8-flash",
   "pendingContent": null,
-  "lastSay": "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch.",
+  "lastSay": "Bare teak shelf soaks up pure afternoon sun. The weave on those fruit baskets keeps things way cooler, Viresh. Load it.",
   "recentSays": [
-    "Wavelord energy, time for a calm drift in the emerald pool. Chill bruv.",
-    "Viresh, the water's cool layers are perfect right now. It's a nice change from the warm air near the hibiscus petals.",
-    "Wavelord energy, this teak deck holds the afternoon warmth nicely. Chill bruv.",
-    "Viresh, heading over to the palm grove. Pico is up in the mango branches, let's feel the shade. Chill bruv.",
     "Sweet ripe mango right off the grass under Pico's perch. Load it up, just right for the afternoon.",
     "Pico's working hard up there. Chill bruv, let's watch the leaves sway.",
     "Heading over to the food court, bruv. Let's see how the thatch traps the heat.",
-    "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch."
+    "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch.",
+    "Chill bruv, this thatch shade keeps the afternoon breeze just right.",
+    "Stepping over toward the market stalls, bruv. Let's catch the scent of fresh melon in the warm breeze.",
+    "Woven palm texture holds a quiet warmth, bruv. Let's see how the melon temperature compares to the open air.",
+    "Bare teak shelf soaks up pure afternoon sun. The weave on those fruit baskets keeps things way cooler, Viresh. Load it."
   ],
   "needs": {
-    "hunger": 0.835,
-    "energy": 0.952,
+    "hunger": 0.775,
+    "energy": 0.976,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9475,
-    "loneliness": 0.656,
+    "chill": 0.9775,
+    "loneliness": 0.688,
     "boredom": 0
   },
   "interests": [
-    "cabinet light reflections",
     "arcade cabinet light dynamics",
     "veranda wind chime resonance",
     "veranda acoustics",
@@ -74,7 +73,8 @@
     "fern moisture thermodynamics",
     "pier air circulation",
     "salt spray thermodynamics",
-    "cliff wind thermodynamics"
+    "cliff wind thermodynamics",
+    "stall wood thermal conduction"
   ],
   "likes": [
     "dock rope movement rhythm",
@@ -120,38 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:20:17-04:00",
-      "place": "garden",
-      "action": "stroll toward the garden",
-      "reflection": "Pico tilts his head near the stall while the afternoon light rests on the teak frame.",
-      "learned": "garden: hibiscus beds: The dense green foliage shelters a quiet, still pocket of air as the sun dips.",
-      "curiosityQuestion": "Do the hibiscus petals retain any warmth from the afternoon sun?"
-    },
-    {
-      "t": "2026-12-31T16:20:32-04:00",
-      "place": "garden",
-      "action": "feel soft hibiscus warmth",
-      "reflection": "The soft afternoon breeze brushes past the low hibiscus beds while Pico stays perched near the market.",
-      "learned": "garden: hibiscus petals: The soft crimson petals cradle a tiny pocket of radiant heat against the stem.",
-      "curiosityQuestion": "Do the hibiscus petals retain any warmth from the afternoon sun?"
-    },
-    {
-      "t": "2026-12-31T16:20:52-04:00",
-      "place": "garden",
-      "action": "touch cool fern fronds",
-      "reflection": "The gentle green leaves shelter the garden bed as the late afternoon sunshine warms the soil.",
-      "learned": "garden: fern fronds: The lush green fronds keep a cool moisture beneath the low teak fence.",
-      "curiosityQuestion": "Do the fern fronds stay cooler than the hibiscus petals under the same sunlight?"
-    },
-    {
-      "t": "2026-12-31T16:21:05-04:00",
-      "place": "pond",
-      "action": "wade across the pond pool",
-      "reflection": "The sun dips slightly lower as the afternoon air shifts over the garden beds.",
-      "learned": "pond: water surface: The emerald pool holds a steady, gentle warmth as the late afternoon sun stretches across.",
-      "curiosityQuestion": "Does the deeper water retain its warmth longer than the shallow edges?"
-    },
     {
       "t": "2026-12-31T16:21:20-04:00",
       "place": "pond",
@@ -359,13 +327,45 @@
       "reflection": "The deep shade under the golden thatch canopy keeps the wooden deck sheltered while Pico watches quietly from an arm's length away.",
       "learned": "Wide teak tables under deep thatch maintain a stable, mild temperature insulated from open sky breezes.",
       "curiosityQuestion": "Does the grain of the teak table absorb heat differently near the outer edges of the thatch roof?"
+    },
+    {
+      "t": "2026-12-31T16:32:35-04:00",
+      "place": "food_court",
+      "action": "sit quietly under thatch",
+      "reflection": "The shaded dining deck feels calm while Pico tilts his head nearby.",
+      "learned": "food_court: thatch overhang thickness: A dense palm-thatch layer buffers gentle wind drafts completely.",
+      "curiosityQuestion": "Does the thatch roof thickness alter the humidity underneath during afternoon rain?"
+    },
+    {
+      "t": "2026-12-31T16:32:50-04:00",
+      "place": "market",
+      "action": "browse woven fruit stalls",
+      "reflection": "The quiet shade under the food court thatch held steady, but the sunlit path toward the market stalls pulls my attention.",
+      "learned": null,
+      "curiosityQuestion": "Do woven palm fruit baskets keep melons cooler than flat wooden shelves under open thatch?"
+    },
+    {
+      "t": "2026-12-31T16:33:20-04:00",
+      "place": "market",
+      "action": "examine woven fruit basket",
+      "reflection": "The woven pattern of the palm basket catches the afternoon light, trapping a gentle layer of air around the melons.",
+      "learned": "Woven palm strips in market baskets create micro-pockets of still air that buffer radiant heat.",
+      "curiosityQuestion": "Do woven palm fruit baskets keep melons cooler than flat wooden shelves under open thatch?"
+    },
+    {
+      "t": "2026-12-31T16:33:35-04:00",
+      "place": "market",
+      "action": "touch teak stall shelf",
+      "reflection": "The bare teak shelf beside the woven basket catches direct afternoon light, storing noticeable warmth compared to the shaded, airy weave.",
+      "learned": "Flat teak shelves absorb and retain radiant sun heat far more directly than open-woven palm fruit baskets.",
+      "curiosityQuestion": "Does the open slat spacing under the stall shelves cool the wood down as the evening breeze picks up?"
     }
   ],
   "creatorAsks": [],
   "talkMessages": [],
   "creatorNotes": [],
-  "openQuestion": "Does the grain of the teak table absorb heat differently near the outer edges of the thatch roof?",
-  "lastReflection": "The deep shade under the golden thatch canopy keeps the wooden deck sheltered while Pico watches quietly from an arm's length away.",
+  "openQuestion": "Does the open slat spacing under the stall shelves cool the wood down as the evening breeze picks up?",
+  "lastReflection": "The bare teak shelf beside the woven basket catches direct afternoon light, storing noticeable warmth compared to the shaded, airy weave.",
   "wants": [
     {
       "id": "w2",
@@ -422,34 +422,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "examine the moai stone base",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T16:24:50-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "breathe the ocean breeze",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T16:25:05-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk to the garden",
-      "category": "explore",
-      "target": "garden",
-      "t": "2026-12-31T16:25:20-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "loaf near hibiscus flowers",
-      "category": "rest",
-      "target": "garden",
-      "t": "2026-12-31T16:26:50-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "wade through the pond pool",
       "category": "float",
       "target": "pond",
@@ -504,19 +476,47 @@
       "target": "food_court",
       "t": "2026-12-31T16:32:20-04:00",
       "by": "gemini-3.8-flash"
+    },
+    {
+      "action": "sit quietly under thatch",
+      "category": "rest",
+      "target": "food_court",
+      "t": "2026-12-31T16:32:35-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "browse woven fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T16:32:50-04:00",
+      "by": "gemini-3.8-flash"
+    },
+    {
+      "action": "examine woven fruit basket",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T16:33:20-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "touch teak stall shelf",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T16:33:35-04:00",
+      "by": "gemini-3.8-flash"
     }
   ],
   "placeVisits": {
     "pond": 43,
     "lido_beach": 27,
-    "market": 26,
+    "market": 29,
     "lookout": 119,
     "library": 32,
     "garden": 31,
     "arcade": 23,
     "gym": 25,
     "music_corner": 23,
-    "food_court": 31,
+    "food_court": 32,
     "mango_tree": 30,
     "boat_dock": 77,
     "gazebo": 3,
@@ -539,8 +539,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 501,
-    "totalGeminiCalls": 501,
+    "geminiCallsToday": 505,
+    "totalGeminiCalls": 505,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -549,11 +549,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 592
+    "totalTicks": 596
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798749140491,
+    "lastGeminiCallMs": 1798749215493,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -576,7 +576,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:31:53-04:00",
+  "lastSavedAt": "2026-12-31T16:32:32-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -587,23 +587,23 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 50,
-      "ok": 44,
-      "errors": 6,
+      "calls": 54,
+      "ok": 46,
+      "errors": 8,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:32:20-04:00",
+      "lastUsedAt": "2026-12-31T16:33:35-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 6,
-      "ok": 2,
+      "calls": 8,
+      "ok": 4,
       "errors": 4,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:32:20-04:00",
+      "lastUsedAt": "2026-12-31T16:33:35-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
@@ -669,9 +669,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 69,
-      "ok": 50,
-      "errors": 19
+      "calls": 75,
+      "ok": 54,
+      "errors": 21
     },
     "groq": {
       "calls": 0,
@@ -684,9 +684,9 @@
     "species": "yellow keskidee bird",
     "place": "food_court",
     "x": -8.3,
-    "z": 13.1,
-    "doing": "perching nearby tilting head quietly",
-    "mood": "curious",
-    "ticksInState": 0
+    "z": 12.6,
+    "doing": "preening yellow feathers quietly",
+    "mood": "calm",
+    "ticksInState": 1
   }
 }
