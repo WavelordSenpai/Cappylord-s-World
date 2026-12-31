@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lookout",
-  "action": "map the world below by eye",
+  "place": "mango_tree",
+  "action": "inspect fallen leaves and fruit",
   "category": "explore",
-  "target": "lookout",
+  "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 3,
-  "lastAction": "map the world below by eye",
-  "pendingSay": "The valley below stretches out quietly under the afternoon sky.",
-  "pendingReason": "Continuing my investigation of ridge wind patterns and valley visibility.",
+  "lastAction": "inspect fallen leaves and fruit",
+  "pendingSay": "The ground beneath the branches holds a damp coolness sheltered from the open sun.",
+  "pendingReason": "Examining fallen fruit under the canopy lets me study localized ground moisture.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The valley below stretches out quietly under the afternoon sky.",
+  "lastSay": "The ground beneath the branches holds a damp coolness sheltered from the open sun.",
   "recentSays": [
-    "The packed fruit crates seem to trap a gentle warmth long after the sun starts dipping.",
-    "The packed fruit crates seem to cradle a gentle pocket of warmth away from the wind.",
     "Let us see if the cooking steam creates a different thermal pocket than the market crates.",
     "The spices here carry a warm, distinct aroma that drifts through the court.",
     "The steam paths carry the warm spice scents high into the air.",
     "Let us see if the high ridge air currents disperse spice aromas faster than the food court thermal columns.",
     "The high ridge clouds drift slowly across the wide expanse of the valley.",
-    "The valley below stretches out quietly under the afternoon sky."
+    "The valley below stretches out quietly under the afternoon sky.",
+    "The shade beneath these branches offers a quiet refuge from the open afternoon sun.",
+    "The ground beneath the branches holds a damp coolness sheltered from the open sun."
   ],
   "needs": {
-    "hunger": 0.89,
-    "energy": 0.976,
+    "hunger": 0.845,
+    "energy": 0.992,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9775,
-    "loneliness": 0.192,
+    "chill": 0.99,
+    "loneliness": 0.216,
     "boredom": 0
   },
   "interests": [
-    "surf rhythm pacing",
     "surf acoustics",
     "surf buoyancy mapping",
     "silent shelf browsing",
@@ -74,10 +73,10 @@
     "cooking steam thermodynamics",
     "ridge airflow thermodynamics",
     "high-altitude cloud tracking",
-    "valley visual mapping"
+    "valley visual mapping",
+    "canopy soil moisture mapping"
   ],
   "likes": [
-    "ridge cloud observation",
     "cool deep shade",
     "still shade microclimates",
     "hibiscus garden beds",
@@ -116,26 +115,11 @@
     "food court steam warmth",
     "warm food court spice scents",
     "cool ridge updrafts",
-    "sweeping valley cloud vistas"
+    "sweeping valley cloud vistas",
+    "dappled canopy shade"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:45:02-04:00",
-      "place": "garden",
-      "action": "count petals or leaves",
-      "reflection": "Feeling the cool shade of the hibiscus beds and wondering how the soil temperature compares to earlier.",
-      "learned": "Shaded hibiscus petals maintain a stable coolness despite the lingering afternoon heat.",
-      "curiosityQuestion": "Does the temperature gradient between soil and air change noticeably as the afternoon wanes?"
-    },
-    {
-      "t": "2026-12-31T14:45:17-04:00",
-      "place": "lookout",
-      "action": "breathe cool ridge wind",
-      "reflection": "Leaving the garden beds behind, I want to see if the upper ridge air is still carrying that crisp afternoon chill.",
-      "learned": "Soil temperature gradients remain remarkably steady compared to shifting afternoon ridge winds.",
-      "curiosityQuestion": "Does the evening ridge breeze drop in temperature the moment the sun dips lower?"
-    },
     {
       "t": "2026-12-31T14:45:32-04:00",
       "place": "lookout",
@@ -359,11 +343,27 @@
       "reflection": "The high ridge provides a sweeping perspective on atmospheric currents across Tunapuna.",
       "learned": "Sweeping valley views offer clear visual clues for tracking widespread air movements.",
       "curiosityQuestion": "Do high ridge cloud layers move faster than the low-altitude thermal drafts below?"
+    },
+    {
+      "t": "2026-12-31T14:53:02-04:00",
+      "place": "mango_tree",
+      "action": "nap in the shade",
+      "reflection": "The wide branches of the mango tree cast a cool, dappled shadow across the grass below.",
+      "learned": null,
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2026-12-31T14:53:17-04:00",
+      "place": "mango_tree",
+      "action": "inspect fallen leaves and fruit",
+      "reflection": "The dappled light filtering through the mango leaves creates subtle patches of warmth and coolness.",
+      "learned": "Canopy shade preserves soil moisture more effectively than exposed grassy areas.",
+      "curiosityQuestion": "Do fallen mango leaves alter the moisture retention of the soil underneath compared to open grass?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do high ridge cloud layers move faster than the low-altitude thermal drafts below?",
-  "lastReflection": "The high ridge provides a sweeping perspective on atmospheric currents across Tunapuna.",
+  "openQuestion": "Do fallen mango leaves alter the moisture retention of the soil underneath compared to open grass?",
+  "lastReflection": "The dappled light filtering through the mango leaves creates subtle patches of warmth and coolness.",
   "wants": [
     {
       "id": "w2",
@@ -416,27 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "walk down to dock",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2026-12-31T14:49:47-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "observe pier moisture shifts",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T14:50:02-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "test dock air current",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2026-12-31T14:50:17-04:00",
-      "by": "gemini"
-    },
     {
       "action": "browse produce stalls",
       "category": "explore",
@@ -499,6 +478,27 @@
       "target": "lookout",
       "t": "2026-12-31T14:52:32-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "look up at the branches",
+      "category": "explore",
+      "target": "mango_tree",
+      "t": "2026-12-31T14:52:47-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "nap in the shade",
+      "category": "sleep",
+      "target": "mango_tree",
+      "t": "2026-12-31T14:53:02-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "inspect fallen leaves and fruit",
+      "category": "explore",
+      "target": "mango_tree",
+      "t": "2026-12-31T14:53:17-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -512,7 +512,7 @@
     "gym": 6,
     "music_corner": 8,
     "food_court": 8,
-    "mango_tree": 6,
+    "mango_tree": 9,
     "boat_dock": 12
   },
   "seenPairs": {
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 125,
-    "totalGeminiCalls": 125,
+    "geminiCallsToday": 128,
+    "totalGeminiCalls": 128,
     "refusedCount": 2,
-    "fallbackCount": 10,
+    "fallbackCount": 11,
     "dreamsCount": 0,
     "drawingsCount": 1,
     "writingsCount": 3,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 216
+    "totalTicks": 219
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798743152847,
+    "lastGeminiCallMs": 1798743197848,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "A quiet room highlights the delicate rustle of old paper.",
     "file": "creations/2026-12-31_0003.txt"
   },
-  "lastSavedAt": "2026-12-31T14:52:22-04:00",
+  "lastSavedAt": "2026-12-31T14:52:34-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
