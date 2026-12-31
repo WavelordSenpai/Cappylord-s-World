@@ -1,20 +1,20 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lookout",
-  "action": "greeting Bhavita and watching",
-  "category": "explore",
-  "target": "lookout",
+  "place": "barrel_den",
+  "action": "curl up on cushions",
+  "category": "sleep",
+  "target": "barrel_den",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "greeting Bhavita and watching",
-  "pendingSay": "Hey Viresh, copy that. Hello Bhavita! Welcome to the island. I'm just here by the moai, tracking how the stone holds onto the day's warmth.",
-  "pendingReason": "I am already at the lookout, and it is the best place to welcome a guest while maintaining my thermal study of the moai.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "curl up on cushions",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(refused:must_move_away_from:lookout): time to move",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Hey Viresh, copy that. Hello Bhavita! Welcome to the island. I'm just here by the moai, tracking how the stone holds onto the day's warmth.",
+  "lastSay": "...",
   "recentSays": [
     "Viresh, heading to the library now. The glass architecture holds such a unique thermal signature at twilight. Load it.",
     "Viresh, this glass roof is a fast heat-exchanger. Even the books feel cooler tonight. Chill bruv, I am tracking the drop.",
@@ -26,12 +26,12 @@
     "Hey Viresh, copy that. Hello Bhavita! Welcome to the island. I'm just here by the moai, tracking how the stone holds onto the day's warmth."
   ],
   "needs": {
-    "hunger": 0.955,
-    "energy": 0.968,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9675,
-    "loneliness": 0.548,
+    "hunger": 0.94,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 1,
+    "loneliness": 0.556,
     "boredom": 0
   },
   "interests": [
@@ -690,6 +690,15 @@
       "replyToId": "msg_myc5jcq5",
       "replyToSpeaker": "creator_Viresh (admin)",
       "replyToName": "Viresh"
+    },
+    {
+      "id": "msg_myc5jy7y",
+      "from": "viresh",
+      "speaker": "creator_Viresh (admin)",
+      "senderName": "Viresh",
+      "text": "Ssorry that was my wife bhavita wanted to say hi to u",
+      "t": "2026-12-31T18:45:32-04:00",
+      "seenByCappy": false
     }
   ],
   "creatorNotes": [],
@@ -859,13 +868,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "observing firepit heat plume",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2026-12-31T18:42:28-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "walking to garden",
       "category": "explore",
       "target": "garden",
@@ -941,6 +943,13 @@
       "target": "lookout",
       "t": "2026-12-31T18:45:13-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2026-12-31T18:45:28-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -957,7 +966,7 @@
     "mango_tree": 34,
     "boat_dock": 83,
     "gazebo": 26,
-    "barrel_den": 21,
+    "barrel_den": 22,
     "home": 43
   },
   "seenPairs": {
@@ -976,21 +985,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 778,
-    "totalGeminiCalls": 778,
-    "refusedCount": 29,
-    "fallbackCount": 55,
+    "geminiCallsToday": 779,
+    "totalGeminiCalls": 779,
+    "refusedCount": 30,
+    "fallbackCount": 56,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 869
+    "totalTicks": 870
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798757113807,
+    "lastGeminiCallMs": 1798757128808,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1013,9 +1022,9 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2026-12-31T18:45:04-04:00",
+  "lastSavedAt": "2026-12-31T18:45:15-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "refused:must_move_away_from:lookout",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
@@ -1024,63 +1033,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 326,
+      "calls": 327,
       "ok": 53,
-      "errors": 273,
+      "errors": 274,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:45:13-04:00",
+      "lastUsedAt": "2026-12-31T18:45:28-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 273,
+      "calls": 274,
       "ok": 11,
-      "errors": 262,
+      "errors": 263,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:45:13-04:00",
+      "lastUsedAt": "2026-12-31T18:45:28-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 262,
+      "calls": 263,
       "ok": 3,
-      "errors": 259,
+      "errors": 260,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:45:13-04:00",
+      "lastUsedAt": "2026-12-31T18:45:28-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 259,
+      "calls": 260,
       "ok": 9,
+      "errors": 251,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2026-12-31T18:45:28-04:00",
+      "statsDate": "2026-12-31"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 251,
+      "ok": 1,
       "errors": 250,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:45:13-04:00",
-      "statsDate": "2026-12-31"
-    },
-    "gemini-4-hydrogen": {
-      "calls": 250,
-      "ok": 1,
-      "errors": 249,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:45:13-04:00",
+      "lastUsedAt": "2026-12-31T18:45:28-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 249,
-      "ok": 245,
+      "calls": 250,
+      "ok": 246,
       "errors": 4,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T18:45:13-04:00",
+      "lastUsedAt": "2026-12-31T18:45:28-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -1106,9 +1115,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 1619,
-      "ok": 322,
-      "errors": 1297
+      "calls": 1625,
+      "ok": 323,
+      "errors": 1302
     },
     "groq": {
       "calls": 8,
@@ -1120,10 +1129,10 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "barrel_den",
-    "x": -9,
-    "z": -12.1,
+    "x": -8.6,
+    "z": -13.1,
     "doing": "fluttering and singing soft notes",
     "mood": "bright",
-    "ticksInState": 1
+    "ticksInState": 2
   }
 }
