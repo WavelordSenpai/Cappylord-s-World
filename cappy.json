@@ -1,20 +1,20 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lookout",
-  "action": "map the world below by eye",
+  "place": "market",
+  "action": "look around the stalls",
   "category": "explore",
-  "target": "lookout",
+  "target": "market",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "map the world below by eye",
-  "pendingSay": "The lights below are starting to flicker on as the valley settles into dusk.",
-  "pendingReason": "Continuing to observe evening changes from the high ridge.",
-  "pendingBy": "gemini",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "look around the stalls",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(http_503: { \"error\": { \"code\": 503, \"message\": \"This model i): exploring",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "The lights below are starting to flicker on as the valley settles into dusk.",
+  "lastSay": "...",
   "recentSays": [
     "The calm water reflects the last violet hues of twilight before night takes hold.",
     "The horizon grows quiet as the last light fades over the water.",
@@ -26,12 +26,12 @@
     "The lights below are starting to flicker on as the valley settles into dusk."
   ],
   "needs": {
-    "hunger": 0.875,
-    "energy": 0.756,
+    "hunger": 0.86,
+    "energy": 0.748,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.98,
-    "loneliness": 0.168,
+    "chill": 0.97,
+    "loneliness": 0.176,
     "boredom": 0
   },
   "interests": [
@@ -417,13 +417,6 @@
   "addedSheetLines": [],
   "recentActions": [
     {
-      "action": "map the world below",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:58:34-04:00",
-      "by": "gemini"
-    },
-    {
       "action": "step onto wooden pier",
       "category": "explore",
       "target": "boat_dock",
@@ -499,12 +492,19 @@
       "target": "lookout",
       "t": "2026-12-31T16:01:19-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "look around the stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T16:01:34-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
     "pond": 28,
     "lido_beach": 27,
-    "market": 20,
+    "market": 21,
     "lookout": 96,
     "library": 29,
     "garden": 20,
@@ -531,22 +531,22 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 395,
-    "totalGeminiCalls": 395,
+    "geminiCallsToday": 396,
+    "totalGeminiCalls": 396,
     "refusedCount": 14,
-    "fallbackCount": 35,
+    "fallbackCount": 36,
     "dreamsCount": 0,
     "drawingsCount": 3,
     "writingsCount": 10,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 486
+    "totalTicks": 487
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798747279506,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798747294507,
+    "consecutiveGeminiErrors": 1
   },
   "sleep": {
     "isSleeping": false,
@@ -568,8 +568,8 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:01:08-04:00",
+  "lastSavedAt": "2026-12-31T16:01:20-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
   "bootedAt": "2026-12-31T12:04:12-04:00"
 }
