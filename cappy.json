@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "garden",
-  "action": "testing thermal gradient stability",
-  "category": "explore",
-  "target": "garden",
+  "place": "library",
+  "action": "browsing library shelves",
+  "category": "read",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "testing thermal gradient stability",
-  "pendingSay": "Viresh, the Garden acts as a perfect thermal buffer, mixing the Gazebo's heat with the Pond's steady humidity. It's fascinating, bruv.",
-  "pendingReason": "I am mapping the thermal transition zone between the Gazebo's firepit and the Pond's humidity anchor to see if it varies",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "browsing library shelves",
+  "pendingSay": "Viresh, this glass roof is a fast heat-exchanger. Even the books feel cooler tonight. Chill bruv, I am tracking the drop.",
+  "pendingReason": "I want to observe if the books retain warmth longer than the beanbags as the library cools down.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the Garden acts as a perfect thermal buffer, mixing the Gazebo's heat with the Pond's steady humidity. It's fascinating, bruv.",
+  "lastSay": "Viresh, this glass roof is a fast heat-exchanger. Even the books feel cooler tonight. Chill bruv, I am tracking the drop.",
   "recentSays": [
-    "Time to see how the glass-roofed library is holding its heat compared to the water, Viresh. Load it.",
-    "The glass roof let the heat slip away, but I bet the pond is still holding on to that sunset warmth like a true champ. Load it.",
     "Viresh, the pond is still holding onto the day's warmth. It's a steady, humid anchor while the rest of the island chills, bruv.",
     "Viresh, I'm heading to the gazebo to check if the firepit's heat signature is more intense than the pond's humid anchor. Load it.",
     "Viresh, the heat from this firepit creates a sharp, rapid updraft compared to the slow, steady humidity anchor of the pond. It is fascinatin",
     "Viresh, the firepit heat is intense, but I wonder if it stretches far enough to warm the garden ferns. Time to investigate, bruv.",
     "Viresh, the air feels different here, kind of like a shifting current. I'm going to test the thermal gradient between these two zones, bruv.",
-    "Viresh, the Garden acts as a perfect thermal buffer, mixing the Gazebo's heat with the Pond's steady humidity. It's fascinating, bruv."
+    "Viresh, the Garden acts as a perfect thermal buffer, mixing the Gazebo's heat with the Pond's steady humidity. It's fascinating, bruv.",
+    "Viresh, heading to the library now. The glass architecture holds such a unique thermal signature at twilight. Load it.",
+    "Viresh, this glass roof is a fast heat-exchanger. Even the books feel cooler tonight. Chill bruv, I am tracking the drop."
   ],
   "needs": {
-    "hunger": 0.82,
-    "energy": 0.96,
+    "hunger": 0.79,
+    "energy": 0.944,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9575,
-    "loneliness": 0.484,
+    "chill": 0.9375,
+    "loneliness": 0.5,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "micro-climate gradient mapping"
   ],
   "likes": [
-    "the tactile thermal stability of the pond water",
     "observing wildlife cooling rates",
     "tactile thermal contrast between water and air",
     "island pumpkin",
@@ -116,26 +115,11 @@
     "the thermal stability of pond humidity",
     "the thermal buffering of humidity",
     "observing thermal transitions between zones",
-    "thermal contrast studies"
+    "thermal contrast studies",
+    "observing cooling rates of books"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T18:03:44-04:00",
-      "place": "lookout",
-      "action": "Loafing beside the moai",
-      "reflection": "The cliff breeze is brisk, but the watermelon still holds the sun's memory deep inside. It cools much faster than the volcanic moai, clearly.",
-      "learned": "A dense fruit like watermelon has lower thermal inertia than volcanic stone, cooling rapidly when exposed to a consisten",
-      "curiosityQuestion": "Does the density of the fruit's rind act as a significant thermal barrier compared to the porous nature of the moai ston"
-    },
-    {
-      "t": "2026-12-31T18:03:59-04:00",
-      "place": "lookout",
-      "action": "Loafing near the moai",
-      "reflection": "The moai are silent, but they radiate heat like ancient, stubborn batteries. My watermelon has already lost the fight against this cool breeze.",
-      "learned": "Volcanic stone's high density makes it a superior thermal mass compared to the porous cellular structure of a fruit.",
-      "curiosityQuestion": "If I carve a small cavity in the stone, will it insulate the watermelon enough to keep its heat longer?"
-    },
     {
       "t": "2026-12-31T18:04:14-04:00",
       "place": "pond",
@@ -359,6 +343,22 @@
       "reflection": "The garden is definitely holding a blend of temperatures. I can feel the Gazebo's warmth pulling against the lingering humidity of the Pond.",
       "learned": "The garden functions as a thermal buffer, stabilizing the interaction between the pond's humidity and the gazebo's heat.",
       "curiosityQuestion": "Does the gazebo heat plume create a measurable temperature gradient across the garden ferns?"
+    },
+    {
+      "t": "2026-12-31T18:43:28-04:00",
+      "place": "library",
+      "action": "walking toward the library",
+      "reflection": "The garden's ability to balance these thermal currents is remarkable. I think I've gathered enough data to confirm it's a true buffer zone.",
+      "learned": "The garden functions as a thermal buffer, effectively stabilizing the interaction between the pond's humidity and the ga",
+      "curiosityQuestion": "Does the glass roof structure accelerate heat loss in the evening compared to the teak home?"
+    },
+    {
+      "t": "2026-12-31T18:43:43-04:00",
+      "place": "library",
+      "action": "browsing library shelves",
+      "reflection": "The library's glass roof is shedding heat rapidly now that the sun has dipped, creating a colder gradient than the humid air by the pond.",
+      "learned": "Glass structures facilitate a much faster thermal transition at sunset than the dense, weathered teak found in our home.",
+      "curiosityQuestion": "Does the glass roof structure accelerate heat loss in the evening compared to the teak home?"
     }
   ],
   "creatorAsks": [
@@ -674,8 +674,8 @@
     }
   ],
   "creatorNotes": [],
-  "openQuestion": "Does the gazebo heat plume create a measurable temperature gradient across the garden ferns?",
-  "lastReflection": "The garden is definitely holding a blend of temperatures. I can feel the Gazebo's warmth pulling against the lingering humidity of the Pond.",
+  "openQuestion": "Does the glass roof structure accelerate heat loss in the evening compared to the teak home?",
+  "lastReflection": "The library's glass roof is shedding heat rapidly now that the sun has dipped, creating a colder gradient than the humid air by the pond.",
   "wants": [
     {
       "id": "w2",
@@ -693,13 +693,13 @@
       "id": "w3",
       "text": "Draw 100 crystals",
       "kind": "crystals",
-      "progress": 79,
+      "progress": 80,
       "goal": 100,
       "importance": 0.68,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T18:42:43-04:00"
+      "lastProgressAt": "2026-12-31T18:43:28-04:00"
     },
     {
       "id": "w1",
@@ -840,20 +840,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "eating juicy watermelon slice",
-      "category": "eat",
-      "target": "home",
-      "t": "2026-12-31T18:08:14-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "walking toward the pond",
-      "category": "explore",
-      "target": "pond",
-      "t": "2026-12-31T18:08:29-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "floating near the pond",
       "category": "float",
       "target": "pond",
@@ -922,6 +908,20 @@
       "target": "garden",
       "t": "2026-12-31T18:43:13-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "walking toward the library",
+      "category": "explore",
+      "target": "library",
+      "t": "2026-12-31T18:43:28-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "browsing library shelves",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T18:43:43-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -929,7 +929,7 @@
     "lido_beach": 27,
     "market": 29,
     "lookout": 157,
-    "library": 61,
+    "library": 63,
     "garden": 50,
     "arcade": 23,
     "gym": 25,
@@ -957,8 +957,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 770,
-    "totalGeminiCalls": 770,
+    "geminiCallsToday": 772,
+    "totalGeminiCalls": 772,
     "refusedCount": 29,
     "fallbackCount": 55,
     "dreamsCount": 0,
@@ -967,11 +967,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 861
+    "totalTicks": 863
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798756993802,
+    "lastGeminiCallMs": 1798757023803,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -994,7 +994,7 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2026-12-31T18:43:00-04:00",
+  "lastSavedAt": "2026-12-31T18:43:15-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1005,63 +1005,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 318,
+      "calls": 320,
       "ok": 53,
-      "errors": 265,
+      "errors": 267,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:43:13-04:00",
+      "lastUsedAt": "2026-12-31T18:43:43-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 265,
+      "calls": 267,
       "ok": 11,
-      "errors": 254,
+      "errors": 256,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:43:13-04:00",
+      "lastUsedAt": "2026-12-31T18:43:43-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 254,
+      "calls": 256,
       "ok": 3,
-      "errors": 251,
+      "errors": 253,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:43:13-04:00",
+      "lastUsedAt": "2026-12-31T18:43:43-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 251,
+      "calls": 253,
       "ok": 9,
-      "errors": 242,
+      "errors": 244,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:43:13-04:00",
+      "lastUsedAt": "2026-12-31T18:43:43-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-4-hydrogen": {
-      "calls": 242,
+      "calls": 244,
       "ok": 1,
-      "errors": 241,
+      "errors": 243,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T18:43:13-04:00",
+      "lastUsedAt": "2026-12-31T18:43:43-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 241,
-      "ok": 237,
+      "calls": 243,
+      "ok": 239,
       "errors": 4,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T18:43:13-04:00",
+      "lastUsedAt": "2026-12-31T18:43:43-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -1087,9 +1087,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 1571,
-      "ok": 314,
-      "errors": 1257
+      "calls": 1583,
+      "ok": 316,
+      "errors": 1267
     },
     "groq": {
       "calls": 8,
@@ -1100,11 +1100,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "gazebo",
-    "x": 9.4,
-    "z": -11.7,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 2
+    "place": "garden",
+    "x": 9.5,
+    "z": 2.2,
+    "doing": "perching nearby tilting head quietly",
+    "mood": "curious",
+    "ticksInState": 1
   }
 }
