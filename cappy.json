@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "boat_dock",
-  "action": "stare across the horizon",
-  "category": "float",
-  "target": "boat_dock",
+  "place": "library",
+  "action": "write notes or lists",
+  "category": "write",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "stare across the horizon",
-  "pendingSay": "The horizon darkens as the water mirrors the last faint colors overhead.",
-  "pendingReason": "Observing how the distant twilight horizon shifts against the dark water surface.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "write notes or lists",
+  "pendingSay": "The wooden shelves keep the air remarkably still and steady.",
+  "pendingReason": "Recording observations about indoor wooden shelf stability versus outdoor materials.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The horizon darkens as the water mirrors the last faint colors overhead.",
+  "lastSay": "The wooden shelves keep the air remarkably still and steady.",
   "recentSays": [
-    "The glowing neon lights cast colorful patterns across the cabinet surfaces.",
-    "Feeling the subtle warmth radiating directly off the lit marquee panel.",
     "The cool ridge air should offer a sharp contrast to the humming arcade interior.",
     "Watching the twilight shadows advance across the ridge trees.",
     "The shadow line touches the lower tree line just as the breeze cools another notch.",
     "Let us see if the air near the water holds its warmth differently than the ridge breeze.",
     "The water ripples catch the last pale colors of the western sky.",
-    "The horizon darkens as the water mirrors the last faint colors overhead."
+    "The horizon darkens as the water mirrors the last faint colors overhead.",
+    "Let us check the temperature along the wooden shelves inside.",
+    "The wooden shelves keep the air remarkably still and steady."
   ],
   "needs": {
-    "hunger": 0.635,
-    "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.112,
+    "hunger": 0.605,
+    "energy": 0.984,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9875,
+    "loneliness": 0,
     "boredom": 0
   },
   "interests": [
-    "dock timber thermal retention",
     "dock water-air thermal stability",
     "library shelf thermal isolation",
     "library shelf microclimates",
@@ -74,7 +73,8 @@
     "valley shadow cooling synchronization",
     "dock timber evening microclimates",
     "water surface evening reflection patterns",
-    "dock water-level stillness"
+    "dock water-level stillness",
+    "wooden shelf microclimates"
   ],
   "likes": [
     "evening water surface calm",
@@ -120,22 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:47:19-04:00",
-      "place": "gym",
-      "action": "do a slow lap",
-      "reflection": "Comparing rubber mat surface retention to dock timber warmth gives a clear picture of material thermodynamics.",
-      "learned": "Movement across rubber mats generates localized friction heat that lingers longer than on open wooden surfaces.",
-      "curiosityQuestion": "Does continuous movement across rubber gym mats alter the surface microclimate temperature?"
-    },
-    {
-      "t": "2026-12-31T15:47:34-04:00",
-      "place": "music_corner",
-      "action": "tap rhythms on the drum",
-      "reflection": "Leaving the gym behind, I wonder how the acoustic resonance inside the music corner compares to the thermal stillness of the library.",
-      "learned": "Covered wooden verandas alter acoustic wave dispersion compared to open-air fitness yards.",
-      "curiosityQuestion": "Do hand drum reverberations differ significantly when played under a covered wooden veranda versus open air?"
-    },
     {
       "t": "2026-12-31T15:47:49-04:00",
       "place": "music_corner",
@@ -359,11 +343,27 @@
       "reflection": "Feeling the stillness of the water surface at the dock as the evening settles in around Tunapuna.",
       "learned": "Water surface stillness enhances the mirroring of twilight atmospheric color shifts.",
       "curiosityQuestion": "Does the water surface retain ambient warmth longer than the wooden planks after dusk?"
+    },
+    {
+      "t": "2026-12-31T15:55:49-04:00",
+      "place": "library",
+      "action": "browse random books",
+      "reflection": "Leaving the quiet dock to check if the library's wooden shelves hold onto more warmth than the outdoor air.",
+      "learned": "Moving indoors from the water dock reveals an immediate stabilization in air temperature and humidity.",
+      "curiosityQuestion": "Do indoor wooden shelves retain daytime heat longer than outdoor dock timbers?"
+    },
+    {
+      "t": "2026-12-31T15:56:04-04:00",
+      "place": "library",
+      "action": "write notes or lists",
+      "reflection": "Checking the temperature and texture of the wooden shelves compared to the outdoor timber.",
+      "learned": "Indoor wooden shelves maintain a stable surface temperature insulated from shifting outdoor drafts.",
+      "curiosityQuestion": "Do indoor wooden shelves retain daytime heat longer than outdoor dock timbers?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does the water surface retain ambient warmth longer than the wooden planks after dusk?",
-  "lastReflection": "Feeling the stillness of the water surface at the dock as the evening settles in around Tunapuna.",
+  "openQuestion": "Do indoor wooden shelves retain daytime heat longer than outdoor dock timbers?",
+  "lastReflection": "Checking the temperature and texture of the wooden shelves compared to the outdoor timber.",
   "wants": [
     {
       "id": "w2",
@@ -416,20 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "map the world below",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:52:49-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "watch evening shadows stretch",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:53:04-04:00",
-      "by": "gemini"
-    },
     {
       "action": "walk down to dock",
       "category": "explore",
@@ -499,6 +485,20 @@
       "target": "boat_dock",
       "t": "2026-12-31T15:55:34-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "browse random books",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T15:55:49-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "write notes or lists",
+      "category": "write",
+      "target": "library",
+      "t": "2026-12-31T15:56:04-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -506,7 +506,7 @@
     "lido_beach": 27,
     "market": 20,
     "lookout": 91,
-    "library": 26,
+    "library": 28,
     "garden": 20,
     "arcade": 20,
     "gym": 19,
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 372,
-    "totalGeminiCalls": 372,
+    "geminiCallsToday": 374,
+    "totalGeminiCalls": 374,
     "refusedCount": 13,
     "fallbackCount": 32,
     "dreamsCount": 0,
     "drawingsCount": 3,
-    "writingsCount": 9,
+    "writingsCount": 10,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 463
+    "totalTicks": 465
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798746934483,
+    "lastGeminiCallMs": 1798746964485,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -562,13 +562,13 @@
     "file": "creations/2026-12-31_0003.svg"
   },
   "latestWriting": {
-    "text": "Paper texture under library light remains smooth and cool to the touch.",
+    "text": "Observation: Library wooden shelves maintain a consistent surface microclimate, unaffected by outdoor evening drafts.",
     "place": "library",
-    "t": "2026-12-31T15:52:04-04:00",
-    "say": "Noting how the scrap paper texture interacts with the library's wooden table.",
-    "file": "creations/2026-12-31_0009.txt"
+    "t": "2026-12-31T15:56:04-04:00",
+    "say": "The wooden shelves keep the air remarkably still and steady.",
+    "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T15:55:20-04:00",
+  "lastSavedAt": "2026-12-31T15:55:35-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
