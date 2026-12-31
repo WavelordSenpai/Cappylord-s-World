@@ -2,20 +2,22 @@ import { useEffect, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildCappy } from '../lib/buildCappy';
+import { rebuildDynamicWorld, type DynamicWorldMaterials } from '../lib/buildDynamicWorld';
 import { createWorldTextures } from '../lib/proceduralTextures';
 import {
   WATER_LEVEL,
   WORLD_PLACE_LIST,
-  WORLD_PLACE_MAP,
   getCappySupportHeight,
   getSupportHeight,
   getTerrainHeight,
   hasObstacleAhead,
   isWaterAt,
   resolveCircleCollisions,
+  resolveWorldPlace,
   toWorldPlaceId,
   type WorldCollider,
   type WorldPlaceId,
+  type WorldSnapshotData,
 } from '../lib/worldData';
 
 export interface ExploreJoystick {
@@ -30,6 +32,8 @@ interface WavelandCanvasProps {
   isSleeping: boolean;
   moodScore: number;
   trinidadHour: number;
+  timeOverride?: string | null;
+  worldData?: WorldSnapshotData | null;
   focusOverride: WorldPlaceId | null;
   exploreMode: boolean;
   joystickRef: MutableRefObject<ExploreJoystick>;
@@ -80,34 +84,45 @@ export function WavelandCanvas({
   isSleeping,
   moodScore,
   trinidadHour,
+  timeOverride = 'auto',
+  worldData = null,
   focusOverride,
   exploreMode,
   joystickRef,
 }: WavelandCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const dynamicSyncRef = useRef<((data: WorldSnapshotData | null) => void) | null>(null);
   const stateRef = useRef({
-    place: toWorldPlaceId(place),
+    place: toWorldPlaceId(place, worldData?.places || worldData?.customPlaces),
     action: action || '',
     category: category || '',
     isSleeping,
     moodScore,
     trinidadHour,
+    timeOverride: timeOverride || 'auto',
+    worldData,
     focusOverride,
     exploreMode,
   });
 
   useEffect(() => {
     stateRef.current = {
-      place: toWorldPlaceId(place),
+      place: toWorldPlaceId(place, worldData?.places || worldData?.customPlaces),
       action: action || '',
       category: category || '',
       isSleeping,
       moodScore,
       trinidadHour,
+      timeOverride: timeOverride || 'auto',
+      worldData,
       focusOverride,
       exploreMode,
     };
-  }, [place, action, category, isSleeping, moodScore, trinidadHour, focusOverride, exploreMode]);
+  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, worldData, focusOverride, exploreMode]);
+
+  useEffect(() => {
+    dynamicSyncRef.current?.(worldData || null);
+  }, [worldData]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -324,12 +339,12 @@ export function WavelandCanvas({
     waterGeo.rotateX(-Math.PI / 2);
     const wBase = new Float32Array(waterGeo.attributes.position.array);
     const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x3ab6cf,
+      color: 0x20b8c9,
       map: textures.water,
-      roughness: 0.18,
-      metalness: 0.18,
+      roughness: 0.16,
+      metalness: 0.14,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.8,
     });
     const water = new THREE.Mesh(waterGeo, waterMat);
     water.position.y = WATER_LEVEL;
@@ -366,18 +381,40 @@ export function WavelandCanvas({
       }
     }
 
-    // ---- Reusable Materials ----
-    const woodMat = new THREE.MeshStandardMaterial({ map: textures.wood, roughness: 0.88 });
-    const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a23, roughness: 0.92 });
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x764c30, roughness: 0.95 });
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x868c8d, roughness: 0.9, flatShading: true });
-    const leafBrightMat = new THREE.MeshStandardMaterial({ color: 0x5ca642, roughness: 0.86 });
-    const leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x3f7f35, roughness: 0.9 });
-    const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x4e9b44, roughness: 0.8, side: THREE.DoubleSide });
-    const roofMat = new THREE.MeshStandardMaterial({ map: textures.roofTile, roughness: 0.82 });
-    const plasterMat = new THREE.MeshStandardMaterial({ color: 0xf4e8d2, roughness: 0.92 });
-    const ceramicMat = new THREE.MeshStandardMaterial({ color: 0xd96e4d, roughness: 0.35 });
-    const lanternMat = new THREE.MeshBasicMaterial({ color: 0xffe4a0 });
+    // ---- Reusable Cohesive Polynesian Palette Materials ----
+    const woodMat = new THREE.MeshStandardMaterial({ map: textures.wood, roughness: 0.86 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x583620, roughness: 0.9 });
+    const thatchMat = new THREE.MeshStandardMaterial({ map: textures.thatch, roughness: 0.95, side: THREE.DoubleSide });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x734a2f, roughness: 0.94 });
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x7d8280, roughness: 0.9, flatShading: true });
+    const leafBrightMat = new THREE.MeshStandardMaterial({ color: 0x5aa443, roughness: 0.84 });
+    const leafDarkMat = new THREE.MeshStandardMaterial({ color: 0x3b7a34, roughness: 0.88 });
+    const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x4c9b42, roughness: 0.78, side: THREE.DoubleSide });
+    const plasterMat = new THREE.MeshStandardMaterial({ color: 0xefe2c9, roughness: 0.92 });
+    const ceramicMat = new THREE.MeshStandardMaterial({ color: 0xc96c4a, roughness: 0.4 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x2c3034, metalness: 0.72, roughness: 0.36 });
+    const stainedGlassMat = new THREE.MeshStandardMaterial({
+      map: textures.stainedGlass,
+      emissive: new THREE.Color(0xffb454),
+      emissiveMap: textures.stainedGlass,
+      emissiveIntensity: 0.65,
+      roughness: 0.25,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.92,
+      side: THREE.DoubleSide,
+    });
+    const conservatoryGlassMat = new THREE.MeshStandardMaterial({
+      color: 0xdff6fa,
+      roughness: 0.12,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.34,
+      side: THREE.DoubleSide,
+    });
+    const lanternMat = new THREE.MeshBasicMaterial({ color: 0xffde8e });
+    let fireFlame: THREE.Mesh | null = null;
+    let gazeboLight: THREE.PointLight | null = null;
 
     // Helper: Stylized lush rounded tree (trunk + layered leaf spheres)
     const addStylizedTree = (x: number, z: number, scale = 1, registerCollider = true) => {
@@ -605,25 +642,39 @@ export function WavelandCanvas({
     scene.add(bowlGroup);
     addCircle(bowlX, bowlZ, 0.44, 'food_bowl');
 
+    // Cozy teak courtyard sun deck + olive loungers by the Pond edge
+    const pondDeck = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.16, 1.85), woodMat);
+    pondDeck.position.set(1.2, getTerrainHeight(1.2, 4.7) + 0.08, 4.7);
+    pondDeck.receiveShadow = true;
+    pondDeck.castShadow = true;
+    scene.add(pondDeck);
+    const loungerMat = new THREE.MeshStandardMaterial({ color: 0x7e8d47, roughness: 0.86 });
+    [0.35, 2.05].forEach((lx) => {
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 1.45), darkWoodMat);
+      base.position.set(lx, getTerrainHeight(1.2, 4.7) + 0.26, 4.7);
+      base.castShadow = true;
+      const cush = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 1.36), loungerMat);
+      cush.position.set(lx, getTerrainHeight(1.2, 4.7) + 0.4, 4.7);
+      scene.add(base, cush);
+    });
+    addBox(1.2, 4.7, 1.9, 0.9, 'pond_loungers');
+
     // =========================================================================
-    // 2. LIDO BEACH (East golden sand, palms, umbrella, driftwood)
+    // 2. BEACH (Golden coral sand, leaning coconut palms, thatched umbrella)
     // =========================================================================
     const beachUmbrella = new THREE.Group();
     beachUmbrella.position.set(17.4, getTerrainHeight(17.4, 5.8), 5.8);
-    const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 2.5, 8), woodMat);
-    uPole.position.y = 1.25;
+    const uPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 2.55, 8), darkWoodMat);
+    uPole.position.y = 1.28;
     uPole.castShadow = true;
     beachUmbrella.add(uPole);
-    const uTop = new THREE.Mesh(
-      new THREE.ConeGeometry(1.75, 0.58, 12),
-      new THREE.MeshStandardMaterial({ color: 0xe36b55, roughness: 0.72 })
-    );
-    uTop.position.y = 2.48;
+    const uTop = new THREE.Mesh(new THREE.ConeGeometry(1.85, 0.72, 12), thatchMat);
+    uTop.position.y = 2.55;
     uTop.castShadow = true;
     beachUmbrella.add(uTop);
     beachUmbrella.rotation.z = 0.08;
     scene.add(beachUmbrella);
-    addCircle(17.4, 5.8, 0.25, 'umbrella');
+    addCircle(17.4, 5.8, 0.28, 'umbrella');
 
     const driftwood = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 2.4, 8), woodMat);
     driftwood.rotation.z = Math.PI / 2;
@@ -633,14 +684,14 @@ export function WavelandCanvas({
     scene.add(driftwood);
     addCircle(18.6, 1.0, 0.75, 'driftwood');
 
-    addPalmTree(16.2, 1.8, 0.6, 1.05);
-    addPalmTree(18.4, 7.6, -0.8, 0.95);
-    addPalmTree(16.8, -3.5, 0.2, 1.1);
+    addPalmTree(16.2, 1.8, 0.6, 1.08);
+    addPalmTree(18.4, 7.6, -0.8, 0.98);
+    addPalmTree(16.8, -3.5, 0.2, 1.12);
 
     // =========================================================================
-    // 3. MARKET (Two cozy open-air stalls with fruit baskets)
+    // 3. MARKET (Polynesian teak & palm-thatch open-air fruit stalls)
     // =========================================================================
-    const buildMarketStall = (x: number, z: number, awningColor: number, yaw = 0) => {
+    const buildMarketStall = (x: number, z: number, yaw = 0) => {
       const g = new THREE.Group();
       g.position.set(x, getTerrainHeight(x, z), z);
       g.rotation.y = yaw;
@@ -650,67 +701,67 @@ export function WavelandCanvas({
       counter.receiveShadow = true;
       g.add(counter);
       [[-1.15, -0.5], [1.15, -0.5], [-1.15, 0.5], [1.15, 0.5]].forEach(([px, pz]) => {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.1, 7), darkWoodMat);
-        post.position.set(px, 1.05, pz);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 2.15, 7), darkWoodMat);
+        post.position.set(px, 1.07, pz);
         post.castShadow = true;
         g.add(post);
       });
-      const awning = new THREE.Mesh(
-        new THREE.BoxGeometry(3.0, 0.18, 1.85),
-        new THREE.MeshStandardMaterial({ color: awningColor, roughness: 0.76 })
-      );
-      awning.position.set(0, 2.12, 0.05);
-      awning.rotation.x = 0.18;
-      awning.castShadow = true;
-      g.add(awning);
-      // Fruit piles
+      const thatchRoof = new THREE.Mesh(new THREE.ConeGeometry(2.15, 0.95, 4), thatchMat);
+      thatchRoof.rotation.y = Math.PI / 4;
+      thatchRoof.scale.set(1.22, 0.88, 0.82);
+      thatchRoof.position.set(0, 2.52, 0);
+      thatchRoof.castShadow = true;
+      g.add(thatchRoof);
+      // Warm hanging lantern
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), lanternMat);
+      lamp.position.set(0, 1.95, 0.15);
+      g.add(lamp);
+      // Tropical fruit baskets (mango, melon, lime)
       const colors = [0xf2ad3a, 0xe8645c, 0x6ba844];
       for (let i = 0; i < 6; i++) {
         const fruit = new THREE.Mesh(
           new THREE.SphereGeometry(0.16, 10, 8),
           new THREE.MeshStandardMaterial({ color: colors[i % 3], roughness: 0.62 })
         );
-        fruit.position.set(-0.85 + i * 0.34, 1.08, (i % 2 === 0 ? 0.15 : -0.15));
+        fruit.position.set(-0.85 + i * 0.34, 1.08, i % 2 === 0 ? 0.15 : -0.15);
         g.add(fruit);
       }
       scene.add(g);
       addBox(x, z, 1.45, 0.85, 'market_stall');
     };
-    buildMarketStall(0.4, 15.2, 0xc95e43, 0.08);
-    buildMarketStall(3.9, 14.9, 0x5c9b78, -0.12);
+    buildMarketStall(0.4, 15.2, 0.08);
+    buildMarketStall(3.9, 14.9, -0.12);
 
     // =========================================================================
-    // 4. FOOD COURT (Timber pergola, lanterns, picnic tables)
+    // 4. FOOD COURT (Thatched island dining pavilion, teak table & lanterns)
     // =========================================================================
     const fcX = -9.0;
     const fcZ = 12.8;
     const fc = new THREE.Group();
     fc.position.set(fcX, getTerrainHeight(fcX, fcZ), fcZ);
-    const fcDeck = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.16, 4.4), woodMat);
-    fcDeck.position.y = 0.08;
+    const fcDeck = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.18, 4.4), woodMat);
+    fcDeck.position.y = 0.09;
     fcDeck.receiveShadow = true;
     fc.add(fcDeck);
-    [[-2.5, -1.9], [2.5, -1.9], [-2.5, 1.9], [2.5, 1.9]].forEach(([px, pz]) => {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.8, 8), darkWoodMat);
-      p.position.set(px, 1.45, pz);
+    [[-2.4, -1.8], [2.4, -1.8], [-2.4, 1.8], [2.4, 1.8]].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.7, 8), darkWoodMat);
+      p.position.set(px, 1.42, pz);
       p.castShadow = true;
       fc.add(p);
       addCircle(fcX + px, fcZ + pz, 0.25, 'pergola_post');
     });
-    for (let i = -2; i <= 2; i++) {
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.14, 0.2), darkWoodMat);
-      beam.position.set(0, 2.85, i * 0.92);
-      beam.castShadow = true;
-      fc.add(beam);
-    }
-    // Hanging warm paper lanterns
+    const fcRoof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 1.35, 4), thatchMat);
+    fcRoof.rotation.y = Math.PI / 4;
+    fcRoof.scale.set(1.18, 0.92, 0.96);
+    fcRoof.position.y = 3.38;
+    fcRoof.castShadow = true;
+    fc.add(fcRoof);
     [[-1.2, 0.5], [1.2, -0.5], [0, 0.1]].forEach(([lx, lz]) => {
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), lanternMat);
-      bulb.position.set(lx, 2.42, lz);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), lanternMat);
+      bulb.position.set(lx, 2.38, lz);
       fc.add(bulb);
     });
-    // Picnic table
-    const pTable = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.1), woodMat);
+    const pTable = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 1.15), woodMat);
     pTable.position.set(0, 0.82, 0.4);
     pTable.castShadow = true;
     fc.add(pTable);
@@ -718,7 +769,7 @@ export function WavelandCanvas({
     scene.add(fc);
 
     // =========================================================================
-    // 5. MANGO TREE (Grand wide-canopy Trinidad mango tree + fallen fruit + bench)
+    // 5. PALM GROVE (Grand Mango tree + leaning coconut palms + shade bench)
     // =========================================================================
     const mtX = -12.6;
     const mtZ = 3.6;
@@ -741,8 +792,7 @@ export function WavelandCanvas({
       canopy.castShadow = true;
       mt.add(canopy);
     });
-    // Hanging & fallen mangoes
-    const mangoFruitMat = new THREE.MeshStandardMaterial({ color: 0xf4a82a, roughness: 0.48 });
+    const mangoFruitMat = new THREE.MeshStandardMaterial({ color: 0xf4983a, roughness: 0.46 });
     [
       [-1.2, 2.9, 1.2],
       [1.1, 3.0, 0.9],
@@ -757,8 +807,10 @@ export function WavelandCanvas({
     });
     scene.add(mt);
     addCircle(mtX, mtZ, 0.85, 'mango_tree_trunk');
+    addPalmTree(-14.2, 5.8, -0.5, 1.18);
+    addPalmTree(-10.8, 6.4, 0.4, 1.05);
+    addPalmTree(-15.0, 1.5, -0.9, 1.12);
 
-    // Wooden rest bench under the shade
     const bX = -10.3;
     const bZ = 2.4;
     const bench = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.48, 0.6), darkWoodMat);
@@ -769,109 +821,245 @@ export function WavelandCanvas({
     addBox(bX, bZ, 0.85, 0.5, 'bench');
 
     // =========================================================================
-    // 6. LIBRARY (Cozy cream cottage + terracotta roof + warm glowing windows)
+    // 6. OUTDOOR LIBRARY (Open-air trees + arched glass roof + shelves + beanbags)
     // =========================================================================
-    const libX = -16.8;
-    const libZ = -4.6;
+    const libX = -16.4;
+    const libZ = -4.4;
     const lib = new THREE.Group();
     lib.position.set(libX, getTerrainHeight(libX, libZ), libZ);
-    lib.rotation.y = 0.32;
-    const walls = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.7, 3.4), plasterMat);
-    walls.position.y = 1.35;
-    walls.castShadow = true;
-    walls.receiveShadow = true;
-    lib.add(walls);
-    const lRoof = new THREE.Mesh(new THREE.ConeGeometry(3.45, 1.75, 4), roofMat);
-    lRoof.rotation.y = Math.PI / 4;
-    lRoof.position.y = 3.55;
-    lRoof.castShadow = true;
-    lib.add(lRoof);
-    const lDoor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.65, 0.14), darkWoodMat);
-    lDoor.position.set(0, 0.82, 1.72);
-    lib.add(lDoor);
-    [-1.25, 1.25].forEach((wx) => {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.12), lanternMat);
-      win.position.set(wx, 1.48, 1.72);
-      lib.add(win);
+    lib.rotation.y = 0.45;
+    // Sandy stone courtyard floor
+    const libFloor = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.14, 5.2), stonePathMat);
+    libFloor.position.y = 0.07;
+    libFloor.receiveShadow = true;
+    lib.add(libFloor);
+
+    // Tall curved iron arches supporting transparent open-air conservatory glass roof
+    [-2.4, 0, 2.4].forEach((az) => {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.08, 8, 24, Math.PI), ironMat);
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(az, 1.85, 0);
+      lib.add(arch);
+    });
+    const glassCanopy = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.68, 2.68, 5.2, 18, 1, true, 0, Math.PI),
+      conservatoryGlassMat
+    );
+    glassCanopy.rotation.z = Math.PI / 2;
+    glassCanopy.position.set(0, 1.85, 0);
+    lib.add(glassCanopy);
+
+    // Warm teak bookshelves nestled between living trees along the back side
+    const bookColors = [0xd9644c, 0x3b9aa6, 0xe8b546, 0x5c8c4a, 0x8f5b8f, 0xe68452];
+    [-1.7, 0, 1.7].forEach((bx) => {
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.15, 0.46), woodMat);
+      shelf.position.set(bx, 1.15, -2.05);
+      shelf.castShadow = true;
+      shelf.receiveShadow = true;
+      lib.add(shelf);
+      for (let row = 0; row < 4; row++) {
+        for (let b = 0; b < 5; b++) {
+          const book = new THREE.Mesh(
+            new THREE.BoxGeometry(0.18, 0.3, 0.28),
+            new THREE.MeshStandardMaterial({ color: bookColors[(row * 3 + b) % bookColors.length], roughness: 0.78 })
+          );
+          book.position.set(bx - 0.44 + b * 0.22, 0.48 + row * 0.48, -1.9);
+          lib.add(book);
+        }
+      }
+    });
+
+    // Living indoor-outdoor library trees growing straight between shelves + hanging amber globes!
+    [[-2.55, -1.2], [2.55, -1.2], [-2.55, 1.5], [2.55, 1.5]].forEach(([tx, tz], idx) => {
+      const tTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 2.6, 8), trunkMat);
+      tTrunk.position.set(tx, 1.3, tz);
+      tTrunk.castShadow = true;
+      lib.add(tTrunk);
+      const tCrown = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 10), idx % 2 === 0 ? leafBrightMat : leafDarkMat);
+      tCrown.scale.set(1.15, 0.75, 1.15);
+      tCrown.position.set(tx, 2.85, tz);
+      tCrown.castShadow = true;
+      lib.add(tCrown);
+      const pendant = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), lanternMat);
+      pendant.position.set(tx * 0.65, 2.25, tz * 0.55);
+      lib.add(pendant);
+    });
+
+    // Colorful plush beanbags (mustard, teal, coral, sage) inspired by Outdoor Library photo!
+    const beanColors: Array<[number, number, number]> = [
+      [-1.35, 0.45, 0xf0be3c],
+      [1.25, 0.65, 0x2da8b8],
+      [-0.25, 1.25, 0xde5c4c],
+      [0.85, -0.55, 0x86a868],
+    ];
+    beanColors.forEach(([px, pz, col]) => {
+      const bag = new THREE.Mesh(
+        new THREE.SphereGeometry(0.55, 12, 10),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.92 })
+      );
+      bag.scale.set(1.15, 0.58, 1.15);
+      bag.position.set(px, 0.36, pz);
+      bag.castShadow = true;
+      bag.receiveShadow = true;
+      lib.add(bag);
     });
     scene.add(lib);
-    addBox(libX, libZ, 2.45, 2.15, 'library');
+    addBox(libX, libZ - 1.5, 2.8, 0.8, 'library_shelves');
 
     // =========================================================================
-    // 7. ARCADE (Playful retro tropical pavilion with glowing cabinets)
+    // 7. GAZEBO (Polynesian wood + thatch crown + stained glass + central firepit!)
     // =========================================================================
-    const arcX = 9.8;
-    const arcZ = -13.0;
-    const arc = new THREE.Group();
-    arc.position.set(arcX, getTerrainHeight(arcX, arcZ), arcZ);
-    arc.rotation.y = -0.35;
-    const arcFloor = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 3.0), rockMat);
-    arcFloor.position.y = 0.09;
-    arcFloor.receiveShadow = true;
-    arc.add(arcFloor);
-    const arcRoof = new THREE.Mesh(
-      new THREE.BoxGeometry(4.6, 0.28, 3.4),
-      new THREE.MeshStandardMaterial({ color: 0x3b6fa8, roughness: 0.55 })
+    const gazX = 9.8;
+    const gazZ = -12.6;
+    const gaz = new THREE.Group();
+    gaz.position.set(gazX, getTerrainHeight(gazX, gazZ), gazZ);
+    const gazFloor = new THREE.Mesh(new THREE.CylinderGeometry(2.85, 3.0, 0.22, 16), woodMat);
+    gazFloor.position.y = 0.11;
+    gazFloor.receiveShadow = true;
+    gaz.add(gazFloor);
+
+    // 8 dark teak & iron posts framing stained-glass arched side panels (leave front entry open!)
+    const postCount = 8;
+    for (let i = 0; i < postCount; i++) {
+      const ang = (i / postCount) * Math.PI * 2;
+      const px = Math.cos(ang) * 2.55;
+      const pz = Math.sin(ang) * 2.55;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.5, 8), darkWoodMat);
+      post.position.set(px, 1.35, pz);
+      post.castShadow = true;
+      gaz.add(post);
+
+      // Add glowing stained-glass wall panels around sides & back (skip front entry facing pond!)
+      if (i !== 2 && i !== 3) {
+        const panelAng = ang + Math.PI / postCount;
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.85), stainedGlassMat);
+        panel.position.set(Math.cos(panelAng) * 2.48, 1.48, Math.sin(panelAng) * 2.48);
+        panel.rotation.y = -panelAng + Math.PI / 2;
+        gaz.add(panel);
+      }
+    }
+
+    // Stained-glass dome band crowned by Polynesian woven palm-thatch roof!
+    const glassDomeBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.1, 2.72, 0.72, 16, 1, true),
+      stainedGlassMat
     );
-    arcRoof.position.y = 2.7;
-    arcRoof.castShadow = true;
-    arc.add(arcRoof);
-    [[-1.9, -1.3], [1.9, -1.3], [-1.9, 1.3], [1.9, 1.3]].forEach(([px, pz]) => {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 8), plasterMat);
-      col.position.set(px, 1.35, pz);
-      col.castShadow = true;
-      arc.add(col);
-    });
-    // Two glowing retro cabinets
-    [-0.95, 0.95].forEach((cx, idx) => {
-      const cab = new THREE.Mesh(
-        new THREE.BoxGeometry(0.85, 1.85, 0.72),
-        new THREE.MeshStandardMaterial({ color: idx === 0 ? 0xe06055 : 0x52a898, roughness: 0.45 })
-      );
-      cab.position.set(cx, 1.0, -0.75);
-      cab.castShadow = true;
-      arc.add(cab);
-      const scr = new THREE.Mesh(
-        new THREE.BoxGeometry(0.62, 0.5, 0.06),
-        new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xffe49c : 0x8ef2ff })
-      );
-      scr.position.set(cx, 1.32, -0.37);
-      arc.add(scr);
-    });
-    scene.add(arc);
-    addBox(arcX, arcZ, 2.25, 1.65, 'arcade');
+    glassDomeBand.position.y = 2.86;
+    gaz.add(glassDomeBand);
+
+    const gazThatch = new THREE.Mesh(new THREE.ConeGeometry(2.45, 1.35, 16), thatchMat);
+    gazThatch.position.y = 3.85;
+    gazThatch.castShadow = true;
+    gaz.add(gazThatch);
+
+    // Curved cushioned banquette seating inside
+    const gazBench = new THREE.Mesh(
+      new THREE.TorusGeometry(1.85, 0.34, 8, 18, Math.PI * 1.4),
+      new THREE.MeshStandardMaterial({ color: 0xb84c3e, roughness: 0.88 })
+    );
+    gazBench.rotation.x = Math.PI / 2;
+    gazBench.rotation.z = Math.PI * 0.9;
+    gazBench.position.y = 0.56;
+    gaz.add(gazBench);
+
+    // Central stone firepit with glowing warm flame!
+    const fireRing = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.74, 0.44, 12), rockMat);
+    fireRing.position.y = 0.42;
+    fireRing.castShadow = true;
+    gaz.add(fireRing);
+    const embers = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.48, 0.48, 0.1, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff6e24 })
+    );
+    embers.position.y = 0.64;
+    gaz.add(embers);
+    fireFlame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.28, 0.72, 7),
+      new THREE.MeshBasicMaterial({ color: 0xffcb52 })
+    );
+    fireFlame.position.y = 0.98;
+    gaz.add(fireFlame);
+    gazeboLight = new THREE.PointLight(0xffa94a, 2.2, 11);
+    gazeboLight.position.set(0, 1.65, 0);
+    gaz.add(gazeboLight);
+
+    scene.add(gaz);
+    addCircle(gazX, gazZ, 0.85, 'gazebo_firepit');
 
     // =========================================================================
-    // 8. GYM (Open-air timber fitness deck, pull-up frame, mats)
+    // 8. BARREL DEN (Giant stave barrel + iron hoops + cushions + mosaic lanterns)
     // =========================================================================
-    const gymX = -9.6;
-    const gymZ = -13.2;
-    const gym = new THREE.Group();
-    gym.position.set(gymX, getTerrainHeight(gymX, gymZ), gymZ);
-    const gymDeck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 3.4), woodMat);
-    gymDeck.position.y = 0.07;
-    gymDeck.receiveShadow = true;
-    gym.add(gymDeck);
-    // Stretch mats
-    const mat1 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 1.75), new THREE.MeshStandardMaterial({ color: 0x54a89d, roughness: 0.85 }));
-    mat1.position.set(-1.15, 0.16, 0.35);
-    const mat2 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 1.75), new THREE.MeshStandardMaterial({ color: 0xd98a5f, roughness: 0.85 }));
-    mat2.position.set(0.05, 0.16, 0.35);
-    gym.add(mat1, mat2);
-    // Timber pull-up bar frame
-    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.2, 8), darkWoodMat);
-    p1.position.set(1.25, 1.15, -0.9);
-    const p2 = p1.clone();
-    p2.position.x = 1.95;
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.85, 8), rockMat);
-    bar.rotation.z = Math.PI / 2;
-    bar.position.set(1.6, 2.08, -0.9);
-    gym.add(p1, p2, bar);
-    scene.add(gym);
-    addCircle(gymX + 1.6, gymZ - 0.9, 0.55, 'pullup_bar');
+    const bdX = -9.5;
+    const bdZ = -12.8;
+    const bd = new THREE.Group();
+    bd.position.set(bdX, getTerrainHeight(bdX, bdZ), bdZ);
+    bd.rotation.y = 0.4; // Open front faces nicely toward Pond!
+
+    // Wooden barrel shell lying horizontally on lush grass
+    const barrelOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.92, 1.92, 2.35, 22, 1, true),
+      woodMat
+    );
+    barrelOuter.rotation.x = Math.PI / 2;
+    barrelOuter.position.y = 1.62;
+    barrelOuter.castShadow = true;
+    barrelOuter.receiveShadow = true;
+    bd.add(barrelOuter);
+    // Solid wooden back wall
+    const barrelBack = new THREE.Mesh(new THREE.CircleGeometry(1.9, 22), darkWoodMat);
+    barrelBack.position.set(0, 1.62, -1.16);
+    bd.add(barrelBack);
+    // Iron binding hoops
+    [-0.95, 0, 0.95].forEach((hz) => {
+      const hoop = new THREE.Mesh(new THREE.TorusGeometry(1.93, 0.055, 8, 28), ironMat);
+      hoop.position.set(0, 1.62, hz);
+      bd.add(hoop);
+    });
+    // Flat teak floor deck inside barrel
+    const bdFloor = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.14, 2.25), woodMat);
+    bdFloor.position.set(0, 0.14, 0);
+    bdFloor.receiveShadow = true;
+    bd.add(bdFloor);
+    // Curved colorful patterned tropical cushions around the inside!
+    const cushColors = [0xc94238, 0xe8a436, 0x2f9aa6, 0xc94238, 0xe8a436];
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * 1.15 + (i / 4) * Math.PI * 0.7;
+      const cush = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.42, 0.45),
+        new THREE.MeshStandardMaterial({ color: cushColors[i], roughness: 0.92 })
+      );
+      cush.position.set(Math.cos(a) * 1.05, 0.52, Math.sin(a) * 0.65 - 0.15);
+      cush.rotation.y = -a + Math.PI / 2;
+      bd.add(cush);
+    }
+    // Tiny round barrel coffee table
+    const tinyBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.52, 12), woodMat);
+    tinyBarrel.position.set(0, 0.46, 0.25);
+    bd.add(tinyBarrel);
+    // Hanging glowing mosaic lanterns inside barrel ceiling
+    const mosaicColors = [0x38c9c0, 0xf2b53c, 0xe8647c];
+    [-0.55, 0, 0.55].forEach((lx, i) => {
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 10, 8),
+        new THREE.MeshBasicMaterial({ color: mosaicColors[i] })
+      );
+      lamp.position.set(lx, 2.75 - Math.abs(lx) * 0.18, 0.15);
+      bd.add(lamp);
+    });
+    // Potted tropical ferns beside barrel entrance
+    [-1.95, 1.95].forEach((px) => {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.38, 10), ceramicMat);
+      pot.position.set(px, 0.19, 1.15);
+      const fern = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), leafBrightMat);
+      fern.scale.set(1.2, 0.68, 1.2);
+      fern.position.set(px, 0.48, 1.15);
+      bd.add(pot, fern);
+    });
+    scene.add(bd);
+    addBox(bdX, bdZ - 0.9, 1.9, 0.75, 'barrel_den_back');
 
     // =========================================================================
-    // 9. MUSIC CORNER (Veranda deck, hand drum, steel pan, speaker)
+    // 9. MUSIC CORNER (Thatched island veranda, hand drum, steel pan, speaker)
     // =========================================================================
     const musX = 12.6;
     const musZ = 12.4;
@@ -882,7 +1070,17 @@ export function WavelandCanvas({
     musDeck.position.y = 0.08;
     musDeck.receiveShadow = true;
     mus.add(musDeck);
-    // Djembe hand drum
+    [[-1.65, -1.25], [1.65, -1.25], [-1.65, 1.25], [1.65, 1.25]].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 2.35, 7), darkWoodMat);
+      p.position.set(px, 1.22, pz);
+      mus.add(p);
+    });
+    const musRoof = new THREE.Mesh(new THREE.ConeGeometry(2.85, 1.05, 4), thatchMat);
+    musRoof.rotation.y = Math.PI / 4;
+    musRoof.scale.set(1.18, 0.9, 0.95);
+    musRoof.position.y = 2.86;
+    musRoof.castShadow = true;
+    mus.add(musRoof);
     const drum = new THREE.Mesh(
       new THREE.CylinderGeometry(0.28, 0.18, 0.72, 12),
       new THREE.MeshStandardMaterial({ color: 0xa65a34, roughness: 0.7 })
@@ -890,7 +1088,6 @@ export function WavelandCanvas({
     drum.position.set(-0.85, 0.52, 0.25);
     drum.castShadow = true;
     mus.add(drum);
-    // Trinidad steel pan on stand
     const pan = new THREE.Mesh(
       new THREE.CylinderGeometry(0.46, 0.42, 0.22, 16),
       new THREE.MeshStandardMaterial({ color: 0xbcc7d4, metalness: 0.85, roughness: 0.25 })
@@ -901,7 +1098,6 @@ export function WavelandCanvas({
     const panStand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.25, 0.82, 8), darkWoodMat);
     panStand.position.set(0.35, 0.44, -0.1);
     mus.add(panStand);
-    // Vintage speaker box
     const spk = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.9, 0.5), darkWoodMat);
     spk.position.set(1.25, 0.58, -0.7);
     spk.castShadow = true;
@@ -910,7 +1106,7 @@ export function WavelandCanvas({
     addBox(musX + 0.3, musZ - 0.1, 1.35, 0.95, 'music_corner');
 
     // =========================================================================
-    // 10. GARDEN (Fenced herb & hibiscus flower beds + terracotta pots)
+    // 10. GARDEN (Tropical hibiscus & herb beds framed in teak & volcanic stone)
     // =========================================================================
     const garX = 9.0;
     const garZ = 3.0;
@@ -944,47 +1140,94 @@ export function WavelandCanvas({
     addFence(garX + 1.6, garZ + 0.2, garX + 1.6, garZ + 2.35, 2);
 
     // =========================================================================
-    // 11. BOAT DOCK (Timber pier stretching cleanly over Caribbean water)
+    // 11. PIER (Polynesian teak boardwalk + thatched over-water pavilion!)
     // =========================================================================
     const dockGroup = new THREE.Group();
-    const dockLen = 10.0;
-    const dockDeck = new THREE.Mesh(new THREE.BoxGeometry(dockLen, 0.2, 3.0), woodMat);
-    dockDeck.position.set(19.5, 0.56, -7.8);
+    const dockDeck = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.22, 2.8), woodMat);
+    dockDeck.position.set(19.4, 0.56, -7.8);
     dockDeck.castShadow = true;
     dockDeck.receiveShadow = true;
     dockGroup.add(dockDeck);
-    for (let px = 15.2; px <= 24.0; px += 2.2) {
-      for (const pz of [-9.15, -6.45]) {
-        const piling = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.9, 8), darkWoodMat);
-        piling.position.set(px, 0.15, pz);
+    // Low teak boardwalk curb edges (matching Polynesian pier photo!)
+    [-9.12, -6.48].forEach((cz) => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.16, 0.16), darkWoodMat);
+      curb.position.set(19.2, 0.72, cz);
+      dockGroup.add(curb);
+    });
+    // Support pilings plunging into turquoise lagoon
+    for (let px = 15.2; px <= 24.4; px += 2.2) {
+      for (const pz of [-9.05, -6.55]) {
+        const piling = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 2.1, 8), darkWoodMat);
+        piling.position.set(px, 0.05, pz);
         piling.castShadow = true;
         dockGroup.add(piling);
         addCircle(px, pz, 0.22, 'piling');
       }
     }
+    // Over-water circular thatched Polynesian pavilion at the end of the Pier!
+    const pierPavX = 24.4;
+    const pierPavZ = -7.8;
+    const pavDeck = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.45, 0.24, 12), woodMat);
+    pavDeck.position.set(pierPavX, 0.56, pierPavZ);
+    pavDeck.castShadow = true;
+    pavDeck.receiveShadow = true;
+    dockGroup.add(pavDeck);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const px = pierPavX + Math.cos(a) * 1.98;
+      const pz = pierPavZ + Math.sin(a) * 1.98;
+      const pPost = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 2.3, 8), darkWoodMat);
+      pPost.position.set(px, 1.75, pz);
+      pPost.castShadow = true;
+      dockGroup.add(pPost);
+      if (i % 2 === 0) {
+        const pLantern = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), lanternMat);
+        pLantern.position.set(px, 2.35, pz);
+        dockGroup.add(pLantern);
+      }
+    }
+    const pavThatch = new THREE.Mesh(new THREE.ConeGeometry(2.95, 1.48, 12), thatchMat);
+    pavThatch.position.set(pierPavX, 3.48, pierPavZ);
+    pavThatch.castShadow = true;
+    dockGroup.add(pavThatch);
     const buoy = new THREE.Mesh(
       new THREE.SphereGeometry(0.32, 12, 10),
       new THREE.MeshStandardMaterial({ color: 0xe35f4f, roughness: 0.5 })
     );
-    buoy.position.set(25.8, WATER_LEVEL + 0.1, -6.2);
+    buoy.position.set(27.2, WATER_LEVEL + 0.1, -6.2);
     dockGroup.add(buoy);
     scene.add(dockGroup);
 
     // =========================================================================
-    // 12. LOOKOUT (Elevated ridge stone deck + railing fence + binoculars)
+    // 12. CLIFF (Grassy Pacific bluff + volcanic stone Moai statues!)
     // =========================================================================
     const lkX = 0.0;
     const lkZ = -18.8;
     const lkY = getTerrainHeight(lkX, lkZ);
-    const lkDeck = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 0.36, 12), rockMat);
-    lkDeck.position.set(lkX, lkY - 0.08, lkZ);
-    lkDeck.receiveShadow = true;
-    scene.add(lkDeck);
-    addFence(-3.0, -21.2, 3.0, -21.2, 4);
-    const binocPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.25, 8), darkWoodMat);
-    binocPost.position.set(1.2, lkY + 0.65, -20.4);
-    scene.add(binocPost);
-    addCircle(1.2, -20.4, 0.25, 'binoculars');
+    const moaiPlatform = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.42, 2.6), rockMat);
+    moaiPlatform.position.set(lkX, lkY + 0.12, lkZ - 1.1);
+    moaiPlatform.receiveShadow = true;
+    scene.add(moaiPlatform);
+    // 3 iconic Rapa Nui volcanic-stone Moai statues standing watch over the island!
+    [-2.0, 0.0, 2.0].forEach((mx, idx) => {
+      const mScale = idx === 1 ? 1.18 : 0.96;
+      const mg = new THREE.Group();
+      mg.position.set(lkX + mx, lkY + 0.3, lkZ - 1.35);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95 * mScale, 1.45 * mScale, 0.72 * mScale), rockMat);
+      torso.position.y = 0.72 * mScale;
+      torso.castShadow = true;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.76 * mScale, 1.25 * mScale, 0.68 * mScale), rockMat);
+      head.position.set(0, 1.95 * mScale, 0.04 * mScale);
+      head.castShadow = true;
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.8 * mScale, 0.22 * mScale, 0.24 * mScale), rockMat);
+      brow.position.set(0, 2.18 * mScale, 0.36 * mScale);
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(0.22 * mScale, 0.48 * mScale, 0.24 * mScale), rockMat);
+      nose.position.set(0, 1.88 * mScale, 0.4 * mScale);
+      mg.add(torso, head, brow, nose);
+      scene.add(mg);
+      addCircle(lkX + mx, lkZ - 1.35, 0.65 * mScale, 'moai');
+    });
+    addFence(-3.4, -21.2, 3.4, -21.2, 4);
 
     // ---- Perimeter Stylized Tree Grove (natural horizon framing) ----
     const treeRing: Array<[number, number, number]> = [
@@ -1070,6 +1313,33 @@ export function WavelandCanvas({
     const startH = getCappySupportHeight(0.2, 0.3);
     cappy.root.position.set(0.2, startH.y, 0.3);
     scene.add(cappy.root);
+
+    // ---- Dynamic World Group (Cappy's approved places, props, trees, paths, expansions) ----
+    const dynamicGroup = new THREE.Group();
+    scene.add(dynamicGroup);
+    const baseColliderCount = colliders.length;
+    let extraBoundRadius = 0;
+    const dynamicMats: DynamicWorldMaterials = {
+      woodMat,
+      darkWoodMat,
+      thatchMat,
+      trunkMat,
+      rockMat,
+      leafBrightMat,
+      leafDarkMat,
+      palmLeafMat,
+      ceramicMat,
+      stonePathMat,
+      lanternMat,
+    };
+    const syncDynamicWorld = (data: WorldSnapshotData | null) => {
+      colliders.length = baseColliderCount;
+      const res = rebuildDynamicWorld(dynamicGroup, data, dynamicMats);
+      for (const c of res.colliders) colliders.push(c);
+      extraBoundRadius = res.extraBoundRadius;
+    };
+    dynamicSyncRef.current = syncDynamicWorld;
+    syncDynamicWorld(stateRef.current.worldData || null);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -1167,10 +1437,17 @@ export function WavelandCanvas({
       const t = clock.getElapsedTime();
       const cur = stateRef.current;
 
-      // 1. Dynamic time-of-day sky & warm coastal lighting
+      // 1. Dynamic time-of-day sky & warm coastal lighting (respects Cappy's change_time_of_day vibe!)
       const hour = cur.trinidadHour;
-      const isNight = cur.isSleeping || hour < 5 || hour >= 19;
-      const isGolden = !isNight && ((hour >= 5 && hour < 7) || (hour >= 17 && hour < 19));
+      const override = cur.timeOverride || 'auto';
+      const isNight =
+        override === 'evening' ? true : override === 'day' || override === 'golden' ? false : cur.isSleeping || hour < 5 || hour >= 19;
+      const isGolden =
+        override === 'golden'
+          ? true
+          : override === 'day' || override === 'evening'
+          ? false
+          : !isNight && ((hour >= 5 && hour < 7) || (hour >= 17 && hour < 19));
       const modeIdx = isNight ? 2 : isGolden ? 1 : 0;
       if (modeIdx !== curSkyMode) {
         curSkyMode = modeIdx;
@@ -1184,7 +1461,7 @@ export function WavelandCanvas({
         sunLight.intensity = 0.62;
         hemi.intensity = 0.45;
         starMat.opacity = 0.85;
-        waterMat.color.setHex(0x1f5c80);
+        waterMat.color.setHex(0x168ea6);
       } else if (isGolden) {
         skyUniforms.topColor.value.lerp(_color.setHex(0x4c689e), Math.min(1, dt * 1.5));
         skyUniforms.horizonColor.value.lerp(_color.setHex(0xf5b37c), Math.min(1, dt * 1.5));
@@ -1193,16 +1470,23 @@ export function WavelandCanvas({
         sunLight.intensity = 1.45;
         hemi.intensity = 0.72;
         starMat.opacity = 0.25;
-        waterMat.color.setHex(0x3a94a8);
+        waterMat.color.setHex(0x28a4b5);
       } else {
-        skyUniforms.topColor.value.lerp(_color.setHex(0x4f9cd9), Math.min(1, dt * 1.5));
-        skyUniforms.horizonColor.value.lerp(_color.setHex(0xcdebf6), Math.min(1, dt * 1.5));
+        skyUniforms.topColor.value.lerp(_color.setHex(0x3a9bd6), Math.min(1, dt * 1.5));
+        skyUniforms.horizonColor.value.lerp(_color.setHex(0xc8f0f6), Math.min(1, dt * 1.5));
         fog.color.copy(skyUniforms.horizonColor.value);
         sunLight.color.setHex(0xfff1d2);
         sunLight.intensity = 1.75;
         hemi.intensity = 0.92;
         starMat.opacity = 0.0;
-        waterMat.color.setHex(0x3ab6cf);
+        waterMat.color.setHex(0x20b8c9);
+      }
+
+      // Cozy animated Gazebo firepit flicker (stronger at dusk & night!)
+      if (fireFlame && gazeboLight) {
+        const flick = 0.88 + Math.sin(t * 11.5) * 0.14 + Math.cos(t * 7.2) * 0.08;
+        fireFlame.scale.set(0.95 + Math.sin(t * 9.0) * 0.08, flick, 0.95 + Math.cos(t * 8.4) * 0.08);
+        gazeboLight.intensity = (isNight ? 3.8 : isGolden ? 2.8 : 1.5) * flick;
       }
 
       // Gentle animated water ripples & drifting clouds
@@ -1226,7 +1510,8 @@ export function WavelandCanvas({
       const actionLower = cur.action.toLowerCase();
       const isEating = cur.category === 'eat' || actionLower.includes('eat') || actionLower.includes('snack');
       const isFloating = cur.category === 'float' || actionLower.includes('float') || actionLower.includes('swim');
-      const placeDef = WORLD_PLACE_MAP[cur.place] || WORLD_PLACE_MAP.pond;
+      const customPlacesList = cur.worldData?.places || cur.worldData?.customPlaces || [];
+      const placeDef = resolveWorldPlace(cur.place, customPlacesList);
 
       let destX = placeDef.spotX;
       let destZ = placeDef.spotZ;
@@ -1269,7 +1554,7 @@ export function WavelandCanvas({
         const moveSpeed = Math.min(2.6, 1.35 + distToDest * 0.25);
         const stepX = cappy.root.position.x + dirX * moveSpeed * dt;
         const stepZ = cappy.root.position.z + dirZ * moveSpeed * dt;
-        const resolved = resolveCircleCollisions(stepX, stepZ, CAPPY_RADIUS, colliders, true);
+        const resolved = resolveCircleCollisions(stepX, stepZ, CAPPY_RADIUS, colliders, true, extraBoundRadius);
         const moved = Math.hypot(resolved.x - cappy.root.position.x, resolved.z - cappy.root.position.z);
 
         cappy.root.position.x = resolved.x;
@@ -1306,7 +1591,7 @@ export function WavelandCanvas({
         // Place visitor safely on dry ground facing Cappy right ahead
         const spawnX = cappy.root.position.x - Math.sin(cappyYaw) * 5.2;
         const spawnZ = cappy.root.position.z + Math.cos(cappyYaw) * 5.2;
-        const safe = resolveCircleCollisions(spawnX, spawnZ, PLAYER_RADIUS, colliders, true);
+        const safe = resolveCircleCollisions(spawnX, spawnZ, PLAYER_RADIUS, colliders, true, extraBoundRadius);
         fpPos.set(safe.x, getSupportHeight(safe.x, safe.z) + 1.52, safe.z);
         const dxSpawn = cappy.root.position.x - safe.x;
         const dzSpawn = cappy.root.position.z - safe.z;
@@ -1335,7 +1620,7 @@ export function WavelandCanvas({
         const walkSpeed = 5.4;
         const nextX = fpPos.x + (_forward.x * moveY + _right.x * moveX) * walkSpeed * dt;
         const nextZ = fpPos.z + (_forward.z * moveY + _right.z * moveX) * walkSpeed * dt;
-        const resolvedP = resolveCircleCollisions(nextX, nextZ, PLAYER_RADIUS, colliders, true);
+        const resolvedP = resolveCircleCollisions(nextX, nextZ, PLAYER_RADIUS, colliders, true, extraBoundRadius);
         fpPos.x = resolvedP.x;
         fpPos.z = resolvedP.z;
 
@@ -1347,7 +1632,7 @@ export function WavelandCanvas({
         _euler.set(fpPitch, fpYaw, 0, 'YXZ');
         camera.quaternion.setFromEuler(_euler);
       } else {
-        const focusDef = cur.focusOverride ? WORLD_PLACE_MAP[cur.focusOverride] : null;
+        const focusDef = cur.focusOverride ? resolveWorldPlace(cur.focusOverride, customPlacesList) : null;
         const fx = focusDef ? focusDef.x : cappy.root.position.x;
         const fz = focusDef ? focusDef.z : cappy.root.position.z;
         const fy = focusDef ? getSupportHeight(focusDef.x, focusDef.z) + 0.9 : cappy.root.position.y + 0.72;

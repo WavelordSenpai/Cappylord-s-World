@@ -4,23 +4,113 @@
 // heightfield, water mask, and capsule/circle + AABB collision physics.
 // ============================================================================
 
-export type WorldPlaceId =
+export type CoreWorldPlaceId =
   | 'pond'
   | 'lido_beach'
   | 'market'
   | 'food_court'
   | 'mango_tree'
   | 'library'
-  | 'arcade'
-  | 'gym'
+  | 'gazebo'
+  | 'barrel_den'
   | 'music_corner'
   | 'garden'
   | 'boat_dock'
   | 'lookout';
 
+export type WorldPlaceId = CoreWorldPlaceId | (string & {});
+
+export interface DynamicPlaceData {
+  id: string;
+  name: string;
+  description?: string;
+  connectsTo?: string;
+  connectsToName?: string;
+  x: number;
+  z: number;
+  spotX?: number;
+  spotZ?: number;
+  objects?: string[];
+  terrain?: string;
+  createdAt?: string;
+  createdDate?: string;
+}
+
+export interface DynamicThingData {
+  id: string;
+  type: 'thing' | 'tree' | 'decor' | 'food';
+  kind: string;
+  name?: string;
+  placeId?: string;
+  x: number;
+  z: number;
+  description?: string;
+  createdAt?: string;
+}
+
+export interface DynamicPathData {
+  id: string;
+  from: string;
+  to: string;
+  fromX: number;
+  fromZ: number;
+  toX: number;
+  toZ: number;
+  createdAt?: string;
+}
+
+export interface WorldExpansions {
+  north: number;
+  east: number;
+  south: number;
+  west: number;
+}
+
+export interface WorldProposalData {
+  id: string;
+  tool: 'create_place' | 'expand_map';
+  name?: string;
+  description?: string;
+  connects_to?: string;
+  direction?: string;
+  size?: string;
+  terrain?: string;
+  question: string;
+  status: 'pending' | 'approved';
+  createdAt?: string;
+}
+
+export interface WorldSnapshotData {
+  totalPlaces?: number;
+  corePlaces?: number;
+  customPlacesCount?: number;
+  totalThings?: number;
+  pathsCount?: number;
+  mapSize?: { width: number; height: number };
+  mapLabel?: string;
+  places?: DynamicPlaceData[];
+  customPlaces?: DynamicPlaceData[];
+  things?: DynamicThingData[];
+  paths?: DynamicPathData[];
+  expansions?: WorldExpansions;
+  expansionHistory?: Array<{
+    id: string;
+    direction: string;
+    size: string;
+    terrain: string;
+    delta: number;
+    createdDate?: string;
+  }>;
+  memoriesCount?: number;
+  memories?: Array<{ t?: string; place?: string; note: string }>;
+  vocabulary?: Array<{ word: string; meaning?: string; t?: string }>;
+  pendingProposal?: WorldProposalData | null;
+}
+
 export interface WorldPlaceDef {
-  id: WorldPlaceId;
+  id: CoreWorldPlaceId;
   label: string;
+  purpose: string;
   x: number;
   z: number;
   /** Offset spot where Cappy stands/rests/eats when visiting */
@@ -40,6 +130,7 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
   {
     id: 'pond',
     label: 'Pond',
+    purpose: 'Swim in the courtyard emerald pool & nap by the teak deck',
     x: 0,
     z: 0,
     spotX: -4.2,
@@ -49,8 +140,61 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
     camDist: 10.5,
   },
   {
+    id: 'boat_dock',
+    label: 'Pier',
+    purpose: 'Walk the teak boardwalk & watch turquoise lagoon water',
+    x: 19.6,
+    z: -7.8,
+    spotX: 21.8,
+    spotZ: -7.8,
+    waterX: 22.8,
+    waterZ: -4.8,
+    camDist: 12.0,
+  },
+  {
+    id: 'gazebo',
+    label: 'Gazebo',
+    purpose: 'Evening chill by the firepit under stained glass & thatch',
+    x: 9.8,
+    z: -12.6,
+    spotX: 8.1,
+    spotZ: -10.2,
+    camDist: 10.8,
+  },
+  {
+    id: 'barrel_den',
+    label: 'Barrel Den',
+    purpose: 'Cozy nap on tropical cushions inside the lantern-lit barrel',
+    x: -9.5,
+    z: -12.8,
+    spotX: -8.6,
+    spotZ: -10.2,
+    camDist: 9.8,
+  },
+  {
+    id: 'library',
+    label: 'Outdoor Library',
+    purpose: 'Calm read & loaf on beanbags beneath trees and glass roof',
+    x: -16.4,
+    z: -4.4,
+    spotX: -14.2,
+    spotZ: -2.4,
+    camDist: 11.2,
+  },
+  {
+    id: 'mango_tree',
+    label: 'Palm Grove',
+    purpose: 'Snack on mangoes & cool off in leaning coconut palm shade',
+    x: -12.0,
+    z: 3.8,
+    spotX: -9.8,
+    spotZ: 4.5,
+    camDist: 10.8,
+  },
+  {
     id: 'lido_beach',
-    label: 'Lido Beach',
+    label: 'Beach',
+    purpose: 'Walk warm coral sand & float in gentle turquoise surf',
     x: 19.0,
     z: 3.5,
     spotX: 17.2,
@@ -60,17 +204,29 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
     camDist: 11.0,
   },
   {
+    id: 'lookout',
+    label: 'Cliff',
+    purpose: 'Watch the Pacific horizon beside volcanic-stone moai statues',
+    x: 0.0,
+    z: -18.5,
+    spotX: 0.0,
+    spotZ: -16.6,
+    camDist: 12.2,
+  },
+  {
     id: 'market',
     label: 'Market',
+    purpose: 'Pick fresh tropical fruit under thatched teak stalls',
     x: 1.8,
     z: 14.5,
     spotX: 1.8,
     spotZ: 12.1,
-    camDist: 10.0,
+    camDist: 10.2,
   },
   {
     id: 'food_court',
     label: 'Food Court',
+    purpose: 'Enjoy warm island meals under the thatched dining pavilion',
     x: -9.0,
     z: 12.5,
     spotX: -7.5,
@@ -78,44 +234,9 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
     camDist: 10.5,
   },
   {
-    id: 'mango_tree',
-    label: 'Mango Tree',
-    x: -12.0,
-    z: 3.8,
-    spotX: -9.8,
-    spotZ: 4.5,
-    camDist: 10.5,
-  },
-  {
-    id: 'library',
-    label: 'Library',
-    x: -16.5,
-    z: -4.5,
-    spotX: -13.4,
-    spotZ: -3.2,
-    camDist: 11.0,
-  },
-  {
-    id: 'arcade',
-    label: 'Arcade',
-    x: 9.8,
-    z: -12.8,
-    spotX: 8.6,
-    spotZ: -9.8,
-    camDist: 10.5,
-  },
-  {
-    id: 'gym',
-    label: 'Gym',
-    x: -9.5,
-    z: -13.0,
-    spotX: -8.2,
-    spotZ: -10.5,
-    camDist: 10.5,
-  },
-  {
     id: 'music_corner',
     label: 'Music Corner',
+    purpose: 'Tap rhythms on hand drum & steel pan beneath palm thatch',
     x: 12.5,
     z: 12.2,
     spotX: 10.2,
@@ -125,48 +246,56 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
   {
     id: 'garden',
     label: 'Garden',
+    purpose: 'Smell hibiscus, ferns & herbs framed in warm island teak',
     x: 9.0,
     z: 2.8,
     spotX: 7.2,
     spotZ: 1.5,
     camDist: 9.8,
   },
-  {
-    id: 'boat_dock',
-    label: 'Boat Dock',
-    x: 18.0,
-    z: -7.8,
-    spotX: 16.5,
-    spotZ: -7.8,
-    waterX: 21.0,
-    waterZ: -7.8,
-    camDist: 11.5,
-  },
-  {
-    id: 'lookout',
-    label: 'Lookout',
-    x: 0.0,
-    z: -18.5,
-    spotX: 0.0,
-    spotZ: -16.8,
-    camDist: 12.0,
-  },
 ];
 
-export const WORLD_PLACE_MAP: Record<WorldPlaceId, WorldPlaceDef> = Object.fromEntries(
+export const WORLD_PLACE_MAP: Record<CoreWorldPlaceId, WorldPlaceDef> = Object.fromEntries(
   WORLD_PLACE_LIST.map((p) => [p.id, p])
-) as Record<WorldPlaceId, WorldPlaceDef>;
+) as Record<CoreWorldPlaceId, WorldPlaceDef>;
 
-export function toWorldPlaceId(raw?: string | null): WorldPlaceId {
+export function toWorldPlaceId(raw?: string | null, customPlaces?: DynamicPlaceData[]): WorldPlaceId {
   if (!raw) return 'pond';
-  if (raw in WORLD_PLACE_MAP) return raw as WorldPlaceId;
-  const legacy: Record<string, WorldPlaceId> = {
+  if (raw in WORLD_PLACE_MAP) return raw as CoreWorldPlaceId;
+  if (customPlaces?.some((p) => p.id === raw)) return raw;
+  const legacy: Record<string, CoreWorldPlaceId> = {
     beach: 'lido_beach',
     doubles_stand: 'food_court',
     codex_temple: 'lookout',
+    cliff: 'lookout',
     train_station: 'boat_dock',
+    pier: 'boat_dock',
+    palm_grove: 'mango_tree',
+    arcade: 'gazebo',
+    gym: 'barrel_den',
   };
   return legacy[raw] || 'pond';
+}
+
+export function resolveWorldPlace(
+  id: string,
+  customPlaces?: DynamicPlaceData[]
+): WorldPlaceDef {
+  if (id in WORLD_PLACE_MAP) return WORLD_PLACE_MAP[id as CoreWorldPlaceId];
+  const custom = customPlaces?.find((p) => p.id === id);
+  if (custom) {
+    return {
+      id: custom.id as CoreWorldPlaceId,
+      label: custom.name,
+      purpose: custom.description || 'Created by CAPPYLORD',
+      x: custom.x,
+      z: custom.z,
+      spotX: custom.spotX ?? custom.x + 1.4,
+      spotZ: custom.spotZ ?? custom.z + 1.5,
+      camDist: 10.2,
+    };
+  }
+  return WORLD_PLACE_MAP.pond;
 }
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -186,14 +315,14 @@ export function getTerrainHeight(x: number, z: number): number {
     Math.cos(z * 0.085 - 0.3) * 0.12 +
     Math.sin((x + z) * 0.06) * 0.07;
 
-  // Flatten around central hub & buildings so props sit flush with zero wobble
+  // Flatten around central hub & island pavilions so props sit flush with zero wobble
   const flattenSpots: Array<[number, number, number, number]> = [
     [1.8, 14.5, 4.8, 0.42],   // market
-    [-9.0, 12.5, 4.5, 0.42],  // food_court
-    [-12.0, 3.8, 4.0, 0.42],  // mango_tree
-    [-16.5, -4.5, 4.6, 0.45], // library
-    [9.8, -12.8, 4.4, 0.45],  // arcade
-    [-9.5, -13.0, 4.4, 0.45], // gym
+    [-9.0, 12.5, 4.6, 0.42],  // food_court
+    [-12.0, 3.8, 4.4, 0.42],  // palm_grove (mango_tree)
+    [-16.4, -4.4, 5.2, 0.45], // outdoor library
+    [9.8, -12.6, 4.8, 0.45],  // stained-glass gazebo
+    [-9.5, -12.8, 4.4, 0.45], // barrel_den
     [12.5, 12.2, 4.2, 0.42],  // music_corner
     [9.0, 2.8, 4.0, 0.42],    // garden
   ];
@@ -205,14 +334,14 @@ export function getTerrainHeight(x: number, z: number): number {
     }
   }
 
-  // Elevated Lookout ridge on the north side (smooth walkable hill!)
+  // Elevated grassy Cliff bluff on the north side (moai coastal lookout)
   const lookoutDist = Math.hypot(x * 0.85, z + 18.8);
   if (lookoutDist < 10.5) {
     const w = 1 - smoothstep(2.8, 10.5, lookoutDist);
     h += w * 1.95;
   }
 
-  // Distant foothills beyond playable perimeter so world never floats in void
+  // Distant lush island foothills beyond playable perimeter so world never floats in void
   const edgeR = Math.hypot(x, z);
   if (edgeR > 25 && x < 16) {
     const westBias = smoothstep(16, -2, x);
@@ -220,14 +349,14 @@ export function getTerrainHeight(x: number, z: number): number {
     h += smoothstep(25, 46, edgeR) * 8.5 * westBias * hillWave;
   }
 
-  // East Caribbean shoreline (slopes cleanly below sea level for x > 18.8)
+  // East turquoise lagoon shoreline (slopes cleanly below sea level for x > 18.6)
   const coastCurve = 18.8 + Math.sin(z * 0.14) * 1.45;
   if (x > coastCurve - 5.2) {
     const shoreT = smoothstep(coastCurve - 5.2, coastCurve + 4.8, x);
     h = h * (1 - shoreT) + -0.85 * shoreT;
   }
 
-  // Central carved freshwater Pond basin (oval)
+  // Central carved freshwater Pond / courtyard lagoon pool basin
   const pd = Math.hypot(x / 5.1, z / 4.2);
   if (pd < 1.38) {
     const basin = 1 - smoothstep(0.55, 1.38, pd);
@@ -235,18 +364,21 @@ export function getTerrainHeight(x: number, z: number): number {
     h = h * (1 - basin) + pondBed * basin;
   }
 
-  // Wooden boat dock deck override (walkable pier above sea level)
-  if (x >= 14.5 && x <= 24.4 && z >= -9.35 && z <= -6.25) {
+  // Wooden Polynesian Pier boardwalk & pavilion deck override
+  const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
+  const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
+  if (onPierWalk || onPierPavilion) {
     h = Math.max(h, 0.56);
   }
 
   return h;
 }
 
-/** True when coordinate is inside the pond basin or ocean shoreline water */
+/** True when coordinate is inside the pond basin or turquoise lagoon water */
 export function isWaterAt(x: number, z: number): boolean {
-  // Boat dock deck keeps you dry
-  if (x >= 14.5 && x <= 24.4 && z >= -9.35 && z <= -6.25) return false;
+  const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
+  const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
+  if (onPierWalk || onPierPavilion) return false;
   return getTerrainHeight(x, z) < WATER_LEVEL - 0.04;
 }
 
@@ -259,8 +391,9 @@ export function getSupportHeight(x: number, z: number): number {
 /** Ground height strictly for Cappy: slightly submerged when swimming in pond/beach! */
 export function getCappySupportHeight(x: number, z: number): { y: number; inWater: boolean } {
   const ground = getTerrainHeight(x, z);
-  const onDock = x >= 14.5 && x <= 24.4 && z >= -9.35 && z <= -6.25;
-  if (!onDock && ground < WATER_LEVEL - 0.14) {
+  const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
+  const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
+  if (!onPierWalk && !onPierPavilion && ground < WATER_LEVEL - 0.14) {
     // Buoyant capybara swim waterline: only top of back, head, eyes, nose & tiny ears above water
     return { y: WATER_LEVEL - 0.56, inWater: true };
   }
@@ -268,10 +401,10 @@ export function getCappySupportHeight(x: number, z: number): { y: number; inWate
 }
 
 export function isPondBankSafeForPlayer(x: number, z: number): boolean {
-  // Allow wading near pond & beach, block walking deep into ocean beyond shoreline
   const coastCurve = 18.8 + Math.sin(z * 0.14) * 1.45;
-  const onDock = x >= 14.5 && x <= 24.4 && z >= -9.35 && z <= -6.25;
-  if (!onDock && x > coastCurve + 3.2) return false;
+  const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
+  const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
+  if (!onPierWalk && !onPierPavilion && x > coastCurve + 3.2) return false;
   return Math.hypot(x, z) <= WORLD_BOUND_RADIUS;
 }
 
@@ -288,7 +421,8 @@ export function resolveCircleCollisions(
   z: number,
   radius: number,
   colliders: WorldCollider[],
-  enforceShoreline = true
+  enforceShoreline = true,
+  extraBoundRadius = 0
 ): { x: number; z: number; hit: boolean } {
   let nx = x;
   let nz = z;
@@ -343,9 +477,9 @@ export function resolveCircleCollisions(
       }
     }
 
-    // Natural perimeter fence / ocean boundary
+    // Natural perimeter fence / ocean boundary (grows cleanly when Cappy expands the map!)
     const r = Math.hypot(nx, nz);
-    const maxR = WORLD_BOUND_RADIUS - radius;
+    const maxR = WORLD_BOUND_RADIUS + extraBoundRadius - radius;
     if (r > maxR) {
       hit = true;
       const scale = maxR / r;
@@ -355,10 +489,11 @@ export function resolveCircleCollisions(
 
     if (enforceShoreline) {
       const coastCurve = 18.8 + Math.sin(nz * 0.14) * 1.45;
-      const onDock = nx >= 14.2 && nx <= 24.1 && nz >= -9.0 && nz <= -6.6;
-      if (!onDock && nx > coastCurve + 2.8) {
+      const onPierWalk = nx >= 14.2 && nx <= 25.2 && nz >= -9.0 && nz <= -6.6;
+      const onPierPavilion = Math.hypot(nx - 24.4, nz + 7.8) <= 2.2;
+      if (!onPierWalk && !onPierPavilion && nx > coastCurve + 2.8 + extraBoundRadius * 0.45) {
         hit = true;
-        nx = coastCurve + 2.8;
+        nx = coastCurve + 2.8 + extraBoundRadius * 0.45;
       }
     }
   }

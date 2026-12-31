@@ -38,6 +38,8 @@ export interface WorldTextureSet {
   fur: THREE.CanvasTexture;
   water: THREE.CanvasTexture;
   roofTile: THREE.CanvasTexture;
+  thatch: THREE.CanvasTexture;
+  stainedGlass: THREE.CanvasTexture;
   dispose: () => void;
 }
 
@@ -155,22 +157,22 @@ export function createWorldTextures(maxAniso: number): WorldTextureSet {
     fctx.stroke();
   }
 
-  // 6. Stylized translucent sunlit water shimmer texture
+  // 6. Crystal turquoise Polynesian lagoon shimmer texture
   const waterCanvas = document.createElement('canvas');
   waterCanvas.width = 256;
   waterCanvas.height = 256;
   const wtctx = waterCanvas.getContext('2d')!;
   const randWt = makeSeededRand(515);
-  wtctx.fillStyle = '#2d9cb8';
+  wtctx.fillStyle = '#20b6c7';
   wtctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 84; i++) {
     const x = randWt() * 256;
     const y = randWt() * 256;
-    const r = 10 + randWt() * 22;
-    wtctx.strokeStyle = 'rgba(210,248,255,0.22)';
-    wtctx.lineWidth = 2.2;
+    const r = 10 + randWt() * 24;
+    wtctx.strokeStyle = randWt() > 0.45 ? 'rgba(215,252,255,0.28)' : 'rgba(18,136,158,0.22)';
+    wtctx.lineWidth = 2.1;
     wtctx.beginPath();
-    wtctx.ellipse(x, y, r, r * 0.55, 0.2, 0, Math.PI * 2);
+    wtctx.ellipse(x, y, r, r * 0.5, 0.2, 0, Math.PI * 2);
     wtctx.stroke();
   }
 
@@ -192,6 +194,67 @@ export function createWorldTextures(maxAniso: number): WorldTextureSet {
     }
   }
 
+  // 8. Woven golden-brown Polynesian palm thatch texture
+  const thatchCanvas = document.createElement('canvas');
+  thatchCanvas.width = 256;
+  thatchCanvas.height = 256;
+  const tctx = thatchCanvas.getContext('2d')!;
+  const randT = makeSeededRand(612);
+  tctx.fillStyle = '#9c7848';
+  tctx.fillRect(0, 0, 256, 256);
+  for (let row = 0; row < 8; row++) {
+    const ry = row * 32;
+    tctx.fillStyle = 'rgba(72,50,24,0.34)';
+    tctx.fillRect(0, ry + 26, 256, 6);
+    for (let i = 0; i < 160; i++) {
+      const x = randT() * 256;
+      const len = 18 + randT() * 20;
+      const pick = randT();
+      tctx.strokeStyle =
+        pick > 0.62 ? '#c7a468' : pick > 0.28 ? '#a8834d' : '#6e4f28';
+      tctx.lineWidth = 1.6 + randT() * 1.4;
+      tctx.beginPath();
+      tctx.moveTo(x, ry + randT() * 6);
+      tctx.lineTo(x + (randT() - 0.5) * 8, ry + len);
+      tctx.stroke();
+    }
+  }
+
+  // 9. Jewel-toned botanical stained glass texture for the Polynesian Gazebo
+  const glassCanvas = document.createElement('canvas');
+  glassCanvas.width = 256;
+  glassCanvas.height = 256;
+  const glctx = glassCanvas.getContext('2d')!;
+  const randGl = makeSeededRand(888);
+  glctx.fillStyle = '#1f2328';
+  glctx.fillRect(0, 0, 256, 256);
+  const jewelColors = ['#f4b542', '#e86f4c', '#29a9b5', '#6b52a8', '#52b878', '#f28b50', '#3d7cc9'];
+  // Arch & petal mosaic bands inspired by stained-glass gazebo photo
+  for (let ring = 0; ring < 4; ring++) {
+    const y0 = ring * 64;
+    const cols = 8;
+    const cw = 256 / cols;
+    for (let c = 0; c < cols; c++) {
+      const x0 = c * cw;
+      glctx.fillStyle = jewelColors[(ring * 3 + c + Math.floor(randGl() * 2)) % jewelColors.length];
+      glctx.beginPath();
+      glctx.moveTo(x0 + 3, y0 + 60);
+      glctx.lineTo(x0 + 3, y0 + 22);
+      glctx.quadraticCurveTo(x0 + cw * 0.5, y0 + 2, x0 + cw - 3, y0 + 22);
+      glctx.lineTo(x0 + cw - 3, y0 + 60);
+      glctx.closePath();
+      glctx.fill();
+      glctx.strokeStyle = '#1e1916';
+      glctx.lineWidth = 3;
+      glctx.stroke();
+      // Tiny glowing diamond accent inside each stained arch
+      glctx.fillStyle = '#ffeab0';
+      glctx.beginPath();
+      glctx.arc(x0 + cw * 0.5, y0 + 30, 5, 0, Math.PI * 2);
+      glctx.fill();
+    }
+  }
+
   const grass = finalizeTexture(grassCanvas, 12, 12, maxAniso);
   const sand = finalizeTexture(sandCanvas, 6, 6, maxAniso);
   const path = finalizeTexture(pathCanvas, 4, 4, maxAniso);
@@ -199,6 +262,8 @@ export function createWorldTextures(maxAniso: number): WorldTextureSet {
   const fur = finalizeTexture(furCanvas, 2, 1, maxAniso);
   const water = finalizeTexture(waterCanvas, 5, 5, maxAniso);
   const roofTile = finalizeTexture(roofCanvas, 3, 2, maxAniso);
+  const thatch = finalizeTexture(thatchCanvas, 3, 2, maxAniso);
+  const stainedGlass = finalizeTexture(glassCanvas, 2, 1, maxAniso);
 
   return {
     grass,
@@ -208,6 +273,8 @@ export function createWorldTextures(maxAniso: number): WorldTextureSet {
     fur,
     water,
     roofTile,
+    thatch,
+    stainedGlass,
     dispose: () => {
       grass.dispose();
       sand.dispose();
@@ -216,6 +283,8 @@ export function createWorldTextures(maxAniso: number): WorldTextureSet {
       fur.dispose();
       water.dispose();
       roofTile.dispose();
+      thatch.dispose();
+      stainedGlass.dispose();
     },
   };
 }

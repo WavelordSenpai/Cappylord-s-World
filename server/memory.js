@@ -137,11 +137,22 @@ export async function loadBootMemory(todayDate) {
   const summaryRes = await readMemoryFile('summary.txt');
   const summaryText = summaryRes.exists && summaryRes.content ? summaryRes.content : '';
 
+  const worldRes = await readMemoryFile('world.json');
+  let world = null;
+  if (worldRes.exists && worldRes.content) {
+    try {
+      world = JSON.parse(worldRes.content);
+    } catch {
+      world = null;
+    }
+  }
+
   return {
     branchCreated: branchInfo.created,
     state,
     diaryEntries,
     summaryText,
+    world,
   };
 }
 

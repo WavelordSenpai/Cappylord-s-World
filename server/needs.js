@@ -10,80 +10,142 @@ export const WORLD_PLACES = Object.freeze([
   {
     id: 'pond',
     name: 'Pond',
-    description: 'Still freshwater pond ringed with tall grass, warm flat stones, and dragonflies.',
-    thingsToDo: ['wade or float', 'watch ripples and insects', 'rest on flat stones', 'sketch in damp mud'],
+    x: 0,
+    z: 0,
+    purpose: 'swim in the emerald courtyard pool and rest on the teak deck',
+    description: 'Central emerald-turquoise freshwater pool bordered by warm teak decking, olive loungers, lotus pads, and a woven sleeping mat.',
+    thingsToDo: ['swim or float in the pool', 'nap on the woven mat', 'watch ripples and dragonflies', 'lounge on the teak deck'],
+  },
+  {
+    id: 'boat_dock',
+    name: 'Pier',
+    x: 19.6,
+    z: -7.8,
+    purpose: 'watch turquoise lagoon water from the thatched boardwalk',
+    description: 'Polynesian weathered teak boardwalk stretching over crystal turquoise water to a circular palm-thatch pavilion with warm lanterns.',
+    thingsToDo: ['watch the turquoise water', 'sit inside the thatched pier pavilion', 'feel the sea breeze', 'spot distant horizon ripples'],
+  },
+  {
+    id: 'gazebo',
+    name: 'Gazebo',
+    x: 9.8,
+    z: -12.6,
+    purpose: 'evening chill by the firepit under stained glass and thatch',
+    description: 'Round Polynesian teak gazebo with glowing jewel-toned stained-glass arches, a palm-thatch crown, cushioned banquette, and a flickering stone firepit.',
+    thingsToDo: ['chill by the warm firepit', 'watch stained-glass colors glow', 'listen to crackling embers', 'rest on curved cushions'],
+  },
+  {
+    id: 'barrel_den',
+    name: 'Barrel Den',
+    x: -9.5,
+    z: -12.8,
+    purpose: 'cozy sleep and quiet loafing on patterned cushions',
+    description: 'Giant wooden stave barrel nestled on lush grass with iron hoops, colorful patterned tropical cushions, tiny barrel table, ferns, and glowing mosaic lanterns.',
+    thingsToDo: ['curl up for a cozy nap', 'loaf on tropical cushions', 'watch mosaic lanterns glow', 'sit quietly inside the barrel'],
+  },
+  {
+    id: 'library',
+    name: 'Outdoor Library',
+    x: -16.4,
+    z: -4.4,
+    purpose: 'calm reading and loafing under living trees and arched glass',
+    description: 'Open-air conservatory library with mature living trees growing between warm teak bookshelves, arched glass roof, hanging amber globes, and colorful plush beanbags.',
+    thingsToDo: ['browse colorful books', 'loaf on a plush beanbag', 'write quiet notes under glass', 'watch sunlight filter through leaves'],
+  },
+  {
+    id: 'mango_tree',
+    name: 'Palm Grove',
+    x: -12.0,
+    z: 3.8,
+    purpose: 'snack on sweet mangoes and rest in cool palm shade',
+    description: 'Shaded island grove of leaning coconut palms and a grand mango tree heavy with golden fruit above a wooden rest bench.',
+    thingsToDo: ['snack on fallen mangoes', 'cool off under palm shade', 'lean on the rest bench', 'watch coconut fronds sway'],
   },
   {
     id: 'lido_beach',
-    name: 'Lido Beach',
-    description: 'Quiet strip of Trinidad shoreline with salty wind, wet sand, driftwood, and rolling surf.',
-    thingsToDo: ['listen to waves', 'dig or trace patterns in sand', 'float in shallows', 'gather shells and driftwood'],
+    name: 'Beach',
+    x: 19.0,
+    z: 3.5,
+    purpose: 'walk warm coral sand and float in gentle turquoise surf',
+    description: 'Golden sand shoreline lined with leaning coconut palms, a thatched beach umbrella, driftwood, and crystal turquoise lagoon waves.',
+    thingsToDo: ['listen to turquoise surf', 'trace patterns in warm sand', 'float in gentle shallows', 'rest under the thatched umbrella'],
+  },
+  {
+    id: 'lookout',
+    name: 'Cliff',
+    x: 0.0,
+    z: -18.5,
+    purpose: 'watch the ocean horizon beside volcanic-stone moai statues',
+    description: 'Elevated grassy Pacific bluff looking over the entire island with three carved volcanic-stone moai statues on a stone platform.',
+    thingsToDo: ['gaze across the island map', 'sit calmly beside the moai statues', 'watch clouds drift over the sea', 'breathe cool cliff breeze'],
   },
   {
     id: 'market',
     name: 'Market',
-    description: 'Open-air produce stalls piled with mangoes, chadon beni, ground provisions, and bright cloth.',
-    thingsToDo: ['grab fresh fruit to eat', 'study colors and smells', 'wander between stalls', 'notice patterns in stacked crates'],
+    x: 1.8,
+    z: 14.5,
+    purpose: 'pick fresh tropical fruit under thatched teak stalls',
+    description: 'Pair of Polynesian teak stalls topped with golden palm thatch, warm lanterns, and woven baskets of mangoes, melons, and limes.',
+    thingsToDo: ['grab fresh fruit to eat', 'enjoy warm island scents', 'wander between thatched stalls', 'count bright fruit colors'],
   },
   {
     id: 'food_court',
     name: 'Food Court',
-    description: 'Shaded benches and warm cooking scents drifting from small stalls serving local street food.',
-    thingsToDo: ['eat a warm meal', 'sit and watch steam rise', 'sample a new spice or snack', 'people-watch from the edge'],
-  },
-  {
-    id: 'mango_tree',
-    name: 'Mango Tree',
-    description: 'Huge wide-branching mango tree casting cool shade over fallen leaves and dappled light.',
-    thingsToDo: ['nap in the shade', 'inspect fallen leaves and fruit', 'watch birds overhead', 'lean against the bark and think'],
-  },
-  {
-    id: 'library',
-    name: 'Library',
-    description: 'Quiet wooden shelves, dusty sunlight, blank notebooks, maps, and odd encyclopedias.',
-    thingsToDo: ['browse random books', 'write notes or lists', 'sketch ideas on scrap paper', 'follow an unanswered question'],
-  },
-  {
-    id: 'arcade',
-    name: 'Arcade',
-    description: 'Humming room of blinking cabinets, clicking buttons, old pinball tables, and neon reflections.',
-    thingsToDo: ['test button patterns', 'play a solo high-score run', 'watch light reflections', 'learn how a game rule works'],
-  },
-  {
-    id: 'gym',
-    name: 'Gym',
-    description: 'Simple open-air fitness yard with mats, pull-up bars, rubber weights, and a breeze.',
-    thingsToDo: ['stretch on a mat', 'test balance or strength', 'do a slow lap', 'cool down breathing deeply'],
+    x: -9.0,
+    z: 12.5,
+    purpose: 'share a calm island meal under the thatched pavilion',
+    description: 'Teak dining deck beneath a golden palm-thatch roof with hanging warm lanterns and a wide wooden table.',
+    thingsToDo: ['eat a warm meal', 'sit quietly under the thatch roof', 'enjoy lantern glow', 'take an unhurried break'],
   },
   {
     id: 'music_corner',
     name: 'Music Corner',
-    description: 'Covered veranda with a small speaker, hand drum, wind chimes, and chalked floor tiles.',
-    thingsToDo: ['tap rhythms on the drum', 'listen to wind chimes', 'hum a melody', 'experiment with silence and sound'],
+    x: 12.5,
+    z: 12.2,
+    purpose: 'tap gentle rhythms on hand drum and steel pan',
+    description: 'Thatched teak veranda with a wooden hand drum, gleaming Trinidad steel pan, and vintage speaker.',
+    thingsToDo: ['tap rhythms on the hand drum', 'play soft notes on steel pan', 'hum an island melody', 'listen to wind and waves'],
   },
   {
     id: 'garden',
     name: 'Garden',
-    description: 'Tended beds of herbs, hibiscus, stepping stones, terracotta pots, and buzzing bees.',
-    thingsToDo: ['smell herbs and soil', 'count petals or leaves', 'water a dry patch', 'sit quietly among plants'],
-  },
-  {
-    id: 'boat_dock',
-    name: 'Boat Dock',
-    description: 'Weathered timber pier stretching over lapping water with coiled rope and distant buoys.',
-    thingsToDo: ['sit with feet near the water', 'watch knots and rope sway', 'stare across the horizon', 'skip a flat pebble'],
-  },
-  {
-    id: 'lookout',
-    name: 'Lookout',
-    description: 'High breezy ridge above Tunapuna with sweeping hills, drifting clouds, and evening sky.',
-    thingsToDo: ['watch clouds shift shape', 'map the world below by eye', 'breathe cool ridge wind', 'think about big questions'],
+    x: 9.0,
+    z: 2.8,
+    purpose: 'smell tropical hibiscus, herbs, and ferns',
+    description: 'Low teak-fenced beds bursting with hibiscus blooms, aromatic island herbs, and lush green ferns.',
+    thingsToDo: ['smell hibiscus and herbs', 'count bright petals', 'sit quietly beside the flowers', 'notice bees and butterflies'],
   },
 ]);
+
+export const GENTLE_VISIT_PROMPTS = Object.freeze({
+  gazebo: 'Do you feel like going to the Gazebo?',
+  barrel_den: 'Do you feel like going to the Barrel Den for a nap?',
+  boat_dock: 'Do you feel like going to the Pier?',
+  library: 'Do you feel like going to the Library?',
+});
+
+const LEGACY_PLACE_MAP = Object.freeze({
+  arcade: 'gazebo',
+  gym: 'barrel_den',
+  pier: 'boat_dock',
+  train_station: 'boat_dock',
+  palm_grove: 'mango_tree',
+  beach: 'lido_beach',
+  cliff: 'lookout',
+  codex_temple: 'lookout',
+  doubles_stand: 'food_court',
+});
 
 const PLACE_MAP = Object.freeze(
   Object.fromEntries(WORLD_PLACES.map((p) => [p.id, p]))
 );
+
+export function normalizePlaceId(raw) {
+  const clean = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (PLACE_MAP[clean]) return clean;
+  if (LEGACY_PLACE_MAP[clean]) return LEGACY_PLACE_MAP[clean];
+  return null;
+}
 
 export const CONFIG = Object.freeze({
   identity: {
@@ -213,7 +275,7 @@ export const CONFIG = Object.freeze({
       }),
     },
     exercise: {
-      places: ['gym', 'lido_beach', 'lookout', 'garden'],
+      places: ['lido_beach', 'lookout', 'garden', 'mango_tree'],
       effect: (n) => ({
         ...n,
         joy: clamp01(n.joy + 0.16),
@@ -222,7 +284,7 @@ export const CONFIG = Object.freeze({
       }),
     },
     play: {
-      places: ['arcade', 'lido_beach', 'pond', 'boat_dock', 'music_corner'],
+      places: ['gazebo', 'barrel_den', 'lido_beach', 'pond', 'boat_dock', 'music_corner'],
       effect: (n) => ({
         ...n,
         joy: clamp01(n.joy + 0.26),
@@ -230,7 +292,7 @@ export const CONFIG = Object.freeze({
       }),
     },
     music: {
-      places: ['music_corner', 'lido_beach', 'lookout', 'pond', 'mango_tree'],
+      places: ['music_corner', 'gazebo', 'lido_beach', 'lookout', 'pond', 'mango_tree'],
       effect: (n) => ({
         ...n,
         joy: clamp01(n.joy + 0.22),
@@ -313,13 +375,28 @@ export function getAllowedMovePlaces(state, { mustMove = false } = {}) {
   return CONFIG.places.filter((p) => p !== state.place);
 }
 
-export function formatWorldPlacesForPrompt() {
-  return WORLD_PLACES.map((p) => ({
-    id: p.id,
-    name: p.name,
-    description: p.description,
-    thingsToDo: p.thingsToDo,
-  }));
+function compassDirection(dx, dz) {
+  if (Math.hypot(dx, dz) < 1) return 'here';
+  const ns = dz < -3 ? 'N' : dz > 3 ? 'S' : '';
+  const ew = dx > 3 ? 'E' : dx < -3 ? 'W' : '';
+  return ns + ew || 'nearby';
+}
+
+export function formatWorldPlacesForPrompt(currentPlaceId = 'pond') {
+  const cur = PLACE_MAP[currentPlaceId] || PLACE_MAP.pond;
+  return WORLD_PLACES.map((p) => {
+    const dx = p.x - cur.x;
+    const dz = p.z - cur.z;
+    const distanceMeters = Math.round(Math.hypot(dx, dz));
+    return {
+      id: p.id,
+      name: p.name,
+      purpose: p.purpose,
+      distance_from_you: p.id === cur.id ? '0m (you are here)' : `${distanceMeters}m ${compassDirection(dx, dz)}`,
+      description: p.description,
+      thingsToDo: p.thingsToDo,
+    };
+  });
 }
 
 export function applyTickDecay(needs, currentCategory = null) {

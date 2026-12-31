@@ -9,6 +9,7 @@
 
 import {
   CONFIG,
+  GENTLE_VISIT_PROMPTS,
   WORLD_PLACES,
   applyActionCompletionNeeds,
   applyActionSelectionNeeds,
@@ -19,6 +20,7 @@ import {
   isSleepTime,
   isValidPlace,
   normalizeActionLabel,
+  normalizePlaceId,
 } from './needs.js';
 import { chooseFallbackAction } from './fallback.js';
 import {
@@ -39,6 +41,15 @@ import {
 } from './llm.js';
 import { canSendEmail, sendEmailToViresh } from './mail.js';
 import { commitMemoryBatch, loadBootMemory } from './memory.js';
+import {
+  applyCreatePlace,
+  applyExpandMap,
+  executeWorldTool,
+  findAnyPlace,
+  getAllPlaces,
+  getWorldSummary,
+  normalizeWorldState,
+} from './worldTools.js';
 
 function isFakeBrain() {
   return String(process.env.FAKE_BRAIN || '').trim() === '1';
@@ -57,10 +68,12 @@ function appendUnique(list = [], item, maxLen = 40) {
 export class CappyBrain {
   constructor() {
     this.state = null;
+    this.world = null;
     this.summaryText = '';
     this.diaryByDate = new Map();
     this.pendingCreations = [];
     this.dirty = false;
+    this.dirtyWorld = false;
     this.dirtySummary = false;
     this.flushInFlight = false;
     this.tickInFlight = false;
@@ -75,13 +88,20 @@ export class CappyBrain {
     const tr = getTrinidadNow();
     const loaded = await loadBootMemory(tr.date);
 
+    this.world = normalizeWorldState(loaded.world, tr);
+    if (!loaded.world) this.dirtyWorld = true;
+
     if (loaded.state && typeof loaded.state === 'object') {
       const defaults = createInitialState();
-      const loadedPlace = isValidPlace(loaded.state.place) ? loaded.state.place : 'pond';
+      const loadedPlace =
+        findAnyPlace(loaded.state.place, this.world)?.id ||
+        normalizePlaceId(loaded.state.place) ||
+        'pond';
       this.state = {
         ...defaults,
         ...loaded.state,
         place: loadedPlace,
+        pendingInvite: loaded.state.pendingInvite || null,
         needs: { ...defaults.needs, ...(loaded.state.needs || {}) },
         counters: { ...defaults.counters, ...(loaded.state.counters || {}) },
         cooldowns: { ...defaults.cooldowns, ...(loaded.state.cooldowns || {}) },
@@ -111,11 +131,14 @@ export class CappyBrain {
         modelStats: normalizeModelStats(loaded.state.modelStats, tr.date),
         providerStats: normalizeProviderStats(loaded.state.providerStats),
       };
-      // Reset legacy phase if saved state pointed at a removed place
-      if (this.state.target && !isValidPlace(this.state.target)) {
-        this.state.target = null;
-        this.state.phase = 'idle';
-        this.state.action = null;
+      // Migrate legacy target place IDs cleanly while preserving Cappy's custom places
+      if (this.state.target && !findAnyPlace(this.state.target, this.world)) {
+        const mapped = normalizePlaceId(this.state.target);
+        this.state.target = mapped;
+        if (!mapped) {
+          this.state.phase = 'idle';
+          this.state.action = null;
+        }
       }
     } else {
       this.state = createInitialState();
@@ -135,9 +158,10 @@ export class CappyBrain {
 
     this.resetDailyCountersIfNeeded(tr);
 
-    if (!loaded.state) {
-      this.dirtySummary = true;
-      await this.flushMemory('init: blank-slate CAPPYLORD in 12-place Waveland');
+    if (!loaded.state || !loaded.world) {
+      this.dirtySummary = !loaded.state;
+      this.dirtyWorld = true;
+      await this.flushMemory('init: blank-slate CAPPYLORD + Polynesian world.json');
     }
 
     // Always clear any legacy saved cooldown so Gemini runs freely every tick
@@ -177,7 +201,7 @@ export class CappyBrain {
     this.tickTimer = setInterval(runTick, CONFIG.tickMs);
 
     this.saveTimer = setInterval(() => {
-      if (this.dirty || this.dirtySummary || this.pendingCreations.length > 0) {
+      if (this.dirty || this.dirtyWorld || this.dirtySummary || this.pendingCreations.length > 0) {
         this.flushMemory('memory: periodic 10m save').catch((err) => {
           console.error('[CAPPYLORD] periodic save failed:', err?.message || err);
         });
@@ -243,6 +267,123 @@ export class CappyBrain {
       lastModel: this.state.lastModel || null,
       hasGroqKey: hasGroqApiKey(),
     };
+  }
+
+  async suggestVisit(placeInput) {
+    const matched = findAnyPlace(placeInput, this.world);
+    if (!matched) {
+      return { ok: false, error: 'invalid_place' };
+    }
+    const placeId = matched.id;
+    const prompt =
+      GENTLE_VISIT_PROMPTS[placeId] ||
+      `Do you feel like visiting ${matched.name || placeId.replace(/_/g, ' ')}?`;
+    const tr = getTrinidadNow();
+    this.state.pendingInvite = {
+      place: placeId,
+      prompt,
+      t: tr.iso,
+    };
+    this.dirty = true;
+    console.log(`[CAPPYLORD] gentle visit invite | place=${placeId} | "${prompt}"`);
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: 'gentle_invite',
+      reason: prompt,
+      say: prompt,
+      by: 'viresh',
+    });
+    return { ok: true, pendingInvite: this.state.pendingInvite };
+  }
+
+  async respondToProposal(decisionInput) {
+    const action = String(decisionInput || '').trim().toLowerCase();
+    if (action !== 'yes' && action !== 'no') {
+      return { ok: false, error: 'invalid_action' };
+    }
+    const pending = this.world?.pendingProposal;
+    if (!pending) {
+      return { ok: false, error: 'no_pending_proposal' };
+    }
+    const tr = getTrinidadNow();
+    const label = pending.name || pending.direction || pending.tool;
+
+    if (action === 'yes') {
+      pending.status = 'approved';
+      pending.approvedAt = tr.iso;
+      this.state.approvedProposal = { ...pending };
+      this.dirty = true;
+      this.dirtyWorld = true;
+      this.pushDiary(tr, {
+        place: this.state.place,
+        action: 'proposal_approved',
+        reason: `Viresh approved ${pending.tool}: ${label}`,
+        say: `excited to build ${label} on my next tick!`,
+        by: 'viresh',
+      });
+      await this.flushMemory(`proposal: approved ${pending.tool} (${label})`);
+      return { ok: true, status: 'approved', proposal: this.state.approvedProposal };
+    }
+
+    this.world.pendingProposal = null;
+    this.state.approvedProposal = null;
+    this.world.updatedAt = tr.iso;
+    this.dirty = true;
+    this.dirtyWorld = true;
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: 'proposal_declined',
+      reason: `Viresh said no to ${pending.tool}: ${label}`,
+      say: `okay, keeping the island cozy as it is`,
+      by: 'viresh',
+    });
+    await this.flushMemory(`proposal: declined ${pending.tool} (${label})`);
+    return { ok: true, status: 'declined' };
+  }
+
+  async executeApprovedProposalIfReady(tr) {
+    const approved = this.state?.approvedProposal;
+    if (!approved || !this.world) return false;
+
+    this.state.approvedProposal = null;
+    this.world.pendingProposal = null;
+
+    let res = { ok: false, error: 'unknown_tool' };
+    if (approved.tool === 'create_place') {
+      res = applyCreatePlace(this.world, approved, tr);
+    } else if (approved.tool === 'expand_map') {
+      res = applyExpandMap(this.world, approved, tr);
+    }
+
+    this.dirty = true;
+    this.dirtyWorld = true;
+
+    if (res.ok) {
+      console.log(`[CAPPYLORD] WORLD EXPANDED | ${res.log}`);
+      this.pushDiary(tr, {
+        place: res.place?.id || this.state.place,
+        action: approved.tool,
+        reason: res.log,
+        say: res.place ? `I built ${res.place.name}!` : res.log,
+        by: 'world_tools',
+      });
+      if (res.place) {
+        this.state.placeVisits = this.state.placeVisits || {};
+        this.state.placeVisits[res.place.id] = (this.state.placeVisits[res.place.id] || 0) + 1;
+      }
+      await this.flushMemory(`world: ${res.log}`);
+      return true;
+    }
+
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: 'proposal_skipped',
+      reason: `Could not execute ${approved.tool}: ${res.error || 'skipped'}`,
+      say: '...',
+      by: 'world_tools',
+    });
+    await this.flushMemory(`world: skipped ${approved.tool}`);
+    return false;
   }
 
   getCurrentProvider() {
@@ -654,6 +795,7 @@ export class CappyBrain {
 
       const res = await decideWithGemini({
         state: this.state,
+        world: this.world,
         summaryText: this.summaryText,
         trinidadNow: tr,
         triggerReason,
@@ -699,8 +841,9 @@ export class CappyBrain {
       this.state.lastAction &&
       normalizeActionLabel(decision.action) === normalizeActionLabel(this.state.lastAction);
     const stayedWhenForced = decision && mustMove && decision.target === this.state.place;
+    const validTarget = decision && Boolean(findAnyPlace(decision.target, this.world) || isValidPlace(decision.target));
 
-    if (!decision || !isValidPlace(decision.target) || repeatedLast || stayedWhenForced) {
+    if (!decision || !validTarget || repeatedLast || stayedWhenForced) {
       const reasonTag =
         fallbackReason ||
         (stayedWhenForced ? 'forced_move' : repeatedLast ? 'repeated_action' : 'invalid_decision');
@@ -717,6 +860,23 @@ export class CappyBrain {
     // Deterministic need updates (selection + completion)
     const sel = applyActionSelectionNeeds(this.state, decision.action, decision.target);
     this.state.needs = sel.needs;
+
+    // Resolve gentle visit invite if Cappy answered (yes / no / later)
+    if (this.state.pendingInvite) {
+      const reply =
+        decision.inviteReply ||
+        (decision.target === this.state.pendingInvite.place ? 'yes' : 'later');
+      const invitedPlace = this.state.pendingInvite.place;
+      console.log(`[CAPPYLORD] invite reply | place=${invitedPlace} | reply=${reply}`);
+      this.state.lastInviteReply = {
+        place: invitedPlace,
+        prompt: this.state.pendingInvite.prompt,
+        reply,
+        t: tr.iso,
+      };
+      this.state.pendingInvite = null;
+      this.dirty = true;
+    }
 
     // Move if target changed
     const moved = decision.target !== this.state.place;
@@ -800,10 +960,57 @@ export class CappyBrain {
     });
     this.dirty = true;
 
-    // Immediately save to GitHub memory branch whenever CAPPYLORD discovers something new
+    // Execute at most ONE safe world/life tool per tick (never deletes, never writes code)
+    let worldFlushed = false;
+    if (decision.toolCall && this.world) {
+      const toolRes = executeWorldTool({
+        world: this.world,
+        state: this.state,
+        toolCall: decision.toolCall,
+        tr,
+        nowMs,
+      });
+      if (toolRes.ok) {
+        console.log(`[CAPPYLORD] TOOL OK | ${toolRes.tool} | ${toolRes.log}`);
+        if (toolRes.worldChanged) {
+          this.dirtyWorld = true;
+          worldFlushed = true;
+        }
+        if (toolRes.moodTag) this.state.moodTag = toolRes.moodTag;
+        if (toolRes.timeOverride) this.state.timeOverride = toolRes.timeOverride;
+        if (toolRes.askQuestionText) {
+          this.recordCreatorAsk(toolRes.askQuestionText, tr);
+        }
+        if (toolRes.diaryNote) {
+          this.pushDiary(tr, {
+            place: decision.target,
+            action: 'tool:write_diary_entry',
+            reason: 'personal note',
+            say: toolRes.diaryNote,
+            by: decision.by,
+          });
+        } else if (toolRes.log) {
+          this.pushDiary(tr, {
+            place: decision.target,
+            action: `tool:${toolRes.tool}`,
+            reason: toolRes.log,
+            say: toolRes.proposed ? toolRes.proposal?.question || toolRes.log : toolRes.log,
+            by: decision.by,
+          });
+        }
+        if (toolRes.moveTo && findAnyPlace(toolRes.moveTo, this.world)) {
+          this.state.place = toolRes.moveTo;
+          decision.target = toolRes.moveTo;
+        }
+      } else if (toolRes.reason && toolRes.reason !== 'no_tool') {
+        console.log(`[CAPPYLORD] TOOL SKIPPED | reason=${toolRes.reason}`);
+      }
+    }
+
+    // Immediately save to GitHub memory branch whenever CAPPYLORD discovers something new or changes world.json
     // (memory branch commits do NOT redeploy Render)
-    if (discoveredSomething || mailFlushed || creationFlushed) {
-      await this.flushMemory(`memory: ${decision.by} discovery at ${decision.target}`);
+    if (discoveredSomething || mailFlushed || creationFlushed || worldFlushed) {
+      await this.flushMemory(`memory: ${decision.by} at ${decision.target}${worldFlushed ? ' + world.json' : ''}`);
     }
   }
 
@@ -856,6 +1063,9 @@ export class CappyBrain {
         return;
       }
 
+      // Execute any approved big world creation (create_place / expand_map) right on this tick!
+      await this.executeApprovedProposalIfReady(tr);
+
       // Deterministic 15s decay
       this.state.needs = applyTickDecay(this.state.needs, this.state.category);
       this.dirty = true;
@@ -893,6 +1103,9 @@ export class CappyBrain {
       if (this.dirtySummary) {
         files.push({ path: 'summary.txt', content: this.summaryText + '\n' });
       }
+      if (this.dirtyWorld && this.world) {
+        files.push({ path: 'world.json', content: JSON.stringify(this.world, null, 2) });
+      }
       const queued = [...this.pendingCreations];
       for (const item of queued) files.push(item);
 
@@ -901,6 +1114,7 @@ export class CappyBrain {
       this.state.lastSavedAt = tr.iso;
       this.state.lastSaveOk = true;
       this.dirty = false;
+      this.dirtyWorld = false;
       this.dirtySummary = false;
       this.pendingCreations = this.pendingCreations.slice(queued.length);
       console.log(`[CAPPYLORD] memory saved | files=${files.length} | reason="${commitMessage}" | savedAt=${tr.iso}`);
@@ -941,7 +1155,21 @@ export class CappyBrain {
       openQuestion: this.state.openQuestion || null,
       lastReflection: this.state.lastReflection || null,
       placeVisits: this.state.placeVisits || {},
-      places: WORLD_PLACES,
+      places: this.world ? getAllPlaces(this.world) : WORLD_PLACES,
+      moodTag: this.state.moodTag || null,
+      timeOverride: this.state.timeOverride || 'auto',
+      world: this.world
+        ? {
+            ...getWorldSummary(this.world),
+            places: this.world.places || [],
+            things: this.world.things || [],
+            paths: this.world.paths || [],
+            memories: (this.world.memories || []).slice(-12),
+          }
+        : null,
+      pendingInvite: this.state.pendingInvite || null,
+      lastInviteReply: this.state.lastInviteReply || null,
+      visitSuggestions: GENTLE_VISIT_PROMPTS,
       wants: this.state.wants || [],
       doneWants: (this.state.doneWants || []).slice(-10),
       last10Diary: todayDiary.slice(-10).reverse(),

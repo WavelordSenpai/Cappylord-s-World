@@ -6,6 +6,7 @@ import needsJs from '../../server/needs.js?raw';
 import fallbackJs from '../../server/fallback.js?raw';
 import llmJs from '../../server/llm.js?raw';
 import geminiJs from '../../server/gemini.js?raw';
+import worldToolsJs from '../../server/worldTools.js?raw';
 import mailJs from '../../server/mail.js?raw';
 import memoryJs from '../../server/memory.js?raw';
 import brainJs from '../../server/brain.js?raw';
@@ -25,8 +26,9 @@ const BUNDLE_FILES: BundleFile[] = [
   { path: 'server/server.js', role: 'Routes, auth, CORS, retry boot', content: serverJs },
   { path: 'server/brain.js', role: 'Tick loop, sleep, dream, wants', content: brainJs },
   { path: 'server/needs.js', role: 'CONFIG numbers & Trinidad clock', content: needsJs },
-  { path: 'server/llm.js', role: 'Gemini model rotation & stats', content: llmJs },
+  { path: 'server/llm.js', role: 'Gemini & Groq rotation & stats', content: llmJs },
   { path: 'server/gemini.js', role: 'Emergent prompt, schema, sanitizer', content: geminiJs },
+  { path: 'server/worldTools.js', role: '15 safe world tools & world.json', content: worldToolsJs },
   { path: 'server/fallback.js', role: 'Rule-based zero-LLM fallback', content: fallbackJs },
   { path: 'server/memory.js', role: 'Atomic GitHub memory branch', content: memoryJs },
   { path: 'server/mail.js', role: 'Resend HTTPS API (locked recipient)', content: mailJs },

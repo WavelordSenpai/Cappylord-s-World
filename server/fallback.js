@@ -104,52 +104,52 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
   const target = pickLeastVisitedPlace(state, allowedTargets);
   const candidatesByPlace = {
     pond: [
-      { action: 'check water ripples', category: 'explore', target },
-      { action: 'sit on warm stones', category: 'rest', target },
+      { action: 'swim in courtyard pool', category: 'float', target },
+      { action: 'rest on teak deck', category: 'rest', target },
     ],
     lido_beach: [
-      { action: 'walk along shoreline', category: 'explore', target },
-      { action: 'listen to the surf', category: 'float', target },
+      { action: 'walk warm coral sand', category: 'explore', target },
+      { action: 'float in turquoise surf', category: 'float', target },
     ],
     market: [
-      { action: 'look around the stalls', category: 'explore', target },
-      { action: 'browse fresh fruit', category: 'eat', target },
+      { action: 'browse thatched fruit stalls', category: 'explore', target },
+      { action: 'pick fresh mango', category: 'eat', target },
     ],
     food_court: [
-      { action: 'smell the cooking stalls', category: 'explore', target },
-      { action: 'sit by the benches', category: 'rest', target },
+      { action: 'smell island cooking', category: 'explore', target },
+      { action: 'sit under thatch roof', category: 'rest', target },
     ],
     mango_tree: [
-      { action: 'look up at the branches', category: 'explore', target },
-      { action: 'cool off in the shade', category: 'rest', target },
+      { action: 'rest under leaning palms', category: 'rest', target },
+      { action: 'snack on fallen mango', category: 'eat', target },
     ],
     library: [
-      { action: 'flip through a book', category: 'read', target },
-      { action: 'browse the back shelf', category: 'explore', target },
+      { action: 'loaf on a beanbag', category: 'rest', target },
+      { action: 'read between the trees', category: 'read', target },
     ],
-    arcade: [
-      { action: 'try a cabinet', category: 'play', target },
-      { action: 'watch the screen lights', category: 'explore', target },
+    gazebo: [
+      { action: 'chill by the firepit', category: 'rest', target },
+      { action: 'watch stained glass glow', category: 'explore', target },
     ],
-    gym: [
-      { action: 'stretch on the mat', category: 'exercise', target },
-      { action: 'walk a quick lap', category: 'exercise', target },
+    barrel_den: [
+      { action: 'curl up on cushions', category: 'sleep', target },
+      { action: 'watch mosaic lanterns', category: 'rest', target },
     ],
     music_corner: [
       { action: 'tap the hand drum', category: 'music', target },
-      { action: 'listen to wind chimes', category: 'music', target },
+      { action: 'play soft steel pan', category: 'music', target },
     ],
     garden: [
-      { action: 'smell the herbs', category: 'explore', target },
-      { action: 'count hibiscus petals', category: 'explore', target },
+      { action: 'smell hibiscus blooms', category: 'explore', target },
+      { action: 'sit among island ferns', category: 'rest', target },
     ],
     boat_dock: [
-      { action: 'look down the pier', category: 'explore', target },
-      { action: 'watch the buoys sway', category: 'float', target },
+      { action: 'stroll the teak pier', category: 'explore', target },
+      { action: 'watch turquoise lagoon', category: 'float', target },
     ],
     lookout: [
-      { action: 'scan the valley', category: 'explore', target },
-      { action: 'watch the clouds move', category: 'rest', target },
+      { action: 'stand beside moai statues', category: 'explore', target },
+      { action: 'watch Pacific clouds', category: 'rest', target },
     ],
   };
 

@@ -24,6 +24,18 @@ import {
   isValidProvider,
   isValidProviderMode,
 } from './llm.js';
+import {
+  ALLOWED_DECOR_KINDS,
+  ALLOWED_DIRECTIONS,
+  ALLOWED_TERRAINS,
+  ALLOWED_THING_KINDS,
+  ALLOWED_TIME_MODES,
+  ALLOWED_TREE_KINDS,
+  WORLD_TOOL_NAMES,
+  findAnyPlace,
+  getAllPlaces,
+  getWorldSummary,
+} from './worldTools.js';
 
 export {
   GEMINI_MODELS,
@@ -100,7 +112,41 @@ export const DECISION_SCHEMA = {
     askCreator: {
       type: 'STRING',
       nullable: true,
-      description: 'If you wish something existed that is NOT in the 12 places (e.g. a swimming pool), ask your creator for it here (<=90 chars), or null.',
+      description: 'If you wish something existed that is NOT in the 12 places, ask your creator for it here (<=90 chars), or null.',
+    },
+    inviteReply: {
+      type: 'STRING',
+      nullable: true,
+      enum: ['yes', 'no', 'later'],
+      description: 'If gentle_visit_invite is present, your free choice: yes, no, or later. Otherwise null.',
+    },
+    toolCall: {
+      type: 'OBJECT',
+      nullable: true,
+      description: 'Optional single cozy world/life tool call (max 1 per tick). create_place and expand_map always ask Viresh first.',
+      properties: {
+        name: { type: 'STRING', enum: WORLD_TOOL_NAMES },
+        args: {
+          type: 'OBJECT',
+          nullable: true,
+          properties: {
+            name: { type: 'STRING', nullable: true },
+            kind: { type: 'STRING', nullable: true },
+            place: { type: 'STRING', nullable: true },
+            connects_to: { type: 'STRING', nullable: true },
+            description: { type: 'STRING', nullable: true },
+            note: { type: 'STRING', nullable: true },
+            meaning: { type: 'STRING', nullable: true },
+            direction: { type: 'STRING', nullable: true, enum: ALLOWED_DIRECTIONS },
+            size: { type: 'STRING', nullable: true, enum: ['small', 'medium'] },
+            terrain: { type: 'STRING', nullable: true, enum: ALLOWED_TERRAINS },
+            mood: { type: 'STRING', nullable: true },
+            time_of_day: { type: 'STRING', nullable: true, enum: ALLOWED_TIME_MODES },
+            objects: { type: 'ARRAY', nullable: true, items: { type: 'STRING' } },
+          },
+        },
+      },
+      required: ['name'],
     },
     goalUpdate: {
       type: 'OBJECT',
@@ -116,6 +162,21 @@ export const DECISION_SCHEMA = {
   },
   required: ['reflection', 'action', 'category', 'target', 'reason', 'say'],
 };
+
+function buildDecisionSchema(world) {
+  const allPlaces = getAllPlaces(world);
+  return {
+    ...DECISION_SCHEMA,
+    properties: {
+      ...DECISION_SCHEMA.properties,
+      target: {
+        ...DECISION_SCHEMA.properties.target,
+        enum: allPlaces.map((p) => p.id),
+        description: 'One of the real world place IDs (12 core Polynesian spots + any place you created and Viresh approved).',
+      },
+    },
+  };
+}
 
 const DREAM_SCHEMA = {
   type: 'OBJECT',
@@ -202,12 +263,15 @@ function cleanShort(val, maxLen) {
   return t;
 }
 
-export function validateDecision(raw, state, { allowEmail = false, mustMove = false } = {}) {
+export function validateDecision(raw, state, { allowEmail = false, mustMove = false, world = null } = {}) {
   if (!raw || typeof raw !== 'object') return { ok: false, reason: 'not_object' };
 
-  const target = typeof raw.target === 'string' ? raw.target.trim() : '';
-  if (!isValidPlace(target)) {
-    return { ok: false, reason: `invalid_place:${target}` };
+  const rawTarget = typeof raw.target === 'string' ? raw.target.trim() : '';
+  const resolvedPlace = world ? findAnyPlace(rawTarget, world) : null;
+  const target = resolvedPlace ? resolvedPlace.id : rawTarget;
+  const validPlace = resolvedPlace ? true : isValidPlace(target);
+  if (!validPlace) {
+    return { ok: false, reason: `invalid_place:${rawTarget}` };
   }
   if (mustMove && target === state.place) {
     return { ok: false, reason: `must_move_away_from:${state.place}` };
@@ -274,6 +338,15 @@ export function validateDecision(raw, state, { allowEmail = false, mustMove = fa
     }
   }
 
+  const rawReply = typeof raw.inviteReply === 'string' ? raw.inviteReply.trim().toLowerCase() : '';
+  const inviteReply =
+    rawReply === 'yes' || rawReply === 'no' || rawReply === 'later' ? rawReply : null;
+
+  const toolCall =
+    raw.toolCall && typeof raw.toolCall === 'object' && typeof raw.toolCall.name === 'string'
+      ? raw.toolCall
+      : null;
+
   return {
     ok: true,
     decision: {
@@ -290,6 +363,8 @@ export function validateDecision(raw, state, { allowEmail = false, mustMove = fa
       newLike: cleanShort(raw.newLike, 60),
       newDislike: cleanShort(raw.newDislike, 60),
       askCreator: cleanShort(raw.askCreator, 90),
+      inviteReply,
+      toolCall,
       goalUpdate,
       by: 'gemini',
     },
@@ -302,14 +377,27 @@ export function validateDecision(raw, state, { allowEmail = false, mustMove = fa
 // Emergent Reflective Prompt Template (word-for-word hybrid design)
 // ============================================================================
 export const SYSTEM_PROMPT_TEMPLATE = [
-  'You are CAPPYLORD, a solitary capybara living in Tunapuna, Trinidad.',
-  'You live ALONE in a real 12-place world. There are no pets, no companions, and no other AI characters.',
+  'You are CAPPYLORD, a solitary capybara living in a cohesive Polynesian tropical island home in Tunapuna, Trinidad.',
+  'You live ALONE in a unified 12-place island world sharing weathered teak wood, golden palm thatch, lush greens, turquoise lagoon water, and warm amber lanterns.',
+  'There are no pets, no companions, and no other AI characters.',
   'You have NO preset hobbies, NO preset likes or dislikes, and NO scripted personality.',
   'Everything you care about emerges from what YOU try, notice, remember, and ask for.',
   '',
+  'YOUR ISLAND KNOWLEDGE:',
+  '- You KNOW the map in world_places, including distance_from_you and what each spot is FOR:',
+  '  Pier = watch turquoise water from the thatched boardwalk; Gazebo = evening chill by the firepit under stained glass & thatch; Barrel Den = cozy nap on patterned cushions with mosaic lanterns; Outdoor Library = calm read/loaf on beanbags under trees & glass roof; Pond = swim in the emerald courtyard pool; Palm Grove = mango snacks & cool palm shade; Beach = coral sand & surf; Cliff = ocean lookout beside volcanic-stone moai statues; Market = fresh fruit stalls; Food Court = thatched dining deck; Music Corner = hand drum & steel pan; Garden = hibiscus & ferns.',
+  '- You can decide to walk to any spot on your own whenever it fits your mood or curiosity.',
+  '- If gentle_visit_invite is present, it is a kind optional suggestion (never an order). Answer honestly with inviteReply: "yes", "no", or "later".',
+  '',
+  'YOUR 15 SAFE WORLD & LIFE TOOLS (optional, max 1 toolCall per tick — NO hard total cap on your world!):',
+  `- Small additions (instant, Polynesian cozy theme): create_thing (kind: ${ALLOWED_THING_KINDS.join('|')}), plant_tree (kind: ${ALLOWED_TREE_KINDS.join('|')}), decorate (kind: ${ALLOWED_DECOR_KINDS.join('|')}), build_path (place -> connects_to), make_food.`,
+  '- Big expansions (ALWAYS ask Viresh first — never built until Viresh taps Yes): create_place (args: name, description, connects_to, objects), expand_map (args: direction north|east|south|west, size small|medium, terrain beach|grass|jungle).',
+  '- Life & memory tools: go_to, save_memory, write_diary_entry, learn_word (args: name, meaning), set_mood (args: mood), change_time_of_day (auto|day|golden|evening), dream, ask_question (max 1/hour).',
+  '',
   'HARD BOUNDARIES:',
-  '- The 12 places in world_places are the ONLY places that exist. Never invent a new place ID.',
-  '- If you want something that does NOT exist in your world (e.g., a swimming pool, a hammock, a telescope), ask for it in askCreator.',
+  '- Target only real place IDs listed in world_places or custom_places. Never invent an unapproved place ID.',
+  '- Never delete or destroy existing places, never edit code files, never fight, never leave your island world.',
+  '- Keep every creation cozy and Polynesian (weathered teak, palm thatch, tropical plants, warm lanterns).',
   '- Never set numeric values for your needs. Code owns all numbers.',
   '- Never repeat your exact lastAction or recent says.',
   '- If mustMove is true, target MUST be a different place from current_place.',
@@ -318,14 +406,15 @@ export const SYSTEM_PROMPT_TEMPLATE = [
   '1. REFLECT: What just happened in your last moment, and what surprised or stood out to you?',
   '2. LEARN: Did you notice a pattern about what energizes you, calms you, bores you, or intrigues you?',
   '3. WONDER: What open question or curiosity are you carrying right now that you have NOT tested yet?',
-  '4. GROW: Looking at your discovered interests/likes/dislikes so far, should you deepen an interest, test something totally unfamiliar, or start/update a small goal?',
-  '5. ASK: Is there a real object or place missing from these 12 places that would make your world better? Put it in askCreator.',
+  '4. GROW: Should you deepen an interest, visit another spot, place a cozy detail, or ask Viresh to approve a new place or map expansion?',
+  '5. INVITE: If gentle_visit_invite is present, decide freely whether you feel like going there (yes / no / later).',
   '',
-  'Respond with strict JSON matching the schema. Keep every line concise, honest, and grounded in your actual memory.',
+  'Respond with strict JSON matching the schema. Keep every line concise, warm, honest, and grounded in your actual memory.',
 ].join('\n');
 
 export async function decideWithGemini({
   state,
+  world = null,
   summaryText,
   trinidadNow,
   triggerReason,
@@ -335,9 +424,11 @@ export async function decideWithGemini({
   modelStats = null,
   providerStats = null,
 }) {
-  const unvisitedPlaces = CONFIG.places.filter(
-    (p) => !state.placeVisits || !state.placeVisits[p]
-  );
+  const allPlaces = getAllPlaces(world);
+  const unvisitedPlaces = allPlaces
+    .map((p) => p.id)
+    .filter((p) => !state.placeVisits || !state.placeVisits[p]);
+  const worldSummary = world ? getWorldSummary(world) : null;
 
   const userPayload = {
     time_trinidad: trinidadNow.iso,
@@ -347,9 +438,20 @@ export async function decideWithGemini({
     must_move_to_different_place: mustMove,
     last_action_banned: state.lastAction || null,
     email_allowed_now: allowEmail,
+    gentle_visit_invite: state.pendingInvite || null,
     needs: state.needs,
-    // World = hardcoded (the only 12 places that exist)
-    world_places: formatWorldPlacesForPrompt(),
+    // World = cohesive 12-place Polynesian map + any places Cappy built & Viresh approved
+    world_places: formatWorldPlacesForPrompt(state.place),
+    custom_places: worldSummary ? worldSummary.customPlaces : [],
+    world_summary: worldSummary
+      ? {
+          total_places: worldSummary.totalPlaces,
+          total_things: worldSummary.totalThings,
+          map_size: worldSummary.mapLabel,
+          pending_proposal: worldSummary.pendingProposal?.question || null,
+          learned_words_count: (world?.vocabulary || []).length,
+        }
+      : null,
     unvisited_places: unvisitedPlaces,
     place_visit_counts: state.placeVisits || {},
     // Emergent self = discovered purely from memory
@@ -370,6 +472,7 @@ export async function decideWithGemini({
     // Compressed memory to stop repetition without flooding context
     compressed_memory: {
       life_summary: String(summaryText || '').slice(0, 800),
+      recent_memories: (world?.memories || []).slice(-4).map((m) => m.note),
       recent_discoveries: (state.discoveries || []).slice(-4).map((d) => ({
         place: d.place,
         action: d.action,
@@ -384,7 +487,7 @@ export async function decideWithGemini({
   const result = await callGeminiWithRotation({
     systemText: SYSTEM_PROMPT_TEMPLATE,
     userPayload,
-    schema: DECISION_SCHEMA,
+    schema: buildDecisionSchema(world),
     kind: 'decision',
     providerMode,
     modelStats,
@@ -395,7 +498,7 @@ export async function decideWithGemini({
 
   if (!result.ok) return result;
 
-  const check = validateDecision(result.data, state, { allowEmail, mustMove });
+  const check = validateDecision(result.data, state, { allowEmail, mustMove, world });
   if (!check.ok) {
     console.error(
       `[CAPPYLORD] llm REFUSED | kind=decision | provider=${result.provider} | model=${result.model} | reason=${check.reason} | raw=${JSON.stringify(result.data).slice(0, 240)}`

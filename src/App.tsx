@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerE
 import { ChevronDown, ChevronUp, Compass, FastForward, Pause, Play, RefreshCw, Save, X } from 'lucide-react';
 import { WavelandCanvas, type ExploreJoystick } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
-import { WORLD_PLACE_LIST, toWorldPlaceId, type WorldPlaceId } from './lib/worldData';
+import {
+  WORLD_PLACE_LIST,
+  toWorldPlaceId,
+  type WorldPlaceId,
+  type WorldSnapshotData,
+} from './lib/worldData';
 import {
   createInitialSim,
   formatClock,
@@ -58,6 +63,11 @@ interface BackendState {
   dislikes?: string[];
   openQuestion?: string | null;
   lastReflection?: string | null;
+  moodTag?: string | null;
+  timeOverride?: string | null;
+  world?: WorldSnapshotData | null;
+  pendingInvite?: { place: string; prompt: string; t?: string } | null;
+  lastInviteReply?: { place: string; prompt: string; reply: string; t?: string } | null;
   wants?: BackendWant[];
   doneWants?: BackendWant[];
   last10Diary?: BackendDiaryEntry[];
@@ -104,22 +114,27 @@ const GROQ_MODEL_OPTIONS = [
 
 const WORLD_PLACE_LABELS: Record<string, string> = {
   pond: 'Pond',
-  lido_beach: 'Lido Beach',
+  lido_beach: 'Beach',
   market: 'Market',
   food_court: 'Food Court',
-  mango_tree: 'Mango Tree',
-  library: 'Library',
-  arcade: 'Arcade',
-  gym: 'Gym',
+  mango_tree: 'Palm Grove',
+  library: 'Outdoor Library',
+  gazebo: 'Gazebo',
+  barrel_den: 'Barrel Den',
   music_corner: 'Music Corner',
   garden: 'Garden',
-  boat_dock: 'Boat Dock',
-  lookout: 'Lookout',
+  boat_dock: 'Pier',
+  lookout: 'Cliff',
   // Legacy fallback names
-  beach: 'Lido Beach',
+  arcade: 'Gazebo',
+  gym: 'Barrel Den',
+  beach: 'Beach',
+  cliff: 'Cliff',
+  pier: 'Pier',
+  palm_grove: 'Palm Grove',
   doubles_stand: 'Food Court',
-  codex_temple: 'Lookout',
-  train_station: 'Boat Dock',
+  codex_temple: 'Cliff',
+  train_station: 'Pier',
 };
 
 function getPlaceDisplayName(value?: string | null): string {
@@ -494,6 +509,91 @@ export default function App() {
     }
   };
 
+  const handleSuggestVisit = async (placeId: WorldPlaceId, label: string) => {
+    if (mode === 'live' && backendUrl && password) {
+      setActionMsg(`Asking Cappy about ${label}...`);
+      try {
+        const res = await fetch(`${backendUrl}/api/suggest-visit`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-app-password': password,
+          },
+          body: JSON.stringify({ place: placeId }),
+        });
+        if (res.status === 401) {
+          setConnectError('Wrong password');
+          setConnectOpen(true);
+          return;
+        }
+        if (res.status === 429) {
+          setConnectError('Too many tries');
+          setConnectOpen(true);
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setActionMsg(`Invited to ${label} — Cappy will decide yes, no, or later.`);
+        await fetchBackendState(backendUrl, password, false);
+      } catch {
+        setActionMsg('Could not send invite right now.');
+      }
+      return;
+    }
+
+    const clockStr = formatClock(sim.trinidadHour, sim.trinidadMinute);
+    setActionMsg(`Invited to ${label} (local preview).`);
+    setSim((prev) => ({
+      ...prev,
+      lastSay: `maybe ${label.toLowerCase()} soon`,
+      diary: [
+        {
+          t: clockStr,
+          place: prev.place,
+          action: 'gentle_invite',
+          reason: `Do you feel like going to the ${label}?`,
+          say: `maybe ${label.toLowerCase()} soon`,
+          by: 'viresh',
+          needs: { ...prev.needs },
+        },
+        ...prev.diary,
+      ].slice(0, 10),
+    }));
+  };
+
+  const handleProposalAction = async (decision: 'yes' | 'no') => {
+    if (mode !== 'live' || !backendUrl || !password) return;
+    setActionMsg(decision === 'yes' ? 'Approving...' : 'Declining...');
+    try {
+      const res = await fetch(`${backendUrl}/api/proposal`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-app-password': password,
+        },
+        body: JSON.stringify({ action: decision }),
+      });
+      if (res.status === 401) {
+        setConnectError('Wrong password');
+        setConnectOpen(true);
+        return;
+      }
+      if (res.status === 429) {
+        setConnectError('Too many tries');
+        setConnectOpen(true);
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setActionMsg(
+        decision === 'yes'
+          ? 'Approved! Cappy will build it on the next tick.'
+          : 'Okay — keeping the island as it is.'
+      );
+      await fetchBackendState(backendUrl, password, false);
+    } catch {
+      setActionMsg('Could not send proposal reply.');
+    }
+  };
+
   const updateJoystick = (clientX: number, clientY: number) => {
     const base = joyBaseRef.current;
     if (!base) return;
@@ -539,8 +639,10 @@ export default function App() {
 
   // Unified view model (LIVE backend wins 100% when connected)
   const isLive = mode === 'live' && liveState !== null;
+  const activeWorld: WorldSnapshotData | null = isLive ? liveState.world || null : null;
+  const customPlaces = activeWorld?.customPlaces || activeWorld?.places || [];
   const activePlaceRaw: WorldPlaceId = isLive
-    ? toWorldPlaceId(liveState.place)
+    ? toWorldPlaceId(liveState.place, customPlaces)
     : toWorldPlaceId(sim.place);
   const activeActionRaw = isLive ? liveState.action || null : sim.action || null;
   const activeCategoryRaw = isLive ? liveState.category || null : sim.action || null;
@@ -561,13 +663,20 @@ export default function App() {
     : getMood(activeNeeds);
   const trinidadHour = isLive ? getHourFromIso(liveState.trinidadTime, sim.trinidadHour) : sim.trinidadHour;
   const clockStr = isLive ? fmtShortTime(liveState.trinidadTime) : formatClock(sim.trinidadHour, sim.trinidadMinute);
-  const activePlaceName = isLive ? getPlaceDisplayName(liveState.place) : getPlaceDisplayName(activePlaceRaw);
+  const activePlaceName = isLive
+    ? customPlaces.find((p) => p.id === liveState.place)?.name || getPlaceDisplayName(liveState.place)
+    : getPlaceDisplayName(activePlaceRaw);
+  const activeMoodTag = isLive && liveState.moodTag ? ` (${liveState.moodTag})` : '';
+  const activeTimeOverride = isLive ? liveState.timeOverride || 'auto' : 'auto';
+  const worldTotalPlaces = activeWorld?.totalPlaces ?? WORLD_PLACE_LIST.length + customPlaces.length;
+  const worldTotalThings = activeWorld?.totalThings ?? 0;
+  const worldMapLabel = activeWorld?.mapLabel ?? '60x60';
   const activeActionLabel = isLive
     ? activeSleeping
       ? 'Night sleep'
       : liveState.phase === 'walking' && liveState.target
       ? `Walking to ${getPlaceDisplayName(liveState.target)}`
-      : liveState.action || 'idle'
+      : `${liveState.action || 'idle'}${activeMoodTag}`
     : activeSleeping
     ? 'Night sleep'
     : sim.action || 'idle';
@@ -639,6 +748,8 @@ export default function App() {
           isSleeping={activeSleeping}
           moodScore={mood.score}
           trinidadHour={trinidadHour}
+          timeOverride={activeTimeOverride}
+          worldData={activeWorld}
           focusOverride={focusOverride}
           exploreMode={exploreMode}
           joystickRef={joystickRef}
@@ -995,6 +1106,80 @@ export default function App() {
                       )}
                     </div>
                   )}
+                  {isLive && activeWorld?.pendingProposal && (
+                    <div className="mb-2.5 p-2.5 rounded-xl border border-[#c97f4c]/55 bg-[#c97f4c]/12 space-y-2">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#c97f4c]">
+                        Cappy asks to expand the island
+                      </div>
+                      <div className="text-xs text-[#eef3f8] leading-snug">
+                        {activeWorld.pendingProposal.question}
+                      </div>
+                      {activeWorld.pendingProposal.description && (
+                        <div className="text-[11px] text-[#b7c7d8]">
+                          {activeWorld.pendingProposal.description}
+                        </div>
+                      )}
+                      {activeWorld.pendingProposal.status === 'approved' ? (
+                        <div className="text-[11px] text-[#5fa99c] font-semibold">
+                          Approved — building on Cappy’s next tick!
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void handleProposalAction('yes')}
+                            className="min-h-[34px] px-3.5 rounded-lg bg-[#5fa99c] text-[#07111d] text-xs font-bold cursor-pointer"
+                          >
+                            Yes, build it
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleProposalAction('no')}
+                            className="min-h-[34px] px-3 rounded-lg border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] text-xs font-semibold cursor-pointer"
+                          >
+                            No thanks
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <div className="pb-2.5 space-y-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                      Gentle island invites (Cappy chooses yes / no / later)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          ['gazebo', 'Gazebo', 'Do you feel like going to the Gazebo?'],
+                          ['barrel_den', 'Barrel Den', 'Do you feel like going to the Barrel Den for a nap?'],
+                          ['boat_dock', 'Pier', 'Do you feel like going to the Pier?'],
+                          ['library', 'Library', 'Do you feel like going to the Library?'],
+                        ] as Array<[WorldPlaceId, string, string]>
+                      ).map(([pid, lbl, prompt]) => (
+                        <button
+                          key={pid}
+                          type="button"
+                          onClick={() => void handleSuggestVisit(pid, lbl)}
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#5fa99c]/40 bg-[#5fa99c]/14 text-[#eef3f8] text-[11px] leading-tight text-left cursor-pointer"
+                        >
+                          {prompt}
+                        </button>
+                      ))}
+                    </div>
+                    {isLive && liveState.pendingInvite && (
+                      <div className="text-[11px] text-[#c97f4c]">
+                        Waiting for reply: “{liveState.pendingInvite.prompt}”
+                      </div>
+                    )}
+                    {isLive && liveState.lastInviteReply && !liveState.pendingInvite && (
+                      <div className="text-[11px] text-[#9fb5cb]">
+                        Last reply ({getPlaceDisplayName(liveState.lastInviteReply.place)}):{' '}
+                        <span className="font-semibold text-[#eef3f8]">
+                          {liveState.lastInviteReply.reply}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                   {activeWants.length === 0 && (
                     <div className="text-xs text-[#8ea4bc] py-2">
                       No goals or creator asks yet — CAPPYLORD forms them on his own.
@@ -1065,38 +1250,81 @@ export default function App() {
             )}
 
             {dockTab === 'places' && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExploreMode(false);
-                    setFocusOverride(null);
-                  }}
-                  className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap ${
-                    focusOverride === null
-                      ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
-                      : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
-                  }`}
-                >
-                  Follow CappyLord
-                </button>
-                {WORLD_PLACE_LIST.map((p) => (
+              <div className="space-y-3">
+                <div className="text-xs font-mono text-[#c97f4c]">
+                  World size: {worldTotalPlaces} places, {worldTotalThings} things, Map: {worldMapLabel}
+                </div>
+                <div className="flex flex-wrap gap-2">
                   <button
-                    key={p.id}
                     type="button"
                     onClick={() => {
                       setExploreMode(false);
-                      setFocusOverride(p.id);
+                      setFocusOverride(null);
                     }}
-                    className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap ${
-                      focusOverride === p.id
+                    className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap ${
+                      focusOverride === null
                         ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
                         : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
                     }`}
                   >
-                    {p.label}
+                    Follow CappyLord
                   </button>
-                ))}
+                  {WORLD_PLACE_LIST.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setExploreMode(false);
+                        setFocusOverride(p.id);
+                      }}
+                      className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap ${
+                        focusOverride === p.id
+                          ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
+                          : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                  {customPlaces.map((cp) => (
+                    <button
+                      key={cp.id}
+                      type="button"
+                      onClick={() => {
+                        setExploreMode(false);
+                        setFocusOverride(cp.id);
+                      }}
+                      className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap ${
+                        focusOverride === cp.id
+                          ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#eef3f8]'
+                          : 'bg-[#0e2a2d] border-[#5fa99c]/35 text-[#c9eee8]'
+                      }`}
+                    >
+                      {cp.name}
+                    </button>
+                  ))}
+                </div>
+                {customPlaces.length > 0 && (
+                  <div className="pt-2 border-t border-[#94b3d6]/12 space-y-1">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                      Built by Cappy ({customPlaces.length})
+                    </div>
+                    {customPlaces.map((cp) => (
+                      <div key={cp.id} className="text-xs text-[#d7e3f0] flex justify-between gap-2">
+                        <span className="truncate">{cp.name}</span>
+                        <span className="font-mono text-[11px] text-[#8ea4bc] shrink-0">
+                          {cp.createdDate || fmtShortTime(cp.createdAt)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(activeWorld?.vocabulary?.length ?? 0) > 0 && (
+                  <div className="pt-2 border-t border-[#94b3d6]/12 text-[11px] text-[#9fb5cb]">
+                    <span className="text-[#8ea4bc] font-semibold">Words learned: </span>
+                    {activeWorld!.vocabulary!.slice(-8).map((v) => v.word).join(' · ')}
+                  </div>
+                )}
               </div>
             )}
           </div>

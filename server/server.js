@@ -161,6 +161,38 @@ app.post('/api/provider', requireAppPassword, async (req, res) => {
   res.json(result);
 });
 
+// Protected gentle visit suggestion (optional & non-destructive — Cappy decides yes/no/later)
+app.post('/api/suggest-visit', requireAppPassword, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const place = typeof req.body?.place === 'string' ? req.body.place.trim().slice(0, 36) : '';
+  if (!place) {
+    return res.status(400).json({ error: 'Missing place id.' });
+  }
+  const result = await brain.suggestVisit(place);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+// Protected approval endpoint for Cappy's create_place / expand_map proposals
+app.post('/api/proposal', requireAppPassword, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const action = typeof req.body?.action === 'string' ? req.body.action.trim().toLowerCase() : '';
+  if (action !== 'yes' && action !== 'no') {
+    return res.status(400).json({ error: 'action must be "yes" or "no".' });
+  }
+  const result = await brain.respondToProposal(action);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
 // Protected manual flush (useful right before inspecting memory branch on your phone)
 app.post('/api/save', requireAppPassword, async (_req, res) => {
   if (!brain.ready) {
