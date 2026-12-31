@@ -1,20 +1,20 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "sketching emerald crystal on deck",
-  "category": "draw",
-  "target": "pond",
+  "place": "gazebo",
+  "action": "chill by the firepit",
+  "category": "rest",
+  "target": "gazebo",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "sketching emerald crystal on deck",
-  "pendingSay": "My belly's soaked and the sun's softening at 16:52. Time to hit the teak deck and sketch sacred emerald geometry before dusk creeps in.",
-  "pendingReason": "Ready to dry off on the teak sun deck and add a crystal sketch inspired by the steady pond ripples.",
-  "pendingBy": "gemini-helium",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "chill by the firepit",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(refused:must_move_away_from:pond): time to move",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "My belly's soaked and the sun's softening at 16:52. Time to hit the teak deck and sketch sacred emerald geometry before dusk creeps in.",
+  "lastSay": "...",
   "recentSays": [
     "Viresh, the mosaic light hitting these staves is a vibe. It holds the late afternoon heat much tighter than the gazebo—total wavelord energy",
     "Checking the thermal difference on these iron hoops, Viresh. Metal cools fast while the staves hold that afternoon heat.",
@@ -26,12 +26,12 @@
     "My belly's soaked and the sun's softening at 16:52. Time to hit the teak deck and sketch sacred emerald geometry before dusk creeps in."
   ],
   "needs": {
-    "hunger": 0.745,
+    "hunger": 0.715,
     "energy": 0.992,
-    "joy": 1,
-    "curiosity": 1,
+    "joy": 0.98,
+    "curiosity": 0.976,
     "chill": 0.9975,
-    "loneliness": 0.236,
+    "loneliness": 0.252,
     "boredom": 0
   },
   "interests": [
@@ -527,13 +527,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "stroll toward glowing gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2026-12-31T16:43:32-04:00",
-      "by": "gemini-3.8-flash"
-    },
-    {
       "action": "sketch stained glass crystal",
       "category": "draw",
       "target": "gazebo",
@@ -609,6 +602,13 @@
       "target": "pond",
       "t": "2026-12-31T16:52:17-04:00",
       "by": "gemini-helium"
+    },
+    {
+      "action": "chill by the firepit",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2026-12-31T16:52:47-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -624,7 +624,7 @@
     "food_court": 32,
     "mango_tree": 30,
     "boat_dock": 77,
-    "gazebo": 6,
+    "gazebo": 7,
     "barrel_den": 6,
     "home": 8
   },
@@ -644,21 +644,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 531,
-    "totalGeminiCalls": 531,
-    "refusedCount": 19,
-    "fallbackCount": 42,
+    "geminiCallsToday": 533,
+    "totalGeminiCalls": 533,
+    "refusedCount": 20,
+    "fallbackCount": 43,
     "dreamsCount": 0,
     "drawingsCount": 5,
     "writingsCount": 10,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 622
+    "totalTicks": 624
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798750337558,
+    "lastGeminiCallMs": 1798750442567,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -681,9 +681,9 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:52:34-04:00",
+  "lastSavedAt": "2026-12-31T16:52:44-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "refused:must_move_away_from:pond",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
@@ -692,63 +692,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 80,
+      "calls": 81,
       "ok": 49,
-      "errors": 31,
+      "errors": 32,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:52:17-04:00",
+      "lastUsedAt": "2026-12-31T16:52:47-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 31,
+      "calls": 32,
       "ok": 11,
-      "errors": 20,
+      "errors": 21,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:52:17-04:00",
+      "lastUsedAt": "2026-12-31T16:52:47-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 20,
+      "calls": 21,
       "ok": 3,
-      "errors": 17,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:52:17-04:00",
-      "statsDate": "2026-12-31"
-    },
-    "gemini-helium": {
-      "calls": 17,
-      "ok": 5,
-      "errors": 12,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2026-12-31T16:52:17-04:00",
-      "statsDate": "2026-12-31"
-    },
-    "gemini-4-hydrogen": {
-      "calls": 12,
-      "ok": 1,
-      "errors": 11,
+      "errors": 18,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2026-12-31T16:51:17-04:00",
+      "lastUsedAt": "2026-12-31T16:52:47-04:00",
+      "statsDate": "2026-12-31"
+    },
+    "gemini-helium": {
+      "calls": 18,
+      "ok": 5,
+      "errors": 13,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2026-12-31T16:52:47-04:00",
+      "statsDate": "2026-12-31"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 13,
+      "ok": 1,
+      "errors": 12,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2026-12-31T16:52:47-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 11,
-      "ok": 11,
+      "calls": 12,
+      "ok": 12,
       "errors": 0,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:51:17-04:00",
+      "lastUsedAt": "2026-12-31T16:52:47-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -774,9 +774,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 171,
-      "ok": 80,
-      "errors": 91
+      "calls": 177,
+      "ok": 81,
+      "errors": 96
     },
     "groq": {
       "calls": 0,
@@ -788,10 +788,10 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": -0.2,
-    "z": -8.2,
+    "x": -1,
+    "z": -8.1,
     "doing": "preening yellow feathers quietly",
     "mood": "calm",
-    "ticksInState": 0
+    "ticksInState": 2
   }
 }
