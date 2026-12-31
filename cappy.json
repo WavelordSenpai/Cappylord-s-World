@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "boat_dock",
-  "action": "skip a flat pebble",
-  "category": "play",
-  "target": "boat_dock",
+  "place": "mango_tree",
+  "action": "nap in the shade",
+  "category": "sleep",
+  "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "skip a flat pebble",
-  "pendingSay": "The small pebble skips cleanly across the still evening surface.",
-  "pendingReason": "Testing the water surface response and ripple patterns as evening settles over the dock.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "nap in the shade",
+  "pendingSay": "The dappled shade here offers a quiet, restful stillness.",
+  "pendingReason": "Enjoying the protective canopy shade and quiet ground under the mango tree.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The small pebble skips cleanly across the still evening surface.",
+  "lastSay": "The dappled shade here offers a quiet, restful stillness.",
   "recentSays": [
-    "The water ripples catch the last pale colors of the western sky.",
     "The horizon darkens as the water mirrors the last faint colors overhead.",
     "Let us check the temperature along the wooden shelves inside.",
     "The wooden shelves keep the air remarkably still and steady.",
     "The wooden shelves do indeed buffer against rapid external temperature shifts.",
     "Let us see if the evening breeze has shifted down by the water.",
     "The calm water holds the fading light longer than the shadowed timber planks.",
-    "The small pebble skips cleanly across the still evening surface."
+    "The small pebble skips cleanly across the still evening surface.",
+    "The dappled shade here offers a quiet, restful stillness."
   ],
   "needs": {
-    "hunger": 0.545,
-    "energy": 0.992,
-    "joy": 1,
-    "curiosity": 0.976,
-    "chill": 0.9975,
-    "loneliness": 0.032,
+    "hunger": 0.515,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 1,
+    "loneliness": 0.048,
     "boredom": 0
   },
   "interests": [
-    "library shelf microclimates",
     "arcade light thermodynamics",
     "ridge wind thermodynamics",
     "dock timber heat retention",
@@ -74,10 +73,10 @@
     "dock water-level stillness",
     "wooden shelf microclimates",
     "evening water surface thermal retention",
-    "water ripple dynamics"
+    "water ripple dynamics",
+    "canopy shade thermodynamics"
   ],
   "likes": [
-    "hand drum timber warmth",
     "evening valley light clarity",
     "dappled shade thermal stability",
     "evening coastal wind currents",
@@ -116,18 +115,11 @@
     "dock water-level stillness",
     "twilight water surface stillness",
     "evening water surface stillness",
-    "flat pebble skipping ripples"
+    "flat pebble skipping ripples",
+    "dappled shade stillness"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:48:49-04:00",
-      "place": "lookout",
-      "action": "watch clouds shift shape",
-      "reflection": "Observing how the high ridge wind disperses sound instantly without any overhead canopy to bounce off.",
-      "learned": "High ridge altitude entirely prevents acoustic reflection due to the limitless upward dispersal of sound.",
-      "curiosityQuestion": "Do fast-moving evening clouds alter the thermal draft patterns across the ridge peak?"
-    },
     {
       "t": "2026-12-31T15:49:04-04:00",
       "place": "library",
@@ -359,11 +351,19 @@
       "reflection": "Comparing the dock timbers and the calm water at dusk, the water retains a smoother mirroring surface.",
       "learned": "Flat pebbles create concentric rings that fade more quickly when the water is calm.",
       "curiosityQuestion": "Do pebble skips create wider ripples when the water temperature is slightly elevated?"
+    },
+    {
+      "t": "2026-12-31T15:57:34-04:00",
+      "place": "mango_tree",
+      "action": "nap in the shade",
+      "reflection": "Resting under the mango tree provides a cool, dappled canopy break from the open breeze.",
+      "learned": "Broad tree canopies create a stable thermal buffer compared to exposed spaces.",
+      "curiosityQuestion": "Does the temperature under broad leaf canopies remain steadier than open grassy areas?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do pebble skips create wider ripples when the water temperature is slightly elevated?",
-  "lastReflection": "Comparing the dock timbers and the calm water at dusk, the water retains a smoother mirroring surface.",
+  "openQuestion": "Does the temperature under broad leaf canopies remain steadier than open grassy areas?",
+  "lastReflection": "Resting under the mango tree provides a cool, dappled canopy break from the open breeze.",
   "wants": [
     {
       "id": "w2",
@@ -416,20 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "breathe cool ridge wind",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:54:19-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "map valley shadow progression",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:54:34-04:00",
-      "by": "gemini"
-    },
     {
       "action": "observe evening shade gradients",
       "category": "rest",
@@ -499,6 +485,20 @@
       "target": "boat_dock",
       "t": "2026-12-31T15:57:04-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "look up at the branches",
+      "category": "explore",
+      "target": "mango_tree",
+      "t": "2026-12-31T15:57:19-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "nap in the shade",
+      "category": "sleep",
+      "target": "mango_tree",
+      "t": "2026-12-31T15:57:34-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -512,7 +512,7 @@
     "gym": 19,
     "music_corner": 20,
     "food_court": 19,
-    "mango_tree": 18,
+    "mango_tree": 20,
     "boat_dock": 62
   },
   "seenPairs": {
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 378,
-    "totalGeminiCalls": 378,
+    "geminiCallsToday": 380,
+    "totalGeminiCalls": 380,
     "refusedCount": 13,
-    "fallbackCount": 32,
+    "fallbackCount": 33,
     "dreamsCount": 0,
     "drawingsCount": 3,
     "writingsCount": 10,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 469
+    "totalTicks": 471
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798747024489,
+    "lastGeminiCallMs": 1798747054491,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T15:56:52-04:00",
+  "lastSavedAt": "2026-12-31T15:57:08-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
