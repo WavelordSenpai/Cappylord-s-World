@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronDown, ChevronUp, Compass, FastForward, Pause, Play, RefreshCw, Save, X } from 'lucide-react';
-import { WavelandCanvas, type ExploreJoystick } from './components/WavelandCanvas';
+import { WavelandCanvas, type ExploreJoystick, type ExploreJumpTarget } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
 import { Minimap } from './components/Minimap';
 import { AdminPanel } from './components/AdminPanel';
@@ -17,6 +17,7 @@ import {
 } from './components/LearningAndTalkPanels';
 import {
   WORLD_PLACE_LIST,
+  resolveWorldPlace,
   toWorldPlaceId,
   type FoodSummaryCounts,
   type FriendStateData,
@@ -269,6 +270,7 @@ export default function App() {
   const [dockTab, setDockTab] = useState<DockTab>('needs');
   const [focusOverride, setFocusOverride] = useState<WorldPlaceId | null>(null);
   const [exploreMode, setExploreMode] = useState(false);
+  const [exploreJump, setExploreJump] = useState<ExploreJumpTarget | null>(null);
   const joystickRef = useRef<ExploreJoystick>({ x: 0, y: 0 });
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const joyBaseRef = useRef<HTMLDivElement | null>(null);
@@ -1133,9 +1135,16 @@ export default function App() {
     ? liveState.recentMemories || activeWorld?.memories || []
     : [];
   const activeGrowth: GrowthSummary = isLive && liveState.growth
-    ? liveState.growth
+    ? {
+        ...liveState.growth,
+        totalPlaces: liveState.growth.totalPlaces ?? worldTotalPlaces,
+        placesKnown: Math.min(
+          liveState.growth.placesKnown ?? 0,
+          liveState.growth.totalPlaces ?? worldTotalPlaces
+        ),
+      }
     : {
-        placesKnown: 1,
+        placesKnown: Math.min(1, worldTotalPlaces),
         totalPlaces: worldTotalPlaces,
         wordsCount: activeLearnedWords.length,
         likesCount: isLive ? (liveState.likes?.length ?? 0) : 0,
@@ -1239,6 +1248,36 @@ export default function App() {
       ? rawProviderMode
       : 'auto';
 
+  const handleGoToBuild = useCallback(
+    (item: BuiltItem) => {
+      let tx = Number.isFinite(item.x) ? Number(item.x) : NaN;
+      let tz = Number.isFinite(item.z) ? Number(item.z) : NaN;
+      if (!Number.isFinite(tx) || !Number.isFinite(tz)) {
+        const foundThing = activeWorld?.things?.find((t) => t.id === item.id);
+        const foundPlace = customPlaces.find(
+          (p) => p.id === item.id || p.name.toLowerCase() === item.name.toLowerCase()
+        );
+        if (foundThing) {
+          tx = foundThing.x;
+          tz = foundThing.z;
+        } else if (foundPlace) {
+          tx = foundPlace.spotX ?? foundPlace.x;
+          tz = foundPlace.spotZ ?? foundPlace.z;
+        } else {
+          const anchor = resolveWorldPlace(toWorldPlaceId(item.place, customPlaces), customPlaces);
+          tx = anchor.x;
+          tz = anchor.z;
+        }
+      }
+      setView('world');
+      setFocusOverride(null);
+      setDockOpen(false);
+      setExploreJump({ x: tx, z: tz, name: item.name, seq: Date.now() });
+      setExploreMode(true);
+    },
+    [activeWorld, customPlaces]
+  );
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#07111d] text-[#eef3f8]">
       {view === 'world' && (
@@ -1257,6 +1296,7 @@ export default function App() {
             worldData={activeWorld}
             focusOverride={focusOverride}
             exploreMode={exploreMode}
+            exploreJump={exploreJump}
             joystickRef={joystickRef}
             onTelemetry={handleTelemetry}
           />
@@ -1374,6 +1414,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 resetJoystick();
+                setExploreJump(null);
                 setExploreMode(false);
               }}
               className="min-h-[38px] px-3.5 rounded-lg bg-[#c97f4c] text-[#09131d] text-xs font-bold cursor-pointer whitespace-nowrap"
@@ -1487,6 +1528,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setFocusOverride(null);
+                setExploreJump(null);
                 setDockOpen(false);
                 setExploreMode(true);
               }}
@@ -1869,6 +1911,7 @@ export default function App() {
                 }
                 onProposalAction={(d) => void handleProposalAction(d)}
                 onMarkAskDone={(id) => void handleMarkDone(id)}
+                onGoToBuild={handleGoToBuild}
               />
             )}
 

@@ -28,8 +28,8 @@ const LANDMARK_OBJECTS = Object.freeze([
   { label: 'teak sun deck', kind: 'deck', x: 2.5, z: 4.8 },
   { label: 'sleeping mat', kind: 'bed', x: -5.6, z: 2.6 },
   { label: 'fruit bowl', kind: 'food', x: -3.1, z: 4.6 },
-  { label: 'home front door', kind: 'door', x: -0.8, z: -7.2 },
-  { label: 'home window', kind: 'window', x: -0.8, z: -7.2 },
+  { label: 'home front door', kind: 'door', x: -0.8, z: -7.6 },
+  { label: 'home window', kind: 'window', x: -0.8, z: -7.6 },
   { label: 'gazebo firepit', kind: 'fire', x: 9.8, z: -12.6 },
   { label: 'stained glass gazebo', kind: 'place', x: 9.8, z: -12.6 },
   { label: 'barrel den', kind: 'place', x: -9.5, z: -12.8 },
@@ -75,8 +75,8 @@ function relativeDirection(fromX, fromZ, yawRad, toX, toZ) {
 }
 
 export function getGroundTypeAt(x, z, placeId = 'pond') {
-  // Inside Home (-3.2..1.6, -11.2..-7.2)
-  if (x >= -3.1 && x <= 1.5 && z >= -11.1 && z <= -7.3) return 'inside_home';
+  // Inside Spacious Home (x: -4.2..2.6, z: -13.1..-7.7)
+  if (x >= -4.2 && x <= 2.6 && z >= -13.1 && z <= -7.7) return 'inside_home';
   // Inside Barrel Den
   if (Math.hypot(x + 9.5, z + 12.8) <= 2.1) return 'inside_barrel';
   // Inside Outdoor Library
@@ -268,7 +268,7 @@ export function buildSpatialAwareness({
     : null;
   const friendDir = friend ? relativeDirection(x, z, yaw, friend.x ?? 0, friend.z ?? 0) : null;
 
-  const homeDist = Math.hypot(-0.8 - x, -7.2 - z);
+  const homeDist = Math.hypot(-0.8 - x, -7.6 - z);
   const homeDoorOpen = Boolean(state?.homeDoorOpen);
   const homeDoor = homeDoorOpen ? 'open' : 'closed';
 

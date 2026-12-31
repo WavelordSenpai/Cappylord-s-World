@@ -119,9 +119,9 @@ export const WORLD_PLACES = Object.freeze([
     id: 'home',
     name: 'Home',
     x: -0.8,
-    z: -9.2,
-    purpose: 'cozy Polynesian teak house overlooking the Pond',
-    description: 'Warm weathered teak and palm-thatch house with a hinged front door, woven bed, tropical cushions, bookshelf, food bowl, and window looking across the Pond.',
+    z: -10.4,
+    purpose: 'spacious Polynesian teak house overlooking the Pond',
+    description: 'Spacious weathered teak and palm-thatch house with a wide 1.80m hinged front door, woven bed, tropical cushions, bookshelf, food bowl, and open middle overlooking the Pond.',
     thingsToDo: ['open the door and rest indoors', 'sleep on the bed inside', 'look out the window at the Pond', 'have a snack from the indoor bowl'],
   },
 ]);
@@ -197,7 +197,7 @@ export const CONFIG = Object.freeze({
   // Memory & emergent list caps
   maxWants: 12,
   maxInterests: 40,
-  maxLikes: 40,
+  maxLikes: 10,
   maxDislikes: 30,
   maxDiscoveries: 30,
   maxCreatorAsks: 25,

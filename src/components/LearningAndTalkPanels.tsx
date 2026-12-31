@@ -15,6 +15,9 @@ export interface BuiltItem {
   kind: string;
   name: string;
   place: string;
+  x?: number;
+  z?: number;
+  y?: number;
   date?: string;
 }
 
@@ -98,6 +101,7 @@ interface LearningPanelProps {
   getPlaceName: (id?: string) => string;
   onProposalAction: (decision: 'yes' | 'no') => void;
   onMarkAskDone: (id: string) => void;
+  onGoToBuild?: (item: BuiltItem) => void;
 }
 
 export function LearningBuildingPanel({
@@ -114,6 +118,7 @@ export function LearningBuildingPanel({
   getPlaceName,
   onProposalAction,
   onMarkAskDone,
+  onGoToBuild,
 }: LearningPanelProps) {
   const openAsks = creatorAsks.filter((a) => a && a.status !== 'done');
   const proposalsCount = (pendingProposal ? 1 : 0) + openAsks.length;
@@ -142,7 +147,7 @@ export function LearningBuildingPanel({
           <div>
             Places known:{' '}
             <span className="font-mono text-[#eef3f8]">
-              {growth.placesKnown} / {growth.totalPlaces}
+              {Math.min(growth.placesKnown, growth.totalPlaces)} / {growth.totalPlaces}
             </span>
           </div>
           <div>
@@ -162,7 +167,7 @@ export function LearningBuildingPanel({
           <div className="pt-1 border-t border-[#94b3d6]/10 text-[11px] text-[#9fb5cb] space-y-0.5">
             {likes.length > 0 && (
               <div>
-                <span className="text-[#5fa99c]">Likes:</span> {likes.slice(-6).join(' · ')}
+                <span className="text-[#5fa99c]">Likes:</span> {likes.slice(-10).join(' · ')}
               </div>
             )}
             {dislikes.length > 0 && (
@@ -256,7 +261,7 @@ export function LearningBuildingPanel({
           <div className="text-[#8ea4bc] italic">Nothing built yet</div>
         ) : (
           <div className="divide-y divide-[#94b3d6]/10 rounded-lg border border-[#94b3d6]/12 bg-[#07121e]/55 px-2.5">
-            {builtItems.slice(0, 15).map((item) => (
+            {builtItems.slice(0, 25).map((item) => (
               <div key={item.id} className="py-1.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="text-[#eef3f8] font-medium">{item.name}</span>{' '}
@@ -264,9 +269,20 @@ export function LearningBuildingPanel({
                     ({item.kind} at {getPlaceName(item.place)})
                   </span>
                 </div>
-                <span className="font-mono text-[10px] text-[#8ea4bc] shrink-0">
-                  {fmtShort(item.date)}
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono text-[10px] text-[#8ea4bc]">
+                    {fmtShort(item.date)}
+                  </span>
+                  {onGoToBuild && (
+                    <button
+                      type="button"
+                      onClick={() => onGoToBuild(item)}
+                      className="min-h-[30px] px-2.5 rounded-md border border-[#5fa99c]/55 bg-[#5fa99c]/20 text-[#eef3f8] text-[11px] font-semibold cursor-pointer touch-manipulation"
+                    >
+                      Go to
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>

@@ -38,6 +38,7 @@ import {
   findAnyPlace,
   getAllPlaces,
   getWorldSummary,
+  sanitizeRealLike,
 } from './worldTools.js';
 
 export {
@@ -105,7 +106,7 @@ export const DECISION_SCHEMA = {
     newLike: {
       type: 'STRING',
       nullable: true,
-      description: 'Something you realized you enjoy (<=60 chars), or null.',
+      description: 'ONLY if you genuinely liked a real food, place, or activity in this world from this experience (<= 3 words, e.g. "mango", "Pond", "swimming", "steel pan"). No poetic scenery phrases. Otherwise null.',
     },
     newDislike: {
       type: 'STRING',
@@ -378,7 +379,7 @@ export function validateDecision(
       learned: cleanShort(raw.learned, 120),
       curiosityQuestion: cleanShort(raw.curiosityQuestion, 120),
       newInterest: cleanShort(raw.newInterest, 60),
-      newLike: cleanShort(raw.newLike, 60),
+      newLike: sanitizeRealLike(cleanShort(raw.newLike, 36), world),
       newDislike: cleanShort(raw.newDislike, 60),
       askCreator: cleanShort(raw.askCreator, 90),
       inviteReply,
@@ -427,6 +428,7 @@ export const SYSTEM_PROMPT_TEMPLATE = [
   '- Never set numeric values for your needs. Code owns all numbers.',
   '- Never repeat your exact lastAction or recent says.',
   '- If mustMove is true, target MUST be a different place from current_place.',
+  '- `newLike`: ONLY set when you just experienced a real food, place, or activity in the world (strictly <= 3 words like "mango", "Pond", "steel pan", "swimming"). NEVER invent poetic phrases or scenery word salad (no "teak deck warmth", "canopy breeze dynamics", etc.). Usually null.',
   '',
   'Your `say` may mention real facts from `awareness` (what you see ahead, ground underfoot, sounds, Trinidad light/weather, Home door, Pico, or Viresh if nearby in Explore) — only if it fits your moment.',
   'Respond with strict JSON matching the schema. Keep every line concise, honest, and grounded in your actual memory.',
@@ -549,7 +551,7 @@ export async function decideWithGemini({
     // Emergent self = discovered purely from memory
     emergent_self: {
       interests: (state.interests || []).slice(-20),
-      likes: (state.likes || []).slice(-20),
+      likes: (state.likes || []).slice(-10),
       dislikes: (state.dislikes || []).slice(-15),
       open_question: state.openQuestion || null,
       last_reflection: state.lastReflection || null,

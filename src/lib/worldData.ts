@@ -45,6 +45,10 @@ export interface DynamicThingData {
   placeId?: string;
   x: number;
   z: number;
+  y?: number;
+  groundY?: number;
+  height?: number;
+  propped?: boolean;
   description?: string;
   createdAt?: string;
 }
@@ -299,23 +303,23 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
   {
     id: 'home',
     label: 'Home',
-    purpose: 'Polynesian teak house overlooking the Pond with hinged door & bed',
+    purpose: 'Spacious Polynesian teak house overlooking the Pond with wide hinged door & bed',
     x: -0.8,
-    z: -9.2,
+    z: -10.4,
     spotX: -0.8,
-    spotZ: -9.1,
-    camDist: 9.2,
+    spotZ: -10.2,
+    camDist: 10.6,
   },
 ];
 
 export const HOME_BOUNDS = {
   cx: -0.8,
-  cz: -9.2,
-  halfW: 2.4,
-  halfD: 2.0,
+  cz: -10.4,
+  halfW: 3.5, // 7.0m interior width
+  halfD: 2.8, // 5.6m interior depth (over 2x floor size!)
   doorX: -0.8,
-  doorZ: -7.2,
-  doorHalfW: 0.78,
+  doorZ: -7.6,
+  doorHalfW: 0.9, // 1.80m clear doorway width (> 1.5m)
 } as const;
 
 export function isInsideHomeBounds(x: number, z: number): boolean {
@@ -515,7 +519,7 @@ export function getTerrainHeight(x: number, z: number): number {
     [-9.5, -12.8, 4.4, 0.45], // barrel_den
     [12.5, 12.2, 4.2, 0.42],  // music_corner
     [9.0, 2.8, 4.0, 0.42],    // garden
-    [-0.8, -9.2, 4.6, 0.44],  // Home overlooking Pond
+    [-0.8, -10.4, 6.2, 0.44], // Expanded spacious Home overlooking Pond
   ];
   for (const [fx, fz, rad, targetY] of flattenSpots) {
     const d = Math.hypot(x - fx, z - fz);
@@ -525,10 +529,10 @@ export function getTerrainHeight(x: number, z: number): number {
     }
   }
 
-  // Elevated grassy Cliff bluff on the north side (moai coastal lookout)
-  const lookoutDist = Math.hypot(x * 0.85, z + 18.8);
-  if (lookoutDist < 10.5) {
-    const w = 1 - smoothstep(2.8, 10.5, lookoutDist);
+  // Elevated grassy Cliff bluff on the north side (begins north of Home backyard at z < -13.0)
+  const lookoutDist = Math.hypot(x * 0.85, z + 19.2);
+  if (lookoutDist < 6.4) {
+    const w = 1 - smoothstep(2.0, 6.4, lookoutDist);
     h += w * 1.95;
   }
 
@@ -692,12 +696,12 @@ export function getWalkablePlatformHeight(x: number, z: number): number | null {
     top = top === null ? val : Math.max(top, val);
   };
 
-  // Home teak foundation & front porch (z = -11.30 .. -6.40) + front porch step (z = -6.40 .. -5.85)
+  // Spacious Home teak foundation & front porch + wide front porch step (smooth <= 0.10m rise)
   const homeBaseY = getTerrainHeight(HOME_BOUNDS.cx, HOME_BOUNDS.cz);
-  if (x >= HOME_BOUNDS.cx - 2.55 && x <= HOME_BOUNDS.cx + 2.55 && z >= HOME_BOUNDS.cz - 2.15 && z <= HOME_BOUNDS.cz + 2.8) {
+  if (x >= HOME_BOUNDS.cx - 3.7 && x <= HOME_BOUNDS.cx + 3.7 && z >= HOME_BOUNDS.cz - 2.95 && z <= HOME_BOUNDS.cz + 3.7) {
     raise(homeBaseY + 0.2);
   }
-  if (x >= HOME_BOUNDS.cx - 1.25 && x <= HOME_BOUNDS.cx + 1.25 && z >= HOME_BOUNDS.cz + 2.75 && z <= HOME_BOUNDS.cz + 3.45) {
+  if (x >= HOME_BOUNDS.cx - 1.5 && x <= HOME_BOUNDS.cx + 1.5 && z >= HOME_BOUNDS.cz + 3.65 && z <= HOME_BOUNDS.cz + 4.35) {
     raise(homeBaseY + 0.1);
   }
 

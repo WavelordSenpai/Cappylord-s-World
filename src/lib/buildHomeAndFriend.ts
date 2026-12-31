@@ -47,126 +47,144 @@ export function buildPolynesianHome(
   const group = new THREE.Group();
   group.position.set(cx, gy, cz);
 
-  // Teak deck foundation extending slightly as a welcoming front porch facing Pond (+Z)
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.2, 4.9), mats.woodMat);
-  floor.position.set(0, 0.1, 0.35);
+  // Expanded spacious teak deck foundation (7.4m x 6.6m) + wide front porch facing Pond (+Z)
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.2, 6.6), mats.woodMat);
+  floor.position.set(0, 0.1, 0.4);
   floor.receiveShadow = true;
   floor.castShadow = true;
   group.add(floor);
 
-  // Low front porch step (+0.10m rise) so Cappy walks smoothly onto the Home porch without jumping!
-  const porchStep = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.72), mats.woodMat);
-  porchStep.position.set(0, 0.05, 3.08);
+  // Wide low front porch step (+0.10m rise) aligned straight with the 1.80m doorway
+  const porchStep = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 0.72), mats.woodMat);
+  porchStep.position.set(0, 0.05, 4.0);
   porchStep.receiveShadow = true;
   porchStep.castShadow = true;
   group.add(porchStep);
 
-  const wallH = 2.45;
-  const wallT = 0.16;
+  const wallH = 2.65;
+  const wallT = 0.18;
 
-  // Back wall (North, z = -1.92)
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, wallH, wallT), mats.woodMat);
-  backWall.position.set(0, wallH * 0.5 + 0.16, -1.92);
+  // Back wall (North, z = -2.80)
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(7.16, wallH, wallT), mats.woodMat);
+  backWall.position.set(0, wallH * 0.5 + 0.16, -2.8);
   backWall.castShadow = true;
   backWall.receiveShadow = true;
   group.add(backWall);
 
-  // Left wall (West, x = -2.32)
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, wallH, 3.96), mats.woodMat);
-  leftWall.position.set(-2.32, wallH * 0.5 + 0.16, 0);
+  // Left wall (West, x = -3.50)
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, wallH, 5.76), mats.woodMat);
+  leftWall.position.set(-3.5, wallH * 0.5 + 0.16, 0);
   leftWall.castShadow = true;
   leftWall.receiveShadow = true;
   group.add(leftWall);
 
-  // Right wall (East, x = +2.32) with breezy side window
-  const rightLow = new THREE.Mesh(new THREE.BoxGeometry(wallT, 1.0, 3.96), mats.woodMat);
-  rightLow.position.set(2.32, 0.66, 0);
-  const rightTop = new THREE.Mesh(new THREE.BoxGeometry(wallT, 0.65, 3.96), mats.woodMat);
-  rightTop.position.set(2.32, 2.28, 0);
-  const rightGlass = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.85, 2.0), mats.glassMat);
-  rightGlass.position.set(2.32, 1.56, 0);
+  // Right wall (East, x = +3.50) with wide breezy side window
+  const rightLow = new THREE.Mesh(new THREE.BoxGeometry(wallT, 1.0, 5.76), mats.woodMat);
+  rightLow.position.set(3.5, 0.66, 0);
+  const rightTop = new THREE.Mesh(new THREE.BoxGeometry(wallT, 0.75, 5.76), mats.woodMat);
+  rightTop.position.set(3.5, 2.38, 0);
+  const rightGlass = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.92, 2.8), mats.glassMat);
+  rightGlass.position.set(3.5, 1.62, 0);
   group.add(rightLow, rightTop, rightGlass);
 
-  // Front wall (South, z = +1.92) — split for hinged DOOR (center x=0) + wide Pond-view WINDOW (left side)
-  const frontLeftLow = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.86, wallT), mats.woodMat);
-  frontLeftLow.position.set(-1.54, 0.59, 1.92);
-  const frontLeftTop = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.55, wallT), mats.woodMat);
-  frontLeftTop.position.set(-1.54, 2.34, 1.92);
-  const pondWindowGlass = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.06, 0.05), mats.glassMat);
-  pondWindowGlass.position.set(-1.54, 1.54, 1.92);
-  const windowSill = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.28), mats.darkWoodMat);
-  windowSill.position.set(-1.54, 1.02, 1.95);
+  // Front wall (South, z = +2.80) — split around 1.80m wide DOORWAY (x = -0.90 .. +0.90)
+  const frontLeftLow = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, wallT), mats.woodMat);
+  frontLeftLow.position.set(-2.2, 0.61, 2.8);
+  const frontLeftTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.64, wallT), mats.woodMat);
+  frontLeftTop.position.set(-2.2, 2.48, 2.8);
+  const pondWindowGlassL = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.1, 0.05), mats.glassMat);
+  pondWindowGlassL.position.set(-2.2, 1.6, 2.8);
+  const windowSillL = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.09, 0.3), mats.darkWoodMat);
+  windowSillL.position.set(-2.2, 1.06, 2.82);
 
-  const frontRight = new THREE.Mesh(new THREE.BoxGeometry(1.56, wallH, wallT), mats.woodMat);
-  frontRight.position.set(1.54, wallH * 0.5 + 0.16, 1.92);
+  const frontRightLow = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, wallT), mats.woodMat);
+  frontRightLow.position.set(2.2, 0.61, 2.8);
+  const frontRightTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.64, wallT), mats.woodMat);
+  frontRightTop.position.set(2.2, 2.48, 2.8);
+  const pondWindowGlassR = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.1, 0.05), mats.glassMat);
+  pondWindowGlassR.position.set(2.2, 1.6, 2.8);
+  const windowSillR = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.09, 0.3), mats.darkWoodMat);
+  windowSillR.position.set(2.2, 1.06, 2.82);
 
-  // Door header lintel
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.44, 0.2), mats.darkWoodMat);
-  lintel.position.set(0, 2.38, 1.92);
-  group.add(frontLeftLow, frontLeftTop, pondWindowGlass, windowSill, frontRight, lintel);
+  // Door header lintel spanning the 1.80m doorway
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.56, 0.22), mats.darkWoodMat);
+  lintel.position.set(0, 2.52, 2.8);
+  group.add(
+    frontLeftLow,
+    frontLeftTop,
+    pondWindowGlassL,
+    windowSillL,
+    frontRightLow,
+    frontRightTop,
+    pondWindowGlassR,
+    windowSillR,
+    lintel
+  );
 
-  // Hinged Animated Wooden Front Door (pivot on left jamb x = -0.76, z = +1.92)
+  // Hinged Animated Wooden Front Door (1.76m door inside 1.80m wide opening; swings wide out of walk path)
   const doorPivot = new THREE.Group();
-  doorPivot.position.set(-0.76, 0.2, 1.92);
-  const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.96, 0.11), mats.darkWoodMat);
-  doorLeaf.position.set(0.76, 0.98, 0);
+  doorPivot.position.set(-0.88, 0.2, 2.8);
+  const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.76, 2.04, 0.11), mats.darkWoodMat);
+  doorLeaf.position.set(0.88, 1.02, 0);
   doorLeaf.castShadow = true;
   doorLeaf.receiveShadow = true;
   const doorKnob = new THREE.Mesh(
-    new THREE.SphereGeometry(0.065, 8, 8),
+    new THREE.SphereGeometry(0.068, 8, 8),
     new THREE.MeshStandardMaterial({ color: 0xe8b45c, metalness: 0.72, roughness: 0.3 })
   );
-  doorKnob.position.set(1.28, 0.95, 0.09);
-  const doorWindow = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.13), mats.glassMat);
-  doorWindow.position.set(0.76, 1.42, 0);
+  doorKnob.position.set(1.52, 1.0, 0.09);
+  const doorWindow = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.44, 0.13), mats.glassMat);
+  doorWindow.position.set(0.88, 1.48, 0);
   doorPivot.add(doorLeaf, doorKnob, doorWindow);
   group.add(doorPivot);
 
   // Front porch posts overlooking the Pond
-  [[-2.25, 2.55], [2.25, 2.55]].forEach(([px, pz]) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 2.35, 7), mats.darkWoodMat);
-    post.position.set(px, 1.32, pz);
+  [[-3.38, 3.52], [3.38, 3.52]].forEach(([px, pz]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 2.5, 7), mats.darkWoodMat);
+    post.position.set(px, 1.42, pz);
     post.castShadow = true;
     group.add(post);
   });
 
-  // Golden Polynesian palm-thatch gable/hip roof overhanging the porch
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.15, 1.55, 4), mats.thatchMat);
+  // Grand golden Polynesian palm-thatch hip roof covering the spacious house + porch
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(5.85, 1.85, 4), mats.thatchMat);
   roof.rotation.y = Math.PI / 4;
-  roof.scale.set(1.26, 0.96, 1.18);
-  roof.position.set(0, 3.35, 0.22);
+  roof.scale.set(1.28, 0.96, 1.15);
+  roof.position.set(0, 3.68, 0.28);
   roof.castShadow = true;
   roof.receiveShadow = true;
   group.add(roof);
 
-  // Cozy Interior Furniture:
-  // 1) Woven Bed (back-left corner, warm blanket)
-  const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.24, 1.15), mats.darkWoodMat);
-  bedFrame.position.set(-1.35, 0.32, -1.05);
+  // =========================================================================
+  // Cozy Interior Furniture (ALL tucked against corners/walls — WIDE OPEN MIDDLE!)
+  // =========================================================================
+  // 1) Woven Bed (Back-Left NW corner, tucked tightly against West & North walls)
+  const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.24, 1.18), mats.darkWoodMat);
+  bedFrame.position.set(-2.45, 0.32, -1.95);
   const bedMattress = new THREE.Mesh(
-    new THREE.BoxGeometry(1.42, 0.16, 1.02),
+    new THREE.BoxGeometry(1.5, 0.16, 1.04),
     new THREE.MeshStandardMaterial({ color: 0xe6d6bc, roughness: 0.95 })
   );
-  bedMattress.position.set(-1.35, 0.48, -1.05);
+  bedMattress.position.set(-2.45, 0.48, -1.95);
   const pillow = new THREE.Mesh(
     new THREE.BoxGeometry(0.42, 0.14, 0.72),
     new THREE.MeshStandardMaterial({ color: 0xd46a52, roughness: 0.9 })
   );
-  pillow.position.set(-1.78, 0.61, -1.05);
+  pillow.position.set(-2.92, 0.61, -1.95);
   group.add(bedFrame, bedMattress, pillow);
 
-  // 2) Tropical Cushions (near front window looking at Pond!)
+  // 2) Tropical Cushions (Front-Left SW corner under Pond window — clear of doorway!)
   const cushMat1 = new THREE.MeshStandardMaterial({ color: 0x2f9aa6, roughness: 0.9 });
   const cushMat2 = new THREE.MeshStandardMaterial({ color: 0xe8a436, roughness: 0.9 });
   const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.16, 10), cushMat1);
-  c1.position.set(-1.25, 0.28, 0.75);
+  c1.position.set(-2.65, 0.28, 1.95);
   const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.16, 10), cushMat2);
-  c2.position.set(-0.55, 0.28, 1.05);
+  c2.position.set(-2.05, 0.28, 2.05);
   group.add(c1, c2);
 
-  // 3) Small Bookshelf (back-right wall)
-  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.48, 0.36), mats.woodMat);
-  shelf.position.set(1.38, 0.94, -1.62);
+  // 3) Bookshelf (Back-Right NE corner, flush against North back wall)
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.56, 0.36), mats.woodMat);
+  shelf.position.set(2.25, 0.98, -2.45);
   const bookCols = [0xd9644c, 0x3b9aa6, 0xe8b546, 0x6ba844];
   for (let row = 0; row < 2; row++) {
     for (let b = 0; b < 4; b++) {
@@ -174,23 +192,23 @@ export function buildPolynesianHome(
         new THREE.BoxGeometry(0.2, 0.26, 0.22),
         new THREE.MeshStandardMaterial({ color: bookCols[(row + b) % bookCols.length], roughness: 0.8 })
       );
-      bk.position.set(1.0 + b * 0.24, 0.65 + row * 0.55, -1.56);
+      bk.position.set(1.85 + b * 0.26, 0.68 + row * 0.56, -2.38);
       group.add(bk);
     }
   }
   group.add(shelf);
 
-  // 4) Ceramic Food Bowl inside right side (dynamic fruit count!)
+  // 4) Ceramic Food Bowl (South-East corner near East wall — clear of middle!)
   const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.18, 12), mats.ceramicMat);
-  bowl.position.set(1.42, 0.29, 0.45);
+  bowl.position.set(2.45, 0.29, 1.15);
   group.add(bowl);
   const fruitMatA = new THREE.MeshStandardMaterial({ color: 0xf4a83a, roughness: 0.5 });
   const fruitMatB = new THREE.MeshStandardMaterial({ color: 0xe8645c, roughness: 0.55 });
   const bowlFruits: THREE.Mesh[] = [
-    [1.36, 0.4, 0.42, fruitMatA],
-    [1.48, 0.4, 0.48, fruitMatB],
-    [1.42, 0.45, 0.45, fruitMatA],
-    [1.42, 0.39, 0.37, fruitMatB],
+    [2.39, 0.4, 1.12, fruitMatA],
+    [2.51, 0.4, 1.18, fruitMatB],
+    [2.45, 0.45, 1.15, fruitMatA],
+    [2.45, 0.39, 1.07, fruitMatB],
   ].map(([fx, fy, fz, mat]) => {
     const piece = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), mat as THREE.Material);
     piece.position.set(fx as number, fy as number, fz as number);
@@ -199,30 +217,30 @@ export function buildPolynesianHome(
   });
 
   // 5) Hanging Warm Lantern inside Home + Porch Lantern (auto ON at night, OFF in day!)
-  const insideOrb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), mats.lanternMat);
-  insideOrb.position.set(0, 2.1, -0.1);
-  const porchOrb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), mats.lanternMat);
-  porchOrb.position.set(0.95, 2.1, 2.55);
-  const homeLight = new THREE.PointLight(0xffb860, 0, 9.5);
-  homeLight.position.set(0, 1.85, 0.15);
+  const insideOrb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mats.lanternMat);
+  insideOrb.position.set(0, 2.35, -0.1);
+  const porchOrb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), mats.lanternMat);
+  porchOrb.position.set(1.25, 2.22, 3.52);
+  const homeLight = new THREE.PointLight(0xffb860, 0, 12.0);
+  homeLight.position.set(0, 2.05, 0.15);
   group.add(insideOrb, porchOrb, homeLight);
 
   scene.add(group);
 
-  // Static Wall Colliders (leaving front doorway x: -1.56..-0.04 open!)
-  addBox(cx, cz - 1.92, 2.45, 0.22, 'home_back_wall');
-  addBox(cx - 2.32, cz, 0.22, 2.02, 'home_left_wall');
-  addBox(cx + 2.32, cz, 0.22, 2.02, 'home_right_wall');
-  addBox(cx - 1.54, cz + 1.92, 0.8, 0.22, 'home_front_left_wall');
-  addBox(cx + 1.54, cz + 1.92, 0.8, 0.22, 'home_front_right_wall');
+  // Static Wall Colliders (exact 7.0m x 5.6m room leaving wide 1.80m doorway x: cx-0.90 .. cx+0.90 open!)
+  addBox(cx, cz - 2.8, 3.6, 0.18, 'home_back_wall');
+  addBox(cx - 3.5, cz, 0.18, 2.9, 'home_left_wall');
+  addBox(cx + 3.5, cz, 0.18, 2.9, 'home_right_wall');
+  addBox(cx - 2.2, cz + 2.8, 1.3, 0.18, 'home_front_left_wall');
+  addBox(cx + 2.2, cz + 2.8, 1.3, 0.18, 'home_front_right_wall');
 
-  // Dynamic Door Collider — blocks walking through when closed, swings out of way ONLY when Cappy opens it!
+  // Dynamic Door Collider — blocks walking through ONLY when closed (1.80m clear span when open!)
   const doorCollider: WorldCollider = {
     kind: 'aabb',
-    minX: cx - 0.78,
-    maxX: cx + 0.78,
-    minZ: cz + 1.76,
-    maxZ: cz + 2.08,
+    minX: cx - 0.9,
+    maxX: cx + 0.9,
+    minZ: cz + 2.66,
+    maxZ: cz + 2.94,
     tag: 'home_front_door',
   };
 
@@ -231,19 +249,19 @@ export function buildPolynesianHome(
   return {
     group,
     doorCollider,
-    bedWorld: { x: cx - 1.35, z: cz - 1.05 },
+    bedWorld: { x: cx - 1.3, z: cz - 1.55 },
     updateDoor({ dt, homeDoorOpen, homeBowlCount = 3, lightsOn }) {
       const target = homeDoorOpen ? 1 : 0;
       doorOpenAmt = THREE.MathUtils.damp(doorOpenAmt, target, 6.5, dt);
-      doorPivot.rotation.y = doorOpenAmt * (Math.PI * 0.56);
+      doorPivot.rotation.y = doorOpenAmt * (Math.PI * 0.58);
 
-      // Update live collision AABB: closed blocks doorway; open moves collider out of path
+      // Update live collision AABB: closed blocks doorway; open clears completely out of path
       if (doorOpenAmt < 0.45) {
         doorCollider.kind = 'aabb';
-        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minX = cx - 0.78;
-        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxX = cx + 0.78;
-        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minZ = cz + 1.76;
-        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxZ = cz + 2.08;
+        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minX = cx - 0.9;
+        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxX = cx + 0.9;
+        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minZ = cz + 2.66;
+        (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxZ = cz + 2.94;
       } else {
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minX = 999;
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxX = 999.1;
@@ -255,7 +273,7 @@ export function buildPolynesianHome(
         mesh.visible = idx < homeBowlCount;
       });
 
-      homeLight.intensity = THREE.MathUtils.damp(homeLight.intensity, lightsOn ? 2.6 : 0.0, 3.0, dt);
+      homeLight.intensity = THREE.MathUtils.damp(homeLight.intensity, lightsOn ? 2.8 : 0.0, 3.0, dt);
       insideOrb.visible = lightsOn;
       porchOrb.visible = lightsOn;
 

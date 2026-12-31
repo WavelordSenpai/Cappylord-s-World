@@ -48,9 +48,13 @@ import {
   consolidateMemories,
   executeWorldTool,
   findAnyPlace,
+  fixExistingBuildsGrounding,
   getAllPlaces,
   getWorldSummary,
+  normalizePlaceVisits,
   normalizeWorldState,
+  relocateHomeThingsToWalls,
+  sanitizeRealLike,
 } from './worldTools.js';
 import {
   buildSpatialAwareness,
@@ -120,6 +124,14 @@ export class CappyBrain {
 
     this.world = normalizeWorldState(loaded.world, tr);
     if (!loaded.world) this.dirtyWorld = true;
+    if (relocateHomeThingsToWalls(this.world)) {
+      this.dirtyWorld = true;
+      console.log('[CAPPYLORD] Relocated Home furniture cleanly against walls so doorway & middle stay open.');
+    }
+    if (fixExistingBuildsGrounding(this.world)) {
+      this.dirtyWorld = true;
+      console.log('[CAPPYLORD] Lifted existing builds cleanly onto walkable ground height (y = ground + height/2).');
+    }
 
     if (loaded.state && typeof loaded.state === 'object') {
       const defaults = createInitialState();
@@ -127,6 +139,29 @@ export class CappyBrain {
         findAnyPlace(loaded.state.place, this.world)?.id ||
         normalizePlaceId(loaded.state.place) ||
         'pond';
+      const rawVisits =
+        loaded.state.placeVisits && typeof loaded.state.placeVisits === 'object'
+          ? loaded.state.placeVisits
+          : { [loadedPlace]: 1 };
+      const cleanVisits = normalizePlaceVisits(rawVisits, this.world);
+      if (!cleanVisits[loadedPlace]) cleanVisits[loadedPlace] = 1;
+      if (Object.keys(cleanVisits).length !== Object.keys(rawVisits).length) {
+        this.dirty = true;
+      }
+
+      // One-time cleanup: delete all old auto-generated poetic likes; keep only real <=3-word world likes (max 10)
+      const hadLikesReset = Boolean(loaded.state.likesResetToRealV1);
+      const rawLikes = Array.isArray(loaded.state.likes) ? loaded.state.likes : [];
+      const cleanLikes = hadLikesReset
+        ? rawLikes
+            .map((l) => sanitizeRealLike(l, this.world))
+            .filter(Boolean)
+            .slice(-CONFIG.maxLikes)
+        : [];
+      if (!hadLikesReset || cleanLikes.length !== rawLikes.length) {
+        this.dirty = true;
+      }
+
       this.state = {
         ...defaults,
         ...loaded.state,
@@ -137,7 +172,8 @@ export class CappyBrain {
         cooldowns: { ...defaults.cooldowns, ...(loaded.state.cooldowns || {}) },
         sleep: { ...defaults.sleep, ...(loaded.state.sleep || {}) },
         interests: Array.isArray(loaded.state.interests) ? loaded.state.interests : [],
-        likes: Array.isArray(loaded.state.likes) ? loaded.state.likes : [],
+        likes: cleanLikes,
+        likesResetToRealV1: true,
         dislikes: Array.isArray(loaded.state.dislikes) ? loaded.state.dislikes : [],
         discoveries: Array.isArray(loaded.state.discoveries) ? loaded.state.discoveries : [],
         creatorAsks: Array.isArray(loaded.state.creatorAsks) ? loaded.state.creatorAsks : [],
@@ -147,10 +183,7 @@ export class CappyBrain {
         insideHome: Boolean(loaded.state.insideHome),
         carryingFood: loaded.state.carryingFood && typeof loaded.state.carryingFood === 'object' ? loaded.state.carryingFood : null,
         sheet: ensureLockedSheet(loaded.state.sheet),
-        placeVisits:
-          loaded.state.placeVisits && typeof loaded.state.placeVisits === 'object'
-            ? loaded.state.placeVisits
-            : { [loadedPlace]: 1 },
+        placeVisits: cleanVisits,
         providerMode: isValidProviderMode(loaded.state.providerMode)
           ? loaded.state.providerMode.trim()
           : 'auto',
@@ -178,6 +211,7 @@ export class CappyBrain {
       }
     } else {
       this.state = createInitialState();
+      this.state.likesResetToRealV1 = true;
       this.state.providerMode = 'auto';
       this.state.lastModel = null;
       this.state.lastProvider = null;
@@ -968,11 +1002,14 @@ export class CappyBrain {
     }
 
     if (decision.newLike) {
-      const r = appendUnique(this.state.likes, decision.newLike, CONFIG.maxLikes);
-      this.state.likes = r.list;
-      if (r.added) {
-        discoveredSomething = true;
-        console.log(`[CAPPYLORD] NEW LIKE discovered: "${decision.newLike}"`);
+      const cleanLike = sanitizeRealLike(decision.newLike, this.world);
+      if (cleanLike && (this.state.likes || []).length < CONFIG.maxLikes) {
+        const r = appendUnique(this.state.likes, cleanLike, CONFIG.maxLikes);
+        this.state.likes = r.list;
+        if (r.added) {
+          discoveredSomething = true;
+          console.log(`[CAPPYLORD] NEW LIKE discovered: "${cleanLike}"`);
+        }
       }
     }
 
@@ -1759,8 +1796,9 @@ export class CappyBrain {
       telemetry: this.telemetry,
       allPlaces,
     });
+    const validPlaceIds = new Set(allPlaces.map((p) => p.id));
     const visitedPlaceIds = Object.keys(this.state.placeVisits || {}).filter(
-      (pid) => (this.state.placeVisits[pid] || 0) > 0
+      (pid) => validPlaceIds.has(pid) && (this.state.placeVisits[pid] || 0) > 0
     );
     const pendingBigProposal = this.world?.pendingProposal || null;
     const openAskItems = (this.state.creatorAsks || []).filter((a) => a && a.status !== 'done');
@@ -1769,13 +1807,18 @@ export class CappyBrain {
       kind: 'place',
       name: p.name,
       place: p.connectsToName || p.connectsTo || 'island',
+      x: Number.isFinite(p.spotX) ? p.spotX : Number(p.x) || 0,
+      z: Number.isFinite(p.spotZ) ? p.spotZ : Number(p.z) || 0,
       date: p.createdDate || p.createdAt || '',
     }));
     const builtThings = (this.world?.things || []).map((t) => ({
       id: t.id,
-      kind: t.type || 'thing',
+      kind: t.kind || t.type || 'thing',
       name: t.name || t.kind || 'item',
       place: t.placeId || 'island',
+      x: Number(t.x) || 0,
+      z: Number(t.z) || 0,
+      y: Number.isFinite(t.y) ? t.y : undefined,
       date: t.createdAt || '',
     }));
     const allBuilt = [...builtPlaces, ...builtThings].slice(-40).reverse();
@@ -1797,7 +1840,7 @@ export class CappyBrain {
       talkMessages: (this.state.talkMessages || []).slice(-40),
       creatorNotes: (this.state.creatorNotes || []).slice(-40),
       growth: {
-        placesKnown: visitedPlaceIds.length,
+        placesKnown: Math.min(visitedPlaceIds.length, allPlaces.length),
         totalPlaces: allPlaces.length,
         wordsCount: (this.world?.vocabulary || []).length,
         likesCount: (this.state.likes || []).length,

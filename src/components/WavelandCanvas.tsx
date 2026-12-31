@@ -39,6 +39,13 @@ export interface ExploreJoystick {
   y: number; // -1..1 (forward positive)
 }
 
+export interface ExploreJumpTarget {
+  x: number;
+  z: number;
+  name?: string;
+  seq: number;
+}
+
 interface WavelandCanvasProps {
   place: string;
   action?: string | null;
@@ -53,6 +60,7 @@ interface WavelandCanvasProps {
   worldData?: WorldSnapshotData | null;
   focusOverride: WorldPlaceId | null;
   exploreMode: boolean;
+  exploreJump?: ExploreJumpTarget | null;
   joystickRef: MutableRefObject<ExploreJoystick>;
   onTelemetry?: (snap: LiveTelemetrySnapshot) => void;
 }
@@ -109,6 +117,7 @@ export function WavelandCanvas({
   worldData = null,
   focusOverride,
   exploreMode,
+  exploreJump = null,
   joystickRef,
   onTelemetry,
 }: WavelandCanvasProps) {
@@ -130,6 +139,7 @@ export function WavelandCanvas({
     worldData,
     focusOverride,
     exploreMode,
+    exploreJump,
   });
 
   useEffect(() => {
@@ -147,8 +157,9 @@ export function WavelandCanvas({
       worldData,
       focusOverride,
       exploreMode,
+      exploreJump,
     };
-  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, env, friend, worldData, focusOverride, exploreMode]);
+  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, env, friend, worldData, focusOverride, exploreMode, exploreJump]);
 
   useEffect(() => {
     dynamicSyncRef.current?.(worldData || null);
@@ -1370,21 +1381,21 @@ export function WavelandCanvas({
     );
     colliders.push(home.doorCollider);
 
-    // ---- Natural Island Food Patches (Watermelon/Pumpkin patch + Carrots/Lettuce garden + Fallen Coconuts/Mangoes) ----
-    const patchX = -4.6;
-    const patchZ = -9.5;
+    // ---- Natural Island Food Patches (Watermelon/Pumpkin patch + Carrots/Lettuce garden outside expanded Home) ----
+    const patchX = -6.4;
+    const patchZ = -10.2;
     const patchBaseY = getTerrainHeight(patchX, patchZ);
-    const patchBed = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 2.8), soilMat);
+    const patchBed = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 2.7), soilMat);
     patchBed.position.set(patchX, patchBaseY + 0.06, patchZ);
     patchBed.receiveShadow = true;
     scene.add(patchBed);
     const watermelonMat = new THREE.MeshStandardMaterial({ color: 0x3b7d3e, roughness: 0.72 });
     const pumpkinMat = new THREE.MeshStandardMaterial({ color: 0xe67a28, roughness: 0.7 });
     const patchMelons: THREE.Mesh[] = [
-      [-4.2, -8.7],
-      [-4.9, -9.1],
-      [-4.3, -9.8],
-      [-4.8, -10.3],
+      [-6.0, -9.4],
+      [-6.7, -9.8],
+      [-6.1, -10.5],
+      [-6.6, -11.0],
     ].map(([mx, mz]) => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), watermelonMat);
       m.scale.set(1.22, 0.9, 0.95);
@@ -1394,9 +1405,9 @@ export function WavelandCanvas({
       return m;
     });
     const patchPumpkins: THREE.Mesh[] = [
-      [-5.1, -9.7],
-      [-4.3, -10.5],
-      [-5.0, -10.4],
+      [-6.9, -10.4],
+      [-6.1, -11.2],
+      [-6.8, -11.1],
     ].map(([px, pz]) => {
       const p = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), pumpkinMat);
       p.scale.set(1.15, 0.78, 1.15);
@@ -1405,11 +1416,11 @@ export function WavelandCanvas({
       scene.add(p);
       return p;
     });
-    addBox(patchX, patchZ, 1.1, 1.4, 'melon_pumpkin_patch');
+    addBox(patchX, patchZ, 1.05, 1.35, 'melon_pumpkin_patch');
 
-    // Carrots & Lettuce garden bed right side of Home
-    const vegX = 2.8;
-    const vegZ = -9.6;
+    // Carrots & Lettuce garden bed right side of expanded Home
+    const vegX = 4.6;
+    const vegZ = -10.2;
     const vegBaseY = getTerrainHeight(vegX, vegZ);
     const vegBox = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.22, 2.5), woodMat);
     vegBox.position.set(vegX, vegBaseY + 0.11, vegZ);
@@ -1421,11 +1432,11 @@ export function WavelandCanvas({
     const carrotMat = new THREE.MeshStandardMaterial({ color: 0xf27a24, roughness: 0.68 });
     const lettuceMat = new THREE.MeshStandardMaterial({ color: 0x72c256, roughness: 0.8 });
     const vegItems: THREE.Group[] = [
-      [2.45, -8.8],
-      [3.1, -9.1],
-      [2.5, -9.6],
-      [3.15, -9.9],
-      [2.6, -10.3],
+      [4.25, -9.4],
+      [4.9, -9.7],
+      [4.3, -10.2],
+      [4.95, -10.5],
+      [4.4, -10.9],
     ].map(([vx, vz], idx) => {
       const vg = new THREE.Group();
       vg.position.set(vx, vegBaseY + 0.24, vz);
@@ -1546,6 +1557,7 @@ export function WavelandCanvas({
     let fpPitch = -0.06;
     const fpPos = new THREE.Vector3(-4.2, getSupportHeight(-4.2, 7.6) + 1.52, 7.6);
     let wasExplore = false;
+    let lastHandledJumpSeq = 0;
 
     let dragging = false;
     let lastX = 0;
@@ -1780,6 +1792,26 @@ export function WavelandCanvas({
       vegItems.forEach((v, idx) => { v.visible = idx < vegCount; });
       fallenCoconuts.forEach((c, idx) => { c.visible = idx < cocoCount; });
 
+      // Animate floating "NEW: <name>" 3D labels & golden base glow rings (auto-expire after 1 hour)
+      const nowEpoch = Date.now();
+      for (const child of dynamicGroup.children) {
+        const labelExp = child.userData?.newLabelExpiresAt;
+        if (typeof labelExp === 'number') {
+          child.visible = nowEpoch <= labelExp;
+          if (child.visible && typeof child.userData.baseY === 'number') {
+            child.position.y = child.userData.baseY + Math.sin(t * 2.6) * 0.06;
+          }
+        }
+        const glowExp = child.userData?.newGlowExpiresAt;
+        if (typeof glowExp === 'number') {
+          child.visible = nowEpoch <= glowExp;
+          if (child.visible) {
+            const pulse = 1 + Math.sin(t * 3.2) * 0.08;
+            child.scale.set(pulse, pulse, 1);
+          }
+        }
+      }
+
       // 2. Locomotion: Explicit Home Door + Step-Up <=0.35m + Gravity Step-Down + Cliff Guard + Anti-Jitter
       const actionLower = cur.action.toLowerCase();
       const isEating = cur.category === 'eat' || actionLower.includes('eat') || actionLower.includes('snack');
@@ -1818,10 +1850,10 @@ export function WavelandCanvas({
       if (!doorActuallyOpen) {
         if (!insideHomeNow && wantsInsideHome) {
           destX = HOME_BOUNDS.doorX;
-          destZ = HOME_BOUNDS.doorZ + 1.08;
+          destZ = HOME_BOUNDS.doorZ + 1.15;
         } else if (insideHomeNow && !wantsInsideHome) {
           destX = HOME_BOUNDS.doorX;
-          destZ = HOME_BOUNDS.doorZ - 0.88;
+          destZ = HOME_BOUNDS.doorZ - 0.9;
         }
       }
 
@@ -1829,14 +1861,38 @@ export function WavelandCanvas({
       const groundFactor = getGroundSpeedFactor(curGround);
       const curSupport = getCappySupportHeight(cappy.root.position.x, cappy.root.position.z, worldExpansions);
 
-      // When Cappy is inside the Pond basin and wants to leave onto land, route smoothly through the best N/S/E/W exit ramp
+      // Clean straight-line doorway routing for Home entry/exit (and Pond N/S/E/W exit ramps)
       let steerX = destX;
       let steerZ = destZ;
       const inCentralPond =
         curSupport.inWater && Math.hypot(cappy.root.position.x / 6.0, cappy.root.position.z / 5.2) < 1.25;
       const destOutsidePond =
         Math.hypot(destX / 5.8, destZ / 5.0) > 1.22 || !isWaterAt(destX, destZ);
-      if (inCentralPond && destOutsidePond) {
+      if (doorActuallyOpen && insideHomeNow && !wantsInsideHome) {
+        // Leaving Home: straight path to inside front of doorway -> porch -> outside destination
+        if (
+          Math.abs(cappy.root.position.x - HOME_BOUNDS.doorX) > 0.52 ||
+          cappy.root.position.z < HOME_BOUNDS.doorZ - 0.95
+        ) {
+          steerX = HOME_BOUNDS.doorX;
+          steerZ = HOME_BOUNDS.doorZ - 0.7;
+        } else {
+          steerX = HOME_BOUNDS.doorX;
+          steerZ = HOME_BOUNDS.doorZ + 1.15;
+        }
+      } else if (doorActuallyOpen && !insideHomeNow && wantsInsideHome) {
+        // Entering Home: align on porch outside 1.80m doorway -> walk straight through middle to dest
+        if (
+          Math.abs(cappy.root.position.x - HOME_BOUNDS.doorX) > 0.55 ||
+          cappy.root.position.z > HOME_BOUNDS.doorZ + 1.25
+        ) {
+          steerX = HOME_BOUNDS.doorX;
+          steerZ = HOME_BOUNDS.doorZ + 1.1;
+        } else if (cappy.root.position.z > HOME_BOUNDS.doorZ - 0.65) {
+          steerX = HOME_BOUNDS.doorX;
+          steerZ = HOME_BOUNDS.doorZ - 0.8;
+        }
+      } else if (inCentralPond && destOutsidePond) {
         let bestRamp = POND_EXIT_RAMPS[0];
         let bestScore = Infinity;
         for (const r of POND_EXIT_RAMPS) {
@@ -2144,7 +2200,38 @@ export function WavelandCanvas({
       }
 
       // 3. Camera Mode: First-Person Explore vs Follow/Orbit (zero shake on steps/bumps!)
-      if (cur.exploreMode && !wasExplore) {
+      const hasFreshJump =
+        cur.exploreMode &&
+        cur.exploreJump &&
+        cur.exploreJump.seq !== lastHandledJumpSeq;
+
+      if (hasFreshJump && cur.exploreJump) {
+        lastHandledJumpSeq = cur.exploreJump.seq;
+        const tx = cur.exploreJump.x;
+        const tz = cur.exploreJump.z;
+        // Pick an open standing spot ~2.5m away looking cleanly at the build (prefer south/west facing Pond)
+        const baseAng = Math.atan2(-tx, -tz);
+        const candidates = [0, 0.55, -0.55, 1.15, -1.15, 1.85, -1.85, Math.PI];
+        let bestCamX = tx;
+        let bestCamZ = tz + 2.5;
+        let bestScore = -1;
+        for (const offset of candidates) {
+          const ang = baseAng + offset;
+          const cx = tx + Math.cos(ang) * 2.6;
+          const cz = tz + Math.sin(ang) * 2.6;
+          const safe = resolveCircleCollisions(cx, cz, PLAYER_RADIUS, colliders, true, worldExpansions);
+          const dBuild = Math.hypot(safe.x - tx, safe.z - tz);
+          if (dBuild > bestScore) {
+            bestScore = dBuild;
+            bestCamX = safe.x;
+            bestCamZ = safe.z;
+            if (!safe.hit && dBuild >= 2.2) break;
+          }
+        }
+        fpPos.set(bestCamX, getSupportHeight(bestCamX, bestCamZ, worldExpansions) + 1.52, bestCamZ);
+        fpYaw = Math.atan2(-(tx - bestCamX), -(tz - bestCamZ));
+        fpPitch = -0.24;
+      } else if (cur.exploreMode && !wasExplore) {
         const spawnX = cappy.root.position.x - Math.sin(cappyYaw) * 5.2;
         const spawnZ = cappy.root.position.z + Math.cos(cappyYaw) * 5.2;
         const safe = resolveCircleCollisions(spawnX, spawnZ, PLAYER_RADIUS, colliders, true, worldExpansions);

@@ -43,6 +43,7 @@ export const ALLOWED_THING_KINDS = Object.freeze([
   'mat',
   'table',
   'shell',
+  'blade',
   'torch',
   'basket',
   'stone',
@@ -138,7 +139,14 @@ export function normalizeWorldState(raw, tr = getTrinidadNow()) {
 
 export function getAllPlaces(world) {
   const custom = Array.isArray(world?.places) ? world.places : [];
-  return [...WORLD_PLACES, ...custom];
+  const seen = new Set();
+  const out = [];
+  for (const p of [...WORLD_PLACES, ...custom]) {
+    if (!p || !p.id || seen.has(p.id)) continue;
+    seen.add(p.id);
+    out.push(p);
+  }
+  return out;
 }
 
 export function findAnyPlace(placeInput, world) {
@@ -156,9 +164,156 @@ export function findAnyPlace(placeInput, world) {
   );
 }
 
+/**
+ * Normalizes placeVisits to ONLY unique valid place IDs present in allPlaces (world.json + core places).
+ * Merges legacy aliases and drops stale/deleted place keys so placesKnown never exceeds totalPlaces.
+ */
+export function normalizePlaceVisits(rawVisits, world) {
+  const allPlaces = getAllPlaces(world);
+  const validIds = new Set(allPlaces.map((p) => p.id));
+  const out = {};
+  if (rawVisits && typeof rawVisits === 'object') {
+    for (const [rawKey, rawCount] of Object.entries(rawVisits)) {
+      const count = Number(rawCount) || 0;
+      if (count <= 0) continue;
+      let canonical = validIds.has(rawKey) ? rawKey : null;
+      if (!canonical) {
+        const found = findAnyPlace(rawKey, world) || null;
+        if (found && validIds.has(found.id)) {
+          canonical = found.id;
+        } else {
+          const norm = normalizePlaceId(rawKey);
+          if (norm && validIds.has(norm)) canonical = norm;
+        }
+      }
+      if (canonical) {
+        out[canonical] = (out[canonical] || 0) + count;
+      }
+    }
+  }
+  return out;
+}
+
+const JUNK_LIKE_WORDS_RX =
+  /\b(warmth|dynamics|ambiance|ambience|atmosphere|essence|aura|vibes?|energy|shimmer|glow|serenity|tranquility|tapestry|symphony|sensation|contrast|whispers?|murmur|sheltered|canopy|dappled|crisp|serene|tranquil|tables?|woodwork|fronds?|petals?|sunlight|breeze\s+dynamics|deck\s+warmth)\b/i;
+
+const REAL_FOOD_TERMS = new Set([
+  'mango',
+  'mangoes',
+  'coconut',
+  'coconuts',
+  'watermelon',
+  'pumpkin',
+  'carrot',
+  'carrots',
+  'lettuce',
+  'grass',
+  'home bowl',
+  'food bowl',
+  'fruit',
+  'hibiscus',
+]);
+
+const REAL_ACTIVITY_TERMS = new Set([
+  'swim',
+  'swimming',
+  'float',
+  'floating',
+  'nap',
+  'napping',
+  'sleep',
+  'sleeping',
+  'loaf',
+  'loafing',
+  'read',
+  'reading',
+  'books',
+  'draw',
+  'drawing',
+  'write',
+  'writing',
+  'explore',
+  'exploring',
+  'walk',
+  'walking',
+  'play',
+  'playing',
+  'music',
+  'sing',
+  'singing',
+  'hum',
+  'humming',
+  'drum',
+  'drumming',
+  'hand drum',
+  'steel pan',
+  'eat',
+  'eating',
+  'snack',
+  'snacking',
+  'firepit',
+  'surf',
+  'rain',
+  'pico',
+  'lanterns',
+  'beanbags',
+  'cushions',
+  'moai',
+]);
+
+/**
+ * Accepts ONLY short (<= 3 words) real foods, world places, or real world activities.
+ * Rejects auto-generated poetic scenery word salad.
+ */
+export function sanitizeRealLike(rawLike, world) {
+  if (typeof rawLike !== 'string') return null;
+  const clean = rawLike
+    .trim()
+    .replace(/[.!?,;:]+$/g, '')
+    .replace(/\s+/g, ' ');
+  if (!clean || clean.length < 3 || clean.length > 36) return null;
+  const low = clean.toLowerCase();
+  if (low === 'null' || low === 'none') return null;
+
+  const words = low.split(' ').filter(Boolean);
+  if (words.length === 0 || words.length > 3) return null;
+  if (JUNK_LIKE_WORDS_RX.test(low)) return null;
+
+  // Match real food
+  if (REAL_FOOD_TERMS.has(low) || words.some((w) => REAL_FOOD_TERMS.has(w))) {
+    // Disallow multi-word botanical fluff like "hibiscus leaves" unless it's plain "hibiscus" or food combo
+    if (low.includes('leaves') && !low.includes('grass')) return null;
+    return clean;
+  }
+
+  // Match real place in current world (core or built)
+  const allPlaces = getAllPlaces(world);
+  if (
+    allPlaces.some(
+      (p) =>
+        p.id.toLowerCase() === low ||
+        String(p.name || '').toLowerCase() === low
+    ) ||
+    low === 'library'
+  ) {
+    return clean;
+  }
+
+  // Match real island activity
+  if (
+    REAL_ACTIVITY_TERMS.has(low) ||
+    words.some((w) => REAL_ACTIVITY_TERMS.has(w))
+  ) {
+    return clean;
+  }
+
+  return null;
+}
+
 export function getWorldSummary(world) {
+  const allPlaces = getAllPlaces(world);
   const customPlaces = Array.isArray(world?.places) ? world.places : [];
-  const totalPlaces = WORLD_PLACES.length + customPlaces.length;
+  const totalPlaces = allPlaces.length;
   const totalThings = Array.isArray(world?.things) ? world.things.length : 0;
   const w = world?.mapSize?.width || BASE_MAP_SIZE;
   const h = world?.mapSize?.height || BASE_MAP_SIZE;
@@ -267,7 +422,213 @@ function findSafePlaceCoords(world, connectsToPlace, existingPlaces) {
   };
 }
 
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Matches src/lib/worldData.ts getWalkableSurfaceHeight so builds never spawn below decks or ground */
+export function getServerWalkableSurfaceY(x, z, exp = null) {
+  let h =
+    0.42 +
+    Math.sin(x * 0.095 + 0.5) * 0.14 +
+    Math.cos(z * 0.085 - 0.3) * 0.12 +
+    Math.sin((x + z) * 0.06) * 0.07;
+
+  const flattenSpots = [
+    [1.8, 14.5, 4.8, 0.42],
+    [-9.0, 12.5, 4.6, 0.42],
+    [-12.0, 3.8, 4.4, 0.42],
+    [-16.4, -4.4, 5.2, 0.45],
+    [9.8, -12.6, 4.8, 0.45],
+    [-9.5, -12.8, 4.4, 0.45],
+    [12.5, 12.2, 4.2, 0.42],
+    [9.0, 2.8, 4.0, 0.42],
+    [-0.8, -10.4, 6.2, 0.44],
+  ];
+  for (const [fx, fz, rad, targetY] of flattenSpots) {
+    const d = Math.hypot(x - fx, z - fz);
+    if (d < rad + 2.5) {
+      const w = 1 - smoothstep(rad * 0.55, rad + 2.5, d);
+      h = h * (1 - w) + targetY * w;
+    }
+  }
+
+  const lookoutDist = Math.hypot(x * 0.85, z + 19.2);
+  if (lookoutDist < 6.4) {
+    const w = 1 - smoothstep(2.0, 6.4, lookoutDist);
+    h += w * 1.95;
+  }
+
+  const coastCurve = 18.8 + Math.sin(z * 0.14) * 1.45;
+  if (x > coastCurve - 5.2) {
+    const shoreT = smoothstep(coastCurve - 5.2, coastCurve + 4.8, x);
+    h = h * (1 - shoreT) + -0.85 * shoreT;
+  }
+
+  // Expansion strips lift beyond perimeter
+  if (exp && exp.north > 0 && z < -22) h = Math.max(h, 0.75);
+  if (exp && exp.south > 0 && z > 22) h = Math.max(h, 0.65);
+  if (exp && exp.west > 0 && x < -22) h = Math.max(h, 0.75);
+  if (exp && exp.east > 0 && x > 18) h = Math.max(h, 0.48);
+
+  // Walkable raised platforms (Home, Gazebo, Barrel Den, Library, Food Court, Music Corner, Cliff, Pier, Sun Deck)
+  let plat = null;
+  const raise = (v) => {
+    plat = plat === null ? v : Math.max(plat, v);
+  };
+  if (x >= -4.5 && x <= 2.9 && z >= -13.35 && z <= -6.7) raise(0.64);
+  if (Math.hypot(x - 9.8, z + 12.6) <= 2.9) raise(0.67);
+  if (Math.hypot(x + 9.5, z + 12.8) <= 1.8) raise(0.66);
+  if (Math.hypot(x + 16.4, z + 4.4) <= 3.1) raise(0.59);
+  if (x >= -11.8 && x <= -6.2 && z >= 10.6 && z <= 15.0) raise(0.6);
+  if (Math.hypot(x - 12.6, z - 12.4) <= 2.0) raise(0.58);
+  if (Math.abs(x) <= 3.45 && z >= -21.2 && z <= -18.55) raise(2.67);
+  if ((x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4) || Math.hypot(x - 24.4, z + 7.8) <= 2.4) raise(0.68);
+  if (x >= 0.9 && x <= 4.1 && z >= 3.85 && z <= 5.75) raise(0.58);
+
+  return Math.round(Math.max(0.28, plat !== null ? Math.max(h, plat) : h) * 1000) / 1000;
+}
+
+export function getExpectedBuildHeight(item) {
+  const type = item?.type || 'thing';
+  const kind = String(item?.kind || '').toLowerCase();
+  const label = `${kind} ${item?.name || ''} ${item?.description || ''}`.toLowerCase();
+  if (type === 'tree') return kind === 'hibiscus' || kind === 'fern' ? 0.65 : 2.1;
+  if (type === 'decor') return kind === 'lantern_string' || kind === 'garland' ? 1.25 : 0.42;
+  if (kind === 'blade' || /\b(sword|blade|dagger|spear|staff|paddle|oar|trident)\b/.test(label)) return 0.98;
+  if (kind === 'lantern' || kind === 'torch') return 0.88;
+  if (kind === 'bench' || kind === 'table') return 0.46;
+  if (kind === 'pot' || kind === 'flower') return 0.56;
+  if (kind === 'shell') return 0.48;
+  if (kind === 'cushion' || kind === 'mat') return 0.42;
+  if (kind === 'bowl' || kind === 'basket' || type === 'food') return 0.44;
+  return 0.46;
+}
+
+const GAZEBO_OPEN_SLOTS = Object.freeze([
+  { x: 8.85, z: -11.9 },  // Just SW of firepit on open Gazebo deck (highly visible!)
+  { x: 10.65, z: -11.75 }, // Just SE of firepit on open Gazebo front deck
+  { x: 7.45, z: -10.85 },  // Open grass just outside Gazebo front entrance
+  { x: 11.65, z: -10.4 },  // South-East Gazebo lawn edge
+]);
+
+/**
+ * Repairs existing builds in world.things: upgrades sword/blade items to kind='blade',
+ * nudges any Gazebo item stuck inside the firepit or bench ring onto a clear visible spot,
+ * and computes exact y = ground_height + (object_height / 2) so nothing is sunk.
+ */
+export function fixExistingBuildsGrounding(world) {
+  if (!world || !Array.isArray(world.things)) return false;
+  let changed = false;
+  let gazSlotIdx = 0;
+
+  for (const t of world.things) {
+    if (!t || typeof t !== 'object') continue;
+    const label = `${t.kind || ''} ${t.name || ''} ${t.description || ''}`.toLowerCase();
+    if (
+      t.type === 'thing' &&
+      t.kind !== 'blade' &&
+      /\b(sword|blade|dagger|spear|staff|paddle|oar|trident)\b/i.test(label)
+    ) {
+      t.kind = 'blade';
+      t.propped = true;
+      changed = true;
+    }
+
+    // Ensure Gazebo items never sit inside the 0.85m firepit or under the curved rear bench
+    if (t.placeId === 'gazebo' && Number.isFinite(t.x) && Number.isFinite(t.z)) {
+      const dist = Math.hypot(t.x - 9.8, t.z + 12.6);
+      const inFirepit = dist < 1.08;
+      const onBackBench = dist >= 1.45 && dist <= 2.35 && t.z < -12.1;
+      if (inFirepit || onBackBench) {
+        const slot = GAZEBO_OPEN_SLOTS[gazSlotIdx % GAZEBO_OPEN_SLOTS.length];
+        gazSlotIdx += 1;
+        t.x = slot.x;
+        t.z = slot.z;
+        changed = true;
+      }
+    }
+
+    const expH = getExpectedBuildHeight(t);
+    const groundY = getServerWalkableSurfaceY(Number(t.x) || 0, Number(t.z) || 0, world.expansions);
+    const targetY = Math.round((groundY + expH / 2) * 1000) / 1000;
+    if (
+      !Number.isFinite(t.y) ||
+      !Number.isFinite(t.groundY) ||
+      Math.abs(t.groundY - groundY) > 0.01 ||
+      t.y < groundY + expH * 0.45
+    ) {
+      t.groundY = groundY;
+      t.height = expH;
+      t.y = targetY;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+const HOME_WALL_THING_SLOTS = Object.freeze([
+  { x: 1.85, z: -10.45 },  // East wall middle (clear bench spot!)
+  { x: -3.45, z: -10.25 }, // West wall middle
+  { x: 0.45, z: -12.65 },  // North back wall
+  { x: 1.85, z: -8.35 },   // South-East wall corner
+  { x: -3.05, z: -12.55 }, // North-West wall corner
+]);
+
+export function relocateHomeThingsToWalls(world) {
+  if (!world || !Array.isArray(world.things)) return false;
+  const homeCx = -0.8;
+  const homeCz = -10.4;
+  const doorX = -0.8;
+  const doorZ = -7.6;
+  let changed = false;
+  let nextSlotIdx = 0;
+
+  for (const t of world.things) {
+    if (!t) continue;
+    const inOrAtHome =
+      t.placeId === 'home' ||
+      (Math.abs((t.x ?? 0) - homeCx) <= 3.7 && Math.abs((t.z ?? 0) - homeCz) <= 3.2);
+    if (!inOrAtHome) continue;
+
+    const blocksDoorway = Math.hypot((t.x ?? 0) - doorX, (t.z ?? 0) - doorZ) < 2.25;
+    const blocksMiddle =
+      Math.abs((t.x ?? 0) - homeCx) < 1.85 &&
+      (t.z ?? 0) > homeCz - 2.0 &&
+      (t.z ?? 0) < homeCz + 2.9;
+
+    if (blocksDoorway || blocksMiddle || (t.placeId === 'home' && Math.abs((t.x ?? 0) - homeCx) < 1.85)) {
+      const slot = HOME_WALL_THING_SLOTS[nextSlotIdx % HOME_WALL_THING_SLOTS.length];
+      nextSlotIdx += 1;
+      if (t.x !== slot.x || t.z !== slot.z) {
+        t.x = slot.x;
+        t.z = slot.z;
+        const groundY = getServerWalkableSurfaceY(slot.x, slot.z, world.expansions);
+        const h = getExpectedBuildHeight(t);
+        t.groundY = groundY;
+        t.height = h;
+        t.y = Math.round((groundY + h / 2) * 1000) / 1000;
+        changed = true;
+      }
+    }
+  }
+  return changed;
+}
+
 function findSafeThingOffset(world, anchorPlace) {
+  if (anchorPlace?.id === 'home') {
+    const existingHome = (world?.things || []).filter((t) => t && t.placeId === 'home').length;
+    const slot = HOME_WALL_THING_SLOTS[existingHome % HOME_WALL_THING_SLOTS.length];
+    return { x: slot.x, z: slot.z };
+  }
+  if (anchorPlace?.id === 'gazebo') {
+    const existingGaz = (world?.things || []).filter((t) => t && t.placeId === 'gazebo').length;
+    if (existingGaz < GAZEBO_OPEN_SLOTS.length) {
+      const slot = GAZEBO_OPEN_SLOTS[existingGaz];
+      return { x: slot.x, z: slot.z };
+    }
+  }
   const existing = (world?.things || []).filter(
     (t) => Math.hypot((t.x || 0) - anchorPlace.x, (t.z || 0) - anchorPlace.z) < 6
   );
@@ -280,8 +641,12 @@ function findSafeThingOffset(world, anchorPlace) {
   };
 }
 
-function pickThingKind(rawKind) {
+function pickThingKind(rawKind, rawName = '') {
   const lower = String(rawKind || '').toLowerCase();
+  const combined = `${rawKind || ''} ${rawName || ''}`.toLowerCase();
+  if (/\b(sword|blade|dagger|spear|staff|paddle|oar|trident)\b/i.test(combined)) {
+    return 'blade';
+  }
   for (const k of ALLOWED_THING_KINDS) {
     if (lower.includes(k)) return k;
   }
@@ -554,8 +919,11 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
 
   if (name === 'create_thing') {
     const anchor = findAnyPlace(args.place || state.place, world) || WORLD_PLACES[0];
-    const kind = pickThingKind(args.kind || args.name);
+    const kind = pickThingKind(args.kind || args.name, args.name || args.description);
     const pos = findSafeThingOffset(world, anchor);
+    const draftItem = { type: 'thing', kind, name: args.name || kind, description: args.description || '' };
+    const height = getExpectedBuildHeight(draftItem);
+    const groundY = getServerWalkableSurfaceY(pos.x, pos.z, world.expansions);
     const item = {
       id: `th_${Date.now().toString(36).slice(-5)}`,
       type: 'thing',
@@ -564,6 +932,10 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
       placeId: anchor.id,
       x: pos.x,
       z: pos.z,
+      groundY,
+      height,
+      y: Math.round((groundY + height / 2) * 1000) / 1000,
+      ...(kind === 'blade' ? { propped: true } : {}),
       description: args.description || `Cozy ${kind} placed by CAPPYLORD.`,
       createdAt: tr.iso,
     };
@@ -576,6 +948,8 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
     const anchor = findAnyPlace(args.place || state.place, world) || WORLD_PLACES[0];
     const kind = pickTreeKind(args.kind || args.name);
     const pos = findSafeThingOffset(world, anchor);
+    const height = getExpectedBuildHeight({ type: 'tree', kind });
+    const groundY = getServerWalkableSurfaceY(pos.x, pos.z, world.expansions);
     const item = {
       id: `tr_${Date.now().toString(36).slice(-5)}`,
       type: 'tree',
@@ -584,6 +958,9 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
       placeId: anchor.id,
       x: pos.x,
       z: pos.z,
+      groundY,
+      height,
+      y: Math.round((groundY + height / 2) * 1000) / 1000,
       createdAt: tr.iso,
     };
     world.things.push(item);
@@ -595,6 +972,8 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
     const anchor = findAnyPlace(args.place || state.place, world) || WORLD_PLACES[0];
     const kind = pickDecorKind(args.kind || args.name);
     const pos = findSafeThingOffset(world, anchor);
+    const height = getExpectedBuildHeight({ type: 'decor', kind });
+    const groundY = getServerWalkableSurfaceY(pos.x, pos.z, world.expansions);
     const item = {
       id: `dc_${Date.now().toString(36).slice(-5)}`,
       type: 'decor',
@@ -603,6 +982,9 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
       placeId: anchor.id,
       x: pos.x,
       z: pos.z,
+      groundY,
+      height,
+      y: Math.round((groundY + height / 2) * 1000) / 1000,
       createdAt: tr.iso,
     };
     world.things.push(item);
@@ -638,6 +1020,8 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
     const anchor = findAnyPlace(args.place || state.place, world) || WORLD_PLACES[0];
     const dish = args.name || 'mango bowl';
     const pos = findSafeThingOffset(world, anchor);
+    const height = getExpectedBuildHeight({ type: 'food', kind: 'bowl' });
+    const groundY = getServerWalkableSurfaceY(pos.x, pos.z, world.expansions);
     world.things.push({
       id: `fd_${Date.now().toString(36).slice(-5)}`,
       type: 'food',
@@ -646,6 +1030,9 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
       placeId: anchor.id,
       x: pos.x,
       z: pos.z,
+      groundY,
+      height,
+      y: Math.round((groundY + height / 2) * 1000) / 1000,
       createdAt: tr.iso,
     });
     world.updatedAt = tr.iso;
