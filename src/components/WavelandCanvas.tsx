@@ -63,6 +63,7 @@ interface WavelandCanvasProps {
   exploreJump?: ExploreJumpTarget | null;
   joystickRef: MutableRefObject<ExploreJoystick>;
   onTelemetry?: (snap: LiveTelemetrySnapshot) => void;
+  onSelectThing?: (thingId: string) => void;
 }
 
 // Module-level reusable math objects (zero GC in animation loop)
@@ -120,6 +121,7 @@ export function WavelandCanvas({
   exploreJump = null,
   joystickRef,
   onTelemetry,
+  onSelectThing,
 }: WavelandCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const dynamicSyncRef = useRef<((data: WorldSnapshotData | null) => void) | null>(null);
@@ -140,6 +142,7 @@ export function WavelandCanvas({
     focusOverride,
     exploreMode,
     exploreJump,
+    onSelectThing,
   });
 
   useEffect(() => {
@@ -158,8 +161,9 @@ export function WavelandCanvas({
       focusOverride,
       exploreMode,
       exploreJump,
+      onSelectThing,
     };
-  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, env, friend, worldData, focusOverride, exploreMode, exploreJump]);
+  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, env, friend, worldData, focusOverride, exploreMode, exploreJump, onSelectThing]);
 
   useEffect(() => {
     dynamicSyncRef.current?.(worldData || null);
@@ -1564,10 +1568,15 @@ export function WavelandCanvas({
     let lastY = 0;
     const keys = new Set<string>();
 
+    let downX = 0;
+    let downY = 0;
+
     const onDown = (e: PointerEvent) => {
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      downX = e.clientX;
+      downY = e.clientY;
     };
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
@@ -1583,8 +1592,29 @@ export function WavelandCanvas({
         orbitPitch = Math.max(0.2, Math.min(1.05, orbitPitch + dy * 0.004));
       }
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
       dragging = false;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (dist < 6 && dynamicGroup && stateRef.current.onSelectThing) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const pointer = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        const raycaster = new THREE.Raycaster();
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(dynamicGroup.children, true);
+        if (hits.length > 0) {
+          let cur: THREE.Object3D | null = hits[0].object;
+          while (cur && cur !== dynamicGroup) {
+            if (cur.userData?.thingId) {
+              stateRef.current.onSelectThing(cur.userData.thingId);
+              break;
+            }
+            cur = cur.parent;
+          }
+        }
+      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {

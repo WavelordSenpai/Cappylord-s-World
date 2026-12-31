@@ -245,6 +245,18 @@ app.post('/api/want-done', requireAdmin, async (req, res) => {
   res.json({ ok: true, want: result.want });
 });
 
+// ADMIN ONLY: modify, move, rotate, or delete a built thing
+app.post('/api/admin/thing-action', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const result = await brain.handleAdminThingAction(req.body);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json({ ok: true, world: result.world });
+});
+
 // ADMIN ONLY: provider & model selector
 app.post('/api/provider', requireAdmin, async (req, res) => {
   if (!brain.ready) {

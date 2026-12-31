@@ -1806,6 +1806,57 @@ export class CappyBrain {
     return { ok: true };
   }
 
+  async handleAdminThingAction(payload) {
+    if (!this.world) return { ok: false, error: 'no_world' };
+    const { action, id, x, z, rotation, scale } = payload || {};
+    if (!id) return { ok: false, error: 'missing_id' };
+    const tr = getTrinidadNow();
+
+    if (action === 'delete') {
+      const idx = (this.world.things || []).findIndex((t) => t && t.id === id);
+      if (idx === -1) return { ok: false, error: 'item_not_found' };
+      const [removed] = this.world.things.splice(idx, 1);
+      this.dirtyWorld = true;
+      this.pushDiary(tr, {
+        place: this.state.place,
+        action: 'admin_delete_thing',
+        reason: `Viresh deleted ${removed.name || removed.kind}`,
+        say: `deleted ${removed.name || removed.kind}`,
+        by: 'viresh',
+      });
+      await this.flushMemory(`admin: deleted thing ${id}`);
+      return { ok: true, world: this.world };
+    }
+
+    const item = (this.world.things || []).find((t) => t && t.id === id);
+    if (!item) return { ok: false, error: 'item_not_found' };
+
+    if (action === 'move') {
+      if (Number.isFinite(x)) item.x = Number(x);
+      if (Number.isFinite(z)) item.z = Number(z);
+      const gy = getServerWalkableSurfaceY(item.x, item.z, this.world.expansions);
+      const h = getExpectedBuildHeight(item);
+      item.groundY = gy;
+      item.height = h;
+      item.y = Math.round((gy + h / 2) * 1000) / 1000;
+    } else if (action === 'rotate') {
+      item.rotation = Number.isFinite(rotation) ? rotation : ((item.rotation || 0) + Math.PI / 2);
+    } else if (action === 'resize') {
+      item.scale = Number.isFinite(scale) ? scale : 1.0;
+    }
+
+    this.dirtyWorld = true;
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: `admin_${action}_thing`,
+      reason: `Viresh updated ${item.name || item.kind}`,
+      say: `updated ${item.name || item.kind}`,
+      by: 'viresh',
+    });
+    await this.flushMemory(`admin: ${action} thing ${id}`);
+    return { ok: true, world: this.world };
+  }
+
   getPublicState(role = 'guest') {
     const isAdmin = role === 'admin';
     const tr = getTrinidadNow();

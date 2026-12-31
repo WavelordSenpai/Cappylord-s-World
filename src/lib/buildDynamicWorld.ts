@@ -606,6 +606,7 @@ export function rebuildDynamicWorld(
       } else {
         treeObj = addSmallPalm(group, rx, rz, 0.82, mats, exp);
       }
+      treeObj.userData = { thingId: item.id, item };
       colliders.push({ kind: 'circle', x: rx, z: rz, r: 0.32, tag: `dyn_tree_${item.id}` });
       if (newExpiry !== null) {
         treeObj.updateMatrixWorld(true);
@@ -734,6 +735,7 @@ export function rebuildDynamicWorld(
 
     // Place at (rx, 0, rz), enforce minimum >= 0.40m size, and snap bottom flush to gy
     // so every build sits cleanly ON TOP of ground/deck (y = ground_height + height / 2)!
+    itemGroup.userData = { thingId: item.id, item };
     itemGroup.position.set(rx, 0, rz);
     group.add(itemGroup);
     itemGroup.updateMatrixWorld(true);

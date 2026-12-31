@@ -19,6 +19,8 @@ export interface BuiltItem {
   z?: number;
   y?: number;
   date?: string;
+  rotation?: number;
+  scale?: number;
 }
 
 export interface LearnedWordItem {
@@ -102,6 +104,7 @@ interface LearningPanelProps {
   onProposalAction: (decision: 'yes' | 'no') => void;
   onMarkAskDone: (id: string) => void;
   onGoToBuild?: (item: BuiltItem) => void;
+  onObserveBuild?: (item: BuiltItem) => void;
 }
 
 export function LearningBuildingPanel({
@@ -119,6 +122,7 @@ export function LearningBuildingPanel({
   onProposalAction,
   onMarkAskDone,
   onGoToBuild,
+  onObserveBuild,
 }: LearningPanelProps) {
   const openAsks = creatorAsks.filter((a) => a && a.status !== 'done');
   const proposalsCount = (pendingProposal ? 1 : 0) + openAsks.length;
@@ -273,15 +277,26 @@ export function LearningBuildingPanel({
                   <span className="font-mono text-[10px] text-[#8ea4bc]">
                     {fmtShort(item.date)}
                   </span>
-                  {onGoToBuild && (
-                    <button
-                      type="button"
-                      onClick={() => onGoToBuild(item)}
-                      className="min-h-[30px] px-2.5 rounded-md border border-[#5fa99c]/55 bg-[#5fa99c]/20 text-[#eef3f8] text-[11px] font-semibold cursor-pointer touch-manipulation"
-                    >
-                      Go to
-                    </button>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {onObserveBuild && (
+                      <button
+                        type="button"
+                        onClick={() => onObserveBuild(item)}
+                        className="min-h-[30px] px-2 rounded-md border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] text-[11px] font-semibold cursor-pointer touch-manipulation"
+                      >
+                        Observe
+                      </button>
+                    )}
+                    {onGoToBuild && (
+                      <button
+                        type="button"
+                        onClick={() => onGoToBuild(item)}
+                        className="min-h-[30px] px-2.5 rounded-md border border-[#5fa99c]/55 bg-[#5fa99c]/20 text-[#eef3f8] text-[11px] font-semibold cursor-pointer touch-manipulation"
+                      >
+                        Go to
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

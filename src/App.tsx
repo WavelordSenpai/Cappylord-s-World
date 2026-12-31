@@ -4,6 +4,7 @@ import { WavelandCanvas, type ExploreJoystick, type ExploreJumpTarget } from './
 import { FileVault } from './components/FileVault';
 import { Minimap } from './components/Minimap';
 import { AdminPanel } from './components/AdminPanel';
+import { ObservePanel } from './components/ObservePanel';
 import {
   LearningBuildingPanel,
   TalkToCappyPanel,
@@ -36,7 +37,7 @@ import {
 } from './lib/cappySim';
 
 type ViewMode = 'world' | 'files';
-type DockTab = 'needs' | 'wants' | 'learning' | 'talk' | 'diary' | 'places' | 'admin';
+type DockTab = 'needs' | 'wants' | 'learning' | 'talk' | 'diary' | 'places' | 'observe' | 'admin';
 type ConnectionMode = 'fallback' | 'live';
 type AuthRole = 'none' | 'admin' | 'guest';
 
@@ -311,6 +312,7 @@ export default function App() {
   const [localTalk, setLocalTalk] = useState<TalkMessageItem[]>([]);
   const [localNotes, setLocalNotes] = useState<CreatorNoteItem[]>([]);
   const [drawingImgStage, setDrawingImgStage] = useState<'svg' | 'cappy_png' | 'emoji'>('svg');
+  const [highlightedBuildId, setHighlightedBuildId] = useState<string | null>(null);
 
   const modeRef = useRef<ConnectionMode>(mode);
   useEffect(() => {
@@ -825,6 +827,48 @@ export default function App() {
     }
   };
 
+  const handleAdminThingAction = async (payload: {
+    action: 'move' | 'rotate' | 'delete' | 'resize';
+    id: string;
+    x?: number;
+    z?: number;
+    rotation?: number;
+    scale?: number;
+  }) => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) {
+      setActionMsg('Admin passport required to modify island builds.');
+      return;
+    }
+    setActionMsg(`Applying ${payload.action}...`);
+    try {
+      const res = await fetch(`${backendUrl}/api/admin/thing-action`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) {
+        setConnectError('Admin passport required');
+        setConnectOpen(true);
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setActionMsg(data.error || 'Failed to update build.');
+        return;
+      }
+      setActionMsg(`Success: ${payload.action} completed.`);
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+    } catch {
+      setActionMsg('Failed to reach backend.');
+    }
+  };
+
+  const handleSelectThingFromWorld = useCallback((thingId: string) => {
+    setHighlightedBuildId(thingId);
+    setDockTab('observe');
+    setDockOpen(true);
+  }, []);
+
   const handleSendTalkMessage = async (message: string) => {
     const sendingAsAdmin = authRole === 'admin';
     const activeGuest = sendingAsAdmin ? undefined : guestName || 'Friend';
@@ -1278,6 +1322,14 @@ export default function App() {
     [activeWorld, customPlaces]
   );
 
+  const handleViewBuild = useCallback(
+    (item: BuiltItem) => {
+      setHighlightedBuildId(item.id);
+      handleGoToBuild(item);
+    },
+    [handleGoToBuild]
+  );
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#07111d] text-[#eef3f8]">
       {view === 'world' && (
@@ -1299,6 +1351,7 @@ export default function App() {
             exploreJump={exploreJump}
             joystickRef={joystickRef}
             onTelemetry={handleTelemetry}
+            onSelectThing={handleSelectThingFromWorld}
           />
           <Minimap
             telemetry={telemetry}
@@ -1324,17 +1377,37 @@ export default function App() {
           CAPPYLORD
         </button>
 
-        <nav className="flex items-center gap-5 text-sm font-medium">
+        <nav className="flex items-center gap-4 sm:gap-5 text-sm font-medium">
           <button
             type="button"
             onClick={() => setView('world')}
             className={`whitespace-nowrap shrink-0 pb-0.5 cursor-pointer transition-colors ${
-              view === 'world'
+              view === 'world' && (!dockOpen || dockTab !== 'observe')
                 ? 'text-[#eef3f8] border-b border-[#c97f4c]'
                 : 'text-[#8ea4bc] hover:text-[#eef3f8]'
             }`}
           >
             World
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setView('world');
+              setDockTab('observe');
+              setDockOpen(true);
+            }}
+            className={`whitespace-nowrap shrink-0 pb-0.5 cursor-pointer transition-colors flex items-center gap-1.5 ${
+              view === 'world' && dockOpen && dockTab === 'observe'
+                ? 'text-[#eef3f8] border-b border-[#c97f4c]'
+                : 'text-[#8ea4bc] hover:text-[#eef3f8]'
+            }`}
+          >
+            <span>Observe</span>
+            {activeBuiltItems.length > 0 && (
+              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-[#5fa99c]/25 text-[#7ee0d1] border border-[#5fa99c]/35">
+                {activeBuiltItems.length}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -1599,6 +1672,7 @@ export default function App() {
                   [
                     'needs',
                     'wants',
+                    'observe',
                     'learning',
                     'talk',
                     'diary',
@@ -1624,6 +1698,8 @@ export default function App() {
                       ? `Learn (${activeProposalsCount})`
                       : tab === 'learning'
                       ? 'Learn'
+                      : tab === 'observe'
+                      ? `🔭 Observe${activeBuiltItems.length > 0 ? ` (${activeBuiltItems.length})` : ''}`
                       : tab === 'admin'
                       ? '👑 Admin'
                       : tab}
@@ -1894,6 +1970,18 @@ export default function App() {
               </div>
             )}
 
+            {dockTab === 'observe' && (
+              <ObservePanel
+                builtItems={activeBuiltItems}
+                isLive={isLive}
+                onViewItem={handleViewBuild}
+                onMoveItem={(id, x, z) => handleAdminThingAction({ action: 'move', id, x, z })}
+                onRotateItem={(id) => handleAdminThingAction({ action: 'rotate', id })}
+                onDeleteItem={(id) => handleAdminThingAction({ action: 'delete', id })}
+                highlightedId={highlightedBuildId}
+              />
+            )}
+
             {dockTab === 'learning' && (
               <LearningBuildingPanel
                 isLive={isLive}
@@ -1912,6 +2000,10 @@ export default function App() {
                 onProposalAction={(d) => void handleProposalAction(d)}
                 onMarkAskDone={(id) => void handleMarkDone(id)}
                 onGoToBuild={handleGoToBuild}
+                onObserveBuild={(item) => {
+                  setHighlightedBuildId(item.id);
+                  setDockTab('observe');
+                }}
               />
             )}
 
