@@ -2,36 +2,36 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "garden",
-  "action": "walk over to garden",
+  "action": "smell herbs and soil",
   "category": "explore",
   "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "walk over to garden",
-  "pendingSay": "Let us see if the garden herbs match the sketches on those old pages.",
-  "pendingReason": "I want to check if the garden herbs match the botanical sketches I found in the library.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "smell herbs and soil",
+  "pendingSay": "The rich scent of damp earth and crushed herbs carries stories just as well as ink on paper.",
+  "pendingReason": "Deepening my botanical comparisons by checking the aromatic properties of the garden beds.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Let us see if the garden herbs match the sketches on those old pages.",
+  "lastSay": "The rich scent of damp earth and crushed herbs carries stories just as well as ink on paper.",
   "recentSays": [
-    "The sharp aroma of fresh cilantro and chadon beni fills the entire lane.",
-    "The high ridge must give a wide view of Tunapuna from above.",
     "The roofs and green patches look like small colored tiles from up here.",
     "The shifting clouds above Tunapuna trace slow, silent maps across the sky.",
     "Let's see what quiet mysteries are waiting inside the wooden shelves of the library.",
     "Let us see what stories or charts are tucked away in these volumes.",
     "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
-    "Let us see if the garden herbs match the sketches on those old pages."
+    "Let us see if the garden herbs match the sketches on those old pages.",
+    "Let us check if the lobe patterns of these hibiscus petals match the old plates.",
+    "The rich scent of damp earth and crushed herbs carries stories just as well as ink on paper."
   ],
   "needs": {
-    "hunger": 0.4208,
-    "energy": 0.92,
+    "hunger": 0.3908,
+    "energy": 0.904,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9075,
-    "loneliness": 0.0387,
+    "chill": 0.8875,
+    "loneliness": 0.0547,
     "boredom": 0
   },
   "interests": [
@@ -42,7 +42,8 @@
     "ridge viewpoint observation",
     "book browsing",
     "cartography notes",
-    "botanical comparison"
+    "botanical comparison",
+    "herbal aroma testing"
   ],
   "likes": [
     "mirror-like ponds",
@@ -51,7 +52,8 @@
     "sharp herbal scents",
     "cool ridge wind",
     "dusty library sunlight",
-    "herbal scent pairing"
+    "herbal scent pairing",
+    "crushed herbal scents"
   ],
   "dislikes": [],
   "discoveries": [
@@ -158,11 +160,27 @@
       "reflection": "The library books left me wondering if their sketches match real plants outside.",
       "learned": "Library botanical sketches provide a direct bridge to living garden plants.",
       "curiosityQuestion": "Do the potted leaves in the garden match the sketches in the library?"
+    },
+    {
+      "t": "2026-12-31T14:20:25-04:00",
+      "place": "garden",
+      "action": "count petals or leaves",
+      "reflection": "Comparing living leaves to library sketches connects ink directly to living soil.",
+      "learned": "Directly comparing living foliage to book illustrations grounds ink in organic reality.",
+      "curiosityQuestion": "Are the veining patterns on these garden leaves identical to the book drawings?"
+    },
+    {
+      "t": "2026-12-31T14:20:40-04:00",
+      "place": "garden",
+      "action": "smell herbs and soil",
+      "reflection": "Comparing living leaves to book pages makes organic patterns feel like reading a physical text.",
+      "learned": "Crushed garden herbs release distinct aromatic profiles that connect directly to their soil types.",
+      "curiosityQuestion": "Do different soil patches produce distinct herbal aromas in the garden?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do the potted leaves in the garden match the sketches in the library?",
-  "lastReflection": "The library books left me wondering if their sketches match real plants outside.",
+  "openQuestion": "Do different soil patches produce distinct herbal aromas in the garden?",
+  "lastReflection": "Comparing living leaves to book pages makes organic patterns feel like reading a physical text.",
   "wants": [
     {
       "id": "w1",
@@ -212,20 +230,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "gather shells and driftwood",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2026-12-31T14:17:25-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "listen to waves",
-      "category": "float",
-      "target": "lido_beach",
-      "t": "2026-12-31T14:17:40-04:00",
-      "by": "gemini"
-    },
     {
       "action": "wander between stalls",
       "category": "explore",
@@ -295,6 +299,20 @@
       "target": "garden",
       "t": "2026-12-31T14:20:10-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "count petals or leaves",
+      "category": "explore",
+      "target": "garden",
+      "t": "2026-12-31T14:20:25-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "smell herbs and soil",
+      "category": "explore",
+      "target": "garden",
+      "t": "2026-12-31T14:20:40-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -303,7 +321,7 @@
     "market": 3,
     "lookout": 3,
     "library": 3,
-    "garden": 1
+    "garden": 3
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -321,8 +339,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 20,
-    "totalGeminiCalls": 20,
+    "geminiCallsToday": 22,
+    "totalGeminiCalls": 22,
     "refusedCount": 0,
     "fallbackCount": 5,
     "dreamsCount": 0,
@@ -331,11 +349,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 111
+    "totalTicks": 113
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798741210737,
+    "lastGeminiCallMs": 1798741240739,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -358,7 +376,7 @@
     "say": "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
     "file": "creations/2026-12-31_0001.txt"
   },
-  "lastSavedAt": "2026-12-31T14:19:59-04:00",
+  "lastSavedAt": "2026-12-31T14:20:14-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
