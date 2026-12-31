@@ -2,26 +2,26 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "pond",
-  "action": "float",
+  "action": "draw",
   "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
-  "actionTicksLeft": 1,
-  "pendingSay": "...",
-  "pendingReason": "fake_brain: least recently used",
-  "pendingBy": "fallback",
-  "pendingContent": null,
+  "actionTicksLeft": 10,
+  "pendingSay": "load it",
+  "pendingReason": "Capturing the refraction of midday light through the surface of the lonely water.",
+  "pendingBy": "gemini",
+  "pendingContent": "<svg viewBox=\"0 0 200 200\"><rect width=\"200\" height=\"200\" fill=\"#112233\"/><circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"none\" stroke=\"#ff5555\" stroke-width=\"2\"/><path d=\"M40 100 Q 100 60, 160 100 T 280 100\" fill=\"none\" stroke=\"#00ffff\" stroke-width=\"3\"/></svg>",
   "lastSay": "...",
   "recentSays": [
     "wavelord energy"
   ],
   "needs": {
-    "hunger": 0.836,
-    "energy": 0.9919,
-    "joy": 0.9838,
-    "curiosity": 0.5882,
-    "chill": 0.6985,
-    "loneliness": 0.2473,
+    "hunger": 0.8246,
+    "energy": 0.9892,
+    "joy": 0.9964,
+    "curiosity": 0.5804,
+    "chill": 0.9944,
+    "loneliness": 0.2506,
     "boredom": 0
   },
   "wants": [
@@ -96,24 +96,32 @@
       "target": "pond",
       "t": "2026-12-31T13:03:11-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "draw",
+      "target": "pond",
+      "t": "2026-12-31T13:14:15-04:00",
+      "by": "gemini"
     }
   ],
   "seenPairs": {
     "eat@doubles_stand": 1,
     "eat@market": 1,
     "sleep@pond": 1,
-    "float@pond": 1
+    "float@pond": 1,
+    "draw@pond": 1
   },
   "pairLastUsed": {
     "eat@doubles_stand": 1798733448662,
     "eat@market": 1798734411201,
     "sleep@pond": 1798734771206,
-    "float@pond": 1798736591694
+    "float@pond": 1798736591694,
+    "draw@pond": 1798737255880
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 0,
-    "totalGeminiCalls": 0,
+    "geminiCallsToday": 1,
+    "totalGeminiCalls": 1,
     "refusedCount": 0,
     "fallbackCount": 4,
     "dreamsCount": 0,
@@ -122,11 +130,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 43
+    "totalTicks": 46
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 0,
+    "lastGeminiCallMs": 1798737255880,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -137,7 +145,7 @@
   },
   "latestDrawing": null,
   "latestWriting": null,
-  "lastSavedAt": "2026-12-31T13:12:11-04:00",
+  "lastSavedAt": "2026-12-31T12:34:51-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
