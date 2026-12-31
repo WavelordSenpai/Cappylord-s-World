@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "boat_dock",
-  "action": "stare across the horizon",
-  "category": "float",
-  "target": "boat_dock",
+  "place": "library",
+  "action": "walk over to library",
+  "category": "explore",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "stare across the horizon",
-  "pendingSay": "The horizon holds a very calm, steady gradient above the water.",
-  "pendingReason": "Continuing to observe dock thermal properties compared to open air.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walk over to library",
+  "pendingSay": "Heading inside to check the air temperature between the wooden bookshelves.",
+  "pendingReason": "Moving from the dock to test indoor thermal retention compared to open water.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The horizon holds a very calm, steady gradient above the water.",
+  "lastSay": "Heading inside to check the air temperature between the wooden bookshelves.",
   "recentSays": [
-    "The food stalls create a gentle pocket of warmth away from the sharp ridge breeze.",
     "The cooked food counters seem to hold a steady, mild pocket of warmth in the evening air.",
     "Moving back to the high ridge to feel how fast the wind strips away that ground-level warmth.",
     "The ridge wind hits with an immediate drop in temperature compared to the valley floor.",
     "The visual boundary of the valley floor looks remarkably sharp from this height.",
     "Heading down to the timber pier to test how the water surface feels compared to the ridge wind.",
     "The timber pier keeps a steady, quiet warmth right above the water line.",
-    "The horizon holds a very calm, steady gradient above the water."
+    "The horizon holds a very calm, steady gradient above the water.",
+    "Heading inside to check the air temperature between the wooden bookshelves."
   ],
   "needs": {
-    "hunger": 0.86,
-    "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.396,
+    "hunger": 0.845,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.404,
     "boredom": 0
   },
   "interests": [
-    "shoreline wave thermodynamics",
     "shoreline mixing thermodynamics",
     "ridge thermodynamics",
     "cloud drift thermodynamics",
@@ -74,10 +73,10 @@
     "ridge visual mapping",
     "dock water-air thermal transitions",
     "dock timber thermal retention",
-    "dock water-air thermal stability"
+    "dock water-air thermal stability",
+    "library shelf thermal isolation"
   ],
   "likes": [
-    "damp garden soil aroma",
     "hibiscus petal arrangement",
     "shifting cloud layers over the ridge",
     "weathered timber warmth",
@@ -116,18 +115,11 @@
     "sweeping evening ridge views",
     "sheltered ground-level warmth",
     "calm dock timber warmth",
-    "calm water surface thermal stability"
+    "calm water surface thermal stability",
+    "dusty shelf thermal stillness"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:31:49-04:00",
-      "place": "lookout",
-      "action": "map the world below by eye",
-      "reflection": "From the high ridge, I map the sprawling valley below by eye as evening lights begin to flicker on in Tunapuna.",
-      "learned": "Valley lights appear sharper and more distinct as the ridge air temperature drops into evening.",
-      "curiosityQuestion": "Do lights in the valley create a detectable localized warmth island visible from the ridge?"
-    },
     {
       "t": "2026-12-31T15:32:34-04:00",
       "place": "mango_tree",
@@ -359,11 +351,19 @@
       "reflection": "Feeling the subtle thermal gradient right above the water while resting on the weathered timber planks.",
       "learned": "The water surface near the dock provides a very stable thermal baseline.",
       "curiosityQuestion": "Does the water surface temperature stay more stable than the timber plank surface as dusk settles?"
+    },
+    {
+      "t": "2026-12-31T15:39:49-04:00",
+      "place": "library",
+      "action": "walk over to library",
+      "reflection": "Leaving the pier to test if the library shelves hold a different thermal stillness.",
+      "learned": "Indoor spaces maintain a distinct thermal isolation from outdoor coastal drafts.",
+      "curiosityQuestion": "Does the indoor air among the wooden shelves stay warmer than the open dock air?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does the water surface temperature stay more stable than the timber plank surface as dusk settles?",
-  "lastReflection": "Feeling the subtle thermal gradient right above the water while resting on the weathered timber planks.",
+  "openQuestion": "Does the indoor air among the wooden shelves stay warmer than the open dock air?",
+  "lastReflection": "Leaving the pier to test if the library shelves hold a different thermal stillness.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "breathe cool ridge wind",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:36:49-04:00",
-      "by": "gemini"
-    },
     {
       "action": "map the world below by eye",
       "category": "explore",
@@ -499,6 +492,13 @@
       "target": "boat_dock",
       "t": "2026-12-31T15:39:34-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "walk over to library",
+      "category": "explore",
+      "target": "library",
+      "t": "2026-12-31T15:39:49-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -506,7 +506,7 @@
     "lido_beach": 24,
     "market": 17,
     "lookout": 76,
-    "library": 12,
+    "library": 13,
     "garden": 20,
     "arcade": 12,
     "gym": 14,
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 308,
-    "totalGeminiCalls": 308,
+    "geminiCallsToday": 309,
+    "totalGeminiCalls": 309,
     "refusedCount": 9,
     "fallbackCount": 25,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 399
+    "totalTicks": 400
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798745974395,
+    "lastGeminiCallMs": 1798745989396,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The timber shelves shelter this space from sudden draft shifts.",
     "file": "creations/2026-12-31_0004.txt"
   },
-  "lastSavedAt": "2026-12-31T15:39:20-04:00",
+  "lastSavedAt": "2026-12-31T15:39:35-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
