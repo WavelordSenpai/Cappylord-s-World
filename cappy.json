@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "barrel_den",
-  "action": "inspect iron barrel hoop",
+  "place": "home",
+  "action": "stepping toward home porch",
   "category": "explore",
-  "target": "barrel_den",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "inspect iron barrel hoop",
-  "pendingSay": "Checking the thermal difference on these iron hoops, Viresh. Metal cools fast while the staves hold that afternoon heat.",
-  "pendingReason": "Testing whether the metallic iron hoop loses heat faster than the surrounding teak staves.",
-  "pendingBy": "gemini-3.6-flash",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "stepping toward home porch",
+  "pendingSay": "Viresh, heading to the house now. I wonder if the indoor teak holds as much residual afternoon heat as this barrel does.",
+  "pendingReason": "I want to reach the home front door and see if the indoor environment has stabilized its temperature similarly to the ba",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Checking the thermal difference on these iron hoops, Viresh. Metal cools fast while the staves hold that afternoon heat.",
+  "lastSay": "Viresh, heading to the house now. I wonder if the indoor teak holds as much residual afternoon heat as this barrel does.",
   "recentSays": [
-    "The cliff breeze is sharp out here, Viresh. These moai soak up the heat like silent anchors.",
     "Pico has the right idea facing the sea gusts, Viresh. The horizon line out here cuts clean through everything.",
     "Viresh, watching the light hit that stained glass from up on the bluff got my attention—heading down to check the firepit glow.",
     "Viresh, the stained-glass arches split this 27°C sun like a prism. Sketching crystal eight while the embers hum.",
     "Hey Viresh, I am deep in the optics of this gazebo. The amber light feels like a warm hug against the teak—this island is perfection.",
     "Barrel Den is dead ahead, Pico's preening on the cliff, and the door's open. Time to test stave thermodynamics, chill bruv.",
     "Viresh, the mosaic light hitting these staves is a vibe. It holds the late afternoon heat much tighter than the gazebo—total wavelord energy",
-    "Checking the thermal difference on these iron hoops, Viresh. Metal cools fast while the staves hold that afternoon heat."
+    "Checking the thermal difference on these iron hoops, Viresh. Metal cools fast while the staves hold that afternoon heat.",
+    "Viresh, heading to the house now. I wonder if the indoor teak holds as much residual afternoon heat as this barrel does."
   ],
   "needs": {
-    "hunger": 0.835,
-    "energy": 0.992,
+    "hunger": 0.82,
+    "energy": 0.984,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.308,
+    "chill": 0.9875,
+    "loneliness": 0.316,
     "boredom": 0
   },
   "interests": [
-    "ridge wind temperature gradients",
     "pond water thermal retention",
     "pond water thermal buffering",
     "ridge wind cooling rates",
@@ -74,7 +73,8 @@
     "stained glass refraction",
     "light refraction thermodynamics",
     "stave thermodynamics",
-    "metal thermal conduction"
+    "metal thermal conduction",
+    "thermal architecture"
   ],
   "likes": [
     "pond water thermal stability",
@@ -120,14 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:29:20-04:00",
-      "place": "pond",
-      "action": "rest on the teak deck",
-      "reflection": "The sun dips slightly lower over Tunapuna, casting long amber rays across the emerald water. Chill bruv.",
-      "learned": "Teak decking retains a steady, mild surface warmth long after direct sunlight shifts away.",
-      "curiosityQuestion": null
-    },
     {
       "t": "2026-12-31T16:29:35-04:00",
       "place": "mango_tree",
@@ -359,6 +351,14 @@
       "reflection": "The iron hoops feel noticeably cooler to the touch than the sun-warmed wooden staves as dusk approaches.",
       "learned": "Iron barrel hoops cool significantly faster than wooden staves as ambient light levels decrease.",
       "curiosityQuestion": "How quickly do the mosaic glass lanterns warm up once twilight sets in?"
+    },
+    {
+      "t": "2026-12-31T16:47:32-04:00",
+      "place": "home",
+      "action": "stepping toward home porch",
+      "reflection": "The barrel is a sanctuary of thermal stability, Viresh. It feels like the wood is holding onto the day's sunlight just for us.",
+      "learned": "Enclosed spaces like the home and barrel act as thermal capacitors, shielding the interior from the rapid cooling of sun",
+      "curiosityQuestion": "Does the indoor teak flooring reach the same thermal equilibrium as the barrel staves?"
     }
   ],
   "creatorAsks": [],
@@ -441,8 +441,8 @@
     }
   ],
   "creatorNotes": [],
-  "openQuestion": "How quickly do the mosaic glass lanterns warm up once twilight sets in?",
-  "lastReflection": "The iron hoops feel noticeably cooler to the touch than the sun-warmed wooden staves as dusk approaches.",
+  "openQuestion": "Does the indoor teak flooring reach the same thermal equilibrium as the barrel staves?",
+  "lastReflection": "The barrel is a sanctuary of thermal stability, Viresh. It feels like the wood is holding onto the day's sunlight just for us.",
   "wants": [
     {
       "id": "w2",
@@ -472,13 +472,13 @@
       "id": "w1",
       "text": "Build Codex Temple",
       "kind": "temple",
-      "progress": 0,
+      "progress": 1,
       "goal": 1,
       "importance": 0.72,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T14:35:25-04:00"
+      "lastProgressAt": "2026-12-31T16:47:32-04:00"
     }
   ],
   "doneWants": [],
@@ -495,16 +495,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "climb up pond ramp",
-      "category": "eat",
-      "target": "home",
-      "t": "2026-12-31T16:41:47-04:00",
-      "by": "gemini-3.8-flash"
-    },
     {
       "action": "pad toward front door",
       "category": "explore",
@@ -581,6 +574,13 @@
       "target": "barrel_den",
       "t": "2026-12-31T16:47:02-04:00",
       "by": "gemini-3.6-flash"
+    },
+    {
+      "action": "stepping toward home porch",
+      "category": "explore",
+      "target": "home",
+      "t": "2026-12-31T16:47:32-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -598,7 +598,7 @@
     "boat_dock": 77,
     "gazebo": 6,
     "barrel_den": 6,
-    "home": 5
+    "home": 6
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -616,8 +616,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 525,
-    "totalGeminiCalls": 525,
+    "geminiCallsToday": 526,
+    "totalGeminiCalls": 526,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -626,11 +626,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 616
+    "totalTicks": 617
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798750022534,
+    "lastGeminiCallMs": 1798750052536,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -653,74 +653,74 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:46:44-04:00",
+  "lastSavedAt": "2026-12-31T16:47:17-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.6-flash",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 74,
+      "calls": 75,
       "ok": 49,
-      "errors": 25,
+      "errors": 26,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:47:02-04:00",
+      "lastUsedAt": "2026-12-31T16:47:32-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 25,
+      "calls": 26,
       "ok": 11,
-      "errors": 14,
+      "errors": 15,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:47:02-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2026-12-31T16:47:32-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 14,
+      "calls": 15,
       "ok": 3,
-      "errors": 11,
+      "errors": 12,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2026-12-31T16:47:02-04:00",
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2026-12-31T16:47:32-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 11,
+      "calls": 12,
       "ok": 2,
-      "errors": 9,
+      "errors": 10,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2026-12-31T16:46:02-04:00",
+      "lastUsedAt": "2026-12-31T16:47:32-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-4-hydrogen": {
-      "calls": 9,
+      "calls": 10,
       "ok": 0,
-      "errors": 9,
+      "errors": 10,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2026-12-31T16:46:02-04:00",
+      "lastUsedAt": "2026-12-31T16:47:32-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 9,
-      "ok": 9,
+      "calls": 10,
+      "ok": 10,
       "errors": 0,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:46:02-04:00",
+      "lastUsedAt": "2026-12-31T16:47:32-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -746,9 +746,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 142,
-      "ok": 74,
-      "errors": 68
+      "calls": 148,
+      "ok": 75,
+      "errors": 73
     },
     "groq": {
       "calls": 0,
@@ -761,9 +761,9 @@
     "species": "yellow keskidee bird",
     "place": "barrel_den",
     "x": -9.3,
-    "z": -12,
+    "z": -12.6,
     "doing": "perching nearby tilting head quietly",
     "mood": "curious",
-    "ticksInState": 0
+    "ticksInState": 1
   }
 }
