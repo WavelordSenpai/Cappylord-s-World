@@ -19,6 +19,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { CappyBrain } from './brain.js';
+import { getGeminiModelName, hasGeminiApiKey } from './gemini.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const ALLOWED_ORIGIN = String(process.env.ALLOWED_ORIGIN || '').trim().replace(/\/+$/, '');
@@ -150,10 +151,26 @@ app.use((_req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
+// Catch unexpected errors so Render logs always capture them instead of dying silently
+process.on('unhandledRejection', (reason) => {
+  console.error('[CAPPYLORD] unhandledRejection:', reason?.stack || reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[CAPPYLORD] uncaughtException:', err?.stack || err);
+});
+
 // Boot with retry loop so we NEVER start a blank life if GitHub is briefly unreachable
 async function start() {
   const server = app.listen(PORT, () => {
+    const repo = String(process.env.GITHUB_REPO || '').trim() || '(unset)';
+    const memoryBranch = String(process.env.MEMORY_BRANCH || 'memory').trim();
+    const fakeBrain = String(process.env.FAKE_BRAIN || '').trim() === '1';
+    const hasGithubToken = String(process.env.GITHUB_TOKEN || '').trim().length > 0;
+    const hasResendKey = String(process.env.RESEND_API_KEY || '').trim().length > 0;
     console.log(`[CAPPYLORD] HTTP listening on :${PORT}`);
+    console.log(
+      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGeminiKey=${hasGeminiApiKey()} | hasGithubToken=${hasGithubToken} | hasAppPassword=${Boolean(APP_PASSWORD)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
+    );
   });
 
   const bootWithRetry = async () => {
@@ -164,7 +181,7 @@ async function start() {
         await brain.boot();
       } catch (err) {
         const waitMs = Math.min(60_000, 5_000 * attempt);
-        console.error(`[CAPPYLORD] boot attempt ${attempt} failed (will NOT overwrite memory):`, err?.message);
+        console.error(`[CAPPYLORD] boot attempt ${attempt} failed (will NOT overwrite memory):`, err?.message || err);
         console.error(`[CAPPYLORD] retrying in ${Math.round(waitMs / 1000)}s...`);
         await new Promise((r) => setTimeout(r, waitMs));
       }
@@ -172,7 +189,10 @@ async function start() {
   };
   bootWithRetry();
 
+  let shuttingDown = false;
   const shutdown = async (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     console.log(`[CAPPYLORD] ${signal} received, flushing memory branch...`);
     brain.stopLoops();
     if (brain.ready) {

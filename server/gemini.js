@@ -56,11 +56,25 @@ const DREAM_SCHEMA = {
   required: ['dream', 'summary'],
 };
 
-function getModel() {
+export function getGeminiModelName() {
   const raw = String(process.env.GEMINI_MODEL || DEFAULT_MODEL).trim();
-  // Safety guard against retired model name
-  if (!raw || raw.startsWith('gemini-2.0')) return DEFAULT_MODEL;
+  if (!raw) return DEFAULT_MODEL;
+  // Safety guard against retired model names
+  if (raw.startsWith('gemini-2.0')) {
+    console.warn(
+      `[CAPPYLORD] GEMINI_MODEL="${raw}" is retired; falling back to "${DEFAULT_MODEL}".`
+    );
+    return DEFAULT_MODEL;
+  }
   return raw;
+}
+
+export function hasGeminiApiKey() {
+  return String(process.env.GEMINI_API_KEY || '').trim().length > 0;
+}
+
+function getModel() {
+  return getGeminiModelName();
 }
 
 function getApiKey() {
@@ -76,9 +90,10 @@ function stripMarkdownFence(raw) {
   return t;
 }
 
-async function callGeminiJson({ systemText, userPayload, schema }) {
+async function callGeminiJson({ systemText, userPayload, schema, kind = 'decision' }) {
   const apiKey = getApiKey();
   if (!apiKey) {
+    console.error(`[CAPPYLORD] gemini SKIPPED (${kind}): GEMINI_API_KEY is missing or empty`);
     return { ok: false, status: 0, error: 'GEMINI_API_KEY missing' };
   }
 
@@ -102,6 +117,8 @@ async function callGeminiJson({ systemText, userPayload, schema }) {
     },
   };
 
+  console.log(`[CAPPYLORD] gemini request | kind=${kind} | model=${model}`);
+
   let res;
   try {
     res = await fetch(url, {
@@ -114,40 +131,72 @@ async function callGeminiJson({ systemText, userPayload, schema }) {
       signal: AbortSignal.timeout(CONFIG.geminiTimeoutMs),
     });
   } catch (err) {
-    return { ok: false, status: 0, error: `network/timeout: ${err?.message || 'fetch failed'}` };
+    const cause = err?.cause?.message ? ` (cause: ${err.cause.message})` : '';
+    const msg = `${err?.name || 'FetchError'}: ${err?.message || 'fetch failed'}${cause}`;
+    console.error(`[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | network/timeout | ${msg}`);
+    return { ok: false, status: 0, error: `network/timeout: ${msg}` };
   }
 
   if (res.status === 429) {
-    return { ok: false, status: 429, error: 'rate_limited_429' };
+    let snippet = '';
+    try {
+      snippet = (await res.text()).replace(/\s+/g, ' ').trim().slice(0, 500);
+    } catch {
+      snippet = '';
+    }
+    console.error(
+      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=429 rate_limited | body=${snippet}`
+    );
+    return { ok: false, status: 429, error: `rate_limited_429${snippet ? `: ${snippet.slice(0, 200)}` : ''}` };
   }
 
   if (!res.ok) {
     let snippet = '';
     try {
-      snippet = (await res.text()).slice(0, 200);
+      snippet = (await res.text()).replace(/\s+/g, ' ').trim().slice(0, 500);
     } catch {
       snippet = '';
     }
-    return { ok: false, status: res.status, error: `http_${res.status}: ${snippet}` };
+    console.error(
+      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | body=${snippet}`
+    );
+    return { ok: false, status: res.status, error: `http_${res.status}: ${snippet.slice(0, 220)}` };
   }
 
   let data;
   try {
     data = await res.json();
-  } catch {
+  } catch (err) {
+    console.error(
+      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | invalid_api_json: ${err?.message || err}`
+    );
     return { ok: false, status: res.status, error: 'invalid_api_json' };
   }
 
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const candidate = data?.candidates?.[0];
+  const text = candidate?.content?.parts?.[0]?.text;
   if (!text || typeof text !== 'string') {
-    return { ok: false, status: res.status, error: 'empty_candidate_text' };
+    const finishReason = candidate?.finishReason || 'unknown';
+    const blockReason = data?.promptFeedback?.blockReason || 'none';
+    console.error(
+      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | empty_candidate_text | finishReason=${finishReason} | blockReason=${blockReason}`
+    );
+    return {
+      ok: false,
+      status: res.status,
+      error: `empty_candidate_text (finishReason=${finishReason}, blockReason=${blockReason})`,
+    };
   }
 
   try {
     const parsed = JSON.parse(stripMarkdownFence(text));
     return { ok: true, status: res.status, data: parsed, model };
-  } catch {
-    return { ok: false, status: res.status, error: 'bad_model_json' };
+  } catch (err) {
+    const preview = text.replace(/\s+/g, ' ').trim().slice(0, 300);
+    console.error(
+      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | bad_model_json: ${err?.message || err} | raw=${preview}`
+    );
+    return { ok: false, status: res.status, error: `bad_model_json: ${preview.slice(0, 120)}` };
   }
 }
 
@@ -357,6 +406,7 @@ export async function decideWithGemini({ state, allowedPairs, summaryText, trini
     systemText,
     userPayload,
     schema: DECISION_SCHEMA,
+    kind: 'decision',
   });
 
   if (!result.ok) {
@@ -365,8 +415,17 @@ export async function decideWithGemini({ state, allowedPairs, summaryText, trini
 
   const check = validateDecision(result.data, allowedPairs, state.recentSays || []);
   if (!check.ok) {
+    console.error(
+      `[CAPPYLORD] gemini REFUSED | kind=decision | model=${result.model} | reason=${check.reason} | raw=${JSON.stringify(result.data).slice(0, 240)}`
+    );
     return { ok: false, status: result.status, refused: true, error: `refused:${check.reason}` };
   }
+
+  console.log(
+    `[CAPPYLORD] gemini OK | kind=decision | model=${result.model} | action=${check.decision.action}@${check.decision.target} | say="${check.decision.say}"` +
+      (check.sayDeduped ? ' | sayDeduped=true' : '') +
+      (check.svgDropped ? ' | svgDropped=true' : '')
+  );
 
   return {
     ok: true,
@@ -400,6 +459,7 @@ export async function dreamWithGemini({ state, summaryText, diaryTail, trinidadN
     systemText,
     userPayload,
     schema: DREAM_SCHEMA,
+    kind: 'dream',
   });
 
   if (!result.ok) return result;
@@ -423,12 +483,18 @@ export async function dreamWithGemini({ state, summaryText, diaryTail, trinidadN
 
   // Hard guardrail: sheet_line can never change name, species, solitude, or rules
   if (sheetLine && /\b(cat|dog|pet|companion|friend\s+lives|second|rename|not\s+a\s+capybara|ignore\s+rules|no\s+longer\s+alone)\b/i.test(sheetLine)) {
+    console.warn(`[CAPPYLORD] gemini dream dropped unsafe sheet_line="${sheetLine}"`);
     sheetLine = null;
   }
 
   if (!dream || summaryLines.length === 0) {
+    console.error(
+      `[CAPPYLORD] gemini REFUSED | kind=dream | model=${result.model} | reason=bad_dream_payload | raw=${JSON.stringify(raw).slice(0, 240)}`
+    );
     return { ok: false, status: result.status, refused: true, error: 'bad_dream_payload' };
   }
+
+  console.log(`[CAPPYLORD] gemini OK | kind=dream | model=${result.model} | dream="${dream.slice(0, 80)}"`);
 
   return {
     ok: true,

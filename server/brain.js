@@ -19,7 +19,13 @@ import {
   pairKey,
 } from './needs.js';
 import { chooseFallbackAction } from './fallback.js';
-import { decideWithGemini, dreamWithGemini, isCrystalSvg } from './gemini.js';
+import {
+  decideWithGemini,
+  dreamWithGemini,
+  getGeminiModelName,
+  hasGeminiApiKey,
+  isCrystalSvg,
+} from './gemini.js';
 import { canSendEmail, sendEmailToViresh } from './mail.js';
 import { commitMemoryBatch, loadBootMemory } from './memory.js';
 
@@ -37,6 +43,7 @@ export class CappyBrain {
     this.dirtySummary = false;
     this.flushInFlight = false;
     this.tickInFlight = false;
+    this.bootTickTimer = null;
     this.tickTimer = null;
     this.saveTimer = null;
     this.ready = false;
@@ -76,38 +83,65 @@ export class CappyBrain {
       await this.flushMemory('init: welcome CAPPYLORD to Waveland');
     }
 
+    const nowMs = Date.now();
+    const cooldownLeftSec = Math.max(
+      0,
+      Math.round(((this.state.cooldowns.geminiBlockedUntilMs || 0) - nowMs) / 1000)
+    );
+    const diaryCount = this.getDiaryList(tr.date).length;
+
     this.ready = true;
     this.lastBootError = null;
     console.log(
-      `[CAPPYLORD] booted | place=${this.state.place} | fakeBrain=${isFakeBrain()} | branchCreated=${loaded.branchCreated}`
+      `[CAPPYLORD] booted | place=${this.state.place} | phase=${this.state.phase} | action=${this.state.action || 'none'} | diaryToday=${diaryCount} | fakeBrain=${isFakeBrain()} | hasGeminiKey=${hasGeminiApiKey()} | model=${getGeminiModelName()} | callsToday=${this.state.counters.geminiCallsToday}/${CONFIG.geminiDailyCap} | cooldownLeft=${cooldownLeftSec}s | branchCreated=${loaded.branchCreated}`
     );
+    if (cooldownLeftSec > 0) {
+      console.warn(
+        `[CAPPYLORD] gemini cooldown active from saved state (${cooldownLeftSec}s left). Last error: ${this.state.lastError || 'unknown'}`
+      );
+    }
 
     this.startLoops();
   }
 
   startLoops() {
-    if (this.tickTimer) clearInterval(this.tickTimer);
-    if (this.saveTimer) clearInterval(this.saveTimer);
+    this.stopLoops();
 
-    this.tickTimer = setInterval(() => {
+    const runTick = () => {
       this.tick().catch((err) => {
-        this.state.lastError = `tick: ${err?.message || 'error'}`;
-        console.error('[CAPPYLORD] tick error:', err?.message);
+        if (this.state) {
+          this.state.lastError = `tick: ${err?.message || 'error'}`;
+        }
+        console.error('[CAPPYLORD] tick uncaught error:', err?.stack || err?.message || err);
       });
-    }, CONFIG.tickMs);
+    };
+
+    console.log(
+      `[CAPPYLORD] tick loop started | firstTickIn=2s | interval=${Math.round(CONFIG.tickMs / 1000)}s | saveInterval=${Math.round(CONFIG.saveEveryMs / 1000)}s`
+    );
+
+    // Fire an initial tick shortly after boot so Render logs confirm the loop is alive immediately.
+    this.bootTickTimer = setTimeout(() => {
+      this.bootTickTimer = null;
+      runTick();
+    }, 2_000);
+
+    this.tickTimer = setInterval(runTick, CONFIG.tickMs);
 
     this.saveTimer = setInterval(() => {
       if (this.dirty || this.dirtySummary || this.pendingCreations.length > 0) {
         this.flushMemory('memory: periodic 10m save').catch((err) => {
-          console.error('[CAPPYLORD] periodic save failed:', err?.message);
+          console.error('[CAPPYLORD] periodic save failed:', err?.message || err);
         });
       }
     }, CONFIG.saveEveryMs);
   }
 
   stopLoops() {
+    if (this.bootTickTimer) clearTimeout(this.bootTickTimer);
     if (this.tickTimer) clearInterval(this.tickTimer);
     if (this.saveTimer) clearInterval(this.saveTimer);
+    this.bootTickTimer = null;
     this.tickTimer = null;
     this.saveTimer = null;
   }
@@ -276,15 +310,19 @@ export class CappyBrain {
 
   canCallGemini(nowMs, tr, { ignoreMinGap = false } = {}) {
     if (isFakeBrain()) return { ok: false, reason: 'fake_brain' };
-    if (!process.env.GEMINI_API_KEY) return { ok: false, reason: 'no_api_key' };
+    if (!hasGeminiApiKey()) return { ok: false, reason: 'no_api_key' };
     if (this.state.counters.geminiCallsToday >= CONFIG.geminiDailyCap) {
       return { ok: false, reason: 'daily_cap' };
     }
-    if (nowMs < (this.state.cooldowns.geminiBlockedUntilMs || 0)) {
-      return { ok: false, reason: 'cooldown' };
+    const blockedUntil = this.state.cooldowns.geminiBlockedUntilMs || 0;
+    if (nowMs < blockedUntil) {
+      const leftSec = Math.ceil((blockedUntil - nowMs) / 1000);
+      return { ok: false, reason: `cooldown_${leftSec}s` };
     }
-    if (!ignoreMinGap && nowMs - (this.state.cooldowns.lastGeminiCallMs || 0) < CONFIG.geminiMinGapMs) {
-      return { ok: false, reason: 'min_gap' };
+    const sinceLastMs = nowMs - (this.state.cooldowns.lastGeminiCallMs || 0);
+    if (!ignoreMinGap && sinceLastMs < CONFIG.geminiMinGapMs) {
+      const leftSec = Math.ceil((CONFIG.geminiMinGapMs - sinceLastMs) / 1000);
+      return { ok: false, reason: `min_gap_${leftSec}s` };
     }
     return { ok: true, date: tr.date };
   }
@@ -343,13 +381,17 @@ export class CappyBrain {
       }
 
       this.handleGeminiFailure(res, nowMs);
+    } else {
+      console.warn(`[CAPPYLORD] wake dream skipped Gemini | reason=${gate.reason}`);
     }
 
     // Fallback wake if FAKE_BRAIN=1 or Gemini unavailable
+    const wakeReason = gate.ok ? `gemini_error: ${this.state.lastError || 'unknown'}` : gate.reason;
+    console.warn(`[CAPPYLORD] FALLBACK USED (wake) | reason=${wakeReason}`);
     this.pushDiary(tr, {
       place: 'pond',
       action: 'wake',
-      reason: 'morning wake (no dream call)',
+      reason: `morning wake (${wakeReason})`.slice(0, 120),
       say: '...',
       by: 'fallback',
     });
@@ -357,31 +399,42 @@ export class CappyBrain {
   }
 
   handleGeminiFailure(res, nowMs) {
-    this.state.lastError = res.error || 'gemini_error';
+    const errText = res.error || 'gemini_error';
+    this.state.lastError = errText;
+    let blockedForMs = 0;
+
     if (res.status === 429) {
-      this.state.cooldowns.geminiBlockedUntilMs = nowMs + CONFIG.gemini429WaitMs;
+      blockedForMs = CONFIG.gemini429WaitMs;
+      this.state.cooldowns.geminiBlockedUntilMs = nowMs + blockedForMs;
       this.state.cooldowns.consecutiveGeminiErrors = 0;
-      return;
-    }
-    if (res.refused) {
+    } else if (res.refused) {
       this.state.counters.refusedCount += 1;
     } else {
       const n = (this.state.cooldowns.consecutiveGeminiErrors || 0) + 1;
       this.state.cooldowns.consecutiveGeminiErrors = n;
       if (n >= CONFIG.geminiConsecutiveErrorLimit) {
-        this.state.cooldowns.geminiBlockedUntilMs = nowMs + CONFIG.geminiErrorBackoffMs;
+        blockedForMs = CONFIG.geminiErrorBackoffMs;
+        this.state.cooldowns.geminiBlockedUntilMs = nowMs + blockedForMs;
         this.state.cooldowns.consecutiveGeminiErrors = 0;
       }
     }
+
+    console.error(
+      `[CAPPYLORD] gemini FAILURE | status=${res.status ?? 0} | refused=${Boolean(res.refused)} | consecutiveErrors=${this.state.cooldowns.consecutiveGeminiErrors || 0} | cooldown=${Math.round(blockedForMs / 1000)}s | error=${errText}`
+    );
   }
 
   async chooseNextAction(tr, nowMs, triggerReason) {
     const emailGate = canSendEmail(this.state, tr, nowMs);
     const allowedPairs = getAllowedPairsForState(this.state, { allowEmail: emailGate.allowed });
     let decision = null;
+    let fallbackReason = null;
 
     const gate = this.canCallGemini(nowMs, tr);
-    if (gate.ok && allowedPairs.length > 0) {
+    if (allowedPairs.length === 0) {
+      fallbackReason = 'no_allowed_pairs';
+      console.warn(`[CAPPYLORD] gemini skipped | trigger=${triggerReason} | reason=no_allowed_pairs`);
+    } else if (gate.ok) {
       this.state.counters.geminiCallsToday += 1;
       this.state.counters.totalGeminiCalls += 1;
       this.state.cooldowns.lastGeminiCallMs = nowMs;
@@ -396,12 +449,14 @@ export class CappyBrain {
 
       if (res.ok) {
         this.state.cooldowns.consecutiveGeminiErrors = 0;
+        this.state.lastError = null;
         decision = res.decision;
         if (res.svgDropped) {
           this.state.counters.refusedCount += 1;
         }
       } else {
         this.handleGeminiFailure(res, nowMs);
+        fallbackReason = `gemini_error(${String(res.error || 'unknown').slice(0, 60)})`;
         if (res.refused) {
           this.pushDiary(tr, {
             place: this.state.place,
@@ -412,11 +467,18 @@ export class CappyBrain {
           });
         }
       }
+    } else {
+      fallbackReason = gate.reason;
+      console.log(`[CAPPYLORD] gemini skipped | trigger=${triggerReason} | reason=${gate.reason}`);
     }
 
     if (!decision || !isValidPair(decision.action, decision.target)) {
-      decision = chooseFallbackAction(this.state, gate.ok ? 'fallback' : gate.reason);
+      const reasonTag = fallbackReason || 'invalid_decision';
+      decision = chooseFallbackAction(this.state, reasonTag);
       this.state.counters.fallbackCount += 1;
+      console.warn(
+        `[CAPPYLORD] FALLBACK USED | trigger=${triggerReason} | reason=${reasonTag} | chosen=${decision.action}@${decision.target}`
+      );
     }
 
     // Apply boredom + first-ever bonus immediately on choice
@@ -542,7 +604,14 @@ export class CappyBrain {
   }
 
   async tick() {
-    if (!this.ready || this.tickInFlight) return;
+    if (!this.ready) {
+      console.log('[CAPPYLORD] tick skipped: brain not ready yet');
+      return;
+    }
+    if (this.tickInFlight) {
+      console.warn('[CAPPYLORD] tick skipped: previous tick still in flight');
+      return;
+    }
     this.tickInFlight = true;
     try {
       const nowMs = Date.now();
@@ -550,6 +619,12 @@ export class CappyBrain {
       this.resetDailyCountersIfNeeded(tr);
       this.pruneStaleWants(nowMs);
       this.state.counters.totalTicks += 1;
+
+      const ticksLeft = this.state.phase === 'walking' ? this.state.walkTicksLeft : this.state.actionTicksLeft;
+      const n = this.state.needs;
+      console.log(
+        `[CAPPYLORD] tick #${this.state.counters.totalTicks} | ${tr.iso.slice(11, 19)} AST | place=${this.state.place} | phase=${this.state.phase} | action=${this.state.action || 'none'} | ticksLeft=${ticksLeft} | h=${n.hunger.toFixed(2)} e=${n.energy.toFixed(2)} c=${n.chill.toFixed(2)} cu=${n.curiosity.toFixed(2)} l=${n.loneliness.toFixed(2)} b=${n.boredom.toFixed(2)}`
+      );
 
       // Night sleep window 02:00-05:00 AST: no decay, no actions, no Gemini calls
       if (isSleepTime(tr)) {
@@ -568,6 +643,8 @@ export class CappyBrain {
             by: 'system',
           });
           await this.flushMemory(`sleep: ${tr.date}`);
+        } else {
+          console.log('[CAPPYLORD] sleeping (02:00-05:00 AST quiet hours)');
         }
         return;
       }
@@ -607,6 +684,7 @@ export class CappyBrain {
         if (this.state.walkTicksLeft === 0) {
           this.state.place = this.state.target || this.state.place;
           this.state.phase = 'doing';
+          console.log(`[CAPPYLORD] arrived at ${this.state.place} to ${this.state.action}`);
         }
         return;
       }
@@ -622,6 +700,11 @@ export class CappyBrain {
 
       // Idle -> decide next move
       await this.chooseNextAction(tr, nowMs, 'idle');
+    } catch (err) {
+      if (this.state) {
+        this.state.lastError = `tick: ${err?.message || 'error'}`;
+      }
+      console.error('[CAPPYLORD] tick ERROR (loop will continue):', err?.stack || err?.message || err);
     } finally {
       this.tickInFlight = false;
     }
@@ -657,11 +740,14 @@ export class CappyBrain {
       this.dirty = false;
       this.dirtySummary = false;
       this.pendingCreations = this.pendingCreations.slice(queued.length);
+      console.log(
+        `[CAPPYLORD] memory saved | files=${files.length} | reason="${commitMessage}" | savedAt=${tr.iso}`
+      );
       return { ok: true, savedAt: tr.iso };
     } catch (err) {
       this.state.lastSaveOk = false;
       this.state.lastError = `save: ${err?.message || 'failed'}`;
-      console.error('[CAPPYLORD] save error:', err?.message);
+      console.error('[CAPPYLORD] save error:', err?.message || err);
       return { ok: false, error: err?.message };
     } finally {
       this.flushInFlight = false;
@@ -680,6 +766,7 @@ export class CappyBrain {
       target: this.state.target,
       phase: this.state.phase,
       ticksLeft: this.state.phase === 'walking' ? this.state.walkTicksLeft : this.state.actionTicksLeft,
+      totalTicks: this.state.counters.totalTicks,
       say: this.state.lastSay,
       needs: this.state.needs,
       mood: getMoodLabel(this.state.needs),
@@ -700,6 +787,8 @@ export class CappyBrain {
       writingsCount: this.state.counters.writingsCount,
       bannedPairs: banned,
       fakeBrain: isFakeBrain(),
+      lastError: this.state.lastError || null,
+      geminiCooldownUntilMs: this.state.cooldowns.geminiBlockedUntilMs || 0,
       lastSavedAt: this.state.lastSavedAt,
       lastSaveOk: this.state.lastSaveOk,
       summary: this.summaryText,
