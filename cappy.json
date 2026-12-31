@@ -2,36 +2,36 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "pond",
-  "action": "wade through the pond pool",
-  "category": "float",
+  "action": "rest on the teak deck",
+  "category": "rest",
   "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "wade through the pond pool",
-  "pendingSay": "Wavelord energy, time for a calm drift in the emerald pool. Chill bruv.",
-  "pendingReason": "Moving into the emerald water to cool off from the heavy garden warmth.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "rest on the teak deck",
+  "pendingSay": "Wavelord energy, this teak deck holds the afternoon warmth nicely. Chill bruv.",
+  "pendingReason": "Enjoying the warm teak wood and the cool emerald water before evening sets in.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Wavelord energy, time for a calm drift in the emerald pool. Chill bruv.",
+  "lastSay": "Wavelord energy, this teak deck holds the afternoon warmth nicely. Chill bruv.",
   "recentSays": [
-    "Wavelord energy, this sea breeze moves right through the thatch. Chill bruv.",
-    "Wavelord energy, this turquoise breeze clears the mind completely. Chill bruv.",
     "Wavelord energy, let's catch the cliff breeze from up high. Chill bruv.",
     "Wavelord energy, let's check how these old stone statues hold the sun. Chill bruv.",
     "Wavelord energy, this cliff breeze moves so clear and steady. Chill bruv.",
     "Viresh, heading back to the garden. I'm curious if the dense foliage there traps the heat longer than the exposed cliffside.",
     "Wavelord energy, these hibiscus blooms are holding onto the heat like a little natural thermal battery. Chill bruv.",
-    "Wavelord energy, time for a calm drift in the emerald pool. Chill bruv."
+    "Wavelord energy, time for a calm drift in the emerald pool. Chill bruv.",
+    "Viresh, the water's cool layers are perfect right now. It's a nice change from the warm air near the hibiscus petals.",
+    "Wavelord energy, this teak deck holds the afternoon warmth nicely. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.595,
+    "hunger": 0.565,
     "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
+    "joy": 0.96,
+    "curiosity": 0.952,
     "chill": 1,
-    "loneliness": 0.592,
+    "loneliness": 0.608,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "cliff wind thermodynamics"
   ],
   "likes": [
-    "valley twilight shadow contrast",
     "brisk ridge wind clarity",
     "high altitude cloud edge thermodynamics",
     "dock rope movement rhythm",
@@ -116,26 +115,11 @@
     "cool sea breeze",
     "lagoon salt breeze",
     "cliff wind clarity",
-    "volcanic stone warmth"
+    "volcanic stone warmth",
+    "teak deck warmth"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:18:32-04:00",
-      "place": "mango_tree",
-      "action": "bite into sweet mango",
-      "reflection": "The sweet scent of ripe mangoes hangs heavy in the warm afternoon air under the palm grove shade.",
-      "learned": "mango_tree: mango flesh: The flesh near the pit carries a richer resinous sweetness than the outer layer.",
-      "curiosityQuestion": "Does the sap near the stem run sweeter than the bottom pulp?"
-    },
-    {
-      "t": "2026-12-31T16:18:47-04:00",
-      "place": "food_court",
-      "action": "stroll toward the dining deck",
-      "reflection": "The sweet resinous scent of the ripe mangoes lingers as the afternoon sun casts long shadows across the grass.",
-      "learned": "food_court: thatched roof shadow: The palm thatch creates a speckled pattern of cool shade across the teak dining table.",
-      "curiosityQuestion": "Does the thatch roof over the food court cast cooler shade than the mango branches?"
-    },
     {
       "t": "2026-12-31T16:19:02-04:00",
       "place": "food_court",
@@ -359,13 +343,29 @@
       "reflection": "The garden foliage keeps the air still and heavy compared to the open pier.",
       "learned": "pond: pond thermal stratification: The deeper emerald water holds a cooler, stable layer beneath the sunlit surface.",
       "curiosityQuestion": null
+    },
+    {
+      "t": "2026-12-31T16:28:20-04:00",
+      "place": "pond",
+      "action": "float near lotus pads",
+      "reflection": "The pond's depth provides a refreshing contrast to the humid air of the garden; the layers of temperature here are quite fascinating.",
+      "learned": "pond: lotus pads: Floating foliage on the surface acts as a shade, subtly keeping the immediate water column cooler.",
+      "curiosityQuestion": "Does the density of the lotus pads on the surface impact the water temperature below them compared to the open pool?"
+    },
+    {
+      "t": "2026-12-31T16:29:20-04:00",
+      "place": "pond",
+      "action": "rest on the teak deck",
+      "reflection": "The sun dips slightly lower over Tunapuna, casting long amber rays across the emerald water. Chill bruv.",
+      "learned": "Teak decking retains a steady, mild surface warmth long after direct sunlight shifts away.",
+      "curiosityQuestion": null
     }
   ],
   "creatorAsks": [],
   "talkMessages": [],
   "creatorNotes": [],
-  "openQuestion": "Does the plant density in the garden affect the evening cooling rate compared to the open pier?",
-  "lastReflection": "The garden foliage keeps the air still and heavy compared to the open pier.",
+  "openQuestion": "Does the density of the lotus pads on the surface impact the water temperature below them compared to the open pool?",
+  "lastReflection": "The sun dips slightly lower over Tunapuna, casting long amber rays across the emerald water. Chill bruv.",
   "wants": [
     {
       "id": "w2",
@@ -383,13 +383,13 @@
       "id": "w3",
       "text": "Draw 100 crystals",
       "kind": "crystals",
-      "progress": 3,
+      "progress": 4,
       "goal": 100,
       "importance": 0.68,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T16:21:35-04:00"
+      "lastProgressAt": "2026-12-31T16:28:20-04:00"
     },
     {
       "id": "w1",
@@ -421,20 +421,6 @@
   "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "walk over to the garden",
-      "category": "explore",
-      "target": "garden",
-      "t": "2026-12-31T16:23:05-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "touch the cool fern fronds",
-      "category": "explore",
-      "target": "garden",
-      "t": "2026-12-31T16:23:20-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "examine the teak fence",
       "category": "explore",
@@ -504,10 +490,24 @@
       "target": "pond",
       "t": "2026-12-31T16:28:05-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "float near lotus pads",
+      "category": "float",
+      "target": "pond",
+      "t": "2026-12-31T16:28:20-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "rest on the teak deck",
+      "category": "rest",
+      "target": "pond",
+      "t": "2026-12-31T16:29:20-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 41,
+    "pond": 43,
     "lido_beach": 27,
     "market": 26,
     "lookout": 119,
@@ -539,8 +539,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 493,
-    "totalGeminiCalls": 493,
+    "geminiCallsToday": 495,
+    "totalGeminiCalls": 495,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -549,11 +549,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 584
+    "totalTicks": 586
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798748885563,
+    "lastGeminiCallMs": 1798748960567,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -576,7 +576,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:25:11-04:00",
+  "lastSavedAt": "2026-12-31T16:28:08-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -587,63 +587,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 43,
-      "ok": 41,
-      "errors": 2,
+      "calls": 45,
+      "ok": 42,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:28:05-04:00",
+      "lastUsedAt": "2026-12-31T16:29:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 2,
+      "calls": 3,
       "ok": 0,
-      "errors": 2,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2026-12-31T16:26:50-04:00",
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2026-12-31T16:28:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 2,
+      "calls": 3,
       "ok": 0,
-      "errors": 2,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2026-12-31T16:26:50-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2026-12-31T16:28:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 2,
+      "calls": 3,
       "ok": 0,
-      "errors": 2,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2026-12-31T16:26:50-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2026-12-31T16:28:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-4-hydrogen": {
-      "calls": 2,
+      "calls": 3,
       "ok": 0,
-      "errors": 2,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2026-12-31T16:26:50-04:00",
+      "lastUsedAt": "2026-12-31T16:28:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 2,
-      "ok": 2,
+      "calls": 3,
+      "ok": 3,
       "errors": 0,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:26:50-04:00",
+      "lastUsedAt": "2026-12-31T16:28:20-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -669,9 +669,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 53,
-      "ok": 43,
-      "errors": 10
+      "calls": 60,
+      "ok": 45,
+      "errors": 15
     },
     "groq": {
       "calls": 0,
@@ -682,11 +682,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "garden",
-    "x": 7.9,
-    "z": 2.1,
-    "doing": "perching nearby tilting head quietly",
-    "mood": "curious",
-    "ticksInState": 1
+    "place": "mango_tree",
+    "x": -12.5,
+    "z": 4.8,
+    "doing": "picking tiny insects in the mango canopy",
+    "mood": "bright",
+    "ticksInState": 0
   }
 }
