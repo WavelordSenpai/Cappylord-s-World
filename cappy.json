@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "boat_dock",
-  "action": "sit with feet near the water",
-  "category": "float",
-  "target": "boat_dock",
+  "place": "mango_tree",
+  "action": "nap in the shade",
+  "category": "sleep",
+  "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "sit with feet near the water",
-  "pendingSay": "Let us see if the weathered timber holds onto any daytime warmth as the water cools.",
-  "pendingReason": "Moving from the ridge to the dock lets me compare wood cooling rates to stone and soil data.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "nap in the shade",
+  "pendingSay": "The shade here is deep and quiet, perfect for resting.",
+  "pendingReason": "Taking a peaceful rest beneath the mango tree branches.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Let us see if the weathered timber holds onto any daytime warmth as the water cools.",
+  "lastSay": "The shade here is deep and quiet, perfect for resting.",
   "recentSays": [
-    "The sand remains cool beneath the sunlit top layer.",
-    "Let us see how the soil temperature in the garden compares to the damp sand by the shore.",
     "Counting these petals offers a quiet way to observe the garden's detailed arrangement.",
     "The soil and damp leaves keep a steady pocket of moisture tucked beneath the stems.",
     "Let us see how the evening wind feels up on the open ridge.",
     "The high ridge breeze cools noticeably faster than the enclosed valley garden beds below.",
     "The shifting cloud formations overhead seem to mark distinct layers of cooling air across the ridge.",
-    "Let us see if the weathered timber holds onto any daytime warmth as the water cools."
+    "Let us see if the weathered timber holds onto any daytime warmth as the water cools.",
+    "Let us see if the weather-worn timber holds warmth differently than the pond stones.",
+    "The shade here is deep and quiet, perfect for resting."
   ],
   "needs": {
-    "hunger": 0.275,
+    "hunger": 0.935,
     "energy": 1,
-    "joy": 0.98,
+    "joy": 0.99,
     "curiosity": 0.976,
     "chill": 1,
-    "loneliness": 0.46,
+    "loneliness": 0.484,
     "boredom": 0
   },
   "interests": [
-    "post-sunset cooling stabilization",
     "post-sunset thermal stabilization",
     "gentle gym pacing",
     "dock versus ridge thermal differentials",
@@ -74,10 +73,10 @@
     "petal geometry",
     "micro-climate humidity mapping",
     "cloud and ridge temperature correlation",
-    "dock timber thermodynamics"
+    "dock timber thermodynamics",
+    "canopy micro-climates"
   ],
   "likes": [
-    "neon light flicker rhythms",
     "ridge temperature gradients",
     "ridge nighttime cooling speed",
     "cabinet metal warmth",
@@ -116,26 +115,11 @@
     "damp garden soil aroma",
     "hibiscus petal arrangement",
     "shifting cloud layers over the ridge",
-    "weathered timber warmth"
+    "weathered timber warmth",
+    "mango tree shade"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:06:17-04:00",
-      "place": "pond",
-      "action": "watch twilight surface mirrors",
-      "reflection": "The pond water lies still enough to catch the exact shade of the fading sky.",
-      "learned": "Flat pond water produces a sharper twilight reflection than rippling coastal water.",
-      "curiosityQuestion": "Does the pond surface mirror the evening sky more sharply than the dock water?"
-    },
-    {
-      "t": "2026-12-31T15:06:47-04:00",
-      "place": "garden",
-      "action": "count petals or leaves",
-      "reflection": "The garden leaves rustle softly under the evening breeze.",
-      "learned": "Garden foliage retains a steady tactile coolness as evening approaches.",
-      "curiosityQuestion": "Do different flower petals cool down faster than the surrounding leaves?"
-    },
     {
       "t": "2026-12-31T15:07:02-04:00",
       "place": "garden",
@@ -359,11 +343,27 @@
       "reflection": "Leaving the windy ridge to test the thermal profile of the wooden dock as the sun begins its evening descent.",
       "learned": "Elevated ridge air cools in step with cloud shifts, distinct from how solid structures retain heat.",
       "curiosityQuestion": "Does dock timber cool faster or slower than the flat stones by the pond?"
+    },
+    {
+      "t": "2026-12-31T15:14:17-04:00",
+      "place": "boat_dock",
+      "action": "stare across the horizon",
+      "reflection": "Checking the dock timber cooling speed directly to test against the flat stones by the pond.",
+      "learned": "Weathered dock timber cools at a rate distinct from stone surfaces as twilight approaches.",
+      "curiosityQuestion": "Does dock timber cool faster or slower than the flat stones by the pond?"
+    },
+    {
+      "t": "2026-12-31T15:14:47-04:00",
+      "place": "mango_tree",
+      "action": "nap in the shade",
+      "reflection": "Resting under the broad mango tree to enjoy the cool dappled shade and stillness.",
+      "learned": "Shade under heavy tree canopies provides a stable micro-climate distinct from open sunlit areas.",
+      "curiosityQuestion": "Does the shade temperature under the mango tree shift faster than the surrounding open air?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does dock timber cool faster or slower than the flat stones by the pond?",
-  "lastReflection": "Leaving the windy ridge to test the thermal profile of the wooden dock as the sun begins its evening descent.",
+  "openQuestion": "Does the shade temperature under the mango tree shift faster than the surrounding open air?",
+  "lastReflection": "Resting under the broad mango tree to enjoy the cool dappled shade and stillness.",
   "wants": [
     {
       "id": "w2",
@@ -416,27 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "wade in warm shallows",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T15:11:17-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "rest on flat stones",
-      "category": "rest",
-      "target": "pond",
-      "t": "2026-12-31T15:11:32-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "walk along shoreline",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2026-12-31T15:11:47-04:00",
-      "by": "fallback"
-    },
     {
       "action": "listen to rolling surf",
       "category": "float",
@@ -499,6 +478,27 @@
       "target": "boat_dock",
       "t": "2026-12-31T15:14:02-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "stare across the horizon",
+      "category": "explore",
+      "target": "boat_dock",
+      "t": "2026-12-31T15:14:17-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "mango_tree",
+      "t": "2026-12-31T15:14:32-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "nap in the shade",
+      "category": "sleep",
+      "target": "mango_tree",
+      "t": "2026-12-31T15:14:47-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -512,8 +512,8 @@
     "gym": 11,
     "music_corner": 11,
     "food_court": 12,
-    "mango_tree": 9,
-    "boat_dock": 30
+    "mango_tree": 11,
+    "boat_dock": 31
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 211,
-    "totalGeminiCalls": 211,
+    "geminiCallsToday": 214,
+    "totalGeminiCalls": 214,
     "refusedCount": 6,
-    "fallbackCount": 19,
+    "fallbackCount": 20,
     "dreamsCount": 0,
     "drawingsCount": 1,
     "writingsCount": 3,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 302
+    "totalTicks": 305
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798744442871,
+    "lastGeminiCallMs": 1798744487871,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "A quiet room highlights the delicate rustle of old paper.",
     "file": "creations/2026-12-31_0003.txt"
   },
-  "lastSavedAt": "2026-12-31T15:13:51-04:00",
+  "lastSavedAt": "2026-12-31T15:14:06-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
