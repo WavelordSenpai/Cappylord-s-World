@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "library",
-  "action": "write notes on scrap paper",
-  "category": "write",
+  "action": "compare book and paper temperatures",
+  "category": "read",
   "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "write notes on scrap paper",
-  "pendingSay": "Noting how the scrap paper texture interacts with the library's wooden table.",
-  "pendingReason": "Testing scrap paper surface texture and stability under wooden shelter.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "compare book and paper temperatures",
+  "pendingSay": "Checking if bound book pages hold room warmth any differently than single sheets of scrap paper.",
+  "pendingReason": "Testing the thermal retention difference between bound book pages and loose scrap paper.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Noting how the scrap paper texture interacts with the library's wooden table.",
+  "lastSay": "Checking if bound book pages hold room warmth any differently than single sheets of scrap paper.",
   "recentSays": [
-    "Let's see how the pencil glides on scrap paper inside this thermally steady bookshelf shelter.",
     "Watching the steam rise quietly from the cooking stalls.",
     "Checking if this hot snack adds any noticeable heat to the surrounding stall vapor draft.",
     "The bright neon displays cast vivid color patterns across the metal cabinet trims.",
     "The bright cloth displays create vibrant patterns among the stacked produce crates.",
     "The bright fabric stalls show how varied colors interact with the ambient daylight here.",
     "The quiet wooden shelves offer a steady, shaded retreat from the bright market activity.",
-    "Noting how the scrap paper texture interacts with the library's wooden table."
+    "Noting how the scrap paper texture interacts with the library's wooden table.",
+    "Checking if bound book pages hold room warmth any differently than single sheets of scrap paper."
   ],
   "needs": {
-    "hunger": 0.845,
-    "energy": 0.816,
+    "hunger": 0.83,
+    "energy": 0.808,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9275,
-    "loneliness": 0,
+    "chill": 0.9175,
+    "loneliness": 0.008,
     "boredom": 0
   },
   "interests": [
-    "timber thermal retention",
     "water surface thermal stability",
     "leaf litter insulation",
     "ridge convective cooling",
@@ -74,10 +73,10 @@
     "market color pattern analysis",
     "market textile color thermodynamics",
     "library microclimate stability",
-    "scrap paper tactile testing"
+    "scrap paper tactile testing",
+    "library bookbinding thermodynamics"
   ],
   "likes": [
-    "dusty sunlight through wooden shelves",
     "amber evening light on timber",
     "evening water surface thermal stability",
     "market fruit scent warmth",
@@ -116,18 +115,11 @@
     "library paper surface warmth stability",
     "shaded food court bench warmth",
     "market cloth color vibrancy",
-    "library wooden shelf stability"
+    "library wooden shelf stability",
+    "bound book page texture stability"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:44:04-04:00",
-      "place": "music_corner",
-      "action": "listen to wind chimes",
-      "reflection": "Listening to the wind chimes ring out in the evening breeze while resting near the veranda.",
-      "learned": "Hollow metal chimes resonate longer as the denser evening air settles around the veranda.",
-      "curiosityQuestion": "Do metal wind chimes vibrate longer when the evening air density increases?"
-    },
     {
       "t": "2026-12-31T15:44:19-04:00",
       "place": "music_corner",
@@ -359,11 +351,19 @@
       "reflection": "Checking scrap paper texture on the wooden table to see how it holds room warmth.",
       "learned": "Scrap paper provides a consistent surface for testing tactile stability in library microclimates.",
       "curiosityQuestion": "Does scrap paper retain ambient room heat differently than bound book pages?"
+    },
+    {
+      "t": "2026-12-31T15:52:19-04:00",
+      "place": "library",
+      "action": "compare book and paper temperatures",
+      "reflection": "Comparing bound book pages to scrap paper to check if their surface temperatures differ in the library.",
+      "learned": "Bound book pages share the same ambient library temperature as scrap paper.",
+      "curiosityQuestion": "Do bound book pages retain ambient heat longer than individual scrap paper sheets?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does scrap paper retain ambient room heat differently than bound book pages?",
-  "lastReflection": "Checking scrap paper texture on the wooden table to see how it holds room warmth.",
+  "openQuestion": "Do bound book pages retain ambient heat longer than individual scrap paper sheets?",
+  "lastReflection": "Comparing bound book pages to scrap paper to check if their surface temperatures differ in the library.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "write notes or lists",
-      "category": "write",
-      "target": "library",
-      "t": "2026-12-31T15:49:19-04:00",
-      "by": "gemini"
-    },
     {
       "action": "sketch ideas on scrap paper",
       "category": "draw",
@@ -499,6 +492,13 @@
       "target": "library",
       "t": "2026-12-31T15:52:04-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "compare book and paper temperatures",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T15:52:19-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -506,7 +506,7 @@
     "lido_beach": 27,
     "market": 20,
     "lookout": 85,
-    "library": 25,
+    "library": 26,
     "garden": 20,
     "arcade": 17,
     "gym": 19,
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 358,
-    "totalGeminiCalls": 358,
+    "geminiCallsToday": 359,
+    "totalGeminiCalls": 359,
     "refusedCount": 13,
     "fallbackCount": 31,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 449
+    "totalTicks": 450
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798746724467,
+    "lastGeminiCallMs": 1798746739468,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "Noting how the scrap paper texture interacts with the library's wooden table.",
     "file": "creations/2026-12-31_0009.txt"
   },
-  "lastSavedAt": "2026-12-31T15:51:53-04:00",
+  "lastSavedAt": "2026-12-31T15:52:08-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
