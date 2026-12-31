@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "food_court",
-  "action": "sit and watch steam rise",
+  "action": "sample a new spice or snack",
   "category": "eat",
   "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "sit and watch steam rise",
-  "pendingSay": "The warm steam from the stalls curls upward lazily in the settling air.",
-  "pendingReason": "Observing how steam behaves in the cooling shaded benches to test evening aroma spread.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "sample a new spice or snack",
+  "pendingSay": "Spices like cumin and chadon beni seem to carry distinctly through the evening humidity.",
+  "pendingReason": "Testing whether different spices diffuse at distinct rates in the cooling evening air.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The warm steam from the stalls curls upward lazily in the settling air.",
+  "lastSay": "Spices like cumin and chadon beni seem to carry distinctly through the evening humidity.",
   "recentSays": [
-    "The lights in the valley begin to twinkle as the sharp ridge wind confirms the evening chill.",
     "Let us see if the pond water holds onto the day's heat better than the open ridge air.",
     "Let us check how the water temperature compares to the evening air.",
     "The calm water keeps the day's warmth steady.",
     "The high ridge offers a clean contrast to the calm water below.",
     "The valley lights emerge one by one as the evening settles over the hills.",
     "A warm snack from the stalls sounds perfect right about now.",
-    "The warm steam from the stalls curls upward lazily in the settling air."
+    "The warm steam from the stalls curls upward lazily in the settling air.",
+    "Spices like cumin and chadon beni seem to carry distinctly through the evening humidity."
   ],
   "needs": {
     "hunger": 0.95,
-    "energy": 0.968,
+    "energy": 0.96,
     "joy": 1,
-    "curiosity": 0.976,
-    "chill": 0.9675,
-    "loneliness": 0.184,
-    "boredom": 0.16
+    "curiosity": 0.964,
+    "chill": 0.9575,
+    "loneliness": 0.192,
+    "boredom": 0.02
   },
   "interests": [
-    "arcade cabinet thermal gradients",
     "valley shadow cooling synchronization",
     "dock timber evening microclimates",
     "water surface evening reflection patterns",
@@ -74,10 +73,10 @@
     "pond water thermal buffering",
     "ridge wind cooling rates",
     "evening food aroma diffusion",
-    "evening aroma diffusion patterns"
+    "evening aroma diffusion patterns",
+    "spice aroma diffusion dynamics"
   ],
   "likes": [
-    "wide open visual horizon",
     "library paper surface warmth stability",
     "shaded food court bench warmth",
     "market cloth color vibrancy",
@@ -116,18 +115,11 @@
     "calm water surface reflection",
     "pond water thermal stability",
     "ridge wind contrast",
-    "warm street food steam"
+    "warm street food steam",
+    "evening street food spice notes"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:04:19-04:00",
-      "place": "boat_dock",
-      "action": "skip a flat pebble",
-      "reflection": "I noticed the water surface near the pier retains a distinct thermal gradient compared to the ridge air as evening progresses.",
-      "learned": "The water surface near the dock retains a consistent warmth compared to the fast cooling ridge air.",
-      "curiosityQuestion": "Does the water surface retain more heat than the ridge air as twilight deepens?"
-    },
     {
       "t": "2026-12-31T16:04:34-04:00",
       "place": "lookout",
@@ -359,11 +351,19 @@
       "reflection": "I noticed how the food scents linger heavily in the shaded benches, testing my open question about evening air diffusion.",
       "learned": "Warm cooking steam stays more dense and visible near the benches as the evening temperature drops.",
       "curiosityQuestion": "Does evening humidity keep food aromas suspended longer near the ground?"
+    },
+    {
+      "t": "2026-12-31T16:13:19-04:00",
+      "place": "food_court",
+      "action": "sample a new spice or snack",
+      "reflection": "The evening food aromas do indeed linger longer near the benches as the air cools down.",
+      "learned": "Heavy spice aromas remain suspended near the ground longer as evening humidity rises.",
+      "curiosityQuestion": "Do certain spice notes travel further in humid evening air than others?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does evening humidity keep food aromas suspended longer near the ground?",
-  "lastReflection": "I noticed how the food scents linger heavily in the shaded benches, testing my open question about evening air diffusion.",
+  "openQuestion": "Do certain spice notes travel further in humid evening air than others?",
+  "lastReflection": "The evening food aromas do indeed linger longer near the benches as the air cools down.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "test balance or strength",
-      "category": "exercise",
-      "target": "gym",
-      "t": "2026-12-31T16:10:19-04:00",
-      "by": "gemini"
-    },
     {
       "action": "do a slow lap",
       "category": "exercise",
@@ -499,6 +492,13 @@
       "target": "food_court",
       "t": "2026-12-31T16:13:04-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "sample a new spice or snack",
+      "category": "eat",
+      "target": "food_court",
+      "t": "2026-12-31T16:13:19-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -511,7 +511,7 @@
     "arcade": 23,
     "gym": 25,
     "music_corner": 23,
-    "food_court": 25,
+    "food_court": 26,
     "mango_tree": 24,
     "boat_dock": 74
   },
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 442,
-    "totalGeminiCalls": 442,
+    "geminiCallsToday": 443,
+    "totalGeminiCalls": 443,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 533
+    "totalTicks": 534
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798747984552,
+    "lastGeminiCallMs": 1798747999554,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:12:51-04:00",
+  "lastSavedAt": "2026-12-31T16:13:05-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
