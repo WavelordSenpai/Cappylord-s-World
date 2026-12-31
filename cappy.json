@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "drifting in pool silence",
-  "category": "float",
-  "target": "pond",
+  "place": "home",
+  "action": "closing the home door",
+  "category": "rest",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "drifting in pool silence",
-  "pendingSay": "Viresh, the pond is truly the heart of the island's thermal map. It holds on to the day much longer than any structure here.",
-  "pendingReason": "Floating allows me to observe the temperature gradient between the water surface and the cooling air.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "closing the home door",
+  "pendingSay": "Viresh, the door is shut. Let's see if this teak chamber holds the golden hour heat better than the open air tonight.",
+  "pendingReason": "I want to observe how the teak retains heat now that I have isolated the home's interior environment.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the pond is truly the heart of the island's thermal map. It holds on to the day much longer than any structure here.",
+  "lastSay": "Viresh, the door is shut. Let's see if this teak chamber holds the golden hour heat better than the open air tonight.",
   "recentSays": [
-    "Mangoes lose their heat surprisingly fast, Pico. Not quite the thermal batteries I hoped, but the scent is top-tier tonight.",
-    "Pico, you're a quiet observer tonight. Even with the mangoes cooling down, the grove still holds a nice, soft evening energy.",
     "Heading to the library to check the thermal glass, Viresh. The mango grove cooled down far too quickly.",
     "The glass is still holding a faint hum of warmth, Viresh. It's quite different from the rapid cooling I measured at the mango tree.",
     "The library glass is holding onto the sun's memory, Viresh. It’s significantly warmer than the air outside—a cozy little thermal trap.",
     "Heading back to the pond, Viresh. I need to see if the water is still holding that deep heat compared to the library glass.",
     "The water here is still holding the day's warmth, Viresh; it's a much more consistent anchor than the glass.",
-    "Viresh, the pond is truly the heart of the island's thermal map. It holds on to the day much longer than any structure here."
+    "Viresh, the pond is truly the heart of the island's thermal map. It holds on to the day much longer than any structure here.",
+    "Heading home to check if the teak walls are holding the day's warmth, Viresh. The pond is a hard act to follow.",
+    "Viresh, the door is shut. Let's see if this teak chamber holds the golden hour heat better than the open air tonight."
   ],
   "needs": {
-    "hunger": 0.43,
+    "hunger": 0.4,
     "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
+    "joy": 0.99,
+    "curiosity": 0.988,
     "chill": 1,
-    "loneliness": 0.272,
+    "loneliness": 0.288,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "indoor micro-climate thermodynamics"
   ],
   "likes": [
-    "tactile thermal contrast",
     "thermal contrast",
     "sunset light on volcanic stone",
     "the scent of hibiscus in the evening dew",
@@ -116,26 +115,11 @@
     "the sealed warmth of teak-thatch construction",
     "the scent of ripe mangoes in the evening",
     "observing cooling rates of fruit",
-    "observing avian behavior in cooling temperatures"
+    "observing avian behavior in cooling temperatures",
+    "the tactile thermal stability of a closed structure"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T17:51:29-04:00",
-      "place": "library",
-      "action": "loafing on beanbag",
-      "reflection": "The library glass is a fascinating thermal trap, but I wonder if the pond's mass will eventually overtake it once the night truly sets in.",
-      "learned": "The library's glass roof maintains a higher surface temperature than the teak structures during the immediate post-sunse",
-      "curiosityQuestion": "Does the library glass retain heat longer than the pond water during the first hour of true night?"
-    },
-    {
-      "t": "2026-12-31T17:51:44-04:00",
-      "place": "pond",
-      "action": "walking to pond",
-      "reflection": "The library roof is staying warm, but as the night deepens, I sense the water's thermal density calling me back to the Pond to compare.",
-      "learned": "The library glass roof maintains a higher surface temperature than the teak structures during the immediate post-sunset ",
-      "curiosityQuestion": "Does the pond's thermal mass finally overtake the library glass's residual heat as we reach full night?"
-    },
     {
       "t": "2026-12-31T17:51:59-04:00",
       "place": "pond",
@@ -359,16 +343,25 @@
       "reflection": "The pond's thermal stability is unmatched, Viresh. While the glass warms up and cools quickly, this emerald water is a true anchor for the night.",
       "learned": "Deep water density provides a superior thermal buffer compared to light-transmitting materials like glass.",
       "curiosityQuestion": "Does the humidity level directly influence the rate at which the pond surface reaches equilibrium with the air?"
+    },
+    {
+      "t": "2026-12-31T17:58:59-04:00",
+      "place": "home",
+      "action": "walking toward Home",
+      "reflection": "The pond's thermal mass is unparalleled, Viresh. As the air cools, the emerald water stays steady—a perfect, silent anchor for the night.",
+      "learned": "My teak home acts as a second thermal buffer, distinct from the pond's humidity-based retention.",
+      "curiosityQuestion": "Does the teak wood itself hold heat differently when the door is kept closed versus open?"
+    },
+    {
+      "t": "2026-12-31T17:59:14-04:00",
+      "place": "home",
+      "action": "closing the home door",
+      "reflection": "The sunset light hitting the teak as I stepped inside felt like it was soaking into the wood itself, almost like a thermal recharge.",
+      "learned": "The teak interior provides a distinct thermal delay compared to the outside, even as the evening air temperature drops.",
+      "curiosityQuestion": null
     }
   ],
   "creatorAsks": [
-    {
-      "id": "ask_32xbq",
-      "text": "Viresh, would a small volcanic stone inlay in the library desk create a better thermal anc",
-      "place": "library",
-      "t": "2026-12-31T17:36:16-04:00",
-      "status": "open"
-    },
     {
       "id": "ask_3374u",
       "text": "Viresh, would you like me to map the thermal decay rates of all thirteen spots for you?",
@@ -536,6 +529,13 @@
       "place": "pond",
       "t": "2026-12-31T17:58:44-04:00",
       "status": "open"
+    },
+    {
+      "id": "ask_3wga8",
+      "text": "Viresh, do you think polishing the teak with oil would change its heat retention property?",
+      "place": "home",
+      "t": "2026-12-31T17:59:14-04:00",
+      "status": "open"
     }
   ],
   "talkMessages": [
@@ -674,8 +674,8 @@
     }
   ],
   "creatorNotes": [],
-  "openQuestion": "Does the humidity level directly influence the rate at which the pond surface reaches equilibrium with the air?",
-  "lastReflection": "The pond's thermal stability is unmatched, Viresh. While the glass warms up and cools quickly, this emerald water is a true anchor for the night.",
+  "openQuestion": "Does the teak wood itself hold heat differently when the door is kept closed versus open?",
+  "lastReflection": "The sunset light hitting the teak as I stepped inside felt like it was soaking into the wood itself, almost like a thermal recharge.",
   "wants": [
     {
       "id": "w2",
@@ -693,13 +693,13 @@
       "id": "w3",
       "text": "Draw 100 crystals",
       "kind": "crystals",
-      "progress": 51,
+      "progress": 52,
       "goal": 100,
       "importance": 0.68,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T17:58:44-04:00"
+      "lastProgressAt": "2026-12-31T17:58:59-04:00"
     },
     {
       "id": "w1",
@@ -835,24 +835,10 @@
     "Dislikes: being controlled, being bored, repeating himself."
   ],
   "addedSheetLines": [],
-  "homeDoorOpen": true,
+  "homeDoorOpen": false,
   "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "floating in pond water",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T17:55:59-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "loafing on teak deck",
-      "category": "rest",
-      "target": "pond",
-      "t": "2026-12-31T17:56:14-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "floating in emerald water",
       "category": "float",
@@ -922,6 +908,20 @@
       "target": "pond",
       "t": "2026-12-31T17:58:44-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "walking toward Home",
+      "category": "explore",
+      "target": "home",
+      "t": "2026-12-31T17:58:59-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "closing the home door",
+      "category": "rest",
+      "target": "home",
+      "t": "2026-12-31T17:59:14-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -939,7 +939,7 @@
     "boat_dock": 83,
     "gazebo": 24,
     "barrel_den": 21,
-    "home": 26
+    "home": 28
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -957,8 +957,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 721,
-    "totalGeminiCalls": 721,
+    "geminiCallsToday": 723,
+    "totalGeminiCalls": 723,
     "refusedCount": 29,
     "fallbackCount": 55,
     "dreamsCount": 0,
@@ -967,11 +967,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 812
+    "totalTicks": 814
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798754324935,
+    "lastGeminiCallMs": 1798754354937,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -994,7 +994,7 @@
     "say": "Viresh, this glass roof is a master of thermal persistence. It’s still radiating the day's energy while the rest of the island cools.",
     "file": "creations/2026-12-31_0017.txt"
   },
-  "lastSavedAt": "2026-12-31T17:57:16-04:00",
+  "lastSavedAt": "2026-12-31T17:58:46-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1005,63 +1005,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 270,
+      "calls": 272,
       "ok": 53,
-      "errors": 217,
+      "errors": 219,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T17:58:44-04:00",
+      "lastUsedAt": "2026-12-31T17:59:14-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 217,
+      "calls": 219,
       "ok": 11,
-      "errors": 206,
+      "errors": 208,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T17:58:44-04:00",
+      "lastUsedAt": "2026-12-31T17:59:14-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 206,
+      "calls": 208,
       "ok": 3,
-      "errors": 203,
+      "errors": 205,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T17:58:44-04:00",
+      "lastUsedAt": "2026-12-31T17:59:14-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 203,
+      "calls": 205,
       "ok": 9,
-      "errors": 194,
+      "errors": 196,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T17:58:44-04:00",
+      "lastUsedAt": "2026-12-31T17:59:14-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-4-hydrogen": {
-      "calls": 194,
+      "calls": 196,
       "ok": 1,
-      "errors": 193,
+      "errors": 195,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T17:58:44-04:00",
+      "lastUsedAt": "2026-12-31T17:59:14-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 193,
-      "ok": 189,
+      "calls": 195,
+      "ok": 191,
       "errors": 4,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T17:58:44-04:00",
+      "lastUsedAt": "2026-12-31T17:59:14-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -1087,9 +1087,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 1283,
-      "ok": 266,
-      "errors": 1017
+      "calls": 1295,
+      "ok": 268,
+      "errors": 1027
     },
     "groq": {
       "calls": 8,
@@ -1100,11 +1100,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "garden",
-    "x": 8.9,
-    "z": 3.3,
-    "doing": "hopping beside hibiscus blooms",
-    "mood": "bright",
-    "ticksInState": 1
+    "place": "home",
+    "x": -0.8,
+    "z": -8.3,
+    "doing": "fluttering outside Home porch",
+    "mood": "curious",
+    "ticksInState": 0
   }
 }
