@@ -29,6 +29,10 @@ export const WORLD_TOOL_NAMES = Object.freeze([
   'eat',
   'pick_up',
   'drop',
+  'move_thing',
+  'rotate_thing',
+  'resize_thing',
+  'delete_thing',
 ]);
 
 export const BIG_WORLD_TOOLS = Object.freeze(['create_place', 'expand_map']);
@@ -709,6 +713,11 @@ export function sanitizeToolCall(rawTool) {
       terrain: cleanText(args.terrain, 16).toLowerCase(),
       mood: cleanText(args.mood, 28),
       time_of_day: cleanText(args.time_of_day || args.timeOfDay, 16).toLowerCase(),
+      id: cleanText(args.id || args.name, 32),
+      x: Number.isFinite(Number(args.x)) ? Number(args.x) : null,
+      z: Number.isFinite(Number(args.z)) ? Number(args.z) : null,
+      rotation: Number(args.rotation || args.angle) || 0,
+      scale: Number(args.scale) || 1.0,
       objects: Array.isArray(args.objects)
         ? args.objects
             .map((o) => cleanText(o, 28))
@@ -1134,6 +1143,66 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
       worldChanged: false,
       log: 'Drop carried food',
     };
+  }
+
+  const findThing = (qId, qName, qKind) => {
+    if (!Array.isArray(world.things)) return null;
+    if (qId) {
+      const found = world.things.find((t) => t && (t.id === qId || slugifyId(t.name) === slugifyId(qId)));
+      if (found) return found;
+    }
+    if (qName) {
+      const low = String(qName).toLowerCase();
+      const found = world.things.find((t) => t && (String(t.name || '').toLowerCase() === low || String(t.kind || '').toLowerCase() === low));
+      if (found) return found;
+    }
+    if (qKind) {
+      const low = String(qKind).toLowerCase();
+      const found = world.things.find((t) => t && String(t.kind || '').toLowerCase() === low);
+      if (found) return found;
+    }
+    return world.things[0] || null;
+  };
+
+  if (name === 'move_thing') {
+    const item = findThing(args.id, args.name, args.kind);
+    if (!item) return { ok: false, skipped: true, reason: 'item_not_found' };
+    const newX = Number.isFinite(args.x) ? args.x : Math.round((item.x + 1.2) * 10) / 10;
+    const newZ = Number.isFinite(args.z) ? args.z : Math.round((item.z + 1.0) * 10) / 10;
+    item.x = newX;
+    item.z = newZ;
+    const groundY = getServerWalkableSurfaceY(newX, newZ, world.expansions);
+    const h = getExpectedBuildHeight(item);
+    item.groundY = groundY;
+    item.height = h;
+    item.y = Math.round((groundY + h / 2) * 1000) / 1000;
+    world.updatedAt = tr.iso;
+    return { ok: true, tool: name, worldChanged: true, item, log: `Moved ${item.name || item.kind} to (${newX}, ${newZ})` };
+  }
+
+  if (name === 'rotate_thing') {
+    const item = findThing(args.id, args.name, args.kind);
+    if (!item) return { ok: false, skipped: true, reason: 'item_not_found' };
+    item.rotation = Number.isFinite(args.rotation) ? args.rotation : ((item.rotation || 0) + Math.PI / 2);
+    world.updatedAt = tr.iso;
+    return { ok: true, tool: name, worldChanged: true, item, log: `Rotated ${item.name || item.kind}` };
+  }
+
+  if (name === 'resize_thing') {
+    const item = findThing(args.id, args.name, args.kind);
+    if (!item) return { ok: false, skipped: true, reason: 'item_not_found' };
+    item.scale = Number.isFinite(args.scale) ? args.scale : (args.size === 'small' ? 0.7 : args.size === 'large' ? 1.3 : 1.0);
+    world.updatedAt = tr.iso;
+    return { ok: true, tool: name, worldChanged: true, item, log: `Resized ${item.name || item.kind}` };
+  }
+
+  if (name === 'delete_thing') {
+    if (!Array.isArray(world.things)) return { ok: false, skipped: true, reason: 'no_things' };
+    const idx = world.things.findIndex((t) => t && (t.id === args.id || slugifyId(t.name) === slugifyId(args.id) || String(t.name || '').toLowerCase() === String(args.name || '').toLowerCase() || String(t.kind || '').toLowerCase() === String(args.kind || '').toLowerCase()));
+    if (idx === -1) return { ok: false, skipped: true, reason: 'item_not_found' };
+    const [removed] = world.things.splice(idx, 1);
+    world.updatedAt = tr.iso;
+    return { ok: true, tool: name, worldChanged: true, log: `Deleted ${removed.name || removed.kind}` };
   }
 
   return { ok: false, skipped: true, reason: 'unhandled_tool' };

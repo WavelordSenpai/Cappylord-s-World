@@ -725,6 +725,13 @@ export function rebuildDynamicWorld(
       itemGroup.add(stone);
     }
 
+    if (typeof item.rotation === 'number' && Number.isFinite(item.rotation)) {
+      itemGroup.rotation.y = item.rotation;
+    }
+    if (typeof item.scale === 'number' && Number.isFinite(item.scale) && item.scale > 0) {
+      itemGroup.scale.multiplyScalar(item.scale);
+    }
+
     // Place at (rx, 0, rz), enforce minimum >= 0.40m size, and snap bottom flush to gy
     // so every build sits cleanly ON TOP of ground/deck (y = ground_height + height / 2)!
     itemGroup.position.set(rx, 0, rz);

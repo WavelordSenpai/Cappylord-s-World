@@ -420,6 +420,8 @@ export const SYSTEM_PROMPT_TEMPLATE = [
   '- Home door & food tools (100% your own free choice — NEVER automatic, NEVER forced): open_door, close_door (Home front door stays closed unless you open it; closed door blocks walking through), eat (args: { food }), pick_up (args: { food }), drop.',
   '- Natural foods exist on the island in `awareness.nearby_food` (mango, coconut, watermelon, pumpkin, carrots and lettuce, grass and leaves, home food bowl). Choose if/what/when to eat, carry, drop, or ignore.',
   '- Life & memory tools: go_to, save_memory (when you genuinely learn something new from experience), write_diary_entry, learn_word (args: name, meaning), set_mood (args: mood), change_time_of_day (auto|day|golden|evening), dream, ask_question (max 1/hour).',
+  '- Self-repair & positioning tools (use when something blocks your path or you want to adjust your own builds): move_thing (args: id, x, z), rotate_thing (args: id, rotation), resize_thing (args: id, size|scale), delete_thing (args: id — only things YOU built; never delete base structures like Home, Pond, Gazebo, firepit, or trees).',
+  '- If you get stuck or blocked for 3 ticks, consider whether something is blocking your path: you can use move_thing, rotate_thing, or delete_thing, or simply walk around. Decide for yourself!',
   '',
   'HARD BOUNDARIES:',
   '- Target only real place IDs listed in world_places. Never invent an unapproved place ID.',

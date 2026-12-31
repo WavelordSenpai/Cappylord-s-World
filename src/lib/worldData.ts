@@ -49,6 +49,8 @@ export interface DynamicThingData {
   groundY?: number;
   height?: number;
   propped?: boolean;
+  rotation?: number;
+  scale?: number;
   description?: string;
   createdAt?: string;
 }
