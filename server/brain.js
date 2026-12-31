@@ -24,9 +24,19 @@ import { chooseFallbackAction } from './fallback.js';
 import {
   decideWithGemini,
   dreamWithGemini,
-  getGeminiModelName,
   hasGeminiApiKey,
 } from './gemini.js';
+import {
+  GEMINI_MODELS,
+  GROQ_MODELS,
+  createInitialModelStats,
+  createInitialProviderStats,
+  hasGroqApiKey,
+  isValidProviderMode,
+  normalizeModelStats,
+  normalizeProviderStats,
+  resetDailyModelRetirements,
+} from './llm.js';
 import { canSendEmail, sendEmailToViresh } from './mail.js';
 import { commitMemoryBatch, loadBootMemory } from './memory.js';
 
@@ -85,6 +95,21 @@ export class CappyBrain {
           loaded.state.placeVisits && typeof loaded.state.placeVisits === 'object'
             ? loaded.state.placeVisits
             : { [loadedPlace]: 1 },
+        providerMode: isValidProviderMode(loaded.state.providerMode)
+          ? loaded.state.providerMode.trim()
+          : 'auto',
+        lastModel:
+          typeof loaded.state.lastModel === 'string' &&
+          [...GEMINI_MODELS, ...GROQ_MODELS].includes(loaded.state.lastModel)
+            ? loaded.state.lastModel
+            : null,
+        lastProvider:
+          loaded.state.lastProvider === 'gemini' || loaded.state.lastProvider === 'groq'
+            ? loaded.state.lastProvider
+            : null,
+        forcedFailStreak: Number(loaded.state.forcedFailStreak) || 0,
+        modelStats: normalizeModelStats(loaded.state.modelStats, tr.date),
+        providerStats: normalizeProviderStats(loaded.state.providerStats),
       };
       // Reset legacy phase if saved state pointed at a removed place
       if (this.state.target && !isValidPlace(this.state.target)) {
@@ -94,6 +119,12 @@ export class CappyBrain {
       }
     } else {
       this.state = createInitialState();
+      this.state.providerMode = 'auto';
+      this.state.lastModel = null;
+      this.state.lastProvider = null;
+      this.state.forcedFailStreak = 0;
+      this.state.modelStats = createInitialModelStats(tr.date);
+      this.state.providerStats = createInitialProviderStats();
       this.dirty = true;
     }
 
@@ -118,7 +149,7 @@ export class CappyBrain {
     this.ready = true;
     this.lastBootError = null;
     console.log(
-      `[CAPPYLORD] booted (emergent v2, uncapped) | place=${this.state.place} | phase=${this.state.phase} | ticksAtPlace=${this.state.ticksAtCurrentPlace || 0}/${CONFIG.maxTicksAtPlace} | interests=${this.state.interests.length} | likes=${this.state.likes.length} | asks=${this.state.creatorAsks.length} | diaryToday=${diaryCount} | fakeBrain=${isFakeBrain()} | hasGeminiKey=${hasGeminiApiKey()} | model=${getGeminiModelName()} | callsToday=${this.state.counters.geminiCallsToday} (no cap) | branchCreated=${loaded.branchCreated}`
+      `[CAPPYLORD] booted (emergent v2, Gemini+Groq rotation) | place=${this.state.place} | phase=${this.state.phase} | ticksAtPlace=${this.state.ticksAtCurrentPlace || 0}/${CONFIG.maxTicksAtPlace} | interests=${this.state.interests.length} | likes=${this.state.likes.length} | asks=${this.state.creatorAsks.length} | diaryToday=${diaryCount} | fakeBrain=${isFakeBrain()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | providerMode=${this.state.providerMode} | lastProvider=${this.state.lastProvider || 'none'} | lastModel=${this.state.lastModel || 'none'} | geminiModels=${GEMINI_MODELS.join(',')} | groqModels=${GROQ_MODELS.join(',')} | callsToday=${this.state.counters.geminiCallsToday} (no cap) | branchCreated=${loaded.branchCreated}`
     );
 
     this.startLoops();
@@ -173,6 +204,69 @@ export class CappyBrain {
       c.emailsDate = tr.date;
       c.emailsToday = 0;
     }
+    this.state.modelStats = resetDailyModelRetirements(this.state.modelStats, tr.date);
+  }
+
+  async setProviderMode(choice) {
+    const clean = typeof choice === 'string' ? choice.trim() : '';
+    if (!isValidProviderMode(clean)) {
+      return { ok: false, error: 'invalid_provider_or_model' };
+    }
+    if ((clean === 'groq' || GROQ_MODELS.includes(clean)) && !hasGroqApiKey()) {
+      console.warn(`[CAPPYLORD] rejected switch to "${clean}": No GROQ_API_KEY in Render`);
+      return { ok: false, error: 'No GROQ_API_KEY in Render' };
+    }
+    const tr = getTrinidadNow();
+    const prev = this.state.providerMode || 'auto';
+    this.state.providerMode = clean;
+    this.state.forcedFailStreak = 0;
+    this.dirty = true;
+
+    const isProviderSwitch = clean === 'auto' || clean === 'gemini' || clean === 'groq';
+    const note = isProviderSwitch ? `switched provider to ${clean}` : `switched model to ${clean}`;
+    console.log(`[CAPPYLORD] ${note} (from ${prev})`);
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: isProviderSwitch ? 'switch_provider' : 'switch_model',
+      reason: note,
+      say: note,
+      by: 'viresh',
+    });
+
+    await this.flushMemory(`provider: ${note}`);
+    return {
+      ok: true,
+      providerMode: this.state.providerMode,
+      currentProvider: this.getCurrentProvider(),
+      currentModel: this.getCurrentModelLabel(),
+      lastProvider: this.state.lastProvider || null,
+      lastModel: this.state.lastModel || null,
+      hasGroqKey: hasGroqApiKey(),
+    };
+  }
+
+  getCurrentProvider() {
+    const mode = this.state.providerMode || 'auto';
+    if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) return 'gemini';
+    if (mode === 'groq' || GROQ_MODELS.includes(mode)) return 'groq';
+    if (this.state.lastProvider === 'gemini' || this.state.lastProvider === 'groq') {
+      return this.state.lastProvider;
+    }
+    return hasGeminiApiKey() ? 'gemini' : hasGroqApiKey() ? 'groq' : 'gemini';
+  }
+
+  getCurrentModelLabel() {
+    const mode = this.state.providerMode || 'auto';
+    if (GEMINI_MODELS.includes(mode) || GROQ_MODELS.includes(mode)) {
+      return mode;
+    }
+    if (mode === 'groq') {
+      return GROQ_MODELS.includes(this.state.lastModel) ? this.state.lastModel : GROQ_MODELS[0];
+    }
+    if (mode === 'gemini') {
+      return GEMINI_MODELS.includes(this.state.lastModel) ? this.state.lastModel : GEMINI_MODELS[0];
+    }
+    return this.state.lastModel || (hasGeminiApiKey() ? GEMINI_MODELS[0] : GROQ_MODELS[0]);
   }
 
   getDiaryList(date) {
@@ -415,8 +509,15 @@ export class CappyBrain {
 
   canCallGemini(_nowMs, tr) {
     if (isFakeBrain()) return { ok: false, reason: 'fake_brain' };
-    if (!hasGeminiApiKey()) return { ok: false, reason: 'no_api_key' };
-    // NO daily cap, NO min-gap throttle, NO cooldown — call Gemini every 15s tick.
+    const mode = this.state.providerMode || 'auto';
+    if (mode === 'groq' || GROQ_MODELS.includes(mode)) {
+      if (!hasGroqApiKey()) return { ok: false, reason: 'No GROQ_API_KEY in Render' };
+    } else if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) {
+      if (!hasGeminiApiKey()) return { ok: false, reason: 'no_api_key' };
+    } else if (!hasGeminiApiKey() && !hasGroqApiKey()) {
+      return { ok: false, reason: 'no_api_key' };
+    }
+    // NO daily cap, NO min-gap throttle, NO cooldown — call LLM every 15s tick.
     return { ok: true, date: tr.date };
   }
 
@@ -430,7 +531,7 @@ export class CappyBrain {
     this.state.action = null;
     this.state.target = null;
 
-    const gate = this.canCallGemini(nowMs, tr, { ignoreMinGap: true });
+    const gate = this.canCallGemini(nowMs, tr);
     if (gate.ok) {
       this.state.counters.geminiCallsToday += 1;
       this.state.counters.totalGeminiCalls += 1;
@@ -441,10 +542,19 @@ export class CappyBrain {
         summaryText: this.summaryText,
         diaryTail: this.getDiaryList(tr.date),
         trinidadNow: tr,
+        providerMode: this.state.providerMode || 'auto',
+        modelStats: this.state.modelStats,
+        providerStats: this.state.providerStats,
       });
+
+      if (res.modelStats) this.state.modelStats = res.modelStats;
+      if (res.providerStats) this.state.providerStats = res.providerStats;
 
       if (res.ok) {
         this.state.cooldowns.consecutiveGeminiErrors = 0;
+        this.state.forcedFailStreak = 0;
+        this.state.lastProvider = res.provider || this.state.lastProvider;
+        this.state.lastModel = res.model || this.state.lastModel;
         this.state.counters.dreamsCount += 1;
         this.state.sleep.lastDream = res.dream;
         this.summaryText = res.summary;
@@ -465,13 +575,13 @@ export class CappyBrain {
           action: 'wake_dream',
           reason: 'morning synthesis',
           say: res.dream.slice(0, 140),
-          by: 'gemini',
+          by: res.model || 'gemini',
         });
         await this.flushMemory(`dream: wake ${tr.date}`);
         return;
       }
 
-      this.handleGeminiFailure(res, nowMs);
+      await this.handleGeminiFailure(res, tr);
     } else {
       console.warn(`[CAPPYLORD] wake dream skipped Gemini | reason=${gate.reason}`);
     }
@@ -488,7 +598,7 @@ export class CappyBrain {
     this.dirty = true;
   }
 
-  handleGeminiFailure(res) {
+  async handleGeminiFailure(res, tr = getTrinidadNow()) {
     const errText = res.error || 'gemini_error';
     this.state.lastError = errText;
     this.state.cooldowns.geminiBlockedUntilMs = 0;
@@ -500,10 +610,34 @@ export class CappyBrain {
         (this.state.cooldowns.consecutiveGeminiErrors || 0) + 1;
     }
 
-    // Never pause or cool down — log exact error and retry on the next 15s tick.
     console.error(
-      `[CAPPYLORD] gemini FAILURE (will retry next tick) | status=${res.status ?? 0} | refused=${Boolean(res.refused)} | consecutiveErrors=${this.state.cooldowns.consecutiveGeminiErrors || 0} | error=${errText}`
+      `[CAPPYLORD] gemini FAILURE (will retry next tick) | mode=${this.state.providerMode || 'auto'} | status=${res.status ?? 0} | refused=${Boolean(res.refused)} | consecutiveErrors=${this.state.cooldowns.consecutiveGeminiErrors || 0} | error=${errText}`
     );
+
+    // If a forced manual provider or model fails 3 ticks in a row, automatically fall back to auto.
+    if (this.state.providerMode && this.state.providerMode !== 'auto') {
+      const failedTarget = this.state.providerMode;
+      this.state.forcedFailStreak = (this.state.forcedFailStreak || 0) + 1;
+      console.warn(
+        `[CAPPYLORD] forced "${failedTarget}" failed (${this.state.forcedFailStreak}/3)`
+      );
+      if (this.state.forcedFailStreak >= 3) {
+        this.state.providerMode = 'auto';
+        this.state.forcedFailStreak = 0;
+        this.dirty = true;
+        console.warn(
+          `[CAPPYLORD] switched provider to auto (forced ${failedTarget} failed 3 ticks in a row)`
+        );
+        this.pushDiary(tr, {
+          place: this.state.place,
+          action: 'switch_provider',
+          reason: `forced ${failedTarget} failed 3x`,
+          say: 'switched provider to auto',
+          by: 'system',
+        });
+        await this.flushMemory(`provider: auto-fallback after ${failedTarget} failed 3x`);
+      }
+    }
   }
 
   async chooseAndExecuteNext(tr, nowMs, triggerReason) {
@@ -525,15 +659,24 @@ export class CappyBrain {
         triggerReason,
         allowEmail: emailGate.allowed,
         mustMove,
+        providerMode: this.state.providerMode || 'auto',
+        modelStats: this.state.modelStats,
+        providerStats: this.state.providerStats,
       });
+
+      if (res.modelStats) this.state.modelStats = res.modelStats;
+      if (res.providerStats) this.state.providerStats = res.providerStats;
 
       if (res.ok) {
         this.state.cooldowns.consecutiveGeminiErrors = 0;
+        this.state.forcedFailStreak = 0;
+        this.state.lastProvider = res.provider || this.state.lastProvider;
+        this.state.lastModel = res.model || this.state.lastModel;
         this.state.lastError = null;
         decision = res.decision;
         if (res.svgDropped) this.state.counters.refusedCount += 1;
       } else {
-        this.handleGeminiFailure(res, nowMs);
+        await this.handleGeminiFailure(res, tr);
         fallbackReason = `gemini_error(${String(res.error || 'unknown').slice(0, 60)})`;
         if (res.refused) {
           this.pushDiary(tr, {
@@ -590,7 +733,7 @@ export class CappyBrain {
     let mailFlushed = false;
     let creationFlushed = false;
     if (decision.category === 'email_viresh') {
-      if (emailGate.allowed && decision.content && decision.by === 'gemini') {
+      if (emailGate.allowed && decision.content && decision.by && decision.by !== 'fallback') {
         const mailRes = await sendEmailToViresh({
           subject: `CAPPYLORD from ${decision.target}`,
           text: decision.content,
@@ -808,6 +951,17 @@ export class CappyBrain {
       isSleeping: this.state.sleep.isSleeping,
       callsToday: this.state.counters.geminiCallsToday,
       callsCap: null,
+      providerMode: this.state.providerMode || 'auto',
+      currentProvider: this.getCurrentProvider(),
+      lastProvider: this.state.lastProvider || null,
+      providerStats: this.state.providerStats || createInitialProviderStats(),
+      hasGroqKey: hasGroqApiKey(),
+      currentModel: this.getCurrentModelLabel(),
+      lastModel: this.state.lastModel || null,
+      forcedFailStreak: this.state.forcedFailStreak || 0,
+      modelStats: this.state.modelStats || createInitialModelStats(tr.date),
+      availableModels: GEMINI_MODELS,
+      availableGroqModels: GROQ_MODELS,
       emailsToday: this.state.counters.emailsToday,
       emailsCap: CONFIG.emailDailyCap,
       refusedCount: this.state.counters.refusedCount,

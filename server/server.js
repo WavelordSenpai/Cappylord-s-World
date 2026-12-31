@@ -19,7 +19,8 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { CappyBrain } from './brain.js';
-import { getGeminiModelName, hasGeminiApiKey } from './gemini.js';
+import { getGeminiModelName, hasGeminiApiKey, hasGroqApiKey } from './gemini.js';
+import { VALID_PROVIDER_MODES, isValidProviderMode } from './llm.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const ALLOWED_ORIGIN = String(process.env.ALLOWED_ORIGIN || '').trim().replace(/\/+$/, '');
@@ -138,6 +139,28 @@ app.post('/api/want-done', requireAppPassword, async (req, res) => {
   res.json({ ok: true, want: result.want });
 });
 
+// Protected provider & model selector ('auto' | 'gemini' | 'groq' | specific Gemini/Groq model)
+app.post('/api/provider', requireAppPassword, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const raw =
+    typeof req.body?.provider === 'string'
+      ? req.body.provider
+      : typeof req.body?.model === 'string'
+      ? req.body.model
+      : '';
+  const choice = raw.trim();
+  if (!isValidProviderMode(choice)) {
+    return res.status(400).json({ error: 'Invalid provider or model.', allowed: VALID_PROVIDER_MODES });
+  }
+  const result = await brain.setProviderMode(choice);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
 // Protected manual flush (useful right before inspecting memory branch on your phone)
 app.post('/api/save', requireAppPassword, async (_req, res) => {
   if (!brain.ready) {
@@ -169,7 +192,7 @@ async function start() {
     const hasResendKey = String(process.env.RESEND_API_KEY || '').trim().length > 0;
     console.log(`[CAPPYLORD] HTTP listening on :${PORT}`);
     console.log(
-      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGeminiKey=${hasGeminiApiKey()} | hasGithubToken=${hasGithubToken} | hasAppPassword=${Boolean(APP_PASSWORD)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
+      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | hasGithubToken=${hasGithubToken} | hasAppPassword=${Boolean(APP_PASSWORD)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
     );
   });
 

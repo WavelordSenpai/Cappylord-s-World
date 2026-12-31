@@ -68,6 +68,19 @@ interface BackendState {
   isSleeping?: boolean;
   callsToday?: number;
   callsCap?: number | null;
+  providerMode?: string;
+  currentProvider?: string;
+  lastProvider?: string | null;
+  providerStats?: {
+    gemini?: { calls?: number; ok?: number; errors?: number };
+    groq?: { calls?: number; ok?: number; errors?: number };
+  };
+  hasGroqKey?: boolean;
+  currentModel?: string;
+  lastModel?: string | null;
+  modelStats?: Record<string, { calls?: number; ok?: number; errors?: number; retiredDate?: string | null }>;
+  availableModels?: string[];
+  availableGroqModels?: string[];
   emailsToday?: number;
   emailsCap?: number;
   fakeBrain?: boolean;
@@ -75,6 +88,20 @@ interface BackendState {
   lastSavedAt?: string;
   lastSaveOk?: boolean;
 }
+
+const GEMINI_MODEL_OPTIONS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-helium',
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite',
+];
+
+const GROQ_MODEL_OPTIONS = [
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
+];
 
 const WORLD_PLACE_LABELS: Record<string, string> = {
   pond: 'Pond',
@@ -431,6 +458,54 @@ export default function App() {
     }
   };
 
+  const handleSwitchProvider = async (payload: { provider?: string; model?: string }) => {
+    if (mode !== 'live' || !backendUrl || !password) return;
+    const target = payload.provider ?? payload.model ?? 'auto';
+    const groqModels = liveState?.availableGroqModels?.length ? liveState.availableGroqModels : GROQ_MODEL_OPTIONS;
+    const wantsGroq = target === 'groq' || groqModels.includes(target);
+    if (wantsGroq && liveState?.hasGroqKey === false) {
+      setActionMsg('No GROQ_API_KEY in Render');
+      return;
+    }
+
+    setActionMsg(`Switching to ${target}...`);
+    try {
+      const res = await fetch(`${backendUrl}/api/provider`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-app-password': password,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) {
+        setConnectError('Wrong password');
+        setConnectOpen(true);
+        return;
+      }
+      if (res.status === 429) {
+        setConnectError('Too many tries');
+        setConnectOpen(true);
+        return;
+      }
+      if (!res.ok) {
+        let serverErr = `HTTP ${res.status}`;
+        try {
+          const errJson = (await res.json()) as { error?: string };
+          if (errJson?.error) serverErr = errJson.error;
+        } catch {
+          // ignore non-JSON error body
+        }
+        setActionMsg(serverErr);
+        return;
+      }
+      setActionMsg(`Switched to ${target}.`);
+      await fetchBackendState(backendUrl, password, false);
+    } catch {
+      setActionMsg('Failed to switch provider.');
+    }
+  };
+
   // Unified view model (LIVE backend wins 100% when connected)
   const isLive = mode === 'live' && liveState !== null;
   const activePlace: PlaceId = isLive ? toPlaceId(liveState.place) : sim.place;
@@ -478,6 +553,39 @@ export default function App() {
       ? 'LIVE (FAKE_BRAIN=1)'
       : 'LIVE'
     : 'FALLBACK';
+  const groqModelsList = liveState?.availableGroqModels?.length
+    ? liveState.availableGroqModels
+    : GROQ_MODEL_OPTIONS;
+  const geminiModelsList = liveState?.availableModels?.length
+    ? liveState.availableModels
+    : GEMINI_MODEL_OPTIONS;
+  const rawProviderMode = liveState?.providerMode || 'auto';
+  const activeProviderKey =
+    rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
+      ? 'groq'
+      : rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
+      ? 'gemini'
+      : liveState?.lastProvider || liveState?.currentProvider || 'gemini';
+  const activeProviderName = activeProviderKey === 'groq' ? 'Groq' : 'Gemini';
+  const activeModelName =
+    liveState?.currentModel ||
+    liveState?.lastModel ||
+    (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]);
+  const modelPillLabel = isLive
+    ? rawProviderMode === 'auto'
+      ? `Provider: Auto · ${activeProviderName} · ${activeModelName}`
+      : `Provider: ${activeProviderName} · ${activeModelName}`
+    : null;
+  const providerDropdownValue =
+    rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
+      ? 'gemini'
+      : rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
+      ? 'groq'
+      : 'auto';
+  const modelDropdownValue =
+    geminiModelsList.includes(rawProviderMode) || groqModelsList.includes(rawProviderMode)
+      ? rawProviderMode
+      : 'auto';
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#07111d] text-[#eef3f8]">
@@ -573,7 +681,8 @@ export default function App() {
                   {activePlaceName} · {activeActionLabel}
                 </div>
                 <div className="text-xs text-[#8ea4bc] truncate">
-                  {statusLabel} · {clockStr} AST · {activeSay}
+                  {statusLabel}
+                  {modelPillLabel ? ` · ${modelPillLabel}` : ''} · {clockStr} AST · {activeSay}
                 </div>
               </div>
             </div>
@@ -709,7 +818,49 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_168px] gap-4 items-start">
                 <div className="divide-y divide-[#94b3d6]/10">
                   {isLive && (
-                    <div className="pb-2.5 text-xs space-y-1 text-[#b7c7d8]">
+                    <div className="pb-2.5 text-xs space-y-2 text-[#b7c7d8]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label htmlFor="provider-select" className="text-[#8ea4bc] font-medium">
+                          Provider
+                        </label>
+                        <select
+                          id="provider-select"
+                          value={providerDropdownValue}
+                          onChange={(e) => void handleSwitchProvider({ provider: e.target.value })}
+                          className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] font-mono text-xs cursor-pointer"
+                        >
+                          <option value="auto">Auto (Gemini → Groq)</option>
+                          <option value="gemini">Force Gemini</option>
+                          <option value="groq">Force Groq</option>
+                        </select>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label htmlFor="model-select" className="text-[#8ea4bc] font-medium">
+                          Model selector
+                        </label>
+                        <select
+                          id="model-select"
+                          value={modelDropdownValue}
+                          onChange={(e) => void handleSwitchProvider({ model: e.target.value })}
+                          className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] font-mono text-xs cursor-pointer"
+                        >
+                          <option value="auto">Auto (rotate)</option>
+                          <optgroup label="Gemini">
+                            {geminiModelsList.map((m) => (
+                              <option key={m} value={m}>
+                                {m}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="Groq">
+                            {groqModelsList.map((m) => (
+                              <option key={m} value={m}>
+                                {m}
+                              </option>
+                            ))}
+                          </optgroup>
+                        </select>
+                      </div>
                       {(liveState.interests?.length ?? 0) > 0 && (
                         <div>
                           <span className="text-[#8ea4bc]">Interests: </span>
