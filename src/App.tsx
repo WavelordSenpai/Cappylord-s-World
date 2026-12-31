@@ -1,16 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronDown, ChevronUp, FastForward, Pause, Play, RefreshCw, Save, X } from 'lucide-react';
-import { WavelandCanvas } from './components/WavelandCanvas';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { ChevronDown, ChevronUp, Compass, FastForward, Pause, Play, RefreshCw, Save, X } from 'lucide-react';
+import { WavelandCanvas, type ExploreJoystick } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
+import { WORLD_PLACE_LIST, toWorldPlaceId, type WorldPlaceId } from './lib/worldData';
 import {
-  PLACES,
-  PLACE_LABELS,
   createInitialSim,
   formatClock,
   getMood,
   stepSim,
   type Needs,
-  type PlaceId,
   type SimState,
 } from './lib/cappySim';
 
@@ -45,6 +43,7 @@ interface BackendState {
   trinidadTime?: string;
   place?: string;
   action?: string | null;
+  category?: string | null;
   target?: string | null;
   phase?: 'idle' | 'walking' | 'doing' | 'sleeping';
   ticksLeft?: number;
@@ -170,24 +169,6 @@ function getInitialBackendUrl(): string {
   return fromStore;
 }
 
-function toPlaceId(value?: string | null): PlaceId {
-  if (value && (PLACES as string[]).includes(value)) {
-    return value as PlaceId;
-  }
-  const map: Record<string, PlaceId> = {
-    lido_beach: 'beach',
-    food_court: 'doubles_stand',
-    mango_tree: 'pond',
-    arcade: 'library',
-    gym: 'train_station',
-    music_corner: 'codex_temple',
-    garden: 'pond',
-    boat_dock: 'beach',
-    lookout: 'codex_temple',
-  };
-  return map[value || ''] || 'pond';
-}
-
 function fmtShortTime(iso?: string): string {
   if (!iso || typeof iso !== 'string') return '--:--';
   const match = iso.match(/T(\d{2}:\d{2})/);
@@ -221,9 +202,16 @@ export default function App() {
   const [sim, setSim] = useState<SimState>(() => createInitialSim());
   const [running, setRunning] = useState(true);
   const [speed, setSpeed] = useState<1 | 10>(1);
-  const [dockOpen, setDockOpen] = useState(true);
+  const [dockOpen, setDockOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true
+  );
   const [dockTab, setDockTab] = useState<DockTab>('needs');
-  const [focusOverride, setFocusOverride] = useState<PlaceId | null>(null);
+  const [focusOverride, setFocusOverride] = useState<WorldPlaceId | null>(null);
+  const [exploreMode, setExploreMode] = useState(false);
+  const joystickRef = useRef<ExploreJoystick>({ x: 0, y: 0 });
+  const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
+  const joyBaseRef = useRef<HTMLDivElement | null>(null);
+  const joyPointerRef = useRef<number | null>(null);
 
   // Backend connection state
   const [mode, setMode] = useState<ConnectionMode>('fallback');
@@ -506,9 +494,56 @@ export default function App() {
     }
   };
 
+  const updateJoystick = (clientX: number, clientY: number) => {
+    const base = joyBaseRef.current;
+    if (!base) return;
+    const rect = base.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = Math.max(24, rect.width * 0.42);
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) {
+      dx = (dx / dist) * maxR;
+      dy = (dy / dist) * maxR;
+    }
+    joystickRef.current = { x: dx / maxR, y: -dy / maxR };
+    setJoyKnob({ x: dx, y: dy });
+  };
+
+  const resetJoystick = () => {
+    joyPointerRef.current = null;
+    joystickRef.current = { x: 0, y: 0 };
+    setJoyKnob({ x: 0, y: 0 });
+  };
+
+  const handleJoyDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    joyPointerRef.current = e.pointerId;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updateJoystick(e.clientX, e.clientY);
+  };
+
+  const handleJoyMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (joyPointerRef.current !== e.pointerId) return;
+    e.stopPropagation();
+    updateJoystick(e.clientX, e.clientY);
+  };
+
+  const handleJoyUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (joyPointerRef.current !== e.pointerId) return;
+    e.stopPropagation();
+    resetJoystick();
+  };
+
   // Unified view model (LIVE backend wins 100% when connected)
   const isLive = mode === 'live' && liveState !== null;
-  const activePlace: PlaceId = isLive ? toPlaceId(liveState.place) : sim.place;
+  const activePlaceRaw: WorldPlaceId = isLive
+    ? toWorldPlaceId(liveState.place)
+    : toWorldPlaceId(sim.place);
+  const activeActionRaw = isLive ? liveState.action || null : sim.action || null;
+  const activeCategoryRaw = isLive ? liveState.category || null : sim.action || null;
   const activeSleeping = isLive ? Boolean(liveState.isSleeping) : sim.phase === 'sleeping';
   const activeNeeds: Needs = isLive
     ? {
@@ -526,7 +561,7 @@ export default function App() {
     : getMood(activeNeeds);
   const trinidadHour = isLive ? getHourFromIso(liveState.trinidadTime, sim.trinidadHour) : sim.trinidadHour;
   const clockStr = isLive ? fmtShortTime(liveState.trinidadTime) : formatClock(sim.trinidadHour, sim.trinidadMinute);
-  const activePlaceName = isLive ? getPlaceDisplayName(liveState.place) : PLACE_LABELS[sim.place];
+  const activePlaceName = isLive ? getPlaceDisplayName(liveState.place) : getPlaceDisplayName(activePlaceRaw);
   const activeActionLabel = isLive
     ? activeSleeping
       ? 'Night sleep'
@@ -571,11 +606,18 @@ export default function App() {
     liveState?.currentModel ||
     liveState?.lastModel ||
     (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]);
-  const modelPillLabel = isLive
-    ? rawProviderMode === 'auto'
-      ? `Provider: Auto · ${activeProviderName} · ${activeModelName}`
-      : `Provider: ${activeProviderName} · ${activeModelName}`
-    : null;
+  const statusLine1 = isLive
+    ? offlineSince
+      ? `FALLBACK (offline ${offlineSince})`
+      : liveState.fakeBrain
+      ? 'LIVE (FAKE_BRAIN=1)'
+      : rawProviderMode === 'auto'
+      ? 'LIVE · Provider: Auto'
+      : `LIVE · Provider: ${activeProviderName}`
+    : 'FALLBACK · Local Preview';
+  const statusLine2 = isLive
+    ? `${activeProviderName} · ${activeModelName}`
+    : `${clockStr} AST · ${activeSay}`;
   const providerDropdownValue =
     rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
       ? 'gemini'
@@ -591,11 +633,15 @@ export default function App() {
     <div className="relative h-full w-full overflow-hidden bg-[#07111d] text-[#eef3f8]">
       {view === 'world' && (
         <WavelandCanvas
-          place={activePlace}
+          place={activePlaceRaw}
+          action={activeActionRaw}
+          category={activeCategoryRaw}
           isSleeping={activeSleeping}
           moodScore={mood.score}
           trinidadHour={trinidadHour}
           focusOverride={focusOverride}
+          exploreMode={exploreMode}
+          joystickRef={joystickRef}
         />
       )}
 
@@ -666,109 +712,171 @@ export default function App() {
 
       {view === 'files' && <FileVault />}
 
-      {/* Collapsible Bottom Dock */}
-      {view === 'world' && (
-        <section
-          className={`fixed left-1/2 -translate-x-1/2 bottom-0 sm:bottom-4 z-20 w-full sm:w-[min(920px,94vw)] bg-[#0b1827]/95 border border-[#94b3d6]/16 sm:rounded-2xl rounded-t-2xl transition-transform duration-200 ease-out ${
-            dockOpen ? 'translate-y-0' : 'translate-y-[calc(100%-60px)]'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-3 px-4 h-[60px] border-b border-[#94b3d6]/12">
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="font-mono text-sm text-[#c97f4c] shrink-0">{mood.face}</span>
-              <div className="min-w-0">
-                <div className="text-sm font-semibold text-[#eef3f8] truncate">
+      {/* First-Person Explore Overlay: small semi-transparent joystick bottom-right */}
+      {view === 'world' && exploreMode && (
+        <div className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex items-end justify-between px-4 pointer-events-none">
+          <div className="pointer-events-auto flex flex-col items-start gap-1.5">
+            <div className="px-2.5 py-1 rounded-md bg-[#07111d]/55 border border-[#eef3f8]/15 text-[10.5px] text-[#eef3f8]">
+              Drag to look · WASD / Stick
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                resetJoystick();
+                setExploreMode(false);
+              }}
+              className="min-h-[38px] px-3.5 rounded-lg bg-[#c97f4c] text-[#09131d] text-xs font-bold cursor-pointer whitespace-nowrap"
+            >
+              Follow Cappy
+            </button>
+          </div>
+
+          <div
+            ref={joyBaseRef}
+            onPointerDown={handleJoyDown}
+            onPointerMove={handleJoyMove}
+            onPointerUp={handleJoyUp}
+            onPointerCancel={handleJoyUp}
+            className="pointer-events-auto relative w-24 h-24 rounded-full border border-[#eef3f8]/30 bg-[#07111d]/40 touch-none flex items-center justify-center select-none"
+            aria-label="Movement joystick"
+          >
+            <div
+              className="w-10 h-10 rounded-full bg-[#c97f4c]/75 border border-[#fff3e2]/55 pointer-events-none"
+              style={{ transform: `translate(${joyKnob.x * 0.85}px, ${joyKnob.y * 0.85}px)` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible Bottom Dock — fits 360px cleanly, never stacks vertically */}
+      {view === 'world' && !exploreMode && (
+        <section className="fixed left-1/2 -translate-x-1/2 bottom-0 sm:bottom-3 z-20 w-full sm:w-[min(920px,95vw)] bg-[#0b1827]/95 border-t sm:border border-[#94b3d6]/18 sm:rounded-2xl rounded-t-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
+          {/* Grab / tap bar to toggle panel height */}
+          <button
+            type="button"
+            onClick={() => setDockOpen((o) => !o)}
+            aria-label={dockOpen ? 'Collapse panel' : 'Expand panel'}
+            className="w-full flex items-center justify-center pt-1.5 pb-1 cursor-pointer"
+          >
+            <span className="block w-10 h-1 rounded-full bg-[#94b3d6]/30" />
+          </button>
+
+          {/* Row 1: Full-width status & place readout (never squished!) */}
+          <div className="flex items-start justify-between gap-2 px-3 pb-1.5">
+            <div className="flex items-start gap-2 min-w-0 flex-1">
+              <span className="font-mono text-sm text-[#c97f4c] shrink-0 leading-snug">{mood.face}</span>
+              <div className="min-w-0 flex-1">
+                <div className="text-[13px] font-semibold text-[#eef3f8] leading-tight truncate">
                   {activePlaceName} · {activeActionLabel}
                 </div>
-                <div className="text-xs text-[#8ea4bc] truncate">
-                  {statusLabel}
-                  {modelPillLabel ? ` · ${modelPillLabel}` : ''} · {clockStr} AST · {activeSay}
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight">
+                  <span className="font-semibold text-[#eef3f8] whitespace-nowrap">{statusLine1}</span>
+                  <span className="font-mono text-[10.5px] text-[#8ea4bc] break-words min-w-0">
+                    {statusLine2}
+                  </span>
                 </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {isLive ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void fetchBackendState(backendUrl, password, false)}
-                    aria-label="Refresh backend state"
-                    className="min-w-[38px] min-h-[38px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleSaveNow()}
-                    aria-label="Save memory branch"
-                    className="min-w-[38px] min-h-[38px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setRunning((r) => !r)}
-                    aria-label={running ? 'Pause simulation' : 'Resume simulation'}
-                    className="min-w-[38px] min-h-[38px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer"
-                  >
-                    {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSpeed((s) => (s === 1 ? 10 : 1))}
-                    className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] font-mono text-xs cursor-pointer whitespace-nowrap"
-                  >
-                    {speed}x
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleStep10}
-                    className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  >
-                    <FastForward className="w-3.5 h-3.5" />
-                    +10m
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={() => setDockOpen((o) => !o)}
-                className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-              >
-                {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
-                {dockOpen ? 'Hide' : 'Show'}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setDockOpen((o) => !o)}
+              className="min-h-[32px] px-2 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-[11px] font-medium inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+              {dockOpen ? 'Hide' : 'Panel'}
+            </button>
           </div>
 
-          <div className="flex items-center gap-1 px-3 py-2 border-b border-[#94b3d6]/12">
-            {(['needs', 'wants', 'diary', 'places'] as DockTab[]).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => {
-                  setDockTab(tab);
-                  if (!dockOpen) setDockOpen(true);
-                }}
-                className={`flex-1 min-h-[36px] rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
-                  dockTab === tab
-                    ? 'bg-[#c97f4c]/20 text-[#eef3f8]'
-                    : 'text-[#8ea4bc] hover:text-[#eef3f8]'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <div className="p-4 max-h-56 overflow-y-auto">
-            {actionMsg && (
-              <div className="text-xs text-[#c97f4c] mb-2">{actionMsg}</div>
+          {/* Row 2: Compact wrapping action bar fitting cleanly inside 360px */}
+          <div className="flex items-center flex-wrap gap-1.5 px-3 pb-2 border-b border-[#94b3d6]/12">
+            <button
+              type="button"
+              onClick={() => {
+                setFocusOverride(null);
+                setDockOpen(false);
+                setExploreMode(true);
+              }}
+              className="min-h-[34px] px-2.5 rounded-lg border border-[#c97f4c]/55 bg-[#c97f4c]/20 text-[#eef3f8] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              Explore
+            </button>
+            {isLive ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void fetchBackendState(backendUrl, password, false)}
+                  aria-label="Refresh backend state"
+                  className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSaveNow()}
+                  aria-label="Save memory branch"
+                  className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  Save
+                </button>
+                <span className="ml-auto text-[10.5px] font-mono text-[#8ea4bc] truncate max-w-[140px]">
+                  {clockStr} AST
+                </span>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setRunning((r) => !r)}
+                  aria-label={running ? 'Pause simulation' : 'Resume simulation'}
+                  className="min-w-[34px] min-h-[34px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSpeed((s) => (s === 1 ? 10 : 1))}
+                  className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] font-mono text-xs cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {speed}x
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStep10}
+                  className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <FastForward className="w-3.5 h-3.5" />
+                  +10m
+                </button>
+              </>
             )}
+          </div>
+
+          {dockOpen && (
+            <>
+              <div className="flex items-center gap-1 px-3 py-1.5 border-b border-[#94b3d6]/12">
+                {(['needs', 'wants', 'diary', 'places'] as DockTab[]).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setDockTab(tab)}
+                    className={`flex-1 min-h-[34px] rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
+                      dockTab === tab
+                        ? 'bg-[#c97f4c]/20 text-[#eef3f8]'
+                        : 'text-[#8ea4bc] hover:text-[#eef3f8]'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+
+              <div className="p-3.5 max-h-[36dvh] sm:max-h-56 overflow-y-auto">
+                {actionMsg && (
+                  <div className="text-xs text-[#c97f4c] mb-2">{actionMsg}</div>
+                )}
 
             {dockTab === 'needs' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
@@ -941,8 +1049,11 @@ export default function App() {
                 )}
                 {activeDiary.map((entry, idx) => (
                   <div key={`${entry.t}-${idx}`} className="py-2 first:pt-0 last:pb-0 text-xs">
-                    <div className="text-[#8ea4bc] font-mono tabular-nums">
-                      {fmtShortTime(entry.t)} · {getPlaceDisplayName(entry.place)} · {entry.action} · {entry.by || 'system'}
+                    <div className="text-[#8ea4bc] font-mono tabular-nums break-words leading-snug">
+                      {fmtShortTime(entry.t)} · {getPlaceDisplayName(entry.place)} · {entry.action}
+                    </div>
+                    <div className="text-[11px] font-mono text-[#c97f4c] break-all">
+                      Model: {entry.by || 'system'}
                     </div>
                     <div className="text-[#eef3f8] mt-0.5">{entry.say || '...'}</div>
                     {(entry.learned || entry.reflection) && (
@@ -957,7 +1068,10 @@ export default function App() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setFocusOverride(null)}
+                  onClick={() => {
+                    setExploreMode(false);
+                    setFocusOverride(null);
+                  }}
                   className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap ${
                     focusOverride === null
                       ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
@@ -966,23 +1080,28 @@ export default function App() {
                 >
                   Follow CappyLord
                 </button>
-                {PLACES.map((p) => (
+                {WORLD_PLACE_LIST.map((p) => (
                   <button
-                    key={p}
+                    key={p.id}
                     type="button"
-                    onClick={() => setFocusOverride(p)}
+                    onClick={() => {
+                      setExploreMode(false);
+                      setFocusOverride(p.id);
+                    }}
                     className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap ${
-                      focusOverride === p
+                      focusOverride === p.id
                         ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
                         : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
                     }`}
                   >
-                    {PLACE_LABELS[p]}
+                    {p.label}
                   </button>
                 ))}
               </div>
             )}
           </div>
+            </>
+          )}
         </section>
       )}
 
