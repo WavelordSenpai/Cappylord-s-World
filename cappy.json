@@ -2,11 +2,11 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "pond",
-  "action": "sleep",
+  "action": "float",
   "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
-  "actionTicksLeft": 1,
+  "actionTicksLeft": 8,
   "pendingSay": "...",
   "pendingReason": "fake_brain: least recently used",
   "pendingBy": "fallback",
@@ -16,12 +16,12 @@
     "wavelord energy"
   ],
   "needs": {
-    "hunger": 0.874,
-    "energy": 0.9703,
-    "joy": 0.964,
-    "curiosity": 0.6142,
-    "chill": 0.7076,
-    "loneliness": 0.2363,
+    "hunger": 0.8626,
+    "energy": 0.9982,
+    "joy": 0.9964,
+    "curiosity": 0.6064,
+    "chill": 0.7034,
+    "loneliness": 0.2396,
     "boredom": 0
   },
   "wants": [
@@ -90,31 +90,39 @@
       "target": "pond",
       "t": "2026-12-31T12:32:51-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "float",
+      "target": "pond",
+      "t": "2026-12-31T12:59:45-04:00",
+      "by": "fallback"
     }
   ],
   "seenPairs": {
     "eat@doubles_stand": 1,
     "eat@market": 1,
-    "sleep@pond": 1
+    "sleep@pond": 1,
+    "float@pond": 1
   },
   "pairLastUsed": {
     "eat@doubles_stand": 1798733448662,
     "eat@market": 1798734411201,
-    "sleep@pond": 1798734771206
+    "sleep@pond": 1798734771206,
+    "float@pond": 1798736385759
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
     "geminiCallsToday": 0,
     "totalGeminiCalls": 0,
     "refusedCount": 0,
-    "fallbackCount": 3,
+    "fallbackCount": 4,
     "dreamsCount": 0,
     "drawingsCount": 0,
     "writingsCount": 0,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 33
+    "totalTicks": 36
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
@@ -129,7 +137,7 @@
   },
   "latestDrawing": null,
   "latestWriting": null,
-  "lastSavedAt": "2026-12-31T12:34:51-04:00",
+  "lastSavedAt": "2026-12-31T12:59:45-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
