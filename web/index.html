@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>CAPPYLORD — Waveland</title>
+  <style>
+    :root {
+      --bg: #07111d;
+      --surface: rgba(11, 24, 39, 0.92);
+      --surface-solid: #0b1827;
+      --line: rgba(148, 179, 214, 0.16);
+      --text: #eef3f8;
+      --muted: #8ea4bc;
+      --accent: #c97f4c;
+      --accent-soft: rgba(201, 127, 76, 0.18);
+      --good: #5fa99c;
+      --warn: #d49f54;
+      --pressure: #c46a6a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #gl-fallback {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 60%, #102a43 0%, #06101c 70%);
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    /* Top bar — compact, <= 10% mobile height */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+      background: linear-gradient(180deg, rgba(7, 17, 29, 0.88) 0%, rgba(7, 17, 29, 0) 100%);
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .top-btn:active { transform: scale(0.97); }
+
+    /* Offline / error notice */
+    .notice {
+      position: fixed;
+      top: max(56px, calc(env(safe-area-inset-top) + 46px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 6px 12px;
+      border: 1px solid rgba(196, 106, 106, 0.45);
+      border-radius: 10px;
+      background: rgba(34, 15, 20, 0.94);
+      color: #f3c4c4;
+      font-size: 12px;
+      display: none;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+    .notice.show { display: block; }
+
+    /* Collapsible bottom dock / sheet */
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      max-height: 76vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .sheet.collapsed {
+      transform: translateY(calc(100% - 76px - env(safe-area-inset-bottom)));
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      min-height: 68px;
+    }
+    .head-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .head-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mood-face {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent);
+      font-size: 14px;
+    }
+    .head-say {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chevron-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tab {
+      min-height: 38px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: rgba(201, 127, 76, 0.4);
+      color: var(--text);
+    }
+    .sheet-body {
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Need bars */
+    .need-row {
+      margin-bottom: 10px;
+    }
+    .need-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .need-label { color: var(--text); }
+    .need-val { color: var(--muted); }
+    .bar-track {
+      height: 7px;
+      background: rgba(148, 179, 214, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--good);
+      border-radius: 4px;
+      transition: width 240ms ease;
+    }
+    .bar-fill.pressure { background: var(--pressure); }
+    .bar-fill.low { background: var(--warn); }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .kv-label { color: var(--muted); margin-bottom: 2px; }
+    .kv-value { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; word-break: break-word; }
+
+    /* Wants */
+    .want-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .want-item:last-child { border-bottom: none; }
+    .want-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .want-meta { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .done-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid rgba(201, 127, 76, 0.55);
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .done-btn:disabled { opacity: 0.45; cursor: default; }
+
+    /* Diary */
+    .diary-row {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .diary-row:last-child { border-bottom: none; }
+    .diary-meta {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+    .diary-say { color: var(--text); font-size: 13px; line-height: 1.4; }
+
+    /* Drawing */
+    .drawing-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #06101b;
+    }
+    .drawing-box img {
+      width: min(260px, 72vw);
+      height: min(260px, 72vw);
+      background: #0d1d2f;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .writing-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+    .muted-note { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* Auth modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(5, 11, 19, 0.88);
+    }
+    .modal.hidden { display: none; }
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .modal-card h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+    }
+    .modal-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #07121e;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .primary-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #09131d;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-err {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #f0b1b1;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div id="gl-fallback">3D view unavailable on this device. Status and diary still update below.</div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">CAPPYLORD</span>
+      <span class="brand-meta" id="top-meta">Waveland · Tunapuna</span>
+    </div>
+    <button type="button" class="top-btn" id="btn-settings">Connect</button>
+  </header>
+
+  <div class="notice" id="offline-notice"></div>
+
+  <section class="sheet" id="sheet">
+    <div class="sheet-head" id="sheet-head">
+      <div class="head-main">
+        <div class="head-title">
+          <span class="mood-face" id="mood-face">•‿•</span>
+          <span id="head-place">pond</span>
+          <span style="color:#58708a">·</span>
+          <span id="head-action">resting</span>
+        </div>
+        <div class="head-say" id="head-say">Enter your Render URL and password to connect.</div>
+      </div>
+      <button type="button" class="chevron-btn" id="btn-toggle" aria-label="Toggle panel">Hide</button>
+    </div>
+
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" class="tab active" data-tab="needs">Needs</button>
+      <button type="button" class="tab" data-tab="wants">Wants</button>
+      <button type="button" class="tab" data-tab="diary">Diary</button>
+      <button type="button" class="tab" data-tab="art">Art</button>
+    </nav>
+
+    <div class="sheet-body">
+      <div class="panel active" id="panel-needs">
+        <div id="needs-list"></div>
+        <div class="kv-grid" id="meta-grid"></div>
+      </div>
+      <div class="panel" id="panel-wants">
+        <div id="wants-list"></div>
+      </div>
+      <div class="panel" id="panel-diary">
+        <div id="diary-list"></div>
+      </div>
+      <div class="panel" id="panel-art">
+        <div id="art-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal" id="auth-modal">
+    <form class="modal-card" id="auth-form">
+      <h1>CAPPYLORD</h1>
+      <p>Connect to your Render backend. Stored locally on this device only (never committed to GitHub).</p>
+      <div class="field">
+        <label for="input-url">Render Backend URL</label>
+        <input id="input-url" type="url" placeholder="https://cappy-lord.onrender.com" autocomplete="off" required />
+      </div>
+      <div class="field">
+        <label for="input-pw">App Password</label>
+        <input id="input-pw" type="password" placeholder="APP_PASSWORD from Render" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="primary-btn">Open Waveland</button>
+      <div class="auth-err" id="auth-err"></div>
+    </form>
+  </div>
+
+  <!-- Three.js r128 from cdnjs (per V1 spec) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe localStorage wrapper (try/catch for private mode / phone webviews)
+      var STORE_URL = 'cappylord_render_url';
+      var STORE_PW = 'cappylord_app_pw';
+      function readStore(key) {
+        try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+      }
+      function writeStore(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      // Safe DOM element builder — NEVER uses innerHTML for model data
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      // Double-check SVG safety on client before creating an <img> data URI
+      function isSafeSvgString(raw) {
+        if (typeof raw !== 'string') return false;
+        var s = raw.trim();
+        if (s.length < 40 || s.length > 2000) return false;
+        if (!/^<svg[\s>]/i.test(s) || !/<\/svg>\s*$/i.test(s)) return false;
+        var bad = /<\s*(script|foreignObject|iframe|object|embed|link|style|image|feImage)\b|\bon[a-z]+\s*=|\b(xlink:)?href\s*=|\bsrc\s*=|javascript:|data:|https?:\/\/|@import|url\s*\(|<!ENTITY|<!DOCTYPE/i;
+        return !bad.test(s);
+      }
+
+      function fmtPlace(p) {
+        return String(p || 'pond').replace(/_/g, ' ');
+      }
+
+      function fmtShortTime(iso) {
+        if (!iso || typeof iso !== 'string') return '--:--';
+        var m = iso.match(/T(\d{2}:\d{2})/);
+        return m ? m[1] : iso.slice(0, 16);
+      }
+
+      function formatClockHHMM(date) {
+        return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+      }
+
+      // State
+      var renderUrl = readStore(STORE_URL);
+      var appPassword = readStore(STORE_PW);
+      var offlineSince = null;
+      var latestState = null;
+      var pollTimer = null;
+      var targetPlace = 'pond';
+      var isSleepingNow = false;
+      var moodScore = 0.78;
+      var trinidadHour = 14;
+
+      // UI refs
+      var authModal = document.getElementById('auth-modal');
+      var authForm = document.getElementById('auth-form');
+      var inputUrl = document.getElementById('input-url');
+      var inputPw = document.getElementById('input-pw');
+      var authErr = document.getElementById('auth-err');
+      var offlineNotice = document.getElementById('offline-notice');
+      var sheet = document.getElementById('sheet');
+      var btnToggle = document.getElementById('btn-toggle');
+      var sheetHead = document.getElementById('sheet-head');
+
+      // Tabs
+      var tabBtns = document.querySelectorAll('.tab');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var name = btn.getAttribute('data-tab');
+          tabBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          document.querySelectorAll('.panel').forEach(function (p) {
+            p.classList.toggle('active', p.id === 'panel-' + name);
+          });
+          if (sheet.classList.contains('collapsed')) {
+            sheet.classList.remove('collapsed');
+            btnToggle.textContent = 'Hide';
+          }
+        });
+      });
+
+      function toggleSheet() {
+        var collapsed = sheet.classList.toggle('collapsed');
+        btnToggle.textContent = collapsed ? 'Show' : 'Hide';
+      }
+      sheetHead.addEventListener('click', function (ev) {
+        if (ev.target === btnToggle) return;
+        toggleSheet();
+      });
+      btnToggle.addEventListener('click', toggleSheet);
+
+      document.getElementById('btn-settings').addEventListener('click', function () {
+        inputUrl.value = renderUrl;
+        inputPw.value = appPassword;
+        authErr.textContent = '';
+        authModal.classList.remove('hidden');
+      });
+
+      authForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var u = inputUrl.value.trim().replace(/\/+$/, '');
+        var p = inputPw.value.trim();
+        if (!/^https?:\/\//i.test(u)) {
+          authErr.textContent = 'Enter a full https:// Render URL.';
+          return;
+        }
+        renderUrl = u;
+        appPassword = p;
+        writeStore(STORE_URL, u);
+        writeStore(STORE_PW, p);
+        authErr.textContent = '';
+        fetchState(true);
+      });
+
+      function showOffline(msg) {
+        if (!offlineSince) offlineSince = new Date();
+        offlineNotice.textContent = msg || ('offline since ' + formatClockHHMM(offlineSince));
+        offlineNotice.classList.add('show');
+      }
+
+      function clearOffline() {
+        offlineSince = null;
+        offlineNotice.classList.remove('show');
+      }
+
+      function renderNeeds(state) {
+        var wrap = document.getElementById('needs-list');
+        clearNode(wrap);
+        var n = state.needs || {};
+        var defs = [
+          { key: 'hunger', label: 'Hunger (fullness)', pressure: false },
+          { key: 'energy', label: 'Energy', pressure: false },
+          { key: 'joy', label: 'Joy', pressure: false },
+          { key: 'curiosity', label: 'Curiosity', pressure: false },
+          { key: 'chill', label: 'Chill', pressure: false },
+          { key: 'loneliness', label: 'Loneliness (pressure)', pressure: true },
+          { key: 'boredom', label: 'Boredom (pressure)', pressure: true },
+        ];
+        defs.forEach(function (d) {
+          var val = typeof n[d.key] === 'number' ? Math.max(0, Math.min(1, n[d.key])) : 0;
+          var pct = Math.round(val * 100);
+          var row = el('div', 'need-row');
+          var top = el('div', 'need-top');
+          top.appendChild(el('span', 'need-label', d.label));
+          top.appendChild(el('span', 'need-val', val.toFixed(2)));
+          var track = el('div', 'bar-track');
+          var fill = el('div', 'bar-fill' + (d.pressure ? ' pressure' : (val < 0.35 ? ' low' : '')));
+          fill.style.width = pct + '%';
+          track.appendChild(fill);
+          row.appendChild(top);
+          row.appendChild(track);
+          wrap.appendChild(row);
+        });
+
+        var grid = document.getElementById('meta-grid');
+        clearNode(grid);
+        var items = [
+          ['Place', fmtPlace(state.place)],
+          ['Action', state.isSleeping ? 'night sleep' : (state.action || 'idle') + (state.ticksLeft ? ' (' + state.ticksLeft + 'm)' : '')],
+          ['Gemini calls', (state.callsToday || 0) + ' / ' + (state.callsCap || 300)],
+          ['Last save', fmtShortTime(state.lastSavedAt) + (state.lastSaveOk === false ? ' (err)' : '')],
+          ['Emails today', (state.emailsToday || 0) + ' / ' + (state.emailsCap || 3)],
+          ['Trinidad time', fmtShortTime(state.trinidadTime) + ' AST'],
+        ];
+        items.forEach(function (pair) {
+          var cell = el('div');
+          cell.appendChild(el('div', 'kv-label', pair[0]));
+          cell.appendChild(el('div', 'kv-value', pair[1]));
+          grid.appendChild(cell);
+        });
+      }
+
+      function renderWants(state) {
+        var wrap = document.getElementById('wants-list');
+        clearNode(wrap);
+        var wants = state.wants || [];
+        if (wants.length === 0) {
+          wrap.appendChild(el('div', 'muted-note', 'No active wants yet.'));
+        }
+        wants.forEach(function (w) {
+          var row = el('div', 'want-item');
+          var left = el('div');
+          left.appendChild(el('div', 'want-title', w.text));
+          var metaText = w.manualOnly
+            ? 'Manual quest · tap Done when Viresh confirms'
+            : (w.progress || 0) + ' / ' + (w.goal || 1) + ' · importance ' + Number(w.importance || 0).toFixed(2);
+          left.appendChild(el('div', 'want-meta', metaText));
+          row.appendChild(left);
+
+          var btn = el('button', 'done-btn', 'Done');
+          btn.type = 'button';
+          btn.addEventListener('click', function () {
+            markWantDone(w.id, btn);
+          });
+          row.appendChild(btn);
+          wrap.appendChild(row);
+        });
+
+        var done = state.doneWants || [];
+        if (done.length > 0) {
+          var hdr = el('div', 'kv-label', 'Completed');
+          hdr.style.marginTop = '12px';
+          wrap.appendChild(hdr);
+          done.slice(-5).reverse().forEach(function (dw) {
+            var drow = el('div', 'want-item');
+            drow.appendChild(el('div', 'want-meta', dw.text + ' · ' + fmtShortTime(dw.completedAt)));
+            wrap.appendChild(drow);
+          });
+        }
+      }
+
+      function renderDiary(state) {
+        var wrap = document.getElementById('diary-list');
+        clearNode(wrap);
+        var rows = state.last10Diary || [];
+        if (rows.length === 0) {
+          wrap.appendChild(el('div', 'muted-note', 'No diary entries recorded today yet.'));
+          return;
+        }
+        rows.forEach(function (d) {
+          var item = el('div', 'diary-row');
+          var meta = fmtShortTime(d.t) + ' · ' + fmtPlace(d.place) + ' · ' + d.action + ' · ' + d.by;
+          item.appendChild(el('div', 'diary-meta', meta));
+          item.appendChild(el('div', 'diary-say', d.say || '...'));
+          wrap.appendChild(item);
+        });
+      }
+
+      function renderArt(state) {
+        var wrap = document.getElementById('art-box');
+        clearNode(wrap);
+        var drawing = state.latestDrawing;
+        if (drawing && drawing.svg && isSafeSvgString(drawing.svg)) {
+          var box = el('div', 'drawing-box');
+          var img = document.createElement('img');
+          img.alt = 'CappyLord crystal drawing';
+          img.referrerPolicy = 'no-referrer';
+          // Strict <img> data URI rendering — never innerHTML
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(drawing.svg);
+          box.appendChild(img);
+          box.appendChild(el('div', 'muted-note', fmtPlace(drawing.place) + ' · ' + fmtShortTime(drawing.t) + ' — ' + (drawing.say || '')));
+          wrap.appendChild(box);
+        } else {
+          wrap.appendChild(el('div', 'muted-note', 'No validated drawing yet. He draws at the codex temple, pond, or beach.'));
+        }
+
+        if (state.dream) {
+          var dBox = el('div', 'writing-box');
+          dBox.appendChild(el('div', 'kv-label', 'Latest Dream'));
+          dBox.appendChild(el('div', '', state.dream));
+          wrap.appendChild(dBox);
+        }
+
+        if (state.latestWriting && state.latestWriting.text) {
+          var wBox = el('div', 'writing-box');
+          wBox.appendChild(el('div', 'kv-label', 'Latest Writing · ' + fmtPlace(state.latestWriting.place)));
+          wBox.appendChild(el('div', '', state.latestWriting.text));
+          wrap.appendChild(wBox);
+        }
+      }
+
+      function applyState(state) {
+        latestState = state;
+        targetPlace = state.place || 'pond';
+        isSleepingNow = Boolean(state.isSleeping);
+        moodScore = state.mood && typeof state.mood.score === 'number' ? state.mood.score : 0.7;
+        var m = String(state.trinidadTime || '').match(/T(\d{2}):/);
+        if (m) trinidadHour = Number(m[1]);
+
+        document.getElementById('mood-face').textContent = (state.mood && state.mood.face) || '•‿•';
+        document.getElementById('head-place').textContent = fmtPlace(state.place);
+        document.getElementById('head-action').textContent = state.isSleeping
+          ? 'night sleep'
+          : (state.phase === 'walking' ? 'walking to ' + fmtPlace(state.target) : (state.action || 'idle'));
+        document.getElementById('head-say').textContent = state.say || '...';
+        document.getElementById('top-meta').textContent = state.fakeBrain
+          ? 'Waveland · fallback mode'
+          : 'Waveland · ' + fmtShortTime(state.trinidadTime);
+
+        renderNeeds(state);
+        renderWants(state);
+        renderDiary(state);
+        renderArt(state);
+      }
+
+      function markWantDone(id, btn) {
+        btn.disabled = true;
+        fetch(renderUrl + '/api/want-done', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-app-password': appPassword,
+          },
+          body: JSON.stringify({ id: id }),
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(function () {
+            fetchState(false);
+          })
+          .catch(function () {
+            btn.disabled = false;
+            showOffline('Could not mark done. Check connection.');
+          });
+      }
+
+      function fetchState(fromAuth) {
+        if (!renderUrl || !appPassword) {
+          authModal.classList.remove('hidden');
+          return;
+        }
+        fetch(renderUrl + '/api/state', {
+          method: 'GET',
+          headers: { 'x-app-password': appPassword },
+        })
+          .then(function (res) {
+            if (res.status === 401 || res.status === 429) {
+              throw { auth: true, status: res.status };
+            }
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status);
+            }
+            return res.json();
+          })
+          .then(function (data) {
+            clearOffline();
+            authModal.classList.add('hidden');
+            applyState(data);
+          })
+          .catch(function (err) {
+            if (err && err.auth) {
+              authErr.textContent = err.status === 429
+                ? 'Too many wrong passwords. Wait 15 minutes.'
+                : 'Wrong password.';
+              authModal.classList.remove('hidden');
+              return;
+            }
+            if (fromAuth) {
+              authErr.textContent = 'Cannot reach backend. Check URL & ALLOWED_ORIGIN.';
+            }
+            showOffline();
+          });
+      }
+
+      function startPolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(function () {
+          if (!document.hidden && renderUrl && appPassword) {
+            fetchState(false);
+          }
+        }, 10000);
+      }
+
+      // =====================================================================
+      // THREE.JS WAVELAND SCENE (r128, low-poly, solitary red-brown capybara)
+      // =====================================================================
+      function initScene() {
+        var wrap = document.getElementById('canvas-wrap');
+        var glFallback = document.getElementById('gl-fallback');
+        if (!window.THREE) {
+          glFallback.style.display = 'flex';
+          return;
+        }
+
+        var renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        } catch (e) {
+          glFallback.style.display = 'flex';
+          return;
+        }
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x071322, 1);
+        wrap.appendChild(renderer.domElement);
+
+        renderer.domElement.addEventListener('webglcontextlost', function (ev) {
+          ev.preventDefault();
+          glFallback.style.display = 'flex';
+        });
+        renderer.domElement.addEventListener('webglcontextrestored', function () {
+          glFallback.style.display = 'none';
+        });
+
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x081626, 0.024);
+
+        var camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
+        camera.position.set(0, 6.2, 11.5);
+
+        // Warm/cool lighting rig
+        var hemi = new THREE.HemisphereLight(0x6ea0cf, 0x102030, 0.85);
+        scene.add(hemi);
+        var keyLight = new THREE.DirectionalLight(0xffcb99, 1.1);
+        keyLight.position.set(10, 14, 8);
+        scene.add(keyLight);
+        var rimLight = new THREE.DirectionalLight(0x4b8ec4, 0.6);
+        rimLight.position.set(-10, 6, -9);
+        scene.add(rimLight);
+
+        // Animated dark blue ocean waves
+        var waveGeo = new THREE.PlaneGeometry(76, 76, 36, 36);
+        waveGeo.rotateX(-Math.PI / 2);
+        var basePositions = waveGeo.attributes.position.array.slice();
+        var waveMat = new THREE.MeshStandardMaterial({
+          color: 0x0d2d4f,
+          roughness: 0.35,
+          metalness: 0.25,
+          flatShading: true,
+        });
+        var water = new THREE.Mesh(waveGeo, waveMat);
+        scene.add(water);
+
+        // Distant Trinidad northern range hills
+        var hillMat = new THREE.MeshStandardMaterial({ color: 0x0c1f2e, roughness: 0.95, flatShading: true });
+        for (var h = 0; h < 7; h++) {
+          var ang = (h / 7) * Math.PI * 1.4 - Math.PI * 1.2;
+          var rad = 26 + (h % 3) * 3;
+          var cone = new THREE.Mesh(new THREE.ConeGeometry(5 + (h % 3) * 1.8, 5.5 + (h % 2) * 3.5, 6), hillMat);
+          cone.position.set(Math.cos(ang) * rad, 1.6, Math.sin(ang) * rad);
+          scene.add(cone);
+        }
+
+        // Stars
+        var starPts = [];
+        for (var s = 0; s < 140; s++) {
+          var sr = 42 + Math.random() * 14;
+          var sa = Math.random() * Math.PI * 2;
+          var sy = 6 + Math.random() * 24;
+          starPts.push(Math.cos(sa) * sr, sy, Math.sin(sa) * sr);
+        }
+        var starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPts, 3));
+        var starMat = new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.22, transparent: true, opacity: 0.7 });
+        scene.add(new THREE.Points(starGeo, starMat));
+
+        // 7 Waveland places coordinates
+        var placeCoords = {
+          pond: new THREE.Vector3(0, 0, 0),
+          doubles_stand: new THREE.Vector3(-8.5, 0, -4.5),
+          beach: new THREE.Vector3(9.2, 0, -2.5),
+          codex_temple: new THREE.Vector3(0, 0, -10.5),
+          library: new THREE.Vector3(-9.5, 0, 5.2),
+          train_station: new THREE.Vector3(9.4, 0, 6.2),
+          market: new THREE.Vector3(2.5, 0, 9.0),
+        };
+
+        // Helper for stone/island base
+        function makeIsland(x, z, r, h, color) {
+          var g = new THREE.Group();
+          g.position.set(x, 0, z);
+          var base = new THREE.Mesh(
+            new THREE.CylinderGeometry(r, r * 1.18, h, 8),
+            new THREE.MeshStandardMaterial({ color: color, roughness: 0.9, flatShading: true })
+          );
+          base.position.y = h * 0.22;
+          g.add(base);
+          scene.add(g);
+          return g;
+        }
+
+        // 1. pond (center water ring + lilypads + rocks)
+        var pondGroup = new THREE.Group();
+        var lilyMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.75, flatShading: true });
+        [[-1.8, 0.9, 0.5], [1.9, -0.7, 0.62], [-0.9, -1.7, 0.42], [1.3, 1.6, 0.46]].forEach(function (lp) {
+          var pad = new THREE.Mesh(new THREE.CylinderGeometry(lp[2], lp[2], 0.06, 7), lilyMat);
+          pad.position.set(lp[0], 0.08, lp[1]);
+          pondGroup.add(pad);
+        });
+        var rockMat = new THREE.MeshStandardMaterial({ color: 0x3b4c5e, roughness: 0.9, flatShading: true });
+        [[-2.8, -1.6], [2.8, 1.4], [-2.4, 2.0]].forEach(function (rk) {
+          var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), rockMat);
+          rock.position.set(rk[0], 0.16, rk[1]);
+          rock.scale.set(1.2, 0.65, 1);
+          pondGroup.add(rock);
+        });
+        scene.add(pondGroup);
+
+        // 2. doubles_stand (amber awning stall)
+        var doubles = makeIsland(-8.5, -4.5, 2.6, 0.9, 0x3f4e59);
+        var stall = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 1.1, 1.3),
+          new THREE.MeshStandardMaterial({ color: 0x6e4730, roughness: 0.85, flatShading: true })
+        );
+        stall.position.y = 0.95;
+        doubles.add(stall);
+        var awning = new THREE.Mesh(
+          new THREE.BoxGeometry(2.3, 0.16, 1.8),
+          new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.6, flatShading: true })
+        );
+        awning.position.set(0, 1.78, 0.1);
+        awning.rotation.x = 0.14;
+        doubles.add(awning);
+
+        // 3. beach (pale sandbar + drift log)
+        var beach = makeIsland(9.2, -2.5, 3.0, 0.65, 0x9b8668);
+        var logMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.22, 1.8, 6),
+          new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.95, flatShading: true })
+        );
+        logMesh.rotation.z = Math.PI / 2;
+        logMesh.rotation.y = 0.4;
+        logMesh.position.set(0.3, 0.56, 0.4);
+        beach.add(logMesh);
+
+        // 4. codex_temple (stepped stone + floating golden crystal)
+        var temple = makeIsland(0, -10.5, 3.2, 1.0, 0x263442);
+        var step = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.6, 1.9, 0.5, 6),
+          new THREE.MeshStandardMaterial({ color: 0x384b5e, roughness: 0.75, flatShading: true })
+        );
+        step.position.y = 0.7;
+        temple.add(step);
+        var crystal = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.62, 0),
+          new THREE.MeshStandardMaterial({
+            color: 0xe6a856,
+            emissive: 0x7c4a18,
+            emissiveIntensity: 0.65,
+            roughness: 0.2,
+            metalness: 0.6,
+            flatShading: true,
+          })
+        );
+        crystal.position.y = 2.2;
+        temple.add(crystal);
+
+        // 5. library (cozy timber cabin + warm window)
+        var lib = makeIsland(-9.5, 5.2, 2.7, 0.85, 0x30453f);
+        var cabin = new THREE.Mesh(
+          new THREE.BoxGeometry(2.0, 1.35, 1.6),
+          new THREE.MeshStandardMaterial({ color: 0x593a28, roughness: 0.85, flatShading: true })
+        );
+        cabin.position.y = 1.05;
+        lib.add(cabin);
+        var roof = new THREE.Mesh(
+          new THREE.ConeGeometry(1.8, 0.9, 4),
+          new THREE.MeshStandardMaterial({ color: 0x2a3b4c, roughness: 0.7, flatShading: true })
+        );
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 2.15;
+        lib.add(roof);
+        var win = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.45, 0.08),
+          new THREE.MeshBasicMaterial({ color: 0xf4c475 })
+        );
+        win.position.set(0.35, 1.15, 0.8);
+        lib.add(win);
+
+        // 6. train_station (nostalgic 1968 rusted rails + signal post)
+        var station = makeIsland(9.4, 6.2, 2.9, 0.8, 0x423d3b);
+        var railMat = new THREE.MeshStandardMaterial({ color: 0x7c4d3a, metalness: 0.65, roughness: 0.5 });
+        var rail1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 0.1), railMat);
+        rail1.position.set(0, 0.62, -0.35);
+        var rail2 = rail1.clone();
+        rail2.position.z = 0.35;
+        station.add(rail1, rail2);
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 6), rockMat);
+        pole.position.set(-1.1, 1.6, -0.9);
+        station.add(pole);
+        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xc97f4c }));
+        lamp.position.set(-1.1, 2.7, -0.9);
+        station.add(lamp);
+
+        // 7. market (terracotta tent)
+        var market = makeIsland(2.5, 9.0, 2.7, 0.8, 0x3b4856);
+        var tent = new THREE.Mesh(
+          new THREE.ConeGeometry(1.75, 1.25, 4),
+          new THREE.MeshStandardMaterial({ color: 0xa64b3b, roughness: 0.75, flatShading: true })
+        );
+        tent.rotation.y = Math.PI / 4;
+        tent.position.y = 1.65;
+        market.add(tent);
+        var crate = new THREE.Mesh(
+          new THREE.BoxGeometry(0.75, 0.55, 0.75),
+          new THREE.MeshStandardMaterial({ color: 0x7f5c3a, roughness: 0.9, flatShading: true })
+        );
+        crate.position.set(0, 0.75, 0);
+        market.add(crate);
+
+        // ===================================================================
+        // HERO: CAPPYLORD — solitary low-poly red-brown capybara half in water
+        // (No cats, no pets, no second agent anywhere.)
+        // ===================================================================
+        var cappy = new THREE.Group();
+        var furMat = new THREE.MeshStandardMaterial({ color: 0x9b5732, roughness: 0.88, flatShading: true });
+        var snoutMat = new THREE.MeshStandardMaterial({ color: 0x6b3a22, roughness: 0.82, flatShading: true });
+        var earMat = new THREE.MeshStandardMaterial({ color: 0x5c301b, roughness: 0.9, flatShading: true });
+        var eyeMat = new THREE.MeshBasicMaterial({ color: 0x160f0d });
+
+        var body = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.95, 2.25), furMat);
+        body.position.set(0, 0.08, 0);
+        cappy.add(body);
+
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.76, 1.08), furMat);
+        head.position.set(0, 0.56, 1.02);
+        cappy.add(head);
+
+        var snout = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.54, 0.56), snoutMat);
+        snout.position.set(0, 0.44, 1.62);
+        cappy.add(snout);
+
+        var leftEar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.2), earMat);
+        leftEar.position.set(-0.36, 1.02, 0.78);
+        var rightEar = leftEar.clone();
+        rightEar.position.x = 0.36;
+        cappy.add(leftEar, rightEar);
+
+        var leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.08), eyeMat);
+        leftEye.position.set(-0.48, 0.72, 1.24);
+        var rightEye = leftEye.clone();
+        rightEye.position.x = 0.48;
+        cappy.add(leftEye, rightEye);
+
+        // Calm water ripple ring around CappyLord
+        var ringMat = new THREE.MeshBasicMaterial({ color: 0x5d94c2, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+        var ring = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.42, 24), ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.06;
+        cappy.add(ring);
+
+        scene.add(cappy);
+
+        // Touch/mouse drag orbit offset around active place
+        var userYaw = 0;
+        var dragging = false;
+        var lastX = 0;
+        renderer.domElement.addEventListener('pointerdown', function (e) {
+          dragging = true;
+          lastX = e.clientX;
+        });
+        window.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          userYaw -= (e.clientX - lastX) * 0.006;
+          lastX = e.clientX;
+        });
+        window.addEventListener('pointerup', function () { dragging = false; });
+
+        window.addEventListener('resize', function () {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        });
+
+        var cappyTargetPos = new THREE.Vector3(0, 0, 0);
+        var camTargetLook = new THREE.Vector3(0, 0.5, 0);
+        var camDesiredPos = new THREE.Vector3(0, 6.2, 11.5);
+        var clock = new THREE.Clock();
+
+        function animate() {
+          if (document.hidden) {
+            setTimeout(function () { requestAnimationFrame(animate); }, 350);
+            return;
+          }
+          requestAnimationFrame(animate);
+          var dt = Math.min(clock.getDelta(), 0.1);
+          var t = clock.getElapsedTime();
+
+          // Gentle dark blue wave displacement
+          var pos = waveGeo.attributes.position.array;
+          for (var i = 0; i < pos.length; i += 3) {
+            var bx = basePositions[i];
+            var bz = basePositions[i + 2];
+            pos[i + 1] = Math.sin(bx * 0.25 + t * 0.9) * 0.13 + Math.cos(bz * 0.22 + t * 0.7) * 0.11;
+          }
+          waveGeo.attributes.position.needsUpdate = true;
+
+          // Day/night subtle mood lighting from Trinidad AST hour
+          var isDay = trinidadHour >= 6 && trinidadHour < 18;
+          keyLight.intensity = isSleepingNow ? 0.35 : (isDay ? 1.25 : 0.75);
+          waveMat.color.setHex(isSleepingNow ? 0x071a30 : (isDay ? 0x103a62 : 0x0c2846));
+
+          // Smoothly glide CappyLord to current place
+          var dest = placeCoords[targetPlace] || placeCoords.pond;
+          cappyTargetPos.set(dest.x, 0, dest.z);
+          var glide = 1 - Math.exp(-1.5 * dt);
+          cappy.position.x += (cappyTargetPos.x - cappy.position.x) * glide;
+          cappy.position.z += (cappyTargetPos.z - cappy.position.z) * glide;
+          cappy.position.y = Math.sin(t * 1.4) * 0.08 + (isSleepingNow ? -0.14 : 0);
+
+          // Gentle ear twitch & mood eye squint
+          leftEar.rotation.x = Math.sin(t * 0.9) > 0.94 ? -0.25 : 0;
+          rightEar.rotation.x = Math.sin(t * 1.3 + 2) > 0.95 ? -0.25 : 0;
+          var eyeScaleY = isSleepingNow ? 0.2 : (moodScore >= 0.75 ? 0.65 : 1.0);
+          leftEye.scale.y = eyeScaleY;
+          rightEye.scale.y = eyeScaleY;
+
+          // Temple crystal float
+          crystal.rotation.y = t * 0.7;
+          crystal.position.y = 2.2 + Math.sin(t * 1.5) * 0.16;
+
+          // Ripple pulse
+          var rp = 1 + (t * 0.28) % 0.35;
+          ring.scale.set(rp, rp, 1);
+          ringMat.opacity = Math.max(0.05, 0.38 - (rp - 1) * 0.95);
+
+          // Smooth camera easing toward CappyLord + user orbit offset
+          var dist = 9.8;
+          camDesiredPos.set(
+            cappy.position.x + Math.sin(userYaw) * dist,
+            5.4,
+            cappy.position.z + Math.cos(userYaw) * dist
+          );
+          var camGlide = 1 - Math.exp(-2.2 * dt);
+          camera.position.x += (camDesiredPos.x - camera.position.x) * camGlide;
+          camera.position.y += (camDesiredPos.y - camera.position.y) * camGlide;
+          camera.position.z += (camDesiredPos.z - camera.position.z) * camGlide;
+          camTargetLook.x += (cappy.position.x - camTargetLook.x) * camGlide;
+          camTargetLook.z += (cappy.position.z - camTargetLook.z) * camGlide;
+          camTargetLook.y = 0.6;
+          camera.lookAt(camTargetLook);
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      }
+
+      initScene();
+      if (renderUrl && appPassword) {
+        authModal.classList.add('hidden');
+        fetchState(false);
+      }
+      startPolling();
+    })();
+  </script>
+</body>
+</html>

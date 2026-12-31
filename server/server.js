@@ -1,0 +1,189 @@
+// ============================================================================
+// CAPPYLORD V1 — server/server.js
+// Express HTTP API, strict CORS, timing-safe password check, IP rate limit,
+// crash-safe startup (refuses to overwrite state if GitHub cannot be read).
+//
+// >>> RENDER ENV VARS (Dashboard -> Environment -> Add Environment Variable) <<<
+//   GEMINI_API_KEY   -> Google AI Studio API key
+//   GEMINI_MODEL     -> gemini-3.5-flash-lite
+//   GITHUB_TOKEN     -> Fine-grained token (cappy-lord only, Contents R/W)
+//   GITHUB_REPO      -> owner/cappy-lord
+//   MEMORY_BRANCH    -> memory
+//   APP_PASSWORD     -> strong password for your phone panel
+//   RESEND_API_KEY   -> Resend API key (from resend.com)
+//   VIRESH_EMAIL     -> your email (verified on Resend)
+//   ALLOWED_ORIGIN   -> https://your-site.netlify.app
+//   FAKE_BRAIN       -> 1 (Day 1 test, fallback only) or 0 (live Gemini)
+// ============================================================================
+
+import crypto from 'node:crypto';
+import express from 'express';
+import { CappyBrain } from './brain.js';
+
+const PORT = Number(process.env.PORT || 3000);
+const ALLOWED_ORIGIN = String(process.env.ALLOWED_ORIGIN || '').trim().replace(/\/+$/, '');
+const APP_PASSWORD = String(process.env.APP_PASSWORD || '').trim();
+
+const RATE_WINDOW_MS = 15 * 60_000;
+const RATE_MAX_FAILS = 10;
+const MAX_RATE_KEYS = 500;
+const failMap = new Map(); // ip -> { count, resetAt }
+
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // Render sits behind a proxy so req.ip reflects caller IP
+app.use(express.json({ limit: '16kb' }));
+
+// Baseline security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
+// Strict single-origin CORS (ALLOWED_ORIGIN only — never wildcard)
+app.use((req, res, next) => {
+  const origin = String(req.headers.origin || '').trim().replace(/\/+$/, '');
+  if (ALLOWED_ORIGIN && origin === ALLOWED_ORIGIN) {
+    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-app-password');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  next();
+});
+
+function sha256(str) {
+  return crypto.createHash('sha256').update(String(str)).digest();
+}
+
+function passwordMatches(provided) {
+  if (!APP_PASSWORD || !provided) return false;
+  return crypto.timingSafeEqual(sha256(provided), sha256(APP_PASSWORD));
+}
+
+function pruneFailMap(nowMs) {
+  if (failMap.size <= MAX_RATE_KEYS) return;
+  for (const [ip, rec] of failMap.entries()) {
+    if (nowMs >= rec.resetAt) failMap.delete(ip);
+  }
+  if (failMap.size > MAX_RATE_KEYS) {
+    const firstKey = failMap.keys().next().value;
+    failMap.delete(firstKey);
+  }
+}
+
+function requireAppPassword(req, res, next) {
+  if (!APP_PASSWORD) {
+    return res.status(503).json({ error: 'APP_PASSWORD not configured on server.' });
+  }
+
+  const nowMs = Date.now();
+  const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+  const rec = failMap.get(ip);
+
+  if (rec && nowMs < rec.resetAt && rec.count >= RATE_MAX_FAILS) {
+    return res.status(429).json({ error: 'Too many wrong passwords. Wait 15 minutes.' });
+  }
+
+  const provided = String(req.headers['x-app-password'] || '');
+  if (!passwordMatches(provided)) {
+    pruneFailMap(nowMs);
+    if (!rec || nowMs >= rec.resetAt) {
+      failMap.set(ip, { count: 1, resetAt: nowMs + RATE_WINDOW_MS });
+    } else {
+      rec.count += 1;
+      failMap.set(ip, rec);
+    }
+    return res.status(401).json({ error: 'Invalid password.' });
+  }
+
+  if (rec) failMap.delete(ip);
+  next();
+}
+
+const brain = new CappyBrain();
+
+// Public health check (used by Render & uptime monitors)
+app.get('/health', (_req, res) => {
+  res.type('text/plain').status(200).send('ok');
+});
+
+// Protected state endpoint
+app.get('/api/state', requireAppPassword, (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD still loading memory from GitHub.' });
+  }
+  res.json(brain.getPublicState());
+});
+
+// Protected manual quest completion (only way w2 "See a real train" finishes)
+app.post('/api/want-done', requireAppPassword, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 32) : '';
+  if (!id) {
+    return res.status(400).json({ error: 'Missing want id.' });
+  }
+  const result = await brain.markWantDoneByViresh(id);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.error });
+  }
+  res.json({ ok: true, want: result.want });
+});
+
+// Protected manual flush (useful right before inspecting memory branch on your phone)
+app.post('/api/save', requireAppPassword, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const result = await brain.flushMemory('memory: manual flush');
+  res.status(result.ok ? 200 : 502).json(result);
+});
+
+app.use((_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Boot with retry loop so we NEVER start a blank life if GitHub is briefly unreachable
+async function start() {
+  const server = app.listen(PORT, () => {
+    console.log(`[CAPPYLORD] HTTP listening on :${PORT}`);
+  });
+
+  const bootWithRetry = async () => {
+    let attempt = 0;
+    while (!brain.ready) {
+      attempt += 1;
+      try {
+        await brain.boot();
+      } catch (err) {
+        const waitMs = Math.min(60_000, 5_000 * attempt);
+        console.error(`[CAPPYLORD] boot attempt ${attempt} failed (will NOT overwrite memory):`, err?.message);
+        console.error(`[CAPPYLORD] retrying in ${Math.round(waitMs / 1000)}s...`);
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+    }
+  };
+  bootWithRetry();
+
+  const shutdown = async (signal) => {
+    console.log(`[CAPPYLORD] ${signal} received, flushing memory branch...`);
+    brain.stopLoops();
+    if (brain.ready) {
+      await brain.flushMemory(`memory: shutdown flush (${signal})`);
+    }
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 8_000).unref();
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
+start();
