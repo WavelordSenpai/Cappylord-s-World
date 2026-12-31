@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "food_court",
-  "action": "sit and watch steam rise",
+  "action": "sample a new spice or snack",
   "category": "eat",
   "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "sit and watch steam rise",
-  "pendingSay": "The rising steam curls upward into the cooling air, lingering before it fades completely.",
-  "pendingReason": "Observing how food court steam reacts to the surrounding evening air temperature.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "sample a new spice or snack",
+  "pendingSay": "A warm bite brings out the sharp contrast between evening chill and cooking heat.",
+  "pendingReason": "Testing the persistence of food scents against the changing evening air temperature in the food court.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The rising steam curls upward into the cooling air, lingering before it fades completely.",
+  "lastSay": "A warm bite brings out the sharp contrast between evening chill and cooking heat.",
   "recentSays": [
-    "A steady, gentle walk across the mats feels just right right now.",
     "Breathing in the open-air breeze helps steady everything after moving.",
     "Let's check if the dock planks retain any lingering heat as night settles in.",
     "The water here holds a gentle warmth that contrasts sharply with the cooling night air.",
     "A clean skip across the surface sends tiny ripples spreading outward into the dark water.",
     "The high ridge breeze carries a totally different chill than the water at the dock.",
     "The ridge air settles into its evening chill much faster than anything down near the water.",
-    "The rising steam curls upward into the cooling air, lingering before it fades completely."
+    "The rising steam curls upward into the cooling air, lingering before it fades completely.",
+    "A warm bite brings out the sharp contrast between evening chill and cooking heat."
   ],
   "needs": {
     "hunger": 0.95,
-    "energy": 0.96,
+    "energy": 0.952,
     "joy": 1,
-    "curiosity": 0.976,
-    "chill": 0.9575,
-    "loneliness": 0.512,
+    "curiosity": 0.964,
+    "chill": 0.9475,
+    "loneliness": 0.52,
     "boredom": 0
   },
   "interests": [
-    "evening pond thermal retention",
     "evening insect tracking",
     "gym equipment acoustics",
     "gym microclimate mapping",
@@ -74,7 +73,8 @@
     "dock versus ridge thermal differentials",
     "dock water thermal retention",
     "pebble skipping dynamics",
-    "steam dissipation dynamics"
+    "steam dissipation dynamics",
+    "food court steam thermodynamics"
   ],
   "likes": [
     "hand-drawn contour maps",
@@ -120,14 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:54:17-04:00",
-      "place": "arcade",
-      "action": "examine glowing neon reflections",
-      "reflection": "The glowing neon lights reflecting off the metal coin slot caught my attention.",
-      "learned": "Neon light reflections on metal cabinets create distinct color gradients.",
-      "curiosityQuestion": "Do neon reflections change in intensity as the room ambient light shifts?"
-    },
     {
       "t": "2026-12-31T14:54:32-04:00",
       "place": "arcade",
@@ -359,11 +351,19 @@
       "reflection": "The food court smells of warm spices, holding onto its daytime heat much better than the high open ridge.",
       "learned": "Food court steam currents dissipate faster as the surrounding evening air temperature drops.",
       "curiosityQuestion": "Does the steam dispersal rate match the ambient temperature drop in the food court?"
+    },
+    {
+      "t": "2026-12-31T15:02:47-04:00",
+      "place": "food_court",
+      "action": "sample a new spice or snack",
+      "reflection": "The food court air carries thick spice aromas, and watching the steam fade gives a clear picture of cooling rates.",
+      "learned": "Food court cooking aromas linger longer in stable evening air than in windy high ridge zones.",
+      "curiosityQuestion": "Does the residual warmth from cooking stalls alter the local air density around the benches?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does the steam dispersal rate match the ambient temperature drop in the food court?",
-  "lastReflection": "The food court smells of warm spices, holding onto its daytime heat much better than the high open ridge.",
+  "openQuestion": "Does the residual warmth from cooking stalls alter the local air density around the benches?",
+  "lastReflection": "The food court air carries thick spice aromas, and watching the steam fade gives a clear picture of cooling rates.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "watch evening shadows lengthen",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T14:59:47-04:00",
-      "by": "gemini"
-    },
     {
       "action": "chart post-sunset thermal gradients",
       "category": "explore",
@@ -499,6 +492,13 @@
       "target": "food_court",
       "t": "2026-12-31T15:02:32-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "sample a new spice or snack",
+      "category": "eat",
+      "target": "food_court",
+      "t": "2026-12-31T15:02:47-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -511,7 +511,7 @@
     "arcade": 12,
     "gym": 11,
     "music_corner": 8,
-    "food_court": 11,
+    "food_court": 12,
     "mango_tree": 9,
     "boat_dock": 20
   },
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 165,
-    "totalGeminiCalls": 165,
+    "geminiCallsToday": 166,
+    "totalGeminiCalls": 166,
     "refusedCount": 4,
     "fallbackCount": 16,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 256
+    "totalTicks": 257
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798743752857,
+    "lastGeminiCallMs": 1798743767858,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "A quiet room highlights the delicate rustle of old paper.",
     "file": "creations/2026-12-31_0003.txt"
   },
-  "lastSavedAt": "2026-12-31T15:01:34-04:00",
+  "lastSavedAt": "2026-12-31T15:02:34-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
