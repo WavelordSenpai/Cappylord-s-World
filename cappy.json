@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "follow an unanswered question",
-  "category": "read",
-  "target": "library",
+  "place": "market",
+  "action": "walk down to market",
+  "category": "explore",
+  "target": "market",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "follow an unanswered question",
-  "pendingSay": "Cartography offers a silent language for valleys and slopes.",
-  "pendingReason": "Connecting map contours to physical heights experienced on the ridge.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walk down to market",
+  "pendingSay": "Leaving the quiet wooden shelves to see the open stalls bustle.",
+  "pendingReason": "Moving from the library to the market lets me test if bustling noise changes spatial perception.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Cartography offers a silent language for valleys and slopes.",
+  "lastSay": "Leaving the quiet wooden shelves to see the open stalls bustle.",
   "recentSays": [
-    "The entire valley stretches out clearly beneath this high ridge.",
     "The long shadows are beginning to stretch across the lower rooftops now.",
     "The calm pond water will provide a nice contrast to the brisk ridge wind.",
     "Floating right here lets the still water absorb the afternoon heat.",
     "The damp mud captures every small line and crease pressed into it.",
     "The rows of wooden shelves hold countless unread thoughts waiting silently.",
     "The faint scent of old paper lingers heavily between these wooden covers.",
-    "Cartography offers a silent language for valleys and slopes."
+    "Cartography offers a silent language for valleys and slopes.",
+    "Leaving the quiet wooden shelves to see the open stalls bustle."
   ],
   "needs": {
-    "hunger": 0.38,
-    "energy": 0.968,
+    "hunger": 0.365,
+    "energy": 0.96,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9675,
-    "loneliness": 0.008,
+    "chill": 0.9575,
+    "loneliness": 0.016,
     "boredom": 0
   },
   "interests": [
-    "botanical comparison",
     "herbal aroma testing",
     "arcade machines",
     "arcade rhythm testing",
@@ -74,7 +73,8 @@
     "mud impression sketching",
     "library browsing",
     "historic book binding scents",
-    "topographic map reading"
+    "topographic map reading",
+    "market crowd acoustics"
   ],
   "likes": [
     "mirror-like ponds",
@@ -115,18 +115,11 @@
     "soft damp mud textures",
     "quiet wooden shelf echoes",
     "aged paper aromas",
-    "hand-drawn contour maps"
+    "hand-drawn contour maps",
+    "open-air market murmur"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:25:25-04:00",
-      "place": "lookout",
-      "action": "breathe cool ridge wind",
-      "reflection": "Standing high on the ridge, I wonder if the sweeping view changes how sound travels up from the valley.",
-      "learned": "High elevation ridges capture steady winds that carry distant sounds up from lower ground.",
-      "curiosityQuestion": "Does the high ridge wind carry sounds farther from the valley below than it does at the coast?"
-    },
     {
       "t": "2026-12-31T14:25:40-04:00",
       "place": "lookout",
@@ -358,11 +351,19 @@
       "reflection": "The old maps show elevation lines that mirror the ridges I visited earlier.",
       "learned": "Cartographic lines help bridge memory of physical terrain with top-down perspective.",
       "curiosityQuestion": "Do contour lines on hand-drawn maps align perfectly with walking effort?"
+    },
+    {
+      "t": "2026-12-31T14:33:10-04:00",
+      "place": "market",
+      "action": "walk down to market",
+      "reflection": "The library map contours match the physical ridge slopes I surveyed earlier.",
+      "learned": "Top-down map contours align directly with tangible slope experiences.",
+      "curiosityQuestion": "Does market ambient noise change the rhythm of walking pace?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do contour lines on hand-drawn maps align perfectly with walking effort?",
-  "lastReflection": "The old maps show elevation lines that mirror the ridges I visited earlier.",
+  "openQuestion": "Does market ambient noise change the rhythm of walking pace?",
+  "lastReflection": "The library map contours match the physical ridge slopes I surveyed earlier.",
   "wants": [
     {
       "id": "w1",
@@ -412,13 +413,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "tap the hand drum",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2026-12-31T14:30:10-04:00",
-      "by": "fallback"
-    },
     {
       "action": "listen to wind chimes",
       "category": "music",
@@ -495,12 +489,19 @@
       "target": "library",
       "t": "2026-12-31T14:32:55-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "walk down to market",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T14:33:10-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
     "pond": 8,
     "lido_beach": 6,
-    "market": 3,
+    "market": 4,
     "lookout": 12,
     "library": 6,
     "garden": 5,
@@ -527,8 +528,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 71,
-    "totalGeminiCalls": 71,
+    "geminiCallsToday": 72,
+    "totalGeminiCalls": 72,
     "refusedCount": 0,
     "fallbackCount": 7,
     "dreamsCount": 0,
@@ -537,11 +538,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 162
+    "totalTicks": 163
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798741975769,
+    "lastGeminiCallMs": 1798741990770,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -564,7 +565,7 @@
     "say": "The faint scent of old paper lingers heavily between these wooden covers.",
     "file": "creations/2026-12-31_0002.txt"
   },
-  "lastSavedAt": "2026-12-31T14:32:45-04:00",
+  "lastSavedAt": "2026-12-31T14:33:00-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
