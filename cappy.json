@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "write notes on shelf microclimates",
-  "category": "write",
-  "target": "library",
+  "place": "gym",
+  "action": "test balance or strength",
+  "category": "exercise",
+  "target": "gym",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "write notes on shelf microclimates",
-  "pendingSay": "The tight rows of books create an exceptionally stable microclimate away from drafts.",
-  "pendingReason": "Continuing my investigation into shelf thermal isolation versus dock timber warmth.",
+  "lastAction": "test balance or strength",
+  "pendingSay": "The rubber absorbs body contact differently than the wood of the dock or shelves.",
+  "pendingReason": "Testing how the rubber mat's density compares thermally to timber surfaces.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The tight rows of books create an exceptionally stable microclimate away from drafts.",
+  "lastSay": "The rubber absorbs body contact differently than the wood of the dock or shelves.",
   "recentSays": [
-    "Heading up to the ridge to check how the open air cools compared to the glowing arcade.",
     "The sharp ridge wind sweeps heat away from my fur much faster than the humid coastal breeze.",
     "The valley below holds distinct pockets of warmth compared to this sweeping ridge draft.",
     "Heading down to the timber pier to check if the planks still hold any warmth.",
     "The timber still holds a faint trace of the afternoon sun against the rising cool air.",
     "Watching the small ripples fade as the water meets the cooling wood.",
     "Heading into the library to see how the enclosed wooden shelves hold against the evening air.",
-    "The tight rows of books create an exceptionally stable microclimate away from drafts."
+    "The tight rows of books create an exceptionally stable microclimate away from drafts.",
+    "The rubber absorbs body contact differently than the wood of the dock or shelves."
   ],
   "needs": {
-    "hunger": 0.65,
-    "energy": 0.976,
+    "hunger": 0.62,
+    "energy": 0.84,
     "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9775,
-    "loneliness": 0.148,
+    "curiosity": 0.976,
+    "chill": 1,
+    "loneliness": 0.164,
     "boredom": 0
   },
   "interests": [
-    "freshwater thermal baseline tracking",
     "coastal water thermodynamics",
     "shoreline material thermodynamics",
     "ridge-coastal wind differential",
@@ -74,7 +73,8 @@
     "dock timber heat retention",
     "water surface thermodynamics",
     "library shelf thermal microclimates",
-    "library microclimate thermodynamics"
+    "library microclimate thermodynamics",
+    "gym mat thermal insulation"
   ],
   "likes": [
     "salty sea breeze",
@@ -120,14 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:35:34-04:00",
-      "place": "mango_tree",
-      "action": "inspect fallen leaves and fruit",
-      "reflection": "Feeling the steady dappled shade under the mango tree compared to the open pier.",
-      "learned": "Fallen leaves under the canopy insulate the soil against rapid temperature drops.",
-      "curiosityQuestion": "Do thick layers of fallen mango leaves trap more heat than bare ground at dusk?"
-    },
     {
       "t": "2026-12-31T15:35:49-04:00",
       "place": "mango_tree",
@@ -359,11 +351,19 @@
       "reflection": "Checking the temperature stability deep inside the wooden shelves compared to open timber.",
       "learned": "Enclosed library shelves maintain near-zero air exchange, buffering internal temperature against external shifts.",
       "curiosityQuestion": "Do higher shelves hold a different thermal gradient than floor-level shelves?"
+    },
+    {
+      "t": "2026-12-31T15:43:34-04:00",
+      "place": "gym",
+      "action": "test balance or strength",
+      "reflection": "Comparing the physical feedback of the rubber gym mat against the earlier timber planks.",
+      "learned": "Rubber gym mats provide a softer thermal insulation barrier than bare wooden planks.",
+      "curiosityQuestion": "Does rubber retain localized body heat longer than wood or stone?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do higher shelves hold a different thermal gradient than floor-level shelves?",
-  "lastReflection": "Checking the temperature stability deep inside the wooden shelves compared to open timber.",
+  "openQuestion": "Does rubber retain localized body heat longer than wood or stone?",
+  "lastReflection": "Comparing the physical feedback of the rubber gym mat against the earlier timber planks.",
   "wants": [
     {
       "id": "w2",
@@ -416,20 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "write notes or lists",
-      "category": "write",
-      "target": "library",
-      "t": "2026-12-31T15:40:19-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "try a cabinet",
-      "category": "play",
-      "target": "arcade",
-      "t": "2026-12-31T15:40:34-04:00",
-      "by": "fallback"
-    },
     {
       "action": "watch light reflections",
       "category": "explore",
@@ -499,6 +485,20 @@
       "target": "library",
       "t": "2026-12-31T15:43:04-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "stretch on the mat",
+      "category": "exercise",
+      "target": "gym",
+      "t": "2026-12-31T15:43:19-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "test balance or strength",
+      "category": "exercise",
+      "target": "gym",
+      "t": "2026-12-31T15:43:34-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -509,7 +509,7 @@
     "library": 17,
     "garden": 20,
     "arcade": 15,
-    "gym": 14,
+    "gym": 16,
     "music_corner": 14,
     "food_court": 16,
     "mango_tree": 18,
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 322,
-    "totalGeminiCalls": 322,
+    "geminiCallsToday": 324,
+    "totalGeminiCalls": 324,
     "refusedCount": 10,
-    "fallbackCount": 26,
+    "fallbackCount": 27,
     "dreamsCount": 0,
     "drawingsCount": 3,
     "writingsCount": 6,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 413
+    "totalTicks": 415
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798746184413,
+    "lastGeminiCallMs": 1798746214416,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The tight rows of books create an exceptionally stable microclimate away from drafts.",
     "file": "creations/2026-12-31_0006.txt"
   },
-  "lastSavedAt": "2026-12-31T15:42:53-04:00",
+  "lastSavedAt": "2026-12-31T15:43:07-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
