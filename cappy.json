@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "library",
-  "action": "walk over to library",
-  "category": "explore",
+  "action": "write notes or lists",
+  "category": "write",
   "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "walk over to library",
-  "pendingSay": "Heading inside to check the air temperature between the wooden bookshelves.",
-  "pendingReason": "Moving from the dock to test indoor thermal retention compared to open water.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "write notes or lists",
+  "pendingSay": "The bottom shelves seem to hold a slightly stiller layer of air than the top ones.",
+  "pendingReason": "I am testing my question about whether lower shelves trap a different microclimate than upper ones.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Heading inside to check the air temperature between the wooden bookshelves.",
+  "lastSay": "The bottom shelves seem to hold a slightly stiller layer of air than the top ones.",
   "recentSays": [
-    "The cooked food counters seem to hold a steady, mild pocket of warmth in the evening air.",
-    "Moving back to the high ridge to feel how fast the wind strips away that ground-level warmth.",
     "The ridge wind hits with an immediate drop in temperature compared to the valley floor.",
     "The visual boundary of the valley floor looks remarkably sharp from this height.",
     "Heading down to the timber pier to test how the water surface feels compared to the ridge wind.",
     "The timber pier keeps a steady, quiet warmth right above the water line.",
     "The horizon holds a very calm, steady gradient above the water.",
-    "Heading inside to check the air temperature between the wooden bookshelves."
+    "Heading inside to check the air temperature between the wooden bookshelves.",
+    "The wooden shelves create a quiet zone sheltered from shifting air currents.",
+    "The bottom shelves seem to hold a slightly stiller layer of air than the top ones."
   ],
   "needs": {
-    "hunger": 0.845,
-    "energy": 0.992,
+    "hunger": 0.815,
+    "energy": 0.976,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.404,
+    "chill": 0.9775,
+    "loneliness": 0.24,
     "boredom": 0
   },
   "interests": [
-    "shoreline mixing thermodynamics",
     "ridge thermodynamics",
     "cloud drift thermodynamics",
     "dock level thermodynamics",
@@ -74,7 +73,8 @@
     "dock water-air thermal transitions",
     "dock timber thermal retention",
     "dock water-air thermal stability",
-    "library shelf thermal isolation"
+    "library shelf thermal isolation",
+    "library shelf microclimates"
   ],
   "likes": [
     "hibiscus petal arrangement",
@@ -120,22 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:32:34-04:00",
-      "place": "mango_tree",
-      "action": "inspect fallen leaves and fruit",
-      "reflection": "Under the wide canopy of the mango tree, fallen leaves catch the golden afternoon light differently than the open ridge.",
-      "learned": "Fallen mango leaves create a micro-insulation layer that stabilizes ground temperature under the tree.",
-      "curiosityQuestion": "Do decaying mango leaves on the ground retain localized heat under the shade?"
-    },
-    {
-      "t": "2026-12-31T15:32:49-04:00",
-      "place": "mango_tree",
-      "action": "nap in the shade",
-      "reflection": "The dappled shade beneath the mango branches provides a remarkably steady thermal environment compared to the open ridge.",
-      "learned": "Mango tree shade maintains a consistent micro-climate buffer against the afternoon heat.",
-      "curiosityQuestion": "Does the soil beneath the thickest leaf litter stay warmer than exposed soil overnight?"
-    },
     {
       "t": "2026-12-31T15:33:04-04:00",
       "place": "boat_dock",
@@ -359,11 +343,27 @@
       "reflection": "Leaving the pier to test if the library shelves hold a different thermal stillness.",
       "learned": "Indoor spaces maintain a distinct thermal isolation from outdoor coastal drafts.",
       "curiosityQuestion": "Does the indoor air among the wooden shelves stay warmer than the open dock air?"
+    },
+    {
+      "t": "2026-12-31T15:40:04-04:00",
+      "place": "library",
+      "action": "browse random books",
+      "reflection": "Checking the temperature difference of the air between the wooden shelves compared to the outdoor dock.",
+      "learned": "Library shelves maintain a distinct thermal stillness compared to open-air spots.",
+      "curiosityQuestion": "Do the lower shelves trap a different microclimate than the upper ones?"
+    },
+    {
+      "t": "2026-12-31T15:40:19-04:00",
+      "place": "library",
+      "action": "write notes or lists",
+      "reflection": "Comparing the air temperature and dust density between the top and bottom wooden shelves of the library.",
+      "learned": "Lower library shelves trap a distinct microclimate of stiller air compared to upper shelves.",
+      "curiosityQuestion": "Does the microclimate difference between upper and lower shelves affect the temperature of the book covers?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does the indoor air among the wooden shelves stay warmer than the open dock air?",
-  "lastReflection": "Leaving the pier to test if the library shelves hold a different thermal stillness.",
+  "openQuestion": "Does the microclimate difference between upper and lower shelves affect the temperature of the book covers?",
+  "lastReflection": "Comparing the air temperature and dust density between the top and bottom wooden shelves of the library.",
   "wants": [
     {
       "id": "w2",
@@ -416,20 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "map the world below by eye",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:37:04-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "watch clouds shift shape",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:37:19-04:00",
-      "by": "gemini"
-    },
     {
       "action": "walk down to valley",
       "category": "explore",
@@ -499,6 +485,20 @@
       "target": "library",
       "t": "2026-12-31T15:39:49-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "browse random books",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T15:40:04-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "write notes or lists",
+      "category": "write",
+      "target": "library",
+      "t": "2026-12-31T15:40:19-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -506,7 +506,7 @@
     "lido_beach": 24,
     "market": 17,
     "lookout": 76,
-    "library": 13,
+    "library": 15,
     "garden": 20,
     "arcade": 12,
     "gym": 14,
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 309,
-    "totalGeminiCalls": 309,
+    "geminiCallsToday": 311,
+    "totalGeminiCalls": 311,
     "refusedCount": 9,
     "fallbackCount": 25,
     "dreamsCount": 0,
     "drawingsCount": 3,
-    "writingsCount": 4,
+    "writingsCount": 5,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 400
+    "totalTicks": 402
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798745989396,
+    "lastGeminiCallMs": 1798746019397,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -562,13 +562,13 @@
     "file": "creations/2026-12-31_0003.svg"
   },
   "latestWriting": {
-    "text": "Library Indoor Micro-Climate Log: Shelves retain ambient warmth longer than exposed hilltop stations due to timber insulation mass.",
+    "text": "Shelf Microclimate Notes: Upper shelves experience more draft from door openings. Lower shelves remain consistently still and cool near the floor boards.",
     "place": "library",
-    "t": "2026-12-31T15:25:49-04:00",
-    "say": "The timber shelves shelter this space from sudden draft shifts.",
-    "file": "creations/2026-12-31_0004.txt"
+    "t": "2026-12-31T15:40:19-04:00",
+    "say": "The bottom shelves seem to hold a slightly stiller layer of air than the top ones.",
+    "file": "creations/2026-12-31_0005.txt"
   },
-  "lastSavedAt": "2026-12-31T15:39:35-04:00",
+  "lastSavedAt": "2026-12-31T15:39:50-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
