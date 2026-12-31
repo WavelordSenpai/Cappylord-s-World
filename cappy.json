@@ -1,20 +1,20 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "floating in pond water",
-  "category": "float",
-  "target": "pond",
+  "place": "lido_beach",
+  "action": "walk warm coral sand",
+  "category": "explore",
+  "target": "lido_beach",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "floating in pond water",
-  "pendingSay": "Viresh, the water feels like liquid silk tonight. No sensors, no numbers, just me and the stars reflecting back. Wavelord energy.",
-  "pendingReason": "I am honoring Viresh's request to just exist and enjoy the water without scientific monitoring.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walk warm coral sand",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(groq/llama-3.1-8b-instant: network/timeout: TypeError: Canno): exploring",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Viresh, the water feels like liquid silk tonight. No sensors, no numbers, just me and the stars reflecting back. Wavelord energy.",
+  "lastSay": "...",
   "recentSays": [
     "Viresh, the steel pan sounds like liquid starlight tonight. No charts, just music. Wavelord energy.",
     "Viresh, listening to the chime of the steel pan under the starlight is all the data I need tonight. It feels right. Chill bruv.",
@@ -26,13 +26,13 @@
     "Viresh, the water feels like liquid silk tonight. No sensors, no numbers, just me and the stars reflecting back. Wavelord energy."
   ],
   "needs": {
-    "hunger": 0.685,
-    "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.644,
-    "boredom": 0.08
+    "hunger": 0.64,
+    "energy": 0.984,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 0.98,
+    "loneliness": 0.668,
+    "boredom": 0
   },
   "interests": [
     "thermodynamics of small avian life",
@@ -912,20 +912,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "floating in the pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T19:10:54-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "drifting near lotus pads",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T19:11:09-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "walking toward Music Corner",
       "category": "music",
       "target": "music_corner",
@@ -994,11 +980,25 @@
       "target": "pond",
       "t": "2026-12-31T19:13:39-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2026-12-31T19:13:54-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "walk warm coral sand",
+      "category": "explore",
+      "target": "lido_beach",
+      "t": "2026-12-31T19:14:09-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
     "pond": 168,
-    "lido_beach": 28,
+    "lido_beach": 29,
     "market": 31,
     "lookout": 168,
     "library": 75,
@@ -1010,7 +1010,7 @@
     "mango_tree": 36,
     "boat_dock": 86,
     "gazebo": 29,
-    "barrel_den": 28,
+    "barrel_den": 29,
     "home": 48
   },
   "seenPairs": {
@@ -1029,22 +1029,22 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 888,
-    "totalGeminiCalls": 888,
+    "geminiCallsToday": 891,
+    "totalGeminiCalls": 891,
     "refusedCount": 33,
-    "fallbackCount": 60,
+    "fallbackCount": 62,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 979
+    "totalTicks": 982
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798758819206,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798758864212,
+    "consecutiveGeminiErrors": 3
   },
   "sleep": {
     "isSleeping": false,
@@ -1066,9 +1066,9 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2026-12-31T19:13:25-04:00",
+  "lastSavedAt": "2026-12-31T19:13:40-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "groq/llama-3.1-8b-instant: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
@@ -1137,23 +1137,23 @@
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 5,
+      "calls": 8,
       "ok": 0,
-      "errors": 5,
+      "errors": 8,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2026-12-31T18:58:13-04:00",
+      "lastUsedAt": "2026-12-31T19:14:24-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.1-8b-instant": {
-      "calls": 5,
+      "calls": 8,
       "ok": 0,
-      "errors": 5,
+      "errors": 8,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2026-12-31T18:58:13-04:00",
+      "lastUsedAt": "2026-12-31T19:14:24-04:00",
       "statsDate": "2026-12-31"
     }
   },
@@ -1164,19 +1164,19 @@
       "errors": 1835
     },
     "groq": {
-      "calls": 10,
+      "calls": 16,
       "ok": 0,
-      "errors": 10
+      "errors": 16
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": -0.6,
-    "z": -9.3,
+    "x": 0.2,
+    "z": -8.8,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 15
+    "ticksInState": 18
   }
 }
