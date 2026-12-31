@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "write notes or lists",
-  "category": "write",
-  "target": "library",
+  "place": "boat_dock",
+  "action": "stare across the horizon",
+  "category": "float",
+  "target": "boat_dock",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "write notes or lists",
-  "pendingSay": "The wooden shelves keep the air remarkably still and steady.",
-  "pendingReason": "Recording observations about indoor wooden shelf stability versus outdoor materials.",
+  "lastAction": "stare across the horizon",
+  "pendingSay": "The calm water holds the fading light longer than the shadowed timber planks.",
+  "pendingReason": "Testing whether the water retains ambient warmth longer than the wooden planks after dusk.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The wooden shelves keep the air remarkably still and steady.",
+  "lastSay": "The calm water holds the fading light longer than the shadowed timber planks.",
   "recentSays": [
-    "The cool ridge air should offer a sharp contrast to the humming arcade interior.",
-    "Watching the twilight shadows advance across the ridge trees.",
-    "The shadow line touches the lower tree line just as the breeze cools another notch.",
     "Let us see if the air near the water holds its warmth differently than the ridge breeze.",
     "The water ripples catch the last pale colors of the western sky.",
     "The horizon darkens as the water mirrors the last faint colors overhead.",
     "Let us check the temperature along the wooden shelves inside.",
-    "The wooden shelves keep the air remarkably still and steady."
+    "The wooden shelves keep the air remarkably still and steady.",
+    "The wooden shelves do indeed buffer against rapid external temperature shifts.",
+    "Let us see if the evening breeze has shifted down by the water.",
+    "The calm water holds the fading light longer than the shadowed timber planks."
   ],
   "needs": {
-    "hunger": 0.605,
-    "energy": 0.984,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9875,
-    "loneliness": 0,
-    "boredom": 0
+    "hunger": 0.56,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 1,
+    "loneliness": 0.024,
+    "boredom": 0.22
   },
   "interests": [
-    "dock water-air thermal stability",
     "library shelf thermal isolation",
     "library shelf microclimates",
     "arcade light thermodynamics",
@@ -74,10 +73,10 @@
     "dock timber evening microclimates",
     "water surface evening reflection patterns",
     "dock water-level stillness",
-    "wooden shelf microclimates"
+    "wooden shelf microclimates",
+    "evening water surface thermal retention"
   ],
   "likes": [
-    "evening water surface calm",
     "evening wind chime resonance",
     "hand drum timber warmth",
     "evening valley light clarity",
@@ -116,34 +115,11 @@
     "cabinet metal warmth",
     "evening ridge cooling rhythm",
     "dock water-level stillness",
-    "twilight water surface stillness"
+    "twilight water surface stillness",
+    "evening water surface stillness"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:47:49-04:00",
-      "place": "music_corner",
-      "action": "listen to wind chimes",
-      "reflection": "Listening to the wind chimes ring out in the covered veranda, noticing how the tone echoes under the wooden roof.",
-      "learned": "Covered wooden verandas focus and sustain acoustic resonance better than open outdoor spaces.",
-      "curiosityQuestion": "Do wind chime frequencies resonate differently when the wooden veranda roof traps ambient sound waves?"
-    },
-    {
-      "t": "2026-12-31T15:48:04-04:00",
-      "place": "music_corner",
-      "action": "hum a melody",
-      "reflection": "Humming a steady melody on the veranda to test how my voice interacts with the wooden roof acoustics.",
-      "learned": "Vocal hums sustain and bounce within the covered veranda framework differently than percussive taps.",
-      "curiosityQuestion": "Does a continuous vocal hum create standing waves under the covered veranda roof?"
-    },
-    {
-      "t": "2026-12-31T15:48:19-04:00",
-      "place": "lookout",
-      "action": "breathe cool ridge wind",
-      "reflection": "Leaving the musical veranda to test if the high breezy ridge air affects acoustic carrying power.",
-      "learned": "Covered verandas trap sound waves better than wide-open elevated ridges.",
-      "curiosityQuestion": "Does the open ridge wind disrupt vocal resonance compared to the sheltered veranda?"
-    },
     {
       "t": "2026-12-31T15:48:34-04:00",
       "place": "lookout",
@@ -359,11 +335,35 @@
       "reflection": "Checking the temperature and texture of the wooden shelves compared to the outdoor timber.",
       "learned": "Indoor wooden shelves maintain a stable surface temperature insulated from shifting outdoor drafts.",
       "curiosityQuestion": "Do indoor wooden shelves retain daytime heat longer than outdoor dock timbers?"
+    },
+    {
+      "t": "2026-12-31T15:56:19-04:00",
+      "place": "library",
+      "action": "follow an unanswered question",
+      "reflection": "Comparing the thermal stability of indoor shelves to outdoor timber helped answer my question about indoor heat retention.",
+      "learned": "Indoor wooden shelves maintain a remarkably constant thermal baseline compared to exposed outdoor timbers.",
+      "curiosityQuestion": "Do bound encyclopedia covers absorb ambient room heat faster than unbound scrap paper?"
+    },
+    {
+      "t": "2026-12-31T15:56:34-04:00",
+      "place": "boat_dock",
+      "action": "walk over to dock",
+      "reflection": "Leaving the library, I want to see how the evening wind behaves out on the open deck.",
+      "learned": "Outdoor air currents feel immediately sharper when stepping out from a sheltered indoor room.",
+      "curiosityQuestion": "Does the water surface retain ambient warmth longer than the wooden planks after dusk?"
+    },
+    {
+      "t": "2026-12-31T15:56:49-04:00",
+      "place": "boat_dock",
+      "action": "stare across the horizon",
+      "reflection": "Sitting by the water at dusk, I notice the timber planks feel slightly cooler than the water surface reflection.",
+      "learned": "Water surface reflections linger visibly longer in the evening than wood surface temperatures.",
+      "curiosityQuestion": "Does the water surface retain ambient warmth longer than the wooden planks after dusk?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do indoor wooden shelves retain daytime heat longer than outdoor dock timbers?",
-  "lastReflection": "Checking the temperature and texture of the wooden shelves compared to the outdoor timber.",
+  "openQuestion": "Does the water surface retain ambient warmth longer than the wooden planks after dusk?",
+  "lastReflection": "Sitting by the water at dusk, I notice the timber planks feel slightly cooler than the water surface reflection.",
   "wants": [
     {
       "id": "w2",
@@ -416,27 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "walk down to dock",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:53:19-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "try a cabinet",
-      "category": "play",
-      "target": "arcade",
-      "t": "2026-12-31T15:53:34-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "watch light reflections",
-      "category": "play",
-      "target": "arcade",
-      "t": "2026-12-31T15:53:49-04:00",
-      "by": "gemini"
-    },
     {
       "action": "test cabinet metal warmth",
       "category": "explore",
@@ -499,6 +478,27 @@
       "target": "library",
       "t": "2026-12-31T15:56:04-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "follow an unanswered question",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T15:56:19-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "walk over to dock",
+      "category": "explore",
+      "target": "boat_dock",
+      "t": "2026-12-31T15:56:34-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "stare across the horizon",
+      "category": "float",
+      "target": "boat_dock",
+      "t": "2026-12-31T15:56:49-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -506,14 +506,14 @@
     "lido_beach": 27,
     "market": 20,
     "lookout": 91,
-    "library": 28,
+    "library": 29,
     "garden": 20,
     "arcade": 20,
     "gym": 19,
     "music_corner": 20,
     "food_court": 19,
     "mango_tree": 18,
-    "boat_dock": 59
+    "boat_dock": 61
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 374,
-    "totalGeminiCalls": 374,
+    "geminiCallsToday": 377,
+    "totalGeminiCalls": 377,
     "refusedCount": 13,
     "fallbackCount": 32,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 465
+    "totalTicks": 468
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798746964485,
+    "lastGeminiCallMs": 1798747009488,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T15:55:35-04:00",
+  "lastSavedAt": "2026-12-31T15:56:05-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
