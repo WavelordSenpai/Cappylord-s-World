@@ -7,9 +7,11 @@
 
 import * as THREE from 'three';
 import {
-  getTerrainHeight,
+  WATER_LEVEL,
   isWaterAt,
+  resolveExpansionTerrainHeight,
   type WorldCollider,
+  type WorldExpansions,
   type WorldSnapshotData,
 } from './worldData';
 
@@ -25,6 +27,7 @@ export interface DynamicWorldMaterials {
   ceramicMat: THREE.MeshStandardMaterial;
   stonePathMat: THREE.MeshStandardMaterial;
   lanternMat: THREE.MeshBasicMaterial;
+  grassMap?: THREE.Texture;
 }
 
 function disposeGroup(group: THREE.Group) {
@@ -58,10 +61,11 @@ function addSmallPalm(
   x: number,
   z: number,
   scale: number,
-  mats: DynamicWorldMaterials
+  mats: DynamicWorldMaterials,
+  exp?: WorldExpansions
 ) {
   const g = new THREE.Group();
-  const gy = getTerrainHeight(x, z);
+  const gy = resolveExpansionTerrainHeight(x, z, exp);
   g.position.set(x, gy - 0.04, z);
 
   const trunk = new THREE.Mesh(
@@ -98,10 +102,11 @@ function addSmallMangoTree(
   x: number,
   z: number,
   scale: number,
-  mats: DynamicWorldMaterials
+  mats: DynamicWorldMaterials,
+  exp?: WorldExpansions
 ) {
   const g = new THREE.Group();
-  g.position.set(x, getTerrainHeight(x, z) - 0.04, z);
+  g.position.set(x, resolveExpansionTerrainHeight(x, z, exp) - 0.04, z);
   const trunk = new THREE.Mesh(
     new THREE.CylinderGeometry(0.16 * scale, 0.24 * scale, 1.85 * scale, 8),
     mats.trunkMat
@@ -132,36 +137,145 @@ export function rebuildDynamicWorld(
   group: THREE.Group,
   worldData: WorldSnapshotData | null | undefined,
   mats: DynamicWorldMaterials
-): { colliders: WorldCollider[]; extraBoundRadius: number } {
+): { colliders: WorldCollider[]; expansions: WorldExpansions } {
   disposeGroup(group);
   const colliders: WorldCollider[] = [];
-  if (!worldData) return { colliders, extraBoundRadius: 0 };
+  const zeroExp: WorldExpansions = { north: 0, east: 0, south: 0, west: 0 };
+  if (!worldData) return { colliders, expansions: zeroExp };
 
-  const exp = worldData.expansions || { north: 0, east: 0, south: 0, west: 0 };
-  const extraBoundRadius = Math.min(
-    42,
-    Math.max(exp.north || 0, exp.east || 0, exp.south || 0, exp.west || 0) * 0.65
-  );
+  const exp: WorldExpansions = {
+    north: Math.max(0, Math.min(60, Number(worldData.expansions?.north) || 0)),
+    east: Math.max(0, Math.min(60, Number(worldData.expansions?.east) || 0)),
+    south: Math.max(0, Math.min(60, Number(worldData.expansions?.south) || 0)),
+    west: Math.max(0, Math.min(60, Number(worldData.expansions?.west) || 0)),
+  };
 
-  // 1. Expanded ground pads when Cappy expands the island
+  // 1. Real sculpted continuous directional terrain strips (NOT flat cylinder pads!)
   const history = worldData.expansionHistory || [];
-  for (let i = 0; i < history.length; i++) {
-    const h = history[i];
-    const dir = h.direction;
-    const dist = 24 + (i % 3) * 4 + (h.delta || 6) * 0.45;
-    const px = dir === 'east' ? dist : dir === 'west' ? -dist : (i % 2 === 0 ? -3 : 3);
-    const pz = dir === 'south' ? dist : dir === 'north' ? -dist : (i % 2 === 0 ? 2 : -2);
-    const color = h.terrain === 'beach' ? 0xf0d8a4 : h.terrain === 'jungle' ? 0x4f8a48 : 0x7cb85d;
-    const pad = new THREE.Mesh(
-      new THREE.CylinderGeometry(8.5 + (h.delta || 6) * 0.4, 10 + (h.delta || 6) * 0.4, 0.45, 16),
-      makeDynMat(color, 0.94)
-    );
-    pad.position.set(px, 0.16, pz);
-    pad.receiveShadow = true;
-    group.add(pad);
-    addSmallPalm(group, px - 2.5, pz + 1.5, 0.92, mats);
-    colliders.push({ kind: 'circle', x: px - 2.5, z: pz + 1.5, r: 0.35, tag: 'exp_palm' });
+  const dirTerrain: Record<keyof WorldExpansions, string> = {
+    north: 'meadow',
+    east: 'beach',
+    south: 'meadow',
+    west: 'jungle',
+  };
+  for (const h of history) {
+    if (h.direction === 'north' || h.direction === 'east' || h.direction === 'south' || h.direction === 'west') {
+      if (h.terrain) dirTerrain[h.direction] = h.terrain;
+    }
   }
+
+  const cMeadow = new THREE.Color(0x88c462);
+  const cLush = new THREE.Color(0x5b9648);
+  const cJungle = new THREE.Color(0x497d42);
+  const cSand = new THREE.Color(0xf0d8a4);
+  const cWetSand = new THREE.Color(0xcab688);
+  const tmpColor = new THREE.Color();
+
+  const buildExpansionStrip = (dir: keyof WorldExpansions, amount: number) => {
+    if (amount <= 0) return;
+    const depth = amount * 0.75 + 14;
+    const latWidth = dir === 'east' ? 38 + amount * 0.75 : 46 + amount * 0.85;
+    const isNS = dir === 'north' || dir === 'south';
+    const widthX = isNS ? latWidth : depth;
+    const lengthZ = isNS ? depth : latWidth;
+    const segX = isNS ? 30 : 22;
+    const segZ = isNS ? 22 : 30;
+
+    const geo = new THREE.PlaneGeometry(widthX, lengthZ, segX, segZ);
+    geo.rotateX(-Math.PI / 2);
+
+    const cx =
+      dir === 'east'
+        ? 18 + depth * 0.5
+        : dir === 'west'
+        ? -(21 + depth * 0.5)
+        : 0;
+    const cz =
+      dir === 'south'
+        ? 21 + depth * 0.5
+        : dir === 'north'
+        ? -(21 + depth * 0.5)
+        : 0;
+
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    const biome = dirTerrain[dir];
+
+    for (let i = 0; i < pos.count; i++) {
+      const wx = pos.getX(i) + cx;
+      const wz = pos.getZ(i) + cz;
+      const wy = resolveExpansionTerrainHeight(wx, wz, exp);
+      // Tiny +0.01 lift only beyond inner seam so zero z-fighting with base mesh
+      const edgeFade =
+        dir === 'north'
+          ? Math.max(0, Math.min(1, (-22 - wz) / 4))
+          : dir === 'south'
+          ? Math.max(0, Math.min(1, (wz - 22) / 4))
+          : dir === 'west'
+          ? Math.max(0, Math.min(1, (-22 - wx) / 4))
+          : Math.max(0, Math.min(1, (wx - 18) / 4));
+      pos.setY(i, wy + edgeFade * 0.015);
+
+      if (wy < WATER_LEVEL + 0.05) {
+        tmpColor.copy(cWetSand);
+      } else if (biome === 'beach' || dir === 'east' || wy < WATER_LEVEL + 0.24) {
+        tmpColor.copy(cSand);
+      } else if (biome === 'jungle') {
+        const wave = 0.5 + 0.5 * Math.sin(wx * 0.22 + wz * 0.19);
+        tmpColor.copy(cJungle).lerp(cLush, wave);
+      } else {
+        const wave = 0.5 + 0.5 * Math.sin(wx * 0.2) * Math.cos(wz * 0.22);
+        tmpColor.copy(cLush).lerp(cMeadow, wave);
+      }
+      colors[i * 3] = tmpColor.r;
+      colors[i * 3 + 1] = tmpColor.g;
+      colors[i * 3 + 2] = tmpColor.b;
+    }
+
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geo.computeVertexNormals();
+
+    const stripMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.94,
+      metalness: 0.0,
+      ...(mats.grassMap ? { map: mats.grassMap } : {}),
+    });
+    stripMat.userData = { dynamic: true };
+    const strip = new THREE.Mesh(geo, stripMat);
+    strip.position.set(cx, 0, cz);
+    strip.receiveShadow = true;
+    group.add(strip);
+
+    // Scatter grounded palms & boulders along the sculpted new terrain
+    const count = Math.min(5, Math.max(2, Math.round(amount / 5)));
+    for (let k = 0; k < count; k++) {
+      const u = (k + 0.5) / count - 0.5;
+      const pushDist = 25.5 + amount * 0.36 + (k % 2) * 2.2;
+      const px =
+        dir === 'east'
+          ? pushDist
+          : dir === 'west'
+          ? -pushDist
+          : u * (16 + amount * 0.4);
+      const pz =
+        dir === 'south'
+          ? pushDist
+          : dir === 'north'
+          ? -pushDist
+          : u * (14 + amount * 0.35);
+      const gy = resolveExpansionTerrainHeight(px, pz, exp);
+      if (gy > WATER_LEVEL + 0.14) {
+        addSmallPalm(group, px, pz, 0.88 + (k % 2) * 0.14, mats, exp);
+        colliders.push({ kind: 'circle', x: px, z: pz, r: 0.35, tag: `exp_palm_${dir}_${k}` });
+      }
+    }
+  };
+
+  buildExpansionStrip('north', exp.north);
+  buildExpansionStrip('east', exp.east);
+  buildExpansionStrip('south', exp.south);
+  buildExpansionStrip('west', exp.west);
 
   // 2. Custom stepping-stone walkways connecting new places
   const stepGeo = new THREE.CylinderGeometry(0.42, 0.48, 0.06, 8);
@@ -174,7 +288,7 @@ export function rebuildDynamicWorld(
       const sz = THREE.MathUtils.lerp(p.fromZ, p.toZ, u);
       if (isWaterAt(sx, sz)) continue;
       const stone = new THREE.Mesh(stepGeo, mats.stonePathMat);
-      stone.position.set(sx, getTerrainHeight(sx, sz) + 0.025, sz);
+      stone.position.set(sx, resolveExpansionTerrainHeight(sx, sz, exp) + 0.025, sz);
       stone.receiveShadow = true;
       group.add(stone);
     }
@@ -183,7 +297,7 @@ export function rebuildDynamicWorld(
   // 3. Cappy's approved places (cohesive Polynesian thatched pavilion + bench + tree + lantern!)
   const customPlaces = worldData.places || worldData.customPlaces || [];
   for (const cp of customPlaces) {
-    const gy = Math.max(0.32, getTerrainHeight(cp.x, cp.z));
+    const gy = Math.max(0.32, resolveExpansionTerrainHeight(cp.x, cp.z, exp));
     const pg = new THREE.Group();
     pg.position.set(cp.x, gy, cp.z);
 
@@ -232,9 +346,9 @@ export function rebuildDynamicWorld(
     // Add a mango or palm tree beside the new place matching its name/objects
     const objStr = `${cp.name || ''} ${(cp.objects || []).join(' ')}`.toLowerCase();
     if (objStr.includes('mango')) {
-      addSmallMangoTree(group, cp.x + 2.4, cp.z - 1.2, 0.96, mats);
+      addSmallMangoTree(group, cp.x + 2.4, cp.z - 1.2, 0.96, mats, exp);
     } else {
-      addSmallPalm(group, cp.x + 2.4, cp.z - 1.2, 0.96, mats);
+      addSmallPalm(group, cp.x + 2.4, cp.z - 1.2, 0.96, mats, exp);
     }
     colliders.push({ kind: 'circle', x: cp.x + 2.4, z: cp.z - 1.2, r: 0.38, tag: `cp_tree_${cp.id}` });
   }
@@ -242,10 +356,10 @@ export function rebuildDynamicWorld(
   // 4. Small props, plants, decor, and island dishes placed by Cappy
   const things = worldData.things || [];
   for (const item of things) {
-    const gy = Math.max(0.28, getTerrainHeight(item.x, item.z));
+    const gy = Math.max(0.28, resolveExpansionTerrainHeight(item.x, item.z, exp));
     if (item.type === 'tree') {
       if (item.kind === 'mango') {
-        addSmallMangoTree(group, item.x, item.z, 0.85, mats);
+        addSmallMangoTree(group, item.x, item.z, 0.85, mats, exp);
       } else if (item.kind === 'hibiscus' || item.kind === 'fern') {
         const bush = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6), mats.leafBrightMat);
         bush.scale.set(1.25, 0.72, 1.25);
@@ -258,7 +372,7 @@ export function rebuildDynamicWorld(
           group.add(bloom);
         }
       } else {
-        addSmallPalm(group, item.x, item.z, 0.82, mats);
+        addSmallPalm(group, item.x, item.z, 0.82, mats, exp);
       }
       colliders.push({ kind: 'circle', x: item.x, z: item.z, r: 0.32, tag: `dyn_tree_${item.id}` });
       continue;
@@ -332,5 +446,5 @@ export function rebuildDynamicWorld(
     }
   }
 
-  return { colliders, extraBoundRadius };
+  return { colliders, expansions: exp };
 }

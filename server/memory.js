@@ -140,11 +140,8 @@ export async function loadBootMemory(todayDate) {
   const worldRes = await readMemoryFile('world.json');
   let world = null;
   if (worldRes.exists && worldRes.content) {
-    try {
-      world = JSON.parse(worldRes.content);
-    } catch {
-      world = null;
-    }
+    // Throw on corrupt JSON just like cappy.json so boot retries instead of wiping the island!
+    world = JSON.parse(worldRes.content);
   }
 
   return {

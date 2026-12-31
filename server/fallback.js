@@ -5,7 +5,7 @@
 // Never emails. Never invents text (always say = "...").
 // ============================================================================
 
-import { CONFIG, getAllowedMovePlaces, normalizeActionLabel } from './needs.js';
+import { getAllowedMovePlaces, getBannedPairs, normalizeActionLabel, pairKey } from './needs.js';
 
 function pickLeastVisitedPlace(state, candidates) {
   const visits = state.placeVisits || {};
@@ -21,8 +21,13 @@ function pickLeastVisitedPlace(state, candidates) {
   return best;
 }
 
-function pickNonRepeatingAction(options, lastAction) {
+function pickNonRepeatingAction(options, lastAction, bannedPairs = new Set()) {
   const lastNorm = normalizeActionLabel(lastAction);
+  for (const opt of options) {
+    if (normalizeActionLabel(opt.action) !== lastNorm && !bannedPairs.has(pairKey(opt.action, opt.target))) {
+      return opt;
+    }
+  }
   for (const opt of options) {
     if (normalizeActionLabel(opt.action) !== lastNorm) {
       return opt;
@@ -31,9 +36,10 @@ function pickNonRepeatingAction(options, lastAction) {
   return options[0];
 }
 
-export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMove = false } = {}) {
+export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMove = false, customPlaces = [] } = {}) {
   const needs = state.needs || {};
-  const allowedTargets = getAllowedMovePlaces(state, { mustMove });
+  const allowedTargets = getAllowedMovePlaces(state, { mustMove, customPlaces });
+  const bannedPairs = getBannedPairs(state);
   const lastAction = state.lastAction || '';
 
   const make = (opt, why) => ({
@@ -62,27 +68,29 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
 
   // 1. hunger < 0.35 -> eat at Market, Food Court, or Mango Tree
   if (needs.hunger < 0.35) {
-    const target = pickTarget(['food_court', 'market', 'mango_tree']);
+    const target = pickTarget(['food_court', 'market', 'mango_tree', 'home']);
     const opt = pickNonRepeatingAction(
       [
         { action: 'grab food', category: 'eat', target },
         { action: 'snack on fruit', category: 'eat', target },
         { action: 'eat a quick bite', category: 'eat', target },
       ],
-      lastAction
+      lastAction,
+      bannedPairs
     );
     return make(opt, 'hunger low');
   }
 
   // 2. energy < 0.25 -> sleep/rest
   if (needs.energy < 0.25) {
-    const target = pickTarget(['mango_tree', 'pond', 'lido_beach']);
+    const target = pickTarget(['home', 'barrel_den', 'mango_tree', 'pond', 'lido_beach']);
     const opt = pickNonRepeatingAction(
       [
         { action: 'take a nap', category: 'sleep', target },
         { action: 'rest quietly', category: 'rest', target },
       ],
-      lastAction
+      lastAction,
+      bannedPairs
     );
     return make(opt, 'energy low');
   }
@@ -95,13 +103,15 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
         { action: 'float quietly', category: 'float', target },
         { action: 'watch the water', category: 'float', target },
       ],
-      lastAction
+      lastAction,
+      bannedPairs
     );
     return make(opt, 'chill low');
   }
 
-  // 4. Otherwise pick the least-visited allowed place and a simple exploratory action
+  // 4. Otherwise pick the least-visited allowed place (core 12 + any custom places Cappy built)
   const target = pickLeastVisitedPlace(state, allowedTargets);
+  const customMatch = Array.isArray(customPlaces) ? customPlaces.find((p) => p && p.id === target) : null;
   const candidatesByPlace = {
     pond: [
       { action: 'swim in courtyard pool', category: 'float', target },
@@ -151,11 +161,22 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
       { action: 'stand beside moai statues', category: 'explore', target },
       { action: 'watch Pacific clouds', category: 'rest', target },
     ],
+    home: [
+      { action: 'rest inside Home', category: 'rest', target },
+      { action: 'look out window at Pond', category: 'explore', target },
+    ],
   };
 
-  const options = candidatesByPlace[target] || [
-    { action: 'look around carefully', category: 'explore', target },
-    { action: 'pause and observe', category: 'rest', target },
-  ];
-  return make(pickNonRepeatingAction(options, lastAction), mustMove ? 'time to move' : 'exploring');
+  const options =
+    candidatesByPlace[target] ||
+    (customMatch
+      ? [
+          { action: `relax at ${customMatch.name}`.slice(0, 44), category: 'rest', target },
+          { action: `explore ${customMatch.name}`.slice(0, 44), category: 'explore', target },
+        ]
+      : [
+          { action: 'look around carefully', category: 'explore', target },
+          { action: 'pause and observe', category: 'rest', target },
+        ]);
+  return make(pickNonRepeatingAction(options, lastAction, bannedPairs), mustMove ? 'time to move' : 'exploring');
 }

@@ -15,6 +15,7 @@ import {
   applyActionSelectionNeeds,
   applyTickDecay,
   createInitialState,
+  ensureLockedSheet,
   getMoodLabel,
   getTrinidadNow,
   isSleepTime,
@@ -44,12 +45,22 @@ import { commitMemoryBatch, loadBootMemory } from './memory.js';
 import {
   applyCreatePlace,
   applyExpandMap,
+  consolidateMemories,
   executeWorldTool,
   findAnyPlace,
   getAllPlaces,
   getWorldSummary,
   normalizeWorldState,
 } from './worldTools.js';
+import {
+  buildSpatialAwareness,
+  createInitialFriend,
+  stepFriendNpc,
+} from './awareness.js';
+import {
+  getCachedEnvSnapshot,
+  getRealTrinidadWeather,
+} from './worldEnv.js';
 
 function isFakeBrain() {
   return String(process.env.FAKE_BRAIN || '').trim() === '1';
@@ -75,6 +86,7 @@ export class CappyBrain {
     this.dirty = false;
     this.dirtyWorld = false;
     this.dirtySummary = false;
+    this.lastWorldFlushMs = 0;
     this.flushInFlight = false;
     this.tickInFlight = false;
     this.bootTickTimer = null;
@@ -82,6 +94,10 @@ export class CappyBrain {
     this.saveTimer = null;
     this.ready = false;
     this.lastBootError = null;
+    this.friend = createInitialFriend('mango_tree');
+    this.telemetry = null;
+    this.lastStuckLogMs = 0;
+    this.lastCreatorSeenMs = 0;
   }
 
   async boot() {
@@ -111,6 +127,9 @@ export class CappyBrain {
         dislikes: Array.isArray(loaded.state.dislikes) ? loaded.state.dislikes : [],
         discoveries: Array.isArray(loaded.state.discoveries) ? loaded.state.discoveries : [],
         creatorAsks: Array.isArray(loaded.state.creatorAsks) ? loaded.state.creatorAsks : [],
+        talkMessages: Array.isArray(loaded.state.talkMessages) ? loaded.state.talkMessages.slice(-50) : [],
+        creatorNotes: Array.isArray(loaded.state.creatorNotes) ? loaded.state.creatorNotes.slice(-40) : [],
+        sheet: ensureLockedSheet(loaded.state.sheet),
         placeVisits:
           loaded.state.placeVisits && typeof loaded.state.placeVisits === 'object'
             ? loaded.state.placeVisits
@@ -153,8 +172,12 @@ export class CappyBrain {
 
     this.summaryText =
       loaded.summaryText ||
-      'CAPPYLORD just woke up alone in Tunapuna, Trinidad with a blank slate.\nHe has 12 real places to explore and has not discovered his own hobbies yet.';
+      'CAPPYLORD just woke up in Tunapuna, Trinidad. Viresh Singh (The.Wavelord) is his creator.\nHe has 13 real places to explore and has not discovered his own hobbies yet.';
     this.diaryByDate.set(tr.date, (loaded.diaryEntries || []).slice(-CONFIG.maxDiaryInRam));
+    if (loaded.state?.friend && typeof loaded.state.friend === 'object') {
+      this.friend = loaded.state.friend;
+    }
+    await getRealTrinidadWeather(tr, true);
 
     this.resetDailyCountersIfNeeded(tr);
 
@@ -359,12 +382,13 @@ export class CappyBrain {
     this.dirtyWorld = true;
 
     if (res.ok) {
+      const builtLabel = res.place ? res.place.name : res.log;
       console.log(`[CAPPYLORD] WORLD EXPANDED | ${res.log}`);
       this.pushDiary(tr, {
         place: res.place?.id || this.state.place,
         action: approved.tool,
-        reason: res.log,
-        say: res.place ? `I built ${res.place.name}!` : res.log,
+        reason: `Built: ${res.log}`.slice(0, 120),
+        say: `Built: ${builtLabel}`,
         by: 'world_tools',
       });
       if (res.place) {
@@ -496,6 +520,117 @@ export class CappyBrain {
     this.dirty = true;
     console.log(`[CAPPYLORD] CREATOR ASK recorded | id=${id} | text="${clean}"`);
     return true;
+  }
+
+  markCreatorSeen() {
+    this.lastCreatorSeenMs = Date.now();
+  }
+
+  getCreatorStatus() {
+    if (this.telemetry?.viewer?.active) {
+      return 'Viresh is here with me (watching in Explore)';
+    }
+    const elapsedMs = Date.now() - (this.lastCreatorSeenMs || 0);
+    if (this.lastCreatorSeenMs > 0 && elapsedMs < 3 * 60_000) {
+      return 'Viresh is online / watching';
+    }
+    return 'Viresh is away';
+  }
+
+  async receiveTalkMessage(rawMessage) {
+    const clean = typeof rawMessage === 'string' ? rawMessage.trim().replace(/\s+/g, ' ').slice(0, 400) : '';
+    if (!clean) return { ok: false, error: 'Message cannot be empty.' };
+    this.markCreatorSeen();
+    const tr = getTrinidadNow();
+    const id = `msg_${Date.now().toString(36)}`;
+    const entry = {
+      id,
+      from: 'viresh',
+      text: clean,
+      t: tr.iso,
+      seenByCappy: false,
+    };
+    this.state.talkMessages = [...(this.state.talkMessages || []), entry].slice(-50);
+    if (this.world) {
+      this.world.memories = [
+        ...(this.world.memories || []),
+        { t: tr.iso, place: this.state.place, type: 'creator_message', note: `Creator Viresh said: "${clean}"`.slice(0, 220) },
+      ].slice(-200);
+      this.world.updatedAt = tr.iso;
+      this.dirtyWorld = true;
+    }
+    this.dirty = true;
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: 'creator_talk',
+      reason: 'Viresh sent a message',
+      say: `Viresh said: "${clean.slice(0, 110)}"`,
+      by: 'viresh',
+    });
+    await this.flushMemory('talk: creator message');
+    return { ok: true, message: entry, creatorStatus: this.getCreatorStatus() };
+  }
+
+  async addCreatorNote(rawType, rawText) {
+    const type = String(rawType || '').trim().toLowerCase() === 'reminder' ? 'reminder' : 'note';
+    const clean = typeof rawText === 'string' ? rawText.trim().replace(/\s+/g, ' ').slice(0, 240) : '';
+    if (!clean) return { ok: false, error: 'Note text cannot be empty.' };
+    this.markCreatorSeen();
+    const tr = getTrinidadNow();
+    const id = `note_${Date.now().toString(36)}`;
+    const note = {
+      id,
+      type,
+      text: clean,
+      t: tr.iso,
+      status: 'unread',
+      readAt: null,
+    };
+    this.state.creatorNotes = [...(this.state.creatorNotes || []), note].slice(-40);
+    this.dirty = true;
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: type === 'reminder' ? 'creator_reminder' : 'creator_note',
+      reason: `Viresh left a ${type}`,
+      say: `${type === 'reminder' ? 'Reminder' : 'Note'} from Viresh: ${clean.slice(0, 100)}`,
+      by: 'viresh',
+    });
+    await this.flushMemory(`note: creator ${type}`);
+    return { ok: true, note };
+  }
+
+  acknowledgeNotesFromDecision(decision, toolRes, tr) {
+    const notes = this.state.creatorNotes || [];
+    const unread = notes.filter((n) => n && n.status === 'unread');
+    if (unread.length === 0) return false;
+
+    const combinedText = [
+      decision?.say || '',
+      decision?.reflection || '',
+      decision?.learned || '',
+      toolRes?.tool === 'save_memory' ? toolRes.log || '' : '',
+      decision?.toolCall?.args?.note || '',
+    ]
+      .join(' ')
+      .toLowerCase();
+    const savedMemory = toolRes?.tool === 'save_memory';
+
+    let changed = false;
+    for (const note of unread) {
+      const words = String(note.text || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]+/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 4);
+      const overlapCount = words.filter((w) => combinedText.includes(w)).length;
+      if ((savedMemory && overlapCount >= 1) || (words.length > 0 && overlapCount >= Math.min(2, words.length))) {
+        note.status = 'read';
+        note.readAt = tr.iso;
+        changed = true;
+      }
+    }
+    if (changed) this.dirty = true;
+    return changed;
   }
 
   applyGoalUpdate(update, tr) {
@@ -704,11 +839,29 @@ export class CappyBrain {
         if (res.newWant) {
           this.applyGoalUpdate({ op: 'add', text: res.newWant, importance: 0.55 }, tr);
         }
+        // Consolidate duplicate memories (3+ occurrences -> keep 1 copy) during sleep
+        if (this.world) {
+          const cons = consolidateMemories(this.world);
+          if (cons.removed > 0) {
+            this.dirtyWorld = true;
+            this.pushDiary(tr, {
+              place: this.state.place,
+              action: 'sleep_consolidate',
+              reason: `Consolidated ${cons.removed} repeated memories`,
+              say: `Learned: kept 1 copy of repeated memories (${cons.remaining} saved)`,
+              by: 'system',
+            });
+          }
+        }
+        // Ensure locked Creator Bond lines remain intact and addedSheetLines stays <= maxAddedSheetLines (10)
+        this.state.sheet = ensureLockedSheet(this.state.sheet);
         if (res.sheetLine && this.state.addedSheetLines.length < CONFIG.maxAddedSheetLines) {
           const dup = [...this.state.sheet, ...this.state.addedSheetLines].some(
             (l) => l.toLowerCase() === res.sheetLine.toLowerCase()
           );
-          if (!dup) this.state.addedSheetLines.push(res.sheetLine);
+          if (!dup) {
+            this.state.addedSheetLines = [...this.state.addedSheetLines, res.sheetLine].slice(-CONFIG.maxAddedSheetLines);
+          }
         }
         this.recordSay(res.dream.slice(0, 140));
         this.pushDiary(tr, {
@@ -793,9 +946,31 @@ export class CappyBrain {
       this.state.counters.totalGeminiCalls += 1;
       this.state.cooldowns.lastGeminiCallMs = nowMs;
 
+      const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+      const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+      const awareness = buildSpatialAwareness({
+        state: this.state,
+        world: this.world,
+        env: envNow,
+        friend: this.friend,
+        telemetry: this.telemetry,
+        allPlaces: allPlacesNow,
+      });
+
+      const pendingCreatorMessage = (this.state.talkMessages || []).find(
+        (m) => m && m.from === 'viresh' && !m.seenByCappy
+      ) || null;
+      const unreadCreatorNotes = (this.state.creatorNotes || []).filter(
+        (n) => n && n.status === 'unread'
+      );
+
       const res = await decideWithGemini({
         state: this.state,
         world: this.world,
+        awareness,
+        creatorStatus: this.getCreatorStatus(),
+        pendingCreatorMessage,
+        unreadCreatorNotes,
         summaryText: this.summaryText,
         trinidadNow: tr,
         triggerReason,
@@ -847,15 +1022,79 @@ export class CappyBrain {
       const reasonTag =
         fallbackReason ||
         (stayedWhenForced ? 'forced_move' : repeatedLast ? 'repeated_action' : 'invalid_decision');
-      decision = chooseFallbackAction(this.state, reasonTag, { mustMove });
+      decision = chooseFallbackAction(this.state, reasonTag, {
+        mustMove,
+        customPlaces: this.world?.places || [],
+      });
       this.state.counters.fallbackCount += 1;
       console.warn(
         `[CAPPYLORD] FALLBACK USED | trigger=${triggerReason} | reason=${reasonTag} | chosen="${decision.action}" -> ${decision.target}`
       );
     }
 
+    // Execute at most ONE safe world/life tool per tick BEFORE logging the single diary entry
+    // so `go_to` never writes two conflicting diary lines on the same tick!
+    let worldChangedImmediate = false;
+    let toolRes = null;
+    if (decision.toolCall && this.world) {
+      toolRes = executeWorldTool({
+        world: this.world,
+        state: this.state,
+        toolCall: decision.toolCall,
+        tr,
+        nowMs,
+      });
+      if (toolRes.ok) {
+        console.log(`[CAPPYLORD] TOOL OK | ${toolRes.tool} | ${toolRes.log}`);
+        if (toolRes.worldChanged) {
+          this.dirtyWorld = true;
+          // Big proposals flush right away; small things/plants/memories batch every ~3 min!
+          if (toolRes.proposed || toolRes.tool === 'create_place' || toolRes.tool === 'expand_map') {
+            worldChangedImmediate = true;
+          }
+        }
+        if (toolRes.moodTag) this.state.moodTag = toolRes.moodTag;
+        if (toolRes.timeOverride) this.state.timeOverride = toolRes.timeOverride;
+        if (toolRes.askQuestionText) {
+          this.recordCreatorAsk(toolRes.askQuestionText, tr);
+        }
+        if (toolRes.moveTo && findAnyPlace(toolRes.moveTo, this.world)) {
+          decision.target = toolRes.moveTo;
+        }
+      } else if (toolRes.reason && toolRes.reason !== 'no_tool') {
+        console.log(`[CAPPYLORD] TOOL SKIPPED | reason=${toolRes.reason}`);
+        toolRes = null;
+      } else {
+        toolRes = null;
+      }
+    }
+
     // Record emergent discoveries + creator asks immediately
     const discoveredSomething = this.recordEmergentDiscoveries(decision, tr);
+
+    // If there was an unseen message from Viresh, mark it seen (and record Cappy's reply ONLY if he spoke!)
+    const unseenMsg = (this.state.talkMessages || []).find(
+      (m) => m && m.from === 'viresh' && !m.seenByCappy
+    );
+    if (unseenMsg && decision.by && decision.by !== 'fallback') {
+      unseenMsg.seenByCappy = true;
+      if (decision.say && decision.say.trim() && decision.say.trim() !== '...') {
+        this.state.talkMessages = [
+          ...(this.state.talkMessages || []),
+          {
+            id: `rep_${Date.now().toString(36)}`,
+            from: 'cappy',
+            text: decision.say.trim().slice(0, 200),
+            t: tr.iso,
+            replyToId: unseenMsg.id,
+          },
+        ].slice(-50);
+      }
+      this.dirty = true;
+    }
+
+    // Check if Cappy acknowledged any unread creator notes/reminders emergently
+    this.acknowledgeNotesFromDecision(decision, toolRes, tr);
 
     // Deterministic need updates (selection + completion)
     const sel = applyActionSelectionNeeds(this.state, decision.action, decision.target);
@@ -948,69 +1187,58 @@ export class CappyBrain {
     ].slice(-CONFIG.maxRecentActions);
 
     this.recordSay(decision.say);
+    const diaryReason =
+      toolRes && toolRes.log
+        ? `${decision.reason} | ${toolRes.log}`.slice(0, 120)
+        : decision.reason;
+    const diarySay =
+      toolRes && toolRes.diaryNote
+        ? toolRes.diaryNote
+        : toolRes && toolRes.proposed && toolRes.proposal?.question
+        ? `Proposed: ${toolRes.proposal.question}`
+        : toolRes && (toolRes.tool === 'learn_word' || toolRes.tool === 'save_memory')
+        ? `Learned: ${toolRes.log}`
+        : toolRes && ['create_thing', 'plant_tree', 'decorate', 'build_path', 'make_food'].includes(toolRes.tool)
+        ? `Built: ${toolRes.log}`
+        : decision.say;
     this.pushDiary(tr, {
       place: decision.target,
-      action: decision.action,
+      action: toolRes ? `${decision.action} [${toolRes.tool}]`.slice(0, 48) : decision.action,
       category: decision.category,
-      reason: decision.reason,
-      say: decision.say,
+      reason: diaryReason,
+      say: diarySay,
       reflection: decision.reflection,
       learned: decision.learned,
       by: decision.by,
     });
+    if (decision.learned && !(toolRes && (toolRes.tool === 'learn_word' || toolRes.tool === 'save_memory'))) {
+      this.pushDiary(tr, {
+        place: decision.target,
+        action: 'learned',
+        reason: `Learned: ${decision.learned}`.slice(0, 120),
+        say: `Learned: ${decision.learned}`.slice(0, 140),
+        by: decision.by,
+      });
+    }
+    if (decision.askCreator && !(toolRes && toolRes.tool === 'ask_question')) {
+      this.pushDiary(tr, {
+        place: decision.target,
+        action: 'proposed',
+        reason: `Proposed: ${decision.askCreator}`.slice(0, 120),
+        say: `Proposed: ${decision.askCreator}`.slice(0, 140),
+        by: decision.by,
+      });
+    }
     this.dirty = true;
 
-    // Execute at most ONE safe world/life tool per tick (never deletes, never writes code)
-    let worldFlushed = false;
-    if (decision.toolCall && this.world) {
-      const toolRes = executeWorldTool({
-        world: this.world,
-        state: this.state,
-        toolCall: decision.toolCall,
-        tr,
-        nowMs,
-      });
-      if (toolRes.ok) {
-        console.log(`[CAPPYLORD] TOOL OK | ${toolRes.tool} | ${toolRes.log}`);
-        if (toolRes.worldChanged) {
-          this.dirtyWorld = true;
-          worldFlushed = true;
-        }
-        if (toolRes.moodTag) this.state.moodTag = toolRes.moodTag;
-        if (toolRes.timeOverride) this.state.timeOverride = toolRes.timeOverride;
-        if (toolRes.askQuestionText) {
-          this.recordCreatorAsk(toolRes.askQuestionText, tr);
-        }
-        if (toolRes.diaryNote) {
-          this.pushDiary(tr, {
-            place: decision.target,
-            action: 'tool:write_diary_entry',
-            reason: 'personal note',
-            say: toolRes.diaryNote,
-            by: decision.by,
-          });
-        } else if (toolRes.log) {
-          this.pushDiary(tr, {
-            place: decision.target,
-            action: `tool:${toolRes.tool}`,
-            reason: toolRes.log,
-            say: toolRes.proposed ? toolRes.proposal?.question || toolRes.log : toolRes.log,
-            by: decision.by,
-          });
-        }
-        if (toolRes.moveTo && findAnyPlace(toolRes.moveTo, this.world)) {
-          this.state.place = toolRes.moveTo;
-          decision.target = toolRes.moveTo;
-        }
-      } else if (toolRes.reason && toolRes.reason !== 'no_tool') {
-        console.log(`[CAPPYLORD] TOOL SKIPPED | reason=${toolRes.reason}`);
-      }
-    }
-
-    // Immediately save to GitHub memory branch whenever CAPPYLORD discovers something new or changes world.json
-    // (memory branch commits do NOT redeploy Render)
-    if (discoveredSomething || mailFlushed || creationFlushed || worldFlushed) {
-      await this.flushMemory(`memory: ${decision.by} at ${decision.target}${worldFlushed ? ' + world.json' : ''}`);
+    // Immediate flush ONLY on big proposals / discoveries / mail / creations.
+    // Small world.json edits batch every CONFIG.worldSaveEveryMs (3 min) to cut GitHub API churn!
+    const worldBatchDue =
+      this.dirtyWorld && nowMs - (this.lastWorldFlushMs || 0) >= CONFIG.worldSaveEveryMs;
+    if (discoveredSomething || mailFlushed || creationFlushed || worldChangedImmediate || worldBatchDue) {
+      await this.flushMemory(
+        `memory: ${decision.by} at ${decision.target}${this.dirtyWorld ? ' + world.json' : ''}`
+      );
     }
   }
 
@@ -1063,10 +1291,18 @@ export class CappyBrain {
         return;
       }
 
+      // Refresh real Tunapuna, Trinidad weather (cached every 15m) & step Pico NPC factually
+      await getRealTrinidadWeather(tr);
+      const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+      const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+      // NOTE: stepFriendNpc NEVER alters Cappy's needs — Cappy chooses his own reactions!
+      this.friend = stepFriendNpc(this.friend, this.state.place, allPlacesNow, envNow);
+      this.state.friend = this.friend;
+
       // Execute any approved big world creation (create_place / expand_map) right on this tick!
       await this.executeApprovedProposalIfReady(tr);
 
-      // Deterministic 15s decay
+      // Deterministic decay (ONLY Cappy's own actions change needs — no proximity bonuses)
       this.state.needs = applyTickDecay(this.state.needs, this.state.category);
       this.dirty = true;
 
@@ -1109,12 +1345,16 @@ export class CappyBrain {
       const queued = [...this.pendingCreations];
       for (const item of queued) files.push(item);
 
+      const savedWorld = this.dirtyWorld;
       await commitMemoryBatch(files, commitMessage);
 
       this.state.lastSavedAt = tr.iso;
       this.state.lastSaveOk = true;
       this.dirty = false;
-      this.dirtyWorld = false;
+      if (savedWorld) {
+        this.dirtyWorld = false;
+        this.lastWorldFlushMs = Date.now();
+      }
       this.dirtySummary = false;
       this.pendingCreations = this.pendingCreations.slice(queued.length);
       console.log(`[CAPPYLORD] memory saved | files=${files.length} | reason="${commitMessage}" | savedAt=${tr.iso}`);
@@ -1129,12 +1369,111 @@ export class CappyBrain {
     }
   }
 
+  recordTelemetry(payload = {}) {
+    if (!payload || typeof payload !== 'object') return { ok: false, error: 'bad_payload' };
+    const tr = getTrinidadNow();
+    const clean = {
+      x: Number.isFinite(Number(payload.x)) ? Number(payload.x) : undefined,
+      z: Number.isFinite(Number(payload.z)) ? Number(payload.z) : undefined,
+      yaw: Number.isFinite(Number(payload.yaw)) ? Number(payload.yaw) : undefined,
+      speed: Number.isFinite(Number(payload.speed)) ? Math.max(0, Number(payload.speed)) : 0,
+      groundType: typeof payload.groundType === 'string' ? payload.groundType.slice(0, 24) : undefined,
+      homeDoor: payload.homeDoor === 'open' ? 'open' : 'closed',
+      viewer: payload.viewer && typeof payload.viewer === 'object'
+        ? {
+            active: Boolean(payload.viewer.active),
+            x: Number(payload.viewer.x) || 0,
+            z: Number(payload.viewer.z) || 0,
+            distance: Number(payload.viewer.distance) || 0,
+          }
+        : { active: false },
+      updatedAt: tr.iso,
+    };
+    this.telemetry = clean;
+
+    const nowMs = Date.now();
+    if (payload.stuckEvent && nowMs - this.lastStuckLogMs > 45_000) {
+      this.lastStuckLogMs = nowMs;
+      this.pushDiary(tr, {
+        place: this.state?.place || 'pond',
+        action: 'repath',
+        reason: 'blocked 3 ticks, stepped back 1m',
+        say: "I'm stuck, stepping back to go around.",
+        by: 'awareness',
+      });
+    }
+    if (typeof payload.arrivedNote === 'string' && payload.arrivedNote.trim()) {
+      this.pushDiary(tr, {
+        place: this.state?.place || 'pond',
+        action: 'arrived',
+        reason: payload.arrivedNote.trim().slice(0, 100),
+        say: payload.arrivedNote.trim().slice(0, 120),
+        by: 'awareness',
+      });
+    }
+    return { ok: true };
+  }
+
   getPublicState() {
     const tr = getTrinidadNow();
     const todayDiary = this.getDiaryList(tr.date);
+    const env = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+    const allPlaces = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+    const awareness = buildSpatialAwareness({
+      state: this.state,
+      world: this.world,
+      env,
+      friend: this.friend,
+      telemetry: this.telemetry,
+      allPlaces,
+    });
+    const visitedPlaceIds = Object.keys(this.state.placeVisits || {}).filter(
+      (pid) => (this.state.placeVisits[pid] || 0) > 0
+    );
+    const pendingBigProposal = this.world?.pendingProposal || null;
+    const openAskItems = (this.state.creatorAsks || []).filter((a) => a && a.status !== 'done');
+    const builtPlaces = (this.world?.places || []).map((p) => ({
+      id: p.id,
+      kind: 'place',
+      name: p.name,
+      place: p.connectsToName || p.connectsTo || 'island',
+      date: p.createdDate || p.createdAt || '',
+    }));
+    const builtThings = (this.world?.things || []).map((t) => ({
+      id: t.id,
+      kind: t.type || 'thing',
+      name: t.name || t.kind || 'item',
+      place: t.placeId || 'island',
+      date: t.createdAt || '',
+    }));
+    const allBuilt = [...builtPlaces, ...builtThings].slice(-40).reverse();
+
     return {
       name: CONFIG.identity.name,
       trinidadTime: tr.iso,
+      env,
+      awareness,
+      friend: awareness.friend,
+      homeDoor: awareness.home_door,
+      creatorStatus: this.getCreatorStatus(),
+      talkMessages: (this.state.talkMessages || []).slice(-40),
+      creatorNotes: (this.state.creatorNotes || []).slice(-40),
+      growth: {
+        placesKnown: visitedPlaceIds.length,
+        totalPlaces: allPlaces.length,
+        wordsCount: (this.world?.vocabulary || []).length,
+        likesCount: (this.state.likes || []).length,
+        dislikesCount: (this.state.dislikes || []).length,
+        builtCount: builtPlaces.length + builtThings.length,
+      },
+      proposalsCount: (pendingBigProposal ? 1 : 0) + openAskItems.length,
+      builtItems: allBuilt,
+      learnedWords: (this.world?.vocabulary || []).slice(-40).reverse(),
+      recentMemories: (this.world?.memories || []).slice(-10).reverse(),
+      characterSheet: [
+        ...ensureLockedSheet(this.state.sheet),
+        ...(this.state.addedSheetLines || []).slice(-CONFIG.maxAddedSheetLines),
+      ],
       place: this.state.place,
       action: this.state.action,
       category: this.state.category || null,

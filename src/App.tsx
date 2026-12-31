@@ -2,9 +2,24 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerE
 import { ChevronDown, ChevronUp, Compass, FastForward, Pause, Play, RefreshCw, Save, X } from 'lucide-react';
 import { WavelandCanvas, type ExploreJoystick } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
+import { Minimap } from './components/Minimap';
+import {
+  LearningBuildingPanel,
+  TalkToCappyPanel,
+  type BuiltItem,
+  type CreatorAskItem,
+  type CreatorNoteItem,
+  type GrowthSummary,
+  type LearnedWordItem,
+  type SavedMemoryItem,
+  type TalkMessageItem,
+} from './components/LearningAndTalkPanels';
 import {
   WORLD_PLACE_LIST,
   toWorldPlaceId,
+  type FriendStateData,
+  type LiveTelemetrySnapshot,
+  type WorldEnvData,
   type WorldPlaceId,
   type WorldSnapshotData,
 } from './lib/worldData';
@@ -18,7 +33,7 @@ import {
 } from './lib/cappySim';
 
 type ViewMode = 'world' | 'files';
-type DockTab = 'needs' | 'wants' | 'diary' | 'places';
+type DockTab = 'needs' | 'wants' | 'learning' | 'talk' | 'diary' | 'places';
 type ConnectionMode = 'fallback' | 'live';
 
 interface BackendWant {
@@ -65,6 +80,18 @@ interface BackendState {
   lastReflection?: string | null;
   moodTag?: string | null;
   timeOverride?: string | null;
+  env?: WorldEnvData | null;
+  friend?: FriendStateData | null;
+  homeDoor?: 'open' | 'closed';
+  creatorStatus?: string;
+  talkMessages?: TalkMessageItem[];
+  creatorNotes?: CreatorNoteItem[];
+  creatorAsks?: CreatorAskItem[];
+  growth?: GrowthSummary;
+  proposalsCount?: number;
+  builtItems?: BuiltItem[];
+  learnedWords?: LearnedWordItem[];
+  recentMemories?: SavedMemoryItem[];
   world?: WorldSnapshotData | null;
   pendingInvite?: { place: string; prompt: string; t?: string } | null;
   lastInviteReply?: { place: string; prompt: string; reply: string; t?: string } | null;
@@ -125,6 +152,7 @@ const WORLD_PLACE_LABELS: Record<string, string> = {
   garden: 'Garden',
   boat_dock: 'Pier',
   lookout: 'Cliff',
+  home: 'Home',
   // Legacy fallback names
   arcade: 'Gazebo',
   gym: 'Barrel Den',
@@ -227,6 +255,8 @@ export default function App() {
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const joyBaseRef = useRef<HTMLDivElement | null>(null);
   const joyPointerRef = useRef<number | null>(null);
+  const [telemetry, setTelemetry] = useState<LiveTelemetrySnapshot | null>(null);
+  const lastTelemetryPostRef = useRef<number>(0);
 
   // Backend connection state
   const [mode, setMode] = useState<ConnectionMode>('fallback');
@@ -240,6 +270,8 @@ export default function App() {
   const [connecting, setConnecting] = useState(false);
   const [offlineSince, setOfflineSince] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string>('');
+  const [localTalk, setLocalTalk] = useState<TalkMessageItem[]>([]);
+  const [localNotes, setLocalNotes] = useState<CreatorNoteItem[]>([]);
 
   const modeRef = useRef<ConnectionMode>(mode);
   useEffect(() => {
@@ -594,6 +626,92 @@ export default function App() {
     }
   };
 
+  const handleSendTalkMessage = async (message: string) => {
+    if (mode === 'live' && backendUrl && password) {
+      try {
+        const res = await fetch(`${backendUrl}/api/talk`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-app-password': password,
+          },
+          body: JSON.stringify({ message }),
+        });
+        if (res.status === 401) {
+          setConnectError('Wrong password');
+          setConnectOpen(true);
+          return;
+        }
+        if (res.status === 429) {
+          setConnectError('Too many tries');
+          setConnectOpen(true);
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setActionMsg('Sent to Cappy — he will read it on his next tick.');
+        await fetchBackendState(backendUrl, password, false);
+      } catch {
+        setActionMsg('Could not send message.');
+      }
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    setLocalTalk((prev) => [
+      ...prev,
+      { id: `lm_${Date.now()}`, from: 'viresh', text: message, t: nowIso },
+    ]);
+    setActionMsg('Saved in local preview (connect LIVE to talk to Cappy).');
+  };
+
+  const handleAddCreatorNote = async (type: 'note' | 'reminder', text: string) => {
+    if (mode === 'live' && backendUrl && password) {
+      try {
+        const res = await fetch(`${backendUrl}/api/note`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-app-password': password,
+          },
+          body: JSON.stringify({ type, text }),
+        });
+        if (res.status === 401) {
+          setConnectError('Wrong password');
+          setConnectOpen(true);
+          return;
+        }
+        if (res.status === 429) {
+          setConnectError('Too many tries');
+          setConnectOpen(true);
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setActionMsg(`${type === 'reminder' ? 'Reminder' : 'Note'} left for Cappy.`);
+        await fetchBackendState(backendUrl, password, false);
+      } catch {
+        setActionMsg('Could not save note.');
+      }
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    setLocalNotes((prev) => [
+      ...prev,
+      { id: `ln_${Date.now()}`, type, text, t: nowIso, status: 'unread' },
+    ]);
+    setActionMsg('Note saved in local preview.');
+  };
+
+  const pingPresence = useCallback(() => {
+    if (modeRef.current !== 'live' || !backendUrl || !password) return;
+    void fetch(`${backendUrl}/api/presence`, {
+      method: 'POST',
+      headers: { 'x-app-password': password },
+    }).catch(() => {
+      // non-blocking heartbeat
+    });
+  }, [backendUrl, password]);
+
   const updateJoystick = (clientX: number, clientY: number) => {
     const base = joyBaseRef.current;
     if (!base) return;
@@ -668,6 +786,45 @@ export default function App() {
     : getPlaceDisplayName(activePlaceRaw);
   const activeMoodTag = isLive && liveState.moodTag ? ` (${liveState.moodTag})` : '';
   const activeTimeOverride = isLive ? liveState.timeOverride || 'auto' : 'auto';
+  const activeEnv: WorldEnvData | null = isLive ? liveState.env || null : null;
+  const activeFriend: FriendStateData | null = isLive
+    ? liveState.friend || null
+    : {
+        name: 'Pico',
+        species: 'yellow keskidee bird',
+        place: telemetry?.picoPlace || 'mango_tree',
+        x: telemetry?.picoX ?? -10.8,
+        z: telemetry?.picoZ ?? 4.4,
+        doing: telemetry?.picoDoing || 'perching in palm shade',
+      };
+  const activeDoorState = telemetry?.homeDoor || (isLive ? liveState.homeDoor : 'closed') || 'closed';
+  const targetPlaceLabel = telemetry?.targetPlace
+    ? customPlaces.find((p) => p.id === telemetry.targetPlace)?.name || getPlaceDisplayName(telemetry.targetPlace)
+    : activePlaceName;
+  const friendPlaceLabel = activeFriend?.place
+    ? customPlaces.find((p) => p.id === activeFriend.place)?.name || getPlaceDisplayName(activeFriend.place)
+    : 'Palm Grove';
+  const handleTelemetry = useCallback(
+    (snap: LiveTelemetrySnapshot) => {
+      setTelemetry(snap);
+      if (modeRef.current !== 'live' || !backendUrl || !password) return;
+      const now = Date.now();
+      const urgent = Boolean(snap.stuckEvent || snap.arrivedNote);
+      if (!urgent && now - lastTelemetryPostRef.current < 5_000) return;
+      lastTelemetryPostRef.current = now;
+      void fetch(`${backendUrl}/api/telemetry`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-app-password': password,
+        },
+        body: JSON.stringify(snap),
+      }).catch(() => {
+        // Non-blocking best-effort awareness sync
+      });
+    },
+    [backendUrl, password]
+  );
   const worldTotalPlaces = activeWorld?.totalPlaces ?? WORLD_PLACE_LIST.length + customPlaces.length;
   const worldTotalThings = activeWorld?.totalThings ?? 0;
   const worldMapLabel = activeWorld?.mapLabel ?? '60x60';
@@ -684,6 +841,35 @@ export default function App() {
   const activeWants: BackendWant[] = isLive ? liveState.wants || [] : sim.wants;
   const activeDoneWants: BackendWant[] = isLive ? liveState.doneWants || [] : sim.doneWants;
   const activeDiary: BackendDiaryEntry[] = isLive ? liveState.last10Diary || [] : sim.diary;
+  const activeCreatorAsks: CreatorAskItem[] = isLive ? liveState.creatorAsks || [] : [];
+  const activeOpenAsksCount = activeCreatorAsks.filter((a) => a && a.status !== 'done').length;
+  const activeProposalsCount = isLive
+    ? liveState.proposalsCount ?? ((activeWorld?.pendingProposal ? 1 : 0) + activeOpenAsksCount)
+    : 0;
+  const activeBuiltItems: BuiltItem[] = isLive ? liveState.builtItems || [] : [];
+  const activeLearnedWords: LearnedWordItem[] = isLive
+    ? liveState.learnedWords || activeWorld?.vocabulary || []
+    : [];
+  const activeRecentMemories: SavedMemoryItem[] = isLive
+    ? liveState.recentMemories || activeWorld?.memories || []
+    : [];
+  const activeGrowth: GrowthSummary = isLive && liveState.growth
+    ? liveState.growth
+    : {
+        placesKnown: 1,
+        totalPlaces: worldTotalPlaces,
+        wordsCount: activeLearnedWords.length,
+        likesCount: isLive ? (liveState.likes?.length ?? 0) : 0,
+        dislikesCount: isLive ? (liveState.dislikes?.length ?? 0) : 0,
+        builtCount: activeBuiltItems.length,
+      };
+  const activeTalkMessages: TalkMessageItem[] = isLive ? liveState.talkMessages || [] : localTalk;
+  const activeCreatorNotes: CreatorNoteItem[] = isLive ? liveState.creatorNotes || [] : localNotes;
+  const activeCreatorStatus = exploreMode
+    ? 'Viresh is here with me (watching in Explore)'
+    : isLive
+    ? liveState.creatorStatus || 'Viresh is online / watching'
+    : 'Viresh (local preview)';
   const activeSvg = isLive
     ? isSafeSvgString(liveState.latestDrawing?.svg)
       ? liveState.latestDrawing?.svg || null
@@ -741,19 +927,32 @@ export default function App() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#07111d] text-[#eef3f8]">
       {view === 'world' && (
-        <WavelandCanvas
-          place={activePlaceRaw}
-          action={activeActionRaw}
-          category={activeCategoryRaw}
-          isSleeping={activeSleeping}
-          moodScore={mood.score}
-          trinidadHour={trinidadHour}
-          timeOverride={activeTimeOverride}
-          worldData={activeWorld}
-          focusOverride={focusOverride}
-          exploreMode={exploreMode}
-          joystickRef={joystickRef}
-        />
+        <>
+          <WavelandCanvas
+            place={activePlaceRaw}
+            action={activeActionRaw}
+            category={activeCategoryRaw}
+            isSleeping={activeSleeping}
+            moodScore={mood.score}
+            trinidadHour={trinidadHour}
+            timeOverride={activeTimeOverride}
+            env={activeEnv}
+            friend={activeFriend}
+            worldData={activeWorld}
+            focusOverride={focusOverride}
+            exploreMode={exploreMode}
+            joystickRef={joystickRef}
+            onTelemetry={handleTelemetry}
+          />
+          <Minimap
+            telemetry={telemetry}
+            currentPlaceLabel={activePlaceName}
+            targetPlaceLabel={targetPlaceLabel}
+            customPlaces={customPlaces}
+            weather={activeEnv?.weather || 'sunny'}
+            dayPhase={activeEnv?.dayPhase || (trinidadHour < 6 || trinidadHour >= 19 ? 'night' : 'day')}
+          />
+        </>
       )}
 
       {/* Three-zone Top Navigation Bar */}
@@ -886,6 +1085,15 @@ export default function App() {
                     {statusLine2}
                   </span>
                 </div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] text-[#b7c7d8] leading-tight">
+                  <span>
+                    Friend: <span className="text-[#f4c430] font-semibold">Pico</span> at {friendPlaceLabel}
+                    {activeFriend?.place === liveState?.place || (!isLive && activeFriend?.place === activePlaceRaw) ? ' with Cappy' : ''}
+                  </span>
+                  <span className="text-[#8ea4bc]">
+                    · Home door: {activeDoorState}
+                  </span>
+                </div>
               </div>
             </div>
             <button
@@ -900,6 +1108,30 @@ export default function App() {
 
           {/* Row 2: Compact wrapping action bar fitting cleanly inside 360px */}
           <div className="flex items-center flex-wrap gap-1.5 px-3 pb-2 border-b border-[#94b3d6]/12">
+            <button
+              type="button"
+              onClick={() => {
+                setDockOpen(true);
+                setDockTab('talk');
+                pingPresence();
+              }}
+              className="min-h-[34px] px-2.5 rounded-lg border border-[#5fa99c]/50 bg-[#5fa99c]/18 text-[#eef3f8] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Talk
+            </button>
+            {activeProposalsCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDockOpen(true);
+                  setDockTab('learning');
+                  pingPresence();
+                }}
+                className="min-h-[34px] px-2.5 rounded-lg border border-[#c97f4c] bg-[#c97f4c]/25 text-[#fff3e2] text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Cappy has a question ({activeProposalsCount})
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -967,19 +1199,26 @@ export default function App() {
 
           {dockOpen && (
             <>
-              <div className="flex items-center gap-1 px-3 py-1.5 border-b border-[#94b3d6]/12">
-                {(['needs', 'wants', 'diary', 'places'] as DockTab[]).map((tab) => (
+              <div className="flex items-center flex-wrap gap-1 px-2.5 py-1.5 border-b border-[#94b3d6]/12">
+                {(['needs', 'wants', 'learning', 'talk', 'diary', 'places'] as DockTab[]).map((tab) => (
                   <button
                     key={tab}
                     type="button"
-                    onClick={() => setDockTab(tab)}
-                    className={`flex-1 min-h-[34px] rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
+                    onClick={() => {
+                      setDockTab(tab);
+                      if (tab === 'talk' || tab === 'learning') pingPresence();
+                    }}
+                    className={`flex-1 min-w-[50px] min-h-[32px] px-1.5 rounded-lg text-[11px] font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
                       dockTab === tab
-                        ? 'bg-[#c97f4c]/20 text-[#eef3f8]'
+                        ? 'bg-[#c97f4c]/22 text-[#eef3f8]'
                         : 'text-[#8ea4bc] hover:text-[#eef3f8]'
                     }`}
                   >
-                    {tab}
+                    {tab === 'learning' && activeProposalsCount > 0
+                      ? `Learn (${activeProposalsCount})`
+                      : tab === 'learning'
+                      ? 'Learn'
+                      : tab}
                   </button>
                 ))}
               </div>
@@ -1225,6 +1464,44 @@ export default function App() {
                   </div>
                 )}
               </div>
+            )}
+
+            {dockTab === 'learning' && (
+              <LearningBuildingPanel
+                isLive={isLive}
+                pendingProposal={activeWorld?.pendingProposal || null}
+                creatorAsks={activeCreatorAsks}
+                builtItems={activeBuiltItems}
+                learnedWords={activeLearnedWords}
+                recentMemories={activeRecentMemories}
+                growth={activeGrowth}
+                likes={isLive ? liveState.likes || [] : []}
+                dislikes={isLive ? liveState.dislikes || [] : []}
+                getPlaceName={(id) =>
+                  customPlaces.find((p) => p.id === id)?.name || getPlaceDisplayName(id)
+                }
+                onProposalAction={(d) => void handleProposalAction(d)}
+                onMarkAskDone={(id) => void handleMarkDone(id)}
+              />
+            )}
+
+            {dockTab === 'talk' && (
+              <TalkToCappyPanel
+                isLive={isLive}
+                creatorStatus={activeCreatorStatus}
+                messages={activeTalkMessages}
+                notes={activeCreatorNotes}
+                placeName={activePlaceName}
+                actionLabel={activeActionLabel}
+                moodLabel={mood.label}
+                needs={activeNeeds}
+                friend={activeFriend}
+                friendPlaceName={friendPlaceLabel}
+                clockStr={clockStr}
+                env={activeEnv}
+                onSendMessage={handleSendTalkMessage}
+                onAddNote={handleAddCreatorNote}
+              />
             )}
 
             {dockTab === 'diary' && (

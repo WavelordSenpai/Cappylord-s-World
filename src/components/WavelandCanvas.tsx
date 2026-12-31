@@ -3,11 +3,14 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildCappy } from '../lib/buildCappy';
 import { rebuildDynamicWorld, type DynamicWorldMaterials } from '../lib/buildDynamicWorld';
+import { buildPicoFriend, buildPolynesianHome } from '../lib/buildHomeAndFriend';
 import { createWorldTextures } from '../lib/proceduralTextures';
 import {
   WATER_LEVEL,
   WORLD_PLACE_LIST,
   getCappySupportHeight,
+  getGroundSpeedFactor,
+  getGroundTypeAt,
   getSupportHeight,
   getTerrainHeight,
   hasObstacleAhead,
@@ -15,7 +18,12 @@ import {
   resolveCircleCollisions,
   resolveWorldPlace,
   toWorldPlaceId,
+  yawToHeading,
+  type FriendStateData,
+  type LiveTelemetrySnapshot,
   type WorldCollider,
+  type WorldEnvData,
+  type WorldExpansions,
   type WorldPlaceId,
   type WorldSnapshotData,
 } from '../lib/worldData';
@@ -33,10 +41,13 @@ interface WavelandCanvasProps {
   moodScore: number;
   trinidadHour: number;
   timeOverride?: string | null;
+  env?: WorldEnvData | null;
+  friend?: FriendStateData | null;
   worldData?: WorldSnapshotData | null;
   focusOverride: WorldPlaceId | null;
   exploreMode: boolean;
   joystickRef: MutableRefObject<ExploreJoystick>;
+  onTelemetry?: (snap: LiveTelemetrySnapshot) => void;
 }
 
 // Module-level reusable math objects (zero GC in animation loop)
@@ -85,13 +96,18 @@ export function WavelandCanvas({
   moodScore,
   trinidadHour,
   timeOverride = 'auto',
+  env = null,
+  friend = null,
   worldData = null,
   focusOverride,
   exploreMode,
   joystickRef,
+  onTelemetry,
 }: WavelandCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const dynamicSyncRef = useRef<((data: WorldSnapshotData | null) => void) | null>(null);
+  const onTelemetryRef = useRef(onTelemetry);
+  onTelemetryRef.current = onTelemetry;
   const stateRef = useRef({
     place: toWorldPlaceId(place, worldData?.places || worldData?.customPlaces),
     action: action || '',
@@ -100,6 +116,8 @@ export function WavelandCanvas({
     moodScore,
     trinidadHour,
     timeOverride: timeOverride || 'auto',
+    env,
+    friend,
     worldData,
     focusOverride,
     exploreMode,
@@ -114,11 +132,13 @@ export function WavelandCanvas({
       moodScore,
       trinidadHour,
       timeOverride: timeOverride || 'auto',
+      env,
+      friend,
       worldData,
       focusOverride,
       exploreMode,
     };
-  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, worldData, focusOverride, exploreMode]);
+  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, env, friend, worldData, focusOverride, exploreMode]);
 
   useEffect(() => {
     dynamicSyncRef.current?.(worldData || null);
@@ -1308,6 +1328,60 @@ export function WavelandCanvas({
     flowerInst.computeBoundingSphere();
     scene.add(grassInst, flowerInst);
 
+    // ---- Build Polynesian Home with Animated Hinged Door + Pico Bird Friend ----
+    const home = buildPolynesianHome(
+      scene,
+      {
+        woodMat,
+        darkWoodMat,
+        thatchMat,
+        ceramicMat,
+        lanternMat,
+        glassMat: conservatoryGlassMat,
+      },
+      addBox
+    );
+    colliders.push(home.doorCollider);
+
+    const pico = buildPicoFriend(scene);
+
+    // ---- Real Tropical Rain Particles & Wet Puddles (visible only when weather === 'rain') ----
+    const RAIN_COUNT = 520;
+    const rainPositions = new Float32Array(RAIN_COUNT * 3);
+    for (let i = 0; i < RAIN_COUNT; i++) {
+      rainPositions[i * 3] = (Math.random() - 0.5) * 48;
+      rainPositions[i * 3 + 1] = Math.random() * 18;
+      rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 48;
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainMat = new THREE.PointsMaterial({
+      color: 0xcbe8f8,
+      size: 0.16,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const rainPoints = new THREE.Points(rainGeo, rainMat);
+    rainPoints.visible = false;
+    scene.add(rainPoints);
+
+    const puddleMat = new THREE.MeshStandardMaterial({
+      color: 0x62a8ba,
+      roughness: 0.12,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const puddles: THREE.Mesh[] = [];
+    [[-3.8, 6.2, 1.1], [4.5, 8.1, 0.9], [-6.5, -3.2, 1.0], [5.8, -4.5, 0.85]].forEach(([px, pz, pr]) => {
+      const p = new THREE.Mesh(new THREE.CircleGeometry(pr, 16), puddleMat);
+      p.rotation.x = -Math.PI / 2;
+      p.position.set(px, getTerrainHeight(px, pz) + 0.02, pz);
+      p.visible = false;
+      scene.add(p);
+      puddles.push(p);
+    });
+
     // ---- Build Sculpted Rounded CAPPYLORD Hero Model ----
     const cappy = buildCappy(textures.fur);
     const startH = getCappySupportHeight(0.2, 0.3);
@@ -1318,7 +1392,7 @@ export function WavelandCanvas({
     const dynamicGroup = new THREE.Group();
     scene.add(dynamicGroup);
     const baseColliderCount = colliders.length;
-    let extraBoundRadius = 0;
+    let worldExpansions: WorldExpansions = { north: 0, east: 0, south: 0, west: 0 };
     const dynamicMats: DynamicWorldMaterials = {
       woodMat,
       darkWoodMat,
@@ -1331,12 +1405,13 @@ export function WavelandCanvas({
       ceramicMat,
       stonePathMat,
       lanternMat,
+      grassMap: textures.grass,
     };
     const syncDynamicWorld = (data: WorldSnapshotData | null) => {
       colliders.length = baseColliderCount;
       const res = rebuildDynamicWorld(dynamicGroup, data, dynamicMats);
       for (const c of res.colliders) colliders.push(c);
-      extraBoundRadius = res.extraBoundRadius;
+      worldExpansions = res.expansions;
     };
     dynamicSyncRef.current = syncDynamicWorld;
     syncDynamicWorld(stateRef.current.worldData || null);
@@ -1412,7 +1487,15 @@ export function WavelandCanvas({
     const CAPPY_RADIUS = 0.62;
     const PLAYER_RADIUS = 0.52;
     let cappyYaw = 0;
-    let curSkyMode = -1; // throttle color lerps subtly
+    let curSkyMode = -1;
+    let steerBiasAngle = 0;
+    let blockedTicksAccum = 0;
+    let lastArrivedPlace = 'pond';
+    let lastTelemetrySentMs = 0;
+    let lastDoorState: 'open' | 'closed' = 'closed';
+    let picoPosX = -10.8;
+    let picoPosZ = 4.4;
+    let picoDoing = 'perching in palm shade';
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -1437,40 +1520,68 @@ export function WavelandCanvas({
       const t = clock.getElapsedTime();
       const cur = stateRef.current;
 
-      // 1. Dynamic time-of-day sky & warm coastal lighting (respects Cappy's change_time_of_day vibe!)
-      const hour = cur.trinidadHour;
+      // 1. Real Trinidad Time, Day Phase, Light Level & Weather Sync (never snow!)
+      const hour = cur.env?.hour ?? cur.trinidadHour;
       const override = cur.timeOverride || 'auto';
+      const weather = cur.env?.weather || 'sunny';
+      const isRaining = weather === 'rain';
+      const isCloudy = weather === 'cloudy' || isRaining;
       const isNight =
-        override === 'evening' ? true : override === 'day' || override === 'golden' ? false : cur.isSleeping || hour < 5 || hour >= 19;
+        override === 'evening'
+          ? true
+          : override === 'day' || override === 'golden'
+          ? false
+          : cur.env?.isNight !== undefined
+          ? cur.env.isNight
+          : cur.isSleeping || hour < 5 || hour >= 19;
       const isGolden =
         override === 'golden'
           ? true
           : override === 'day' || override === 'evening'
           ? false
+          : cur.env?.isSunset || cur.env?.isSunrise
+          ? true
           : !isNight && ((hour >= 5 && hour < 7) || (hour >= 17 && hour < 19));
+      const lightsOn = isNight || isGolden || Boolean(cur.env?.lightsOn);
       const modeIdx = isNight ? 2 : isGolden ? 1 : 0;
-      if (modeIdx !== curSkyMode) {
-        curSkyMode = modeIdx;
-      }
+      if (modeIdx !== curSkyMode) curSkyMode = modeIdx;
 
       if (isNight) {
         skyUniforms.topColor.value.lerp(_color.setHex(0x0b1630), Math.min(1, dt * 1.5));
         skyUniforms.horizonColor.value.lerp(_color.setHex(0x213558), Math.min(1, dt * 1.5));
         fog.color.copy(skyUniforms.horizonColor.value);
         sunLight.color.setHex(0xa8c4f0);
-        sunLight.intensity = 0.62;
-        hemi.intensity = 0.45;
-        starMat.opacity = 0.85;
+        sunLight.intensity = 0.58;
+        hemi.intensity = 0.42;
+        starMat.opacity = isRaining ? 0.1 : 0.85;
         waterMat.color.setHex(0x168ea6);
       } else if (isGolden) {
         skyUniforms.topColor.value.lerp(_color.setHex(0x4c689e), Math.min(1, dt * 1.5));
         skyUniforms.horizonColor.value.lerp(_color.setHex(0xf5b37c), Math.min(1, dt * 1.5));
         fog.color.copy(skyUniforms.horizonColor.value);
         sunLight.color.setHex(0xffc98c);
-        sunLight.intensity = 1.45;
+        sunLight.intensity = isCloudy ? 1.05 : 1.45;
         hemi.intensity = 0.72;
-        starMat.opacity = 0.25;
+        starMat.opacity = 0.2;
         waterMat.color.setHex(0x28a4b5);
+      } else if (isRaining) {
+        skyUniforms.topColor.value.lerp(_color.setHex(0x48627a), Math.min(1, dt * 1.5));
+        skyUniforms.horizonColor.value.lerp(_color.setHex(0x88a2b2), Math.min(1, dt * 1.5));
+        fog.color.copy(skyUniforms.horizonColor.value);
+        sunLight.color.setHex(0xd6e6f2);
+        sunLight.intensity = 0.88;
+        hemi.intensity = 0.68;
+        starMat.opacity = 0.0;
+        waterMat.color.setHex(0x1c9cb0);
+      } else if (isCloudy) {
+        skyUniforms.topColor.value.lerp(_color.setHex(0x6398bd), Math.min(1, dt * 1.5));
+        skyUniforms.horizonColor.value.lerp(_color.setHex(0xc2dce6), Math.min(1, dt * 1.5));
+        fog.color.copy(skyUniforms.horizonColor.value);
+        sunLight.color.setHex(0xecf2f5);
+        sunLight.intensity = 1.25;
+        hemi.intensity = 0.82;
+        starMat.opacity = 0.0;
+        waterMat.color.setHex(0x22afc2);
       } else {
         skyUniforms.topColor.value.lerp(_color.setHex(0x3a9bd6), Math.min(1, dt * 1.5));
         skyUniforms.horizonColor.value.lerp(_color.setHex(0xc8f0f6), Math.min(1, dt * 1.5));
@@ -1482,12 +1593,33 @@ export function WavelandCanvas({
         waterMat.color.setHex(0x20b8c9);
       }
 
-      // Cozy animated Gazebo firepit flicker (stronger at dusk & night!)
+      // Automatic day/night island lanterns & Gazebo firepit glow
+      lanternMat.color.setHex(lightsOn ? 0xffde8e : 0xa69b86);
       if (fireFlame && gazeboLight) {
         const flick = 0.88 + Math.sin(t * 11.5) * 0.14 + Math.cos(t * 7.2) * 0.08;
+        fireFlame.visible = lightsOn || !isRaining;
         fireFlame.scale.set(0.95 + Math.sin(t * 9.0) * 0.08, flick, 0.95 + Math.cos(t * 8.4) * 0.08);
-        gazeboLight.intensity = (isNight ? 3.8 : isGolden ? 2.8 : 1.5) * flick;
+        gazeboLight.intensity = lightsOn ? (isNight ? 3.8 : 2.6) * flick : 0.0;
       }
+
+      // Rain particles & puddles (no snow — Trinidad only!)
+      rainPoints.visible = isRaining;
+      rainMat.opacity = THREE.MathUtils.damp(rainMat.opacity, isRaining ? 0.65 : 0.0, 4.0, dt);
+      if (isRaining) {
+        const rArr = rainGeo.attributes.position.array as Float32Array;
+        for (let i = 0; i < rArr.length; i += 3) {
+          rArr[i + 1] -= 16.5 * dt;
+          rArr[i] += 1.4 * dt;
+          if (rArr[i + 1] < 0) {
+            rArr[i] = cappy.root.position.x + (Math.random() - 0.5) * 44;
+            rArr[i + 1] = 14 + Math.random() * 6;
+            rArr[i + 2] = cappy.root.position.z + (Math.random() - 0.5) * 44;
+          }
+        }
+        rainGeo.attributes.position.needsUpdate = true;
+      }
+      puddleMat.opacity = THREE.MathUtils.damp(puddleMat.opacity, isRaining ? 0.52 : 0.0, 1.8, dt);
+      for (const p of puddles) p.visible = puddleMat.opacity > 0.03;
 
       // Gentle animated water ripples & drifting clouds
       const wArr = waterGeo.attributes.position.array as Float32Array;
@@ -1495,7 +1627,8 @@ export function WavelandCanvas({
         const bx = wBase[i];
         const bz = wBase[i + 2];
         wArr[i + 1] =
-          Math.sin(bx * 0.28 + t * 1.05) * 0.055 + Math.cos(bz * 0.24 + t * 0.85) * 0.045;
+          Math.sin(bx * 0.28 + t * 1.05) * (isRaining ? 0.08 : 0.055) +
+          Math.cos(bz * 0.24 + t * 0.85) * 0.045;
       }
       waterGeo.attributes.position.needsUpdate = true;
       textures.water.offset.x = (t * 0.02) % 1;
@@ -1506,7 +1639,7 @@ export function WavelandCanvas({
         if (clouds[i].position.x > 46) clouds[i].position.x = -46;
       }
 
-      // 2. Autonomous Cappy Movement with Capsule Collision & Obstacle Avoidance
+      // 2. Smooth Anti-Jitter Cappy Movement, Ground Speed, 45° Re-Pathing & Stuck Recovery
       const actionLower = cur.action.toLowerCase();
       const isEating = cur.category === 'eat' || actionLower.includes('eat') || actionLower.includes('snack');
       const isFloating = cur.category === 'float' || actionLower.includes('float') || actionLower.includes('swim');
@@ -1515,7 +1648,10 @@ export function WavelandCanvas({
 
       let destX = placeDef.spotX;
       let destZ = placeDef.spotZ;
-      if (cur.isSleeping) {
+      if (cur.isSleeping && cur.place === 'home') {
+        destX = home.bedWorld.x;
+        destZ = home.bedWorld.z;
+      } else if (cur.isSleeping) {
         destX = bedX + 0.05;
         destZ = bedZ + 0.05;
       } else if (isEating && cur.place === 'pond') {
@@ -1526,53 +1662,111 @@ export function WavelandCanvas({
         destZ = placeDef.waterZ;
       }
 
+      // Update Home animated hinged door BEFORE collision checks so Cappy walks smoothly through!
+      lastDoorState = home.updateDoor({
+        dt,
+        cappyX: cappy.root.position.x,
+        cappyZ: cappy.root.position.z,
+        cappyGoingHome: cur.place === 'home',
+        picoX: picoPosX,
+        picoZ: picoPosZ,
+        lightsOn,
+      });
+
       const toX = destX - cappy.root.position.x;
       const toZ = destZ - cappy.root.position.z;
       const distToDest = Math.hypot(toX, toZ);
+      const curGround = getGroundTypeAt(cappy.root.position.x, cappy.root.position.z);
+      const groundFactor = getGroundSpeedFactor(curGround);
       let cappySpeed = 0;
+      let stuckEvent = false;
+      let arrivedNote = '';
 
-      if (distToDest > 0.35 && !cur.isSleeping) {
+      if (distToDest > 0.38 && !cur.isSleeping) {
         let dirX = toX / distToDest;
         let dirZ = toZ / distToDest;
-        const baseAngle = Math.atan2(dirX, dirZ);
+        const baseAngle = Math.atan2(dirX, dirZ) + steerBiasAngle;
+        dirX = Math.sin(baseAngle);
+        dirZ = Math.cos(baseAngle);
 
-        // Obstacle feelers so Cappy gracefully walks AROUND trees, rocks, fences, buildings
+        // Turn cleanly around obstacles (45° steps) — never push straight into a wall/tree!
         if (hasObstacleAhead(cappy.root.position.x, cappy.root.position.z, dirX, dirZ, CAPPY_RADIUS, 1.15, colliders)) {
-          const feelers = [0.85, -0.85, 1.5, -1.5, 2.1, -2.1];
+          const feelers = [Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, 2.35, -2.35];
+          let found = false;
           for (const offset of feelers) {
-            const ang = baseAngle + offset;
+            const ang = Math.atan2(toX, toZ) + offset;
             const fx = Math.sin(ang);
             const fz = Math.cos(ang);
-            if (!hasObstacleAhead(cappy.root.position.x, cappy.root.position.z, fx, fz, CAPPY_RADIUS, 1.1, colliders)) {
+            if (!hasObstacleAhead(cappy.root.position.x, cappy.root.position.z, fx, fz, CAPPY_RADIUS, 1.15, colliders)) {
               dirX = fx;
               dirZ = fz;
+              steerBiasAngle = offset * 0.55;
+              found = true;
               break;
             }
           }
+          if (!found) steerBiasAngle = Math.PI / 4;
+        } else {
+          steerBiasAngle = THREE.MathUtils.damp(steerBiasAngle, 0, 2.5, dt);
         }
 
-        const moveSpeed = Math.min(2.6, 1.35 + distToDest * 0.25);
+        const moveSpeed = Math.min(2.55, 1.3 + distToDest * 0.22) * groundFactor;
         const stepX = cappy.root.position.x + dirX * moveSpeed * dt;
         const stepZ = cappy.root.position.z + dirZ * moveSpeed * dt;
-        const resolved = resolveCircleCollisions(stepX, stepZ, CAPPY_RADIUS, colliders, true, extraBoundRadius);
+        const resolved = resolveCircleCollisions(stepX, stepZ, CAPPY_RADIUS, colliders, true, worldExpansions);
         const moved = Math.hypot(resolved.x - cappy.root.position.x, resolved.z - cappy.root.position.z);
 
-        cappy.root.position.x = resolved.x;
-        cappy.root.position.z = resolved.z;
-        cappySpeed = moved / Math.max(0.001, dt);
-
-        if (cappySpeed > 0.08) {
-          const targetYaw = Math.atan2(dirX, dirZ);
-          cappyYaw += angleDiff(targetYaw, cappyYaw) * Math.min(1, dt * 6.5);
+        // Stuck detection: if virtually no progress for ~3s, step 1m back + turn 45° cleanly (no shaking!)
+        if (moved < 0.012 * dt * 60 && distToDest > 0.85) {
+          blockedTicksAccum += dt;
+          if (blockedTicksAccum >= 3.0) {
+            blockedTicksAccum = 0;
+            stuckEvent = true;
+            const backX = cappy.root.position.x - Math.sin(cappyYaw) * 1.0;
+            const backZ = cappy.root.position.z - Math.cos(cappyYaw) * 1.0;
+            const safeBack = resolveCircleCollisions(backX, backZ, CAPPY_RADIUS, colliders, true, worldExpansions);
+            cappy.root.position.x = safeBack.x;
+            cappy.root.position.z = safeBack.z;
+            steerBiasAngle += Math.PI / 4;
+          }
+        } else {
+          blockedTicksAccum = Math.max(0, blockedTicksAccum - dt * 1.5);
+          cappy.root.position.x = resolved.x;
+          cappy.root.position.z = resolved.z;
+          cappySpeed = moved / Math.max(0.001, dt);
         }
-      } else if (isEating && cur.place === 'pond') {
-        const bowlYaw = Math.atan2(bowlX - cappy.root.position.x, bowlZ - cappy.root.position.z);
-        cappyYaw += angleDiff(bowlYaw, cappyYaw) * Math.min(1, dt * 5);
+
+        if (cappySpeed > 0.14) {
+          const targetYaw = Math.atan2(dirX, dirZ);
+          cappyYaw += angleDiff(targetYaw, cappyYaw) * Math.min(1, dt * 6.0);
+        }
+      } else {
+        blockedTicksAccum = 0;
+        steerBiasAngle = 0;
+        if (lastArrivedPlace !== cur.place) {
+          lastArrivedPlace = cur.place;
+          const label = placeDef.label || cur.place;
+          arrivedNote =
+            cur.place === 'gazebo' && lightsOn
+              ? 'Arrived Gazebo, firepit is glowing warm.'
+              : cur.place === 'home'
+              ? 'Arrived inside Home overlooking the Pond.'
+              : `Arrived ${label} on ${curGround.replace('_', ' ')}.`;
+        }
+        if (isEating && cur.place === 'pond') {
+          const bowlYaw = Math.atan2(bowlX - cappy.root.position.x, bowlZ - cappy.root.position.z);
+          cappyYaw += angleDiff(bowlYaw, cappyYaw) * Math.min(1, dt * 5);
+        }
       }
 
       // Grounding clamp (never sinks through terrain, naturally floats in water!)
-      const sup = getCappySupportHeight(cappy.root.position.x, cappy.root.position.z);
-      const targetGroundY = cur.isSleeping ? getTerrainHeight(bedX, bedZ) + 0.14 : sup.y;
+      const sup = getCappySupportHeight(cappy.root.position.x, cappy.root.position.z, worldExpansions);
+      const targetGroundY =
+        cur.isSleeping && cur.place === 'home'
+          ? getTerrainHeight(home.bedWorld.x, home.bedWorld.z) + 0.56
+          : cur.isSleeping
+          ? getTerrainHeight(bedX, bedZ) + 0.14
+          : sup.y;
       cappy.root.position.y = THREE.MathUtils.damp(cappy.root.position.y, targetGroundY, 10, dt);
       cappy.root.rotation.y = cappyYaw;
 
@@ -1586,13 +1780,81 @@ export function WavelandCanvas({
         moodScore: cur.moodScore,
       });
 
+      // Update Pico the Yellow Keskidee Bird Friend NPC (smooth flutter/hop, respects closed Home door!)
+      const picoTargetPlace = cur.friend?.place ? resolveWorldPlace(cur.friend.place, customPlacesList) : null;
+      const picoTx = cur.friend?.x ?? picoTargetPlace?.spotX ?? -10.8;
+      const picoTz = cur.friend?.z ?? picoTargetPlace?.spotZ ?? 4.4;
+      const picoRes = pico.update({
+        t,
+        dt,
+        cappyX: cappy.root.position.x,
+        cappyY: cappy.root.position.y,
+        cappyZ: cappy.root.position.z,
+        targetX: picoTx,
+        targetZ: picoTz,
+        isNight,
+        isSleeping: cur.isSleeping,
+        homeDoorOpen: lastDoorState === 'open',
+      });
+      picoPosX = picoRes.x;
+      picoPosZ = picoRes.z;
+      picoDoing = cur.friend?.doing || picoRes.doing;
+
+      // Emit throttled minimap + spatial telemetry (~4 Hz or immediate on stuck/arrived)
+      const nowPerf = performance.now();
+      if (onTelemetryRef.current && (stuckEvent || arrivedNote || nowPerf - lastTelemetrySentMs >= 260)) {
+        lastTelemetrySentMs = nowPerf;
+        let passingLabel = '';
+        let bestMidDist = 7.5;
+        if (distToDest > 5) {
+          const midX = (cappy.root.position.x + destX) * 0.5;
+          const midZ = (cappy.root.position.z + destZ) * 0.5;
+          for (const pl of WORLD_PLACE_LIST) {
+            if (pl.id === cur.place || pl.id === placeDef.id) continue;
+            const dMid = Math.hypot(pl.x - midX, pl.z - midZ);
+            if (dMid < bestMidDist) {
+              bestMidDist = dMid;
+              passingLabel = pl.label;
+            }
+          }
+        }
+        onTelemetryRef.current({
+          x: Math.round(cappy.root.position.x * 10) / 10,
+          z: Math.round(cappy.root.position.z * 10) / 10,
+          yaw: cappyYaw,
+          heading: yawToHeading(cappyYaw),
+          speed: Math.round(cappySpeed * 100) / 100,
+          groundType: curGround,
+          homeDoor: lastDoorState,
+          targetPlace: placeDef.id,
+          targetX: destX,
+          targetZ: destZ,
+          distanceToTarget: Math.round(distToDest * 10) / 10,
+          passingLabel,
+          picoX: Math.round(picoPosX * 10) / 10,
+          picoZ: Math.round(picoPosZ * 10) / 10,
+          picoPlace: cur.friend?.place || 'mango_tree',
+          picoDoing,
+          viewer: {
+            active: cur.exploreMode,
+            x: Math.round(fpPos.x * 10) / 10,
+            z: Math.round(fpPos.z * 10) / 10,
+            distance: cur.exploreMode
+              ? Math.round(Math.hypot(fpPos.x - cappy.root.position.x, fpPos.z - cappy.root.position.z) * 10) / 10
+              : 0,
+          },
+          ...(stuckEvent ? { stuckEvent: true } : {}),
+          ...(arrivedNote ? { arrivedNote } : {}),
+        });
+      }
+
       // 3. Camera Mode: First-Person Explore vs Follow/Orbit
       if (cur.exploreMode && !wasExplore) {
         // Place visitor safely on dry ground facing Cappy right ahead
         const spawnX = cappy.root.position.x - Math.sin(cappyYaw) * 5.2;
         const spawnZ = cappy.root.position.z + Math.cos(cappyYaw) * 5.2;
-        const safe = resolveCircleCollisions(spawnX, spawnZ, PLAYER_RADIUS, colliders, true, extraBoundRadius);
-        fpPos.set(safe.x, getSupportHeight(safe.x, safe.z) + 1.52, safe.z);
+        const safe = resolveCircleCollisions(spawnX, spawnZ, PLAYER_RADIUS, colliders, true, worldExpansions);
+        fpPos.set(safe.x, getSupportHeight(safe.x, safe.z, worldExpansions) + 1.52, safe.z);
         const dxSpawn = cappy.root.position.x - safe.x;
         const dzSpawn = cappy.root.position.z - safe.z;
         fpYaw = Math.atan2(-dxSpawn, -dzSpawn);
@@ -1620,12 +1882,12 @@ export function WavelandCanvas({
         const walkSpeed = 5.4;
         const nextX = fpPos.x + (_forward.x * moveY + _right.x * moveX) * walkSpeed * dt;
         const nextZ = fpPos.z + (_forward.z * moveY + _right.z * moveX) * walkSpeed * dt;
-        const resolvedP = resolveCircleCollisions(nextX, nextZ, PLAYER_RADIUS, colliders, true, extraBoundRadius);
+        const resolvedP = resolveCircleCollisions(nextX, nextZ, PLAYER_RADIUS, colliders, true, worldExpansions);
         fpPos.x = resolvedP.x;
         fpPos.z = resolvedP.z;
 
         const bob = mag > 0.12 ? Math.sin(t * 9.5) * 0.045 : 0;
-        const targetEyeY = getSupportHeight(fpPos.x, fpPos.z) + 1.52 + bob;
+        const targetEyeY = getSupportHeight(fpPos.x, fpPos.z, worldExpansions) + 1.52 + bob;
         fpPos.y = THREE.MathUtils.damp(fpPos.y, targetEyeY, 12, dt);
 
         camera.position.copy(fpPos);
@@ -1635,12 +1897,12 @@ export function WavelandCanvas({
         const focusDef = cur.focusOverride ? resolveWorldPlace(cur.focusOverride, customPlacesList) : null;
         const fx = focusDef ? focusDef.x : cappy.root.position.x;
         const fz = focusDef ? focusDef.z : cappy.root.position.z;
-        const fy = focusDef ? getSupportHeight(focusDef.x, focusDef.z) + 0.9 : cappy.root.position.y + 0.72;
+        const fy = focusDef ? getSupportHeight(focusDef.x, focusDef.z, worldExpansions) + 0.9 : cappy.root.position.y + 0.72;
         const dist = focusDef ? focusDef.camDist : 7.2;
 
         _camDesired.set(
           fx + Math.sin(orbitYaw) * Math.cos(orbitPitch) * dist,
-          Math.max(getSupportHeight(fx, fz) + 1.2, fy + Math.sin(orbitPitch) * dist),
+          Math.max(getSupportHeight(fx, fz, worldExpansions) + 1.2, fy + Math.sin(orbitPitch) * dist),
           fz + Math.cos(orbitYaw) * Math.cos(orbitPitch) * dist
         );
         _lookTarget.set(fx, fy, fz);

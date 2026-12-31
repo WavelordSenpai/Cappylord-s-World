@@ -16,7 +16,8 @@ export type CoreWorldPlaceId =
   | 'music_corner'
   | 'garden'
   | 'boat_dock'
-  | 'lookout';
+  | 'lookout'
+  | 'home';
 
 export type WorldPlaceId = CoreWorldPlaceId | (string & {});
 
@@ -253,7 +254,144 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
     spotZ: 1.5,
     camDist: 9.8,
   },
+  {
+    id: 'home',
+    label: 'Home',
+    purpose: 'Polynesian teak house overlooking the Pond with hinged door & bed',
+    x: -0.8,
+    z: -9.2,
+    spotX: -0.8,
+    spotZ: -9.1,
+    camDist: 9.2,
+  },
 ];
+
+export const HOME_BOUNDS = {
+  cx: -0.8,
+  cz: -9.2,
+  halfW: 2.4,
+  halfD: 2.0,
+  doorX: -0.8,
+  doorZ: -7.2,
+  doorHalfW: 0.78,
+} as const;
+
+export type GroundType =
+  | 'inside_home'
+  | 'inside_barrel'
+  | 'inside_library'
+  | 'water'
+  | 'pier'
+  | 'wood_deck'
+  | 'stone'
+  | 'sand'
+  | 'grass';
+
+export interface FriendStateData {
+  name: string;
+  species?: string;
+  place: string;
+  x?: number;
+  z?: number;
+  distance?: number | null;
+  direction?: string | null;
+  doing?: string;
+  mood?: string;
+}
+
+export interface WorldEnvData {
+  trinidadTime?: string;
+  displayTime?: string;
+  hour?: number;
+  dayPhase?: string;
+  sunState?: string;
+  lightLevel?: number;
+  isNight?: boolean;
+  isSunset?: boolean;
+  isSunrise?: boolean;
+  lightsOn?: boolean;
+  weather?: 'sunny' | 'cloudy' | 'rain';
+  tempC?: number;
+  windKph?: number;
+  season?: string;
+  mangoSeason?: boolean;
+  weatherSource?: string;
+}
+
+export interface LiveTelemetrySnapshot {
+  x: number;
+  z: number;
+  yaw: number;
+  heading: string;
+  speed: number;
+  groundType: GroundType;
+  homeDoor: 'open' | 'closed';
+  targetPlace: string;
+  targetX: number;
+  targetZ: number;
+  distanceToTarget: number;
+  passingLabel: string;
+  picoX: number;
+  picoZ: number;
+  picoPlace: string;
+  picoDoing: string;
+  viewer: { active: boolean; x: number; z: number; distance: number };
+  stuckEvent?: boolean;
+  arrivedNote?: string;
+}
+
+export function yawToHeading(yawRad: number): string {
+  const deg = ((((yawRad * 180) / Math.PI) % 360) + 360) % 360;
+  if (deg >= 337.5 || deg < 22.5) return 'S';
+  if (deg < 67.5) return 'SE';
+  if (deg < 112.5) return 'E';
+  if (deg < 157.5) return 'NE';
+  if (deg < 202.5) return 'N';
+  if (deg < 247.5) return 'NW';
+  if (deg < 292.5) return 'W';
+  return 'SW';
+}
+
+export function getGroundTypeAt(x: number, z: number): GroundType {
+  if (
+    x >= HOME_BOUNDS.cx - HOME_BOUNDS.halfW + 0.1 &&
+    x <= HOME_BOUNDS.cx + HOME_BOUNDS.halfW - 0.1 &&
+    z >= HOME_BOUNDS.cz - HOME_BOUNDS.halfD + 0.1 &&
+    z <= HOME_BOUNDS.cz + HOME_BOUNDS.halfD - 0.1
+  ) {
+    return 'inside_home';
+  }
+  if (Math.hypot(x + 9.5, z + 12.8) <= 2.1) return 'inside_barrel';
+  if (Math.hypot(x + 16.4, z + 4.4) <= 3.1) return 'inside_library';
+  if ((x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4) || Math.hypot(x - 24.4, z + 7.8) <= 2.4) {
+    return 'pier';
+  }
+  if (isWaterAt(x, z)) return 'water';
+  if (x >= -0.7 && x <= 3.1 && z >= 3.7 && z <= 5.7) return 'wood_deck';
+  if (Math.hypot(x - 9.8, z + 12.6) <= 2.8) return 'wood_deck';
+  if (Math.hypot(x + 9.0, z - 12.8) <= 2.6) return 'wood_deck';
+  if (Math.hypot(x - 12.6, z - 12.4) <= 2.2) return 'wood_deck';
+  if (Math.abs(x) <= 3.6 && z >= -21.2 && z <= -18.2) return 'stone';
+  if (x > 13.8) return 'sand';
+  return 'grass';
+}
+
+export function getGroundSpeedFactor(ground: GroundType): number {
+  switch (ground) {
+    case 'sand':
+      return 0.72;
+    case 'water':
+      return 0.62;
+    case 'inside_barrel':
+      return 0.85;
+    case 'inside_home':
+      return 0.92;
+    case 'stone':
+      return 1.02;
+    default:
+      return 1.0;
+  }
+}
 
 export const WORLD_PLACE_MAP: Record<CoreWorldPlaceId, WorldPlaceDef> = Object.fromEntries(
   WORLD_PLACE_LIST.map((p) => [p.id, p])
@@ -325,6 +463,7 @@ export function getTerrainHeight(x: number, z: number): number {
     [-9.5, -12.8, 4.4, 0.45], // barrel_den
     [12.5, 12.2, 4.2, 0.42],  // music_corner
     [9.0, 2.8, 4.0, 0.42],    // garden
+    [-0.8, -9.2, 4.6, 0.44],  // Home overlooking Pond
   ];
   for (const [fx, fz, rad, targetY] of flattenSpots) {
     const d = Math.hypot(x - fx, z - fz);
@@ -382,15 +521,115 @@ export function isWaterAt(x: number, z: number): boolean {
   return getTerrainHeight(x, z) < WATER_LEVEL - 0.04;
 }
 
+function normalizeExpansions(exp?: WorldExpansions | number): WorldExpansions {
+  if (!exp) return { north: 0, east: 0, south: 0, west: 0 };
+  if (typeof exp === 'number') {
+    const v = Math.max(0, Math.min(60, exp));
+    return { north: v, east: v, south: v, west: v };
+  }
+  return {
+    north: Math.max(0, Math.min(60, Number(exp.north) || 0)),
+    east: Math.max(0, Math.min(60, Number(exp.east) || 0)),
+    south: Math.max(0, Math.min(60, Number(exp.south) || 0)),
+    west: Math.max(0, Math.min(60, Number(exp.west) || 0)),
+  };
+}
+
+/**
+ * Computes sculpted, continuous ground height on expanded N/E/S/W strips
+ * matching getTerrainHeight exactly along the inner seam.
+ */
+export function resolveExpansionTerrainHeight(
+  x: number,
+  z: number,
+  expansions?: WorldExpansions | null
+): number {
+  const baseH = getTerrainHeight(x, z);
+  if (!expansions) return baseH;
+  const exp = normalizeExpansions(expansions);
+  let h = baseH;
+
+  // North expansion (-Z)
+  if (exp.north > 0 && z < -22) {
+    const depth = exp.north * 0.75 + 6;
+    const seamT = smoothstep(-22, -26.5, z);
+    const farEdge = -(27.5 + depth);
+    const rimT = 1 - smoothstep(farEdge + 5.5, farEdge, z);
+    const latSpread = 20 + exp.north * 0.45;
+    const latT = 1 - smoothstep(latSpread * 0.65, latSpread + 6, Math.abs(x));
+    const relief =
+      1.15 +
+      Math.sin(x * 0.14 + z * 0.08) * 0.55 +
+      Math.cos(z * 0.17 - x * 0.09) * 0.38;
+    const blend = seamT * latT;
+    const sculpted = (baseH * (1 - rimT * 0.35) + relief * 0.55) * rimT + -0.55 * (1 - rimT);
+    h = Math.max(h, h * (1 - blend) + Math.max(baseH, sculpted) * blend);
+  }
+
+  // South expansion (+Z)
+  if (exp.south > 0 && z > 22) {
+    const depth = exp.south * 0.75 + 6;
+    const seamT = smoothstep(22, 26.5, z);
+    const farEdge = 27.5 + depth;
+    const rimT = 1 - smoothstep(farEdge - 5.5, farEdge, z);
+    const latSpread = 20 + exp.south * 0.45;
+    const latT = 1 - smoothstep(latSpread * 0.65, latSpread + 6, Math.abs(x));
+    const relief =
+      0.85 +
+      Math.sin(x * 0.13 - z * 0.11) * 0.42 +
+      Math.cos(z * 0.15 + x * 0.07) * 0.32;
+    const blend = seamT * latT;
+    const sculpted = (baseH * (1 - rimT * 0.25) + relief * 0.45) * rimT + -0.55 * (1 - rimT);
+    h = Math.max(h, h * (1 - blend) + Math.max(baseH, sculpted) * blend);
+  }
+
+  // West expansion (-X)
+  if (exp.west > 0 && x < -22) {
+    const depth = exp.west * 0.75 + 6;
+    const seamT = smoothstep(-22, -26.5, x);
+    const farEdge = -(27.5 + depth);
+    const rimT = 1 - smoothstep(farEdge + 5.5, farEdge, x);
+    const latSpread = 20 + exp.west * 0.45;
+    const latT = 1 - smoothstep(latSpread * 0.65, latSpread + 6, Math.abs(z));
+    const relief =
+      1.25 +
+      Math.sin(z * 0.14 + x * 0.09) * 0.52 +
+      Math.cos(x * 0.12 - z * 0.08) * 0.36;
+    const blend = seamT * latT;
+    const sculpted = (baseH * (1 - rimT * 0.35) + relief * 0.5) * rimT + -0.55 * (1 - rimT);
+    h = Math.max(h, h * (1 - blend) + Math.max(baseH, sculpted) * blend);
+  }
+
+  // East expansion (+X): sculpted sandy cay rising cleanly from the lagoon
+  if (exp.east > 0 && x > 18) {
+    const depth = exp.east * 0.75 + 5;
+    const seamT = smoothstep(18, 22.5, x);
+    const farEdge = 25.5 + depth;
+    const rimT = 1 - smoothstep(farEdge - 4.8, farEdge, x);
+    const latSpread = 16 + exp.east * 0.4;
+    const latT = 1 - smoothstep(latSpread * 0.58, latSpread + 5, Math.abs(z));
+    const dune = 0.52 + Math.sin(x * 0.18 + z * 0.16) * 0.18 + Math.cos(z * 0.22) * 0.1;
+    const blend = seamT * latT;
+    const sculpted = dune * rimT + -0.78 * (1 - rimT);
+    h = Math.max(h, h * (1 - blend) + sculpted * blend);
+  }
+
+  return h;
+}
+
 /** Safe walking surface height (floats smoothly at water level inside pond/shallows) */
-export function getSupportHeight(x: number, z: number): number {
-  const ground = getTerrainHeight(x, z);
+export function getSupportHeight(x: number, z: number, expansions?: WorldExpansions | null): number {
+  const ground = expansions ? resolveExpansionTerrainHeight(x, z, expansions) : getTerrainHeight(x, z);
   return Math.max(ground, WATER_LEVEL);
 }
 
 /** Ground height strictly for Cappy: slightly submerged when swimming in pond/beach! */
-export function getCappySupportHeight(x: number, z: number): { y: number; inWater: boolean } {
-  const ground = getTerrainHeight(x, z);
+export function getCappySupportHeight(
+  x: number,
+  z: number,
+  expansions?: WorldExpansions | null
+): { y: number; inWater: boolean } {
+  const ground = expansions ? resolveExpansionTerrainHeight(x, z, expansions) : getTerrainHeight(x, z);
   const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
   const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
   if (!onPierWalk && !onPierPavilion && ground < WATER_LEVEL - 0.14) {
@@ -422,8 +661,13 @@ export function resolveCircleCollisions(
   radius: number,
   colliders: WorldCollider[],
   enforceShoreline = true,
-  extraBoundRadius = 0
+  expansions: WorldExpansions | number = 0
 ): { x: number; z: number; hit: boolean } {
+  const exp = normalizeExpansions(expansions);
+  const extraNorth = Math.min(45, exp.north * 0.75);
+  const extraSouth = Math.min(45, exp.south * 0.75);
+  const extraWest = Math.min(45, exp.west * 0.75);
+  const extraEast = Math.min(45, exp.east * 0.75);
   let nx = x;
   let nz = z;
   let hit = false;
@@ -477,23 +721,24 @@ export function resolveCircleCollisions(
       }
     }
 
-    // Natural perimeter fence / ocean boundary (grows cleanly when Cappy expands the map!)
-    const r = Math.hypot(nx, nz);
-    const maxR = WORLD_BOUND_RADIUS + extraBoundRadius - radius;
-    if (r > maxR) {
+    // Directional N/E/S/W perimeter boundary — expanding north ONLY opens north!
+    const rxMax = (nx < 0 ? WORLD_BOUND_RADIUS + extraWest : WORLD_BOUND_RADIUS + extraEast) - radius;
+    const rzMax = (nz < 0 ? WORLD_BOUND_RADIUS + extraNorth : WORLD_BOUND_RADIUS + extraSouth) - radius;
+    const er = Math.hypot(nx / Math.max(1, rxMax), nz / Math.max(1, rzMax));
+    if (er > 1) {
       hit = true;
-      const scale = maxR / r;
-      nx *= scale;
-      nz *= scale;
+      nx /= er;
+      nz /= er;
     }
 
     if (enforceShoreline) {
       const coastCurve = 18.8 + Math.sin(nz * 0.14) * 1.45;
       const onPierWalk = nx >= 14.2 && nx <= 25.2 && nz >= -9.0 && nz <= -6.6;
       const onPierPavilion = Math.hypot(nx - 24.4, nz + 7.8) <= 2.2;
-      if (!onPierWalk && !onPierPavilion && nx > coastCurve + 2.8 + extraBoundRadius * 0.45) {
+      const shoreLimit = coastCurve + 2.8 + extraEast;
+      if (!onPierWalk && !onPierPavilion && nx > shoreLimit) {
         hit = true;
-        nx = coastCurve + 2.8 + extraBoundRadius * 0.45;
+        nx = shoreLimit;
       }
     }
   }

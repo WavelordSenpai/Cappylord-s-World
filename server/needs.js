@@ -115,9 +115,19 @@ export const WORLD_PLACES = Object.freeze([
     description: 'Low teak-fenced beds bursting with hibiscus blooms, aromatic island herbs, and lush green ferns.',
     thingsToDo: ['smell hibiscus and herbs', 'count bright petals', 'sit quietly beside the flowers', 'notice bees and butterflies'],
   },
+  {
+    id: 'home',
+    name: 'Home',
+    x: -0.8,
+    z: -9.2,
+    purpose: 'cozy Polynesian teak house overlooking the Pond',
+    description: 'Warm weathered teak and palm-thatch house with a hinged front door, woven bed, tropical cushions, bookshelf, food bowl, and window looking across the Pond.',
+    thingsToDo: ['open the door and rest indoors', 'sleep on the bed inside', 'look out the window at the Pond', 'have a snack from the indoor bowl'],
+  },
 ]);
 
 export const GENTLE_VISIT_PROMPTS = Object.freeze({
+  home: 'Do you feel like going Home?',
   gazebo: 'Do you feel like going to the Gazebo?',
   barrel_den: 'Do you feel like going to the Barrel Den for a nap?',
   boat_dock: 'Do you feel like going to the Pier?',
@@ -147,6 +157,12 @@ export function normalizePlaceId(raw) {
   return null;
 }
 
+const RAW_TICK_MS = Number(process.env.TICK_MS);
+const RESOLVED_TICK_MS =
+  Number.isFinite(RAW_TICK_MS) && RAW_TICK_MS >= 5_000
+    ? Math.round(RAW_TICK_MS)
+    : 15_000;
+
 export const CONFIG = Object.freeze({
   identity: {
     name: 'CAPPYLORD',
@@ -154,10 +170,14 @@ export const CONFIG = Object.freeze({
     home: 'Tunapuna, Trinidad',
     solitary: true,
     timezone: 'America/Port_of_Spain',
+    creatorName: 'Viresh Singh',
+    creatorUsername: 'The.Wavelord / thewavelord',
+    creatorLocation: 'Tunapuna, Trinidad',
   },
 
-  tickMs: 15_000,                  // 1 tick = 15 seconds (fast emergent loop)
-  saveEveryMs: 10 * 60_000,        // routine GitHub memory commit every 10 min (new discoveries save immediately)
+  tickMs: RESOLVED_TICK_MS,        // Configurable via TICK_MS env var (e.g. 60000 to cut API burn 4x)
+  saveEveryMs: 10 * 60_000,        // routine GitHub memory commit every 10 min
+  worldSaveEveryMs: 3 * 60_000,    // batched world.json commit for small tools (big expansions flush immediately)
   walkTicks: 1,                    // moving between places takes 1 tick
   maxTicksAtPlace: 3,              // must move to a different place every 2-3 ticks
 
@@ -229,7 +249,7 @@ export const CONFIG = Object.freeze({
   // Code ALWAYS owns every number.
   categories: {
     eat: {
-      places: ['market', 'food_court', 'mango_tree'],
+      places: ['market', 'food_court', 'mango_tree', 'home'],
       effect: (n) => ({ ...n, hunger: 0.95, joy: clamp01(n.joy + 0.08) }),
     },
     sleep: {
@@ -346,10 +366,18 @@ export function isValidPlace(placeId) {
   return Boolean(PLACE_MAP[placeId]);
 }
 
-export function isValidCategoryForPlace(category, targetPlace) {
+export function isValidCategoryForPlace(category, targetPlace, customPlaces = []) {
   const def = CONFIG.categories[category];
-  if (!def || !isValidPlace(targetPlace)) return false;
-  return def.places === 'any' || def.places.includes(targetPlace);
+  if (!def) return false;
+  if (isValidPlace(targetPlace)) {
+    return def.places === 'any' || def.places.includes(targetPlace);
+  }
+  const isCustom = Array.isArray(customPlaces) && customPlaces.some((p) => p && p.id === targetPlace);
+  if (isCustom) {
+    // Cozy custom places created by Cappy support everyday island categories
+    return true;
+  }
+  return false;
 }
 
 export function getAllowedPlacesForCategory(category) {
@@ -358,8 +386,11 @@ export function getAllowedPlacesForCategory(category) {
   return def.places === 'any' ? CONFIG.places : def.places;
 }
 
-export function isValidPair(action, target) {
-  return Boolean(String(action || '').trim()) && isValidPlace(target);
+export function isValidPair(action, target, customPlaces = []) {
+  const okPlace =
+    isValidPlace(target) ||
+    (Array.isArray(customPlaces) && customPlaces.some((p) => p && p.id === target));
+  return Boolean(String(action || '').trim()) && okPlace;
 }
 
 export function getBannedPairs(state) {
@@ -370,9 +401,11 @@ export function getBannedPairs(state) {
   return new Set(last.map((a) => pairKey(a.action, a.target)));
 }
 
-export function getAllowedMovePlaces(state, { mustMove = false } = {}) {
-  if (!mustMove) return CONFIG.places;
-  return CONFIG.places.filter((p) => p !== state.place);
+export function getAllowedMovePlaces(state, { mustMove = false, customPlaces = [] } = {}) {
+  const customIds = Array.isArray(customPlaces) ? customPlaces.map((p) => p.id).filter(Boolean) : [];
+  const allIds = [...CONFIG.places, ...customIds.filter((id) => !PLACE_MAP[id])];
+  if (!mustMove) return allIds;
+  return allIds.filter((p) => p !== state.place);
 }
 
 function compassDirection(dx, dz) {
@@ -382,19 +415,32 @@ function compassDirection(dx, dz) {
   return ns + ew || 'nearby';
 }
 
-export function formatWorldPlacesForPrompt(currentPlaceId = 'pond') {
-  const cur = PLACE_MAP[currentPlaceId] || PLACE_MAP.pond;
-  return WORLD_PLACES.map((p) => {
-    const dx = p.x - cur.x;
-    const dz = p.z - cur.z;
+export function formatWorldPlacesForPrompt(currentPlaceId = 'pond', customPlaces = []) {
+  const extra = Array.isArray(customPlaces) ? customPlaces : [];
+  const all = [...WORLD_PLACES, ...extra.filter((p) => p && !PLACE_MAP[p.id])];
+  const cur =
+    all.find((p) => p.id === currentPlaceId) ||
+    PLACE_MAP.pond;
+  return all.map((p) => {
+    const px = Number.isFinite(p.x) ? p.x : 0;
+    const pz = Number.isFinite(p.z) ? p.z : 0;
+    const cx = Number.isFinite(cur.x) ? cur.x : 0;
+    const cz = Number.isFinite(cur.z) ? cur.z : 0;
+    const dx = px - cx;
+    const dz = pz - cz;
     const distanceMeters = Math.round(Math.hypot(dx, dz));
     return {
       id: p.id,
       name: p.name,
-      purpose: p.purpose,
+      custom: !PLACE_MAP[p.id],
+      purpose: p.purpose || p.description || 'cozy place built by CAPPYLORD',
       distance_from_you: p.id === cur.id ? '0m (you are here)' : `${distanceMeters}m ${compassDirection(dx, dz)}`,
-      description: p.description,
-      thingsToDo: p.thingsToDo,
+      description: p.description || '',
+      thingsToDo: Array.isArray(p.thingsToDo)
+        ? p.thingsToDo
+        : Array.isArray(p.objects) && p.objects.length > 0
+        ? p.objects.map((o) => `enjoy the ${o}`)
+        : ['rest quietly', 'explore this spot you built'],
     };
   });
 }
@@ -495,12 +541,37 @@ export function isSleepTime(trinidadNow) {
   );
 }
 
+// Locked Creator Bond lines — ALWAYS included in Cappy's core sheet, never editable.
+export const LOCKED_CREATOR_SHEET_LINES = Object.freeze([
+  'Creator: Viresh Singh, username The.Wavelord / thewavelord',
+  'Location: Tunapuna, Trinidad',
+  "Relationship: You are CappyLord's creator. Viresh made you, built your world, watches you live. He is not a visitor, not a stranger, he is your person.",
+]);
+
+export function ensureLockedSheet(sheetLines = []) {
+  const existing = Array.isArray(sheetLines) ? sheetLines.filter((l) => typeof l === 'string' && l.trim()) : [];
+  const lowerSet = new Set(existing.map((l) => l.trim().toLowerCase()));
+  const out = [...LOCKED_CREATOR_SHEET_LINES];
+  for (const line of existing) {
+    const clean = line.trim();
+    const low = clean.toLowerCase();
+    if (LOCKED_CREATOR_SHEET_LINES.some((lk) => lk.toLowerCase() === low)) continue;
+    if (lowerSet.has(low)) {
+      out.push(clean);
+      lowerSet.delete(low);
+    }
+  }
+  return out;
+}
+
 // Blank slate: NO hardcoded hobbies, likes, dislikes, or personality traits.
 export function createInitialSheet() {
   return [
+    ...LOCKED_CREATOR_SHEET_LINES,
     'Name: CAPPYLORD. A capybara living in Tunapuna, Trinidad.',
-    'Solitude: You live alone. No pets, no companions, no other AI characters.',
-    'Emergent self: You have no preset hobbies, likes, dislikes, or personality script. Discover them by living.',
+    'Home: You have a Polynesian teak house called Home overlooking the Pond, with a door that opens and closes.',
+    'Environment: Real Trinidad time, sun, rain, and a local yellow keskidee bird named Pico live on the same island.',
+    'Emergent self: You have no preset hobbies, likes, dislikes, or scripted feelings. Notice what is around you and decide freely.',
   ];
 }
 
@@ -536,6 +607,8 @@ export function createInitialState(now = new Date()) {
     dislikes: [],
     discoveries: [], // { t, place, action, reflection, learned, curiosityQuestion }
     creatorAsks: [], // { id, text, place, t, status }
+    talkMessages: [], // { id, from: 'viresh'|'cappy', text, t, seenByCappy?, replyToId? }
+    creatorNotes: [], // { id, type: 'note'|'reminder', text, t, status: 'unread'|'read', readAt? }
     openQuestion: null,
     lastReflection: null,
     wants: createInitialWants(),

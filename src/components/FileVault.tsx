@@ -7,11 +7,12 @@ import fallbackJs from '../../server/fallback.js?raw';
 import llmJs from '../../server/llm.js?raw';
 import geminiJs from '../../server/gemini.js?raw';
 import worldToolsJs from '../../server/worldTools.js?raw';
+import worldEnvJs from '../../server/worldEnv.js?raw';
+import awarenessJs from '../../server/awareness.js?raw';
 import mailJs from '../../server/mail.js?raw';
 import memoryJs from '../../server/memory.js?raw';
 import brainJs from '../../server/brain.js?raw';
 import serverJs from '../../server/server.js?raw';
-import webHtml from '../../web/index.html?raw';
 import netlifyToml from '../../netlify.toml?raw';
 import readmeMd from '../../README.md?raw';
 
@@ -29,11 +30,12 @@ const BUNDLE_FILES: BundleFile[] = [
   { path: 'server/llm.js', role: 'Gemini & Groq rotation & stats', content: llmJs },
   { path: 'server/gemini.js', role: 'Emergent prompt, schema, sanitizer', content: geminiJs },
   { path: 'server/worldTools.js', role: '15 safe world tools & world.json', content: worldToolsJs },
+  { path: 'server/worldEnv.js', role: 'Real Trinidad time, light & weather', content: worldEnvJs },
+  { path: 'server/awareness.js', role: 'Spatial senses & Pico bird friend', content: awarenessJs },
   { path: 'server/fallback.js', role: 'Rule-based zero-LLM fallback', content: fallbackJs },
   { path: 'server/memory.js', role: 'Atomic GitHub memory branch', content: memoryJs },
   { path: 'server/mail.js', role: 'Resend HTTPS API (locked recipient)', content: mailJs },
-  { path: 'web/index.html', role: 'Single-file Three.js r128 panel', content: webHtml },
-  { path: 'netlify.toml', role: 'Publish web/ with security headers', content: netlifyToml },
+  { path: 'netlify.toml', role: 'Build & publish dist/ with security headers', content: netlifyToml },
   { path: 'README.md', role: 'Phone-only Render & Netlify guide', content: readmeMd },
 ];
 

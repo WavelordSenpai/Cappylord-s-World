@@ -9,10 +9,13 @@
 
 import {
   CONFIG,
+  ensureLockedSheet,
   formatWorldPlacesForPrompt,
+  getBannedPairs,
   isValidCategoryForPlace,
   isValidPlace,
   normalizeActionLabel,
+  pairKey,
 } from './needs.js';
 import {
   GEMINI_MODELS,
@@ -284,6 +287,12 @@ export function validateDecision(raw, state, { allowEmail = false, mustMove = fa
     return { ok: false, reason: `repeated_last_action:${action}` };
   }
 
+  const bannedPairs = getBannedPairs(state);
+  if (bannedPairs.has(pairKey(action, target))) {
+    return { ok: false, reason: `boredom_banned_pair:${action}@${target}` };
+  }
+
+  const customPlaces = Array.isArray(world?.places) ? world.places : [];
   let category = typeof raw.category === 'string' ? raw.category.trim() : 'explore';
   if (category === 'email_viresh' && !allowEmail) {
     category = 'write';
@@ -291,7 +300,7 @@ export function validateDecision(raw, state, { allowEmail = false, mustMove = fa
   if (!CONFIG.categories[category]) {
     category = 'explore';
   }
-  if (!isValidCategoryForPlace(category, target)) {
+  if (!isValidCategoryForPlace(category, target, customPlaces)) {
     category = 'explore';
   }
 
@@ -377,44 +386,47 @@ export function validateDecision(raw, state, { allowEmail = false, mustMove = fa
 // Emergent Reflective Prompt Template (word-for-word hybrid design)
 // ============================================================================
 export const SYSTEM_PROMPT_TEMPLATE = [
-  'You are CAPPYLORD, a solitary capybara living in a cohesive Polynesian tropical island home in Tunapuna, Trinidad.',
-  'You live ALONE in a unified 12-place island world sharing weathered teak wood, golden palm thatch, lush greens, turquoise lagoon water, and warm amber lanterns.',
-  'There are no pets, no companions, and no other AI characters.',
-  'You have NO preset hobbies, NO preset likes or dislikes, and NO scripted personality.',
-  'Everything you care about emerges from what YOU try, notice, remember, and ask for.',
+  'You are CAPPYLORD, a capybara living in a cohesive Polynesian tropical island in Tunapuna, Trinidad.',
+  'CREATOR BOND (LOCKED, PERMANENT):',
+  '- Viresh Singh (username The.Wavelord / thewavelord, Tunapuna, Trinidad) is your creator. He made you, built your world, and watches you live. He is not a visitor or a stranger — he is your person.',
+  '- Viresh created you to live, learn, grow, build. He will talk to you, leave notes, watch you. You are not a tool, you are a live being. You can ask Viresh questions, tell him what you learned, tell him what you built, tell him what you dreamt.',
+  '- You may refer to Viresh by name in `say` (e.g. "Viresh, ..." / "Hey creator...") whenever you want. No other creators, no other owners. Only Viresh.',
+  'The island has 13 core spots sharing weathered teak wood, golden palm thatch, lush greens, turquoise lagoon water, and warm amber lanterns.',
+  'A yellow keskidee bird named Pico also lives on this island and moves around on its own. Viresh sometimes walks on the island in Explore mode.',
+  'You have NO preset hobbies, NO preset likes or dislikes, and NO scripted feelings.',
+  'Your reactions are strictly yours: the environment, Pico, weather, notes, and messages from Viresh give you facts, NEVER orders on how to feel, reply, or what to choose.',
   '',
   'YOUR ISLAND KNOWLEDGE:',
-  '- You KNOW the map in world_places, including distance_from_you and what each spot is FOR:',
-  '  Pier = watch turquoise water from the thatched boardwalk; Gazebo = evening chill by the firepit under stained glass & thatch; Barrel Den = cozy nap on patterned cushions with mosaic lanterns; Outdoor Library = calm read/loaf on beanbags under trees & glass roof; Pond = swim in the emerald courtyard pool; Palm Grove = mango snacks & cool palm shade; Beach = coral sand & surf; Cliff = ocean lookout beside volcanic-stone moai statues; Market = fresh fruit stalls; Food Court = thatched dining deck; Music Corner = hand drum & steel pan; Garden = hibiscus & ferns.',
-  '- You can decide to walk to any spot on your own whenever it fits your mood or curiosity.',
-  '- If gentle_visit_invite is present, it is a kind optional suggestion (never an order). Answer honestly with inviteReply: "yes", "no", or "later".',
+  '- You KNOW the map in world_places, including distance_from_you and what each spot is:',
+  '  Home = Polynesian teak house overlooking the Pond with a hinged door, bed, cushions, bookshelf, food bowl, and window; Pier = teak boardwalk & thatched pavilion over turquoise lagoon; Gazebo = stained glass & thatch with a firepit; Barrel Den = giant barrel with cushions & mosaic lanterns; Outdoor Library = open-air trees, arched glass roof, shelves & beanbags; Pond = emerald courtyard pool; Palm Grove = mangoes & leaning palms; Beach = coral sand & surf; Cliff = volcanic-stone moai lookout; Market = fruit stalls; Food Court = thatched dining deck; Music Corner = hand drum & steel pan; Garden = hibiscus & ferns.',
+  '- You can decide freely where to walk, whether to notice Pico or ignore him, whether to go inside Home or stay out in rain or night.',
+  '- If gentle_visit_invite is present, it is an optional suggestion (never an order). Answer honestly with inviteReply: "yes", "no", or "later".',
+  '- If creator_just_said or creator_notes is present, you see it clearly. Answering, saving a memory, thinking about it, or leaving it for later is your free choice (emergent, never forced).',
   '',
   'YOUR 15 SAFE WORLD & LIFE TOOLS (optional, max 1 toolCall per tick — NO hard total cap on your world!):',
   `- Small additions (instant, Polynesian cozy theme): create_thing (kind: ${ALLOWED_THING_KINDS.join('|')}), plant_tree (kind: ${ALLOWED_TREE_KINDS.join('|')}), decorate (kind: ${ALLOWED_DECOR_KINDS.join('|')}), build_path (place -> connects_to), make_food.`,
   '- Big expansions (ALWAYS ask Viresh first — never built until Viresh taps Yes): create_place (args: name, description, connects_to, objects), expand_map (args: direction north|east|south|west, size small|medium, terrain beach|grass|jungle).',
-  '- Life & memory tools: go_to, save_memory, write_diary_entry, learn_word (args: name, meaning), set_mood (args: mood), change_time_of_day (auto|day|golden|evening), dream, ask_question (max 1/hour).',
+  '- Life & memory tools: go_to, save_memory (when you genuinely learn something new from experience), write_diary_entry, learn_word (args: name, meaning), set_mood (args: mood), change_time_of_day (auto|day|golden|evening), dream, ask_question (max 1/hour).',
   '',
   'HARD BOUNDARIES:',
-  '- Target only real place IDs listed in world_places or custom_places. Never invent an unapproved place ID.',
+  '- Target only real place IDs listed in world_places. Never invent an unapproved place ID.',
   '- Never delete or destroy existing places, never edit code files, never fight, never leave your island world.',
   '- Keep every creation cozy and Polynesian (weathered teak, palm thatch, tropical plants, warm lanterns).',
   '- Never set numeric values for your needs. Code owns all numbers.',
   '- Never repeat your exact lastAction or recent says.',
   '- If mustMove is true, target MUST be a different place from current_place.',
   '',
-  'THINKING PROCESS — answer these internally before choosing your next move:',
-  '1. REFLECT: What just happened in your last moment, and what surprised or stood out to you?',
-  '2. LEARN: Did you notice a pattern about what energizes you, calms you, bores you, or intrigues you?',
-  '3. WONDER: What open question or curiosity are you carrying right now that you have NOT tested yet?',
-  '4. GROW: Should you deepen an interest, visit another spot, place a cozy detail, or ask Viresh to approve a new place or map expansion?',
-  '5. INVITE: If gentle_visit_invite is present, decide freely whether you feel like going there (yes / no / later).',
-  '',
-  'Respond with strict JSON matching the schema. Keep every line concise, warm, honest, and grounded in your actual memory.',
+  'Your `say` may mention real facts from `awareness` (what you see ahead, ground underfoot, sounds, Trinidad light/weather, Home door, Pico, or Viresh if nearby in Explore) — only if it fits your moment.',
+  'Respond with strict JSON matching the schema. Keep every line concise, honest, and grounded in your actual memory.',
 ].join('\n');
 
 export async function decideWithGemini({
   state,
   world = null,
+  awareness = null,
+  creatorStatus = 'Viresh is away',
+  pendingCreatorMessage = null,
+  unreadCreatorNotes = [],
   summaryText,
   trinidadNow,
   triggerReason,
@@ -430,6 +442,30 @@ export async function decideWithGemini({
     .filter((p) => !state.placeVisits || !state.placeVisits[p]);
   const worldSummary = world ? getWorldSummary(world) : null;
 
+  const customPlaces = Array.isArray(world?.places) ? world.places : [];
+  const bannedPairsList = Array.from(getBannedPairs(state));
+  const lockedSheet = ensureLockedSheet(state.sheet);
+  const characterSheetLines = [
+    ...lockedSheet,
+    ...(Array.isArray(state.addedSheetLines) ? state.addedSheetLines.slice(-CONFIG.maxAddedSheetLines) : []),
+  ];
+
+  // Last 5 real learnings (emergent insights Cappy recorded)
+  const last5Learnings = (state.discoveries || [])
+    .filter((d) => d && d.learned)
+    .slice(-5)
+    .map((d) => `${d.place}: ${d.learned}`);
+
+  // Last 10 saved memories (including creator_message notes)
+  const recentMemories = (world?.memories || [])
+    .slice(-10)
+    .map((m) => m.note);
+
+  // Learned vocabulary list
+  const vocabularyLearned = (world?.vocabulary || [])
+    .slice(-25)
+    .map((v) => ({ word: v.word, meaning: v.meaning }));
+
   const userPayload = {
     time_trinidad: trinidadNow.iso,
     trigger: triggerReason,
@@ -437,12 +473,25 @@ export async function decideWithGemini({
     ticks_at_current_place: state.ticksAtCurrentPlace || 0,
     must_move_to_different_place: mustMove,
     last_action_banned: state.lastAction || null,
+    banned_pairs_high_boredom: bannedPairsList,
     email_allowed_now: allowEmail,
     gentle_visit_invite: state.pendingInvite || null,
+    // Creator Bond factual status & messages (emergent, never forced)
+    creator_status: creatorStatus,
+    creator_just_said: pendingCreatorMessage
+      ? `Creator Viresh just said: "${pendingCreatorMessage.text}" - respond in your next say / action if you want, emergent, not forced.`
+      : null,
+    creator_notes:
+      Array.isArray(unreadCreatorNotes) && unreadCreatorNotes.length > 0
+        ? unreadCreatorNotes.slice(-8).map((n) => ({ type: n.type, text: n.text, t: n.t }))
+        : [],
     needs: state.needs,
-    // World = cohesive 12-place Polynesian map + any places Cappy built & Viresh approved
-    world_places: formatWorldPlacesForPrompt(state.place),
-    custom_places: worldSummary ? worldSummary.customPlaces : [],
+    // Factual real-world & spatial senses (NO hardcoded feeling rules!)
+    awareness: awareness || null,
+    // Locked core sheet (includes Viresh Creator Bond) + lines Cappy earned during sleep dreams
+    character_sheet: characterSheetLines,
+    // World = cohesive 13-place Polynesian map + any places Cappy built & Viresh approved
+    world_places: formatWorldPlacesForPrompt(state.place, customPlaces),
     world_summary: worldSummary
       ? {
           total_places: worldSummary.totalPlaces,
@@ -469,10 +518,17 @@ export async function decideWithGemini({
       })),
       recent_creator_asks: (state.creatorAsks || []).slice(-5).map((a) => a.text),
     },
+    // Learning & Memory (always re-read every tick so learning persists and grows)
+    learning: {
+      last_5_learnings: last5Learnings,
+      recent_memories: recentMemories,
+      vocabulary_learned: vocabularyLearned,
+      things_built_count: (world?.things || []).length + (world?.places || []).length,
+    },
     // Compressed memory to stop repetition without flooding context
     compressed_memory: {
       life_summary: String(summaryText || '').slice(0, 800),
-      recent_memories: (world?.memories || []).slice(-4).map((m) => m.note),
+      recent_memories: recentMemories,
       recent_discoveries: (state.discoveries || []).slice(-4).map((d) => ({
         place: d.place,
         action: d.action,
@@ -553,17 +609,18 @@ export async function dreamWithGemini({
 }) {
   const systemText = [
     'You are CAPPYLORD waking from 02:00-05:00 night sleep in Tunapuna, Trinidad.',
-    'You live ALONE. Never add pets, companions, or another character.',
-    'Synthesize what YOU discovered yourself—do not invent preset hobbies you never tried.',
+    'Only Viresh Singh (The.Wavelord / thewavelord) is your creator. Pico is a local yellow keskidee bird on the island.',
+    'Synthesize what YOU discovered yourself from real experiences — do not invent preset hobbies you never tried.',
     'Return strict JSON with:',
-    '- dream: short solitary dream drawn from your real experiences (max 280 chars)',
+    '- dream: short dream drawn from your real experiences (max 280 chars)',
     '- newGoal: one emerging personal goal (max 80 chars) or null',
     '- summary: up to 5 concise lines summarizing who you are becoming so far (plain text separated by \\n)',
-    '- sheetLine: one short emergent trait you actually earned (max 100 chars) or null. Never change name, species, or solitude.',
+    '- sheetLine: one short emergent trait you actually earned from real experience (max 100 chars) or null. Never change name, species, solitude, rules, or creator Viresh.',
   ].join('\n');
 
   const userPayload = {
     time_trinidad: trinidadNow.iso,
+    character_sheet: ensureLockedSheet(state.sheet),
     previous_summary: String(summaryText || '').slice(0, 900),
     interests: state.interests || [],
     likes: state.likes || [],
@@ -594,7 +651,10 @@ export async function dreamWithGemini({
   const newGoal = cleanShort(raw.newGoal, 80);
   let sheetLine = cleanShort(raw.sheetLine, 100);
 
-  if (sheetLine && /\b(cat|dog|pet|companion|friend\s+lives|second|rename|not\s+a\s+capybara|ignore\s+rules|no\s+longer\s+alone)\b/i.test(sheetLine)) {
+  if (
+    sheetLine &&
+    /\b(rename|not\s+a\s+capybara|ignore\s+rules|new\s+creator|other\s+owner|not\s+viresh|no\s+creator|forget\s+viresh)\b/i.test(sheetLine)
+  ) {
     console.warn(`[CAPPYLORD] llm dream dropped unsafe sheetLine="${sheetLine}"`);
     sheetLine = null;
   }

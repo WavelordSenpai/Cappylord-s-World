@@ -120,6 +120,7 @@ app.get('/api/state', requireAppPassword, (_req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD still loading memory from GitHub.' });
   }
+  brain.markCreatorSeen();
   res.json(brain.getPublicState());
 });
 
@@ -191,6 +192,61 @@ app.post('/api/proposal', requireAppPassword, async (req, res) => {
     return res.status(400).json({ error: result.error });
   }
   res.json(result);
+});
+
+// Protected live spatial telemetry from the 3D viewer (heading, ground, Home door, Explore viewer, stuck/arrived)
+app.post('/api/telemetry', requireAppPassword, (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  const result = brain.recordTelemetry(req.body || {});
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+// Protected direct Talk to Cappy message from Creator Viresh (emergent reply, never forced)
+app.post('/api/talk', requireAppPassword, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  if (!message) {
+    return res.status(400).json({ error: 'Missing message.' });
+  }
+  const result = await brain.receiveTalkMessage(message);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+// Protected Creator Notes & Reminders for Cappy
+app.post('/api/note', requireAppPassword, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const type = typeof req.body?.type === 'string' ? req.body.type : 'note';
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  if (!text) {
+    return res.status(400).json({ error: 'Missing note text.' });
+  }
+  const result = await brain.addCreatorNote(type, text);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+// Protected lightweight creator presence heartbeat
+app.post('/api/presence', requireAppPassword, (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  res.json({ ok: true, creatorStatus: brain.getCreatorStatus() });
 });
 
 // Protected manual flush (useful right before inspecting memory branch on your phone)

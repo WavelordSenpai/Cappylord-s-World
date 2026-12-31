@@ -174,9 +174,54 @@ export function getWorldSummary(world) {
     expansions: world?.expansions || { north: 0, east: 0, south: 0, west: 0 },
     expansionHistory: (world?.expansionHistory || []).slice(-12),
     memoriesCount: Array.isArray(world?.memories) ? world.memories.length : 0,
-    vocabulary: (world?.vocabulary || []).slice(-15),
+    vocabulary: (world?.vocabulary || []).slice(-40),
     pendingProposal: world?.pendingProposal || null,
   };
+}
+
+/**
+ * Sleep consolidation: if the exact same memory note (case/punctuation-insensitive)
+ * appears 3 or more times, keep 1 copy and drop the duplicate copies.
+ */
+export function consolidateMemories(world) {
+  if (!world || !Array.isArray(world.memories) || world.memories.length < 3) {
+    return { removed: 0, remaining: world?.memories?.length || 0 };
+  }
+  const normalize = (txt) =>
+    String(txt || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const counts = new Map();
+  for (const m of world.memories) {
+    const key = normalize(m?.note);
+    if (!key) continue;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+
+  const keptOnce = new Set();
+  const next = [];
+  let removed = 0;
+  for (const m of world.memories) {
+    const key = normalize(m?.note);
+    const freq = key ? counts.get(key) || 0 : 0;
+    if (freq >= 3) {
+      if (!keptOnce.has(key)) {
+        keptOnce.add(key);
+        next.push(m);
+      } else {
+        removed += 1;
+      }
+    } else {
+      next.push(m);
+    }
+  }
+  if (removed > 0) {
+    world.memories = next;
+  }
+  return { removed, remaining: next.length };
 }
 
 // Finds a non-overlapping dry coordinate near the connected parent place
