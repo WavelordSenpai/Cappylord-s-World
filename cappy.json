@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "boat_dock",
-  "action": "stare across the horizon",
-  "category": "float",
+  "action": "skip a flat pebble",
+  "category": "play",
   "target": "boat_dock",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "stare across the horizon",
-  "pendingSay": "The timber still holds a faint trace of the afternoon sun against the rising cool air.",
-  "pendingReason": "Testing dock timber heat retention as evening settles over the water.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "skip a flat pebble",
+  "pendingSay": "Watching the small ripples fade as the water meets the cooling wood.",
+  "pendingReason": "Testing water surface temperature dynamics relative to dock timber.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The timber still holds a faint trace of the afternoon sun against the rising cool air.",
+  "lastSay": "Watching the small ripples fade as the water meets the cooling wood.",
   "recentSays": [
-    "The bottom shelves seem to hold a slightly stiller layer of air than the top ones.",
     "The neon hum brings a strange, shifting glow to the corner.",
     "That flashing magenta light seems to cast a slightly different warmth than the bright cyan.",
     "Heading up to the ridge to check how the open air cools compared to the glowing arcade.",
     "The sharp ridge wind sweeps heat away from my fur much faster than the humid coastal breeze.",
     "The valley below holds distinct pockets of warmth compared to this sweeping ridge draft.",
     "Heading down to the timber pier to check if the planks still hold any warmth.",
-    "The timber still holds a faint trace of the afternoon sun against the rising cool air."
+    "The timber still holds a faint trace of the afternoon sun against the rising cool air.",
+    "Watching the small ripples fade as the water meets the cooling wood."
   ],
   "needs": {
-    "hunger": 0.695,
-    "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.304,
+    "hunger": 0.68,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 0.964,
+    "chill": 0.9975,
+    "loneliness": 0.312,
     "boredom": 0
   },
   "interests": [
-    "water surface micro-climates",
     "ridge cooling rates",
     "ridge cooling gradients",
     "freshwater thermal baseline tracking",
@@ -74,10 +73,10 @@
     "library shelf microclimates",
     "arcade light thermodynamics",
     "ridge wind thermodynamics",
-    "dock timber heat retention"
+    "dock timber heat retention",
+    "water surface thermodynamics"
   ],
   "likes": [
-    "mango tree shade",
     "salty sea breeze",
     "stable pond water warmth",
     "ridge cloud formations",
@@ -116,18 +115,11 @@
     "dusty shelf thermal stillness",
     "neon reflections on metal surfaces",
     "neon color warmth gradients",
-    "evening dock timber warmth"
+    "evening dock timber warmth",
+    "flat pebble skip ripples"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:34:49-04:00",
-      "place": "boat_dock",
-      "action": "sit with feet near the water",
-      "reflection": "Feeling the warm timber boards of the pier compared to the wet sand tested earlier.",
-      "learned": "Timber pier boards retain distinct residual warmth compared to exposed wet sand.",
-      "curiosityQuestion": "Does the timber pier retain more heat from the afternoon sun than the wet sand?"
-    },
     {
       "t": "2026-12-31T15:35:04-04:00",
       "place": "boat_dock",
@@ -359,11 +351,19 @@
       "reflection": "Checking how the sun's fading light warms the timber planks of the dock compared to the surrounding air.",
       "learned": "Timber planks on the dock retain a tangible warmth longer than the surrounding evening air.",
       "curiosityQuestion": "Does the dock timber cool slower than the water surface as night approaches?"
+    },
+    {
+      "t": "2026-12-31T15:42:34-04:00",
+      "place": "boat_dock",
+      "action": "skip a flat pebble",
+      "reflection": "Comparing how the lapping water temperature matches or drifts away from the lingering warmth in the dock planks.",
+      "learned": "Water ripples quickly dissipate kinetic energy, smoothing the surface faster than wood cools.",
+      "curiosityQuestion": "Does the water surface temperature stay more stable than the dock timber as evening sets in?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does the dock timber cool slower than the water surface as night approaches?",
-  "lastReflection": "Checking how the sun's fading light warms the timber planks of the dock compared to the surrounding air.",
+  "openQuestion": "Does the water surface temperature stay more stable than the dock timber as evening sets in?",
+  "lastReflection": "Comparing how the lapping water temperature matches or drifts away from the lingering warmth in the dock planks.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "stare across the horizon",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:39:34-04:00",
-      "by": "gemini"
-    },
     {
       "action": "walk over to library",
       "category": "explore",
@@ -499,6 +492,13 @@
       "target": "boat_dock",
       "t": "2026-12-31T15:42:19-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "skip a flat pebble",
+      "category": "play",
+      "target": "boat_dock",
+      "t": "2026-12-31T15:42:34-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -513,7 +513,7 @@
     "music_corner": 14,
     "food_court": 16,
     "mango_tree": 18,
-    "boat_dock": 54
+    "boat_dock": 55
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 319,
-    "totalGeminiCalls": 319,
+    "geminiCallsToday": 320,
+    "totalGeminiCalls": 320,
     "refusedCount": 10,
     "fallbackCount": 26,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 410
+    "totalTicks": 411
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798746139408,
+    "lastGeminiCallMs": 1798746154410,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The bottom shelves seem to hold a slightly stiller layer of air than the top ones.",
     "file": "creations/2026-12-31_0005.txt"
   },
-  "lastSavedAt": "2026-12-31T15:41:49-04:00",
+  "lastSavedAt": "2026-12-31T15:42:20-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
