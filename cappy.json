@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "write notes or lists",
-  "category": "write",
-  "target": "library",
+  "place": "garden",
+  "action": "walk over to garden",
+  "category": "explore",
+  "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "write notes or lists",
-  "pendingSay": "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
-  "pendingReason": "I am investigating the contents of the library to find any hidden local maps or strange records.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walk over to garden",
+  "pendingSay": "Let us see if the garden herbs match the sketches on those old pages.",
+  "pendingReason": "I want to check if the garden herbs match the botanical sketches I found in the library.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
+  "lastSay": "Let us see if the garden herbs match the sketches on those old pages.",
   "recentSays": [
-    "The piles of herbs and bright citrus create a whole landscape of color.",
     "The sharp aroma of fresh cilantro and chadon beni fills the entire lane.",
     "The high ridge must give a wide view of Tunapuna from above.",
     "The roofs and green patches look like small colored tiles from up here.",
     "The shifting clouds above Tunapuna trace slow, silent maps across the sky.",
     "Let's see what quiet mysteries are waiting inside the wooden shelves of the library.",
     "Let us see what stories or charts are tucked away in these volumes.",
-    "Let us jot down the titles of these ancient volumes and see if any patterns emerge."
+    "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
+    "Let us see if the garden herbs match the sketches on those old pages."
   ],
   "needs": {
-    "hunger": 0.4358,
-    "energy": 0.928,
+    "hunger": 0.4208,
+    "energy": 0.92,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9175,
-    "loneliness": 0.0307,
+    "chill": 0.9075,
+    "loneliness": 0.0387,
     "boredom": 0
   },
   "interests": [
@@ -41,7 +41,8 @@
     "spice sniffing",
     "ridge viewpoint observation",
     "book browsing",
-    "cartography notes"
+    "cartography notes",
+    "botanical comparison"
   ],
   "likes": [
     "mirror-like ponds",
@@ -49,7 +50,8 @@
     "bright produce colors",
     "sharp herbal scents",
     "cool ridge wind",
-    "dusty library sunlight"
+    "dusty library sunlight",
+    "herbal scent pairing"
   ],
   "dislikes": [],
   "discoveries": [
@@ -148,11 +150,19 @@
       "reflection": "The library smells of old paper and dust, holding unread pages that might contain clues about the town's history.",
       "learned": "Writing down observations makes abstract book titles feel like part of a tangible inventory.",
       "curiosityQuestion": "Do these old botanical sketches match the herbs growing in the garden?"
+    },
+    {
+      "t": "2026-12-31T14:20:10-04:00",
+      "place": "garden",
+      "action": "walk over to garden",
+      "reflection": "The library books left me wondering if their sketches match real plants outside.",
+      "learned": "Library botanical sketches provide a direct bridge to living garden plants.",
+      "curiosityQuestion": "Do the potted leaves in the garden match the sketches in the library?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do these old botanical sketches match the herbs growing in the garden?",
-  "lastReflection": "The library smells of old paper and dust, holding unread pages that might contain clues about the town's history.",
+  "openQuestion": "Do the potted leaves in the garden match the sketches in the library?",
+  "lastReflection": "The library books left me wondering if their sketches match real plants outside.",
   "wants": [
     {
       "id": "w1",
@@ -202,13 +212,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "walk along shoreline",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2026-12-31T14:17:10-04:00",
-      "by": "fallback"
-    },
     {
       "action": "gather shells and driftwood",
       "category": "explore",
@@ -285,6 +288,13 @@
       "target": "library",
       "t": "2026-12-31T14:19:55-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "walk over to garden",
+      "category": "explore",
+      "target": "garden",
+      "t": "2026-12-31T14:20:10-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -292,7 +302,8 @@
     "lido_beach": 3,
     "market": 3,
     "lookout": 3,
-    "library": 3
+    "library": 3,
+    "garden": 1
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -310,8 +321,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 19,
-    "totalGeminiCalls": 19,
+    "geminiCallsToday": 20,
+    "totalGeminiCalls": 20,
     "refusedCount": 0,
     "fallbackCount": 5,
     "dreamsCount": 0,
@@ -320,11 +331,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 110
+    "totalTicks": 111
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798741195736,
+    "lastGeminiCallMs": 1798741210737,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -347,7 +358,7 @@
     "say": "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
     "file": "creations/2026-12-31_0001.txt"
   },
-  "lastSavedAt": "2026-12-31T14:19:43-04:00",
+  "lastSavedAt": "2026-12-31T14:19:59-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
