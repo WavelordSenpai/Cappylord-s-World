@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "food_court",
-  "action": "sit and watch steam rise",
+  "action": "sample a new spice or snack",
   "category": "eat",
   "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "sit and watch steam rise",
-  "pendingSay": "Let us see if the cooking steam creates a different thermal pocket than the market crates.",
-  "pendingReason": "Moving from the market to the food court to test ambient heat near cooking steam.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "sample a new spice or snack",
+  "pendingSay": "The spices here carry a warm, distinct aroma that drifts through the court.",
+  "pendingReason": "Testing the thermal properties and scent trails of food court snacks.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Let us see if the cooking steam creates a different thermal pocket than the market crates.",
+  "lastSay": "The spices here carry a warm, distinct aroma that drifts through the court.",
   "recentSays": [
-    "The high clouds drift steadily across the ridge while the valley below stays remarkably still.",
     "Let us see if the water at the dock holds onto more warmth than the ridge air.",
     "The timber retains a damp coolness as the evening shadows stretch across the pilings.",
     "The breeze brushes lightly across the damp timber boards.",
     "Let us check whether the stacked crates trap warmth differently than the open water breeze.",
     "The packed fruit crates seem to trap a gentle warmth long after the sun starts dipping.",
     "The packed fruit crates seem to cradle a gentle pocket of warmth away from the wind.",
-    "Let us see if the cooking steam creates a different thermal pocket than the market crates."
+    "Let us see if the cooking steam creates a different thermal pocket than the market crates.",
+    "The spices here carry a warm, distinct aroma that drifts through the court."
   ],
   "needs": {
     "hunger": 0.95,
-    "energy": 0.852,
+    "energy": 0.844,
     "joy": 1,
-    "curiosity": 0.988,
-    "chill": 0.9575,
-    "loneliness": 0.152,
+    "curiosity": 0.976,
+    "chill": 0.9475,
+    "loneliness": 0.16,
     "boredom": 0
   },
   "interests": [
-    "mud impression sketching",
     "library browsing",
     "historic book binding scents",
     "topographic map reading",
@@ -74,10 +73,10 @@
     "water thermal retention",
     "timber pier moisture shifts",
     "market crate thermal retention",
-    "thermal current tracking"
+    "thermal current tracking",
+    "spice aroma thermal currents"
   ],
   "likes": [
-    "bleached driftwood textures",
     "weathered pier posts",
     "shadows of timber pilings in water",
     "ridge cloud observation",
@@ -116,18 +115,11 @@
     "high-altitude cloud observation",
     "evening pond thermal retention",
     "market evening warmth",
-    "food court steam warmth"
+    "food court steam warmth",
+    "warm food court spice scents"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:43:47-04:00",
-      "place": "lookout",
-      "action": "breathe cool ridge wind",
-      "reflection": "The arcade lights and pulsing sounds gave way to an urge for wide-open fresh air and a higher perspective.",
-      "learned": "Transitioning directly from enclosed electronic spaces to open ridges heightens the perception of cool air movement.",
-      "curiosityQuestion": "Does the ridge wind feel crisper right after spending time inside an enclosed electronic arcade?"
-    },
     {
       "t": "2026-12-31T14:44:02-04:00",
       "place": "lookout",
@@ -359,11 +351,19 @@
       "reflection": "The market fruit crates held onto a gentle warmth, making me wonder if enclosed spaces anywhere retain heat better.",
       "learned": "Food court cooking areas create active vertical thermal currents unlike stationary stacked fruit crates.",
       "curiosityQuestion": "Does cooking steam disperse faster in the food court than trapped heat in market crates?"
+    },
+    {
+      "t": "2026-12-31T14:51:32-04:00",
+      "place": "food_court",
+      "action": "sample a new spice or snack",
+      "reflection": "The rising cooking steam traced thin vertical paths before cooling into the air.",
+      "learned": "Cooking steam carries distinct warm spice scents along its upward vertical current.",
+      "curiosityQuestion": "Do strong spice aromas travel further upward along cooking steam currents than cold air drafts?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does cooking steam disperse faster in the food court than trapped heat in market crates?",
-  "lastReflection": "The market fruit crates held onto a gentle warmth, making me wonder if enclosed spaces anywhere retain heat better.",
+  "openQuestion": "Do strong spice aromas travel further upward along cooking steam currents than cold air drafts?",
+  "lastReflection": "The rising cooking steam traced thin vertical paths before cooling into the air.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "stare across the horizon",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2026-12-31T14:48:32-04:00",
-      "by": "gemini"
-    },
     {
       "action": "sit with feet near the water",
       "category": "float",
@@ -499,6 +492,13 @@
       "target": "food_court",
       "t": "2026-12-31T14:51:17-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "sample a new spice or snack",
+      "category": "eat",
+      "target": "food_court",
+      "t": "2026-12-31T14:51:32-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -511,7 +511,7 @@
     "arcade": 6,
     "gym": 6,
     "music_corner": 8,
-    "food_court": 6,
+    "food_court": 7,
     "mango_tree": 6,
     "boat_dock": 12
   },
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 120,
-    "totalGeminiCalls": 120,
+    "geminiCallsToday": 121,
+    "totalGeminiCalls": 121,
     "refusedCount": 2,
     "fallbackCount": 10,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 211
+    "totalTicks": 212
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798743077848,
+    "lastGeminiCallMs": 1798743092847,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "A quiet room highlights the delicate rustle of old paper.",
     "file": "creations/2026-12-31_0003.txt"
   },
-  "lastSavedAt": "2026-12-31T14:50:34-04:00",
+  "lastSavedAt": "2026-12-31T14:51:19-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
