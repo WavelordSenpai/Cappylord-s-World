@@ -1,36 +1,90 @@
 // ============================================================================
 // CAPPYLORD V1 — server/gemini.js
-// Direct REST call to Gemini generateContent (Node 20+ built-in fetch).
+// Reflective, emergent prompting system over direct Gemini generateContent REST.
 //
 // >>> RENDER ENV VAR <<<
-// Paste GEMINI_API_KEY in Render Dashboard -> Environment -> Add Environment Variable
-//   Key:   GEMINI_API_KEY
-//   Value: <your key from Google AI Studio>
-//
-// Optional override:
-//   Key:   GEMINI_MODEL
-//   Value: gemini-3.5-flash-lite   (Do NOT use gemini-2.0-flash — shut down June 1, 2026)
+//   GEMINI_API_KEY -> Google AI Studio API key
+//   GEMINI_MODEL   -> gemini-3.5-flash-lite (do NOT use gemini-2.0-flash)
 // ============================================================================
 
-import { CONFIG, pairKey } from './needs.js';
+import {
+  CONFIG,
+  formatWorldPlacesForPrompt,
+  isValidCategoryForPlace,
+  isValidPlace,
+  normalizeActionLabel,
+} from './needs.js';
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const CATEGORY_KEYS = Object.keys(CONFIG.categories);
 
-const DECISION_SCHEMA = {
+// Emergent reflective decision schema — Gemini invents actions, reflections,
+// interests, likes, dislikes, goals, and creator requests; code owns ALL numbers.
+export const DECISION_SCHEMA = {
   type: 'OBJECT',
   properties: {
+    reflection: {
+      type: 'STRING',
+      description: 'What surprised you, felt interesting, or stood out from your last moment (<=160 chars).',
+    },
+    learned: {
+      type: 'STRING',
+      nullable: true,
+      description: 'One concrete insight or observation about yourself or the world (<=120 chars), or null.',
+    },
+    curiosityQuestion: {
+      type: 'STRING',
+      nullable: true,
+      description: 'An open question pulling you to test something next (<=120 chars), or null.',
+    },
     action: {
       type: 'STRING',
-      enum: Object.keys(CONFIG.actions),
+      description: 'A short freeform verb phrase describing what you do right now (2-5 words). Never repeat lastAction.',
+    },
+    category: {
+      type: 'STRING',
+      enum: CATEGORY_KEYS,
+      description: 'Closest need-effect category so code can update your needs deterministically.',
     },
     target: {
       type: 'STRING',
       enum: CONFIG.places,
+      description: 'One of the 12 real world place IDs ONLY. Never invent a place ID.',
     },
-    reason: { type: 'STRING' },
-    say: { type: 'STRING' },
-    content: { type: 'STRING', nullable: true },
-    want_update: {
+    reason: {
+      type: 'STRING',
+      description: 'Why this move connects to your curiosity, needs, or past experience (<=120 chars).',
+    },
+    say: {
+      type: 'STRING',
+      description: 'Short inner thought or line spoken aloud (<=140 chars). Do not repeat recent says.',
+    },
+    content: {
+      type: 'STRING',
+      nullable: true,
+      description: 'Optional clean SVG (viewBox="0 0 200 200") for draw, short prose for write, or plain text for email_viresh.',
+    },
+    newInterest: {
+      type: 'STRING',
+      nullable: true,
+      description: 'A hobby or interest you genuinely discovered just now (<=60 chars), or null.',
+    },
+    newLike: {
+      type: 'STRING',
+      nullable: true,
+      description: 'Something you realized you enjoy (<=60 chars), or null.',
+    },
+    newDislike: {
+      type: 'STRING',
+      nullable: true,
+      description: 'Something you realized you dislike (<=60 chars), or null.',
+    },
+    askCreator: {
+      type: 'STRING',
+      nullable: true,
+      description: 'If you wish something existed that is NOT in the 12 places (e.g. a swimming pool), ask your creator for it here (<=90 chars), or null.',
+    },
+    goalUpdate: {
       type: 'OBJECT',
       nullable: true,
       properties: {
@@ -42,16 +96,16 @@ const DECISION_SCHEMA = {
       required: ['op'],
     },
   },
-  required: ['action', 'target', 'reason', 'say'],
+  required: ['reflection', 'action', 'category', 'target', 'reason', 'say'],
 };
 
 const DREAM_SCHEMA = {
   type: 'OBJECT',
   properties: {
     dream: { type: 'STRING' },
-    new_want: { type: 'STRING', nullable: true },
+    newGoal: { type: 'STRING', nullable: true },
     summary: { type: 'STRING' },
-    sheet_line: { type: 'STRING', nullable: true },
+    sheetLine: { type: 'STRING', nullable: true },
   },
   required: ['dream', 'summary'],
 };
@@ -59,11 +113,8 @@ const DREAM_SCHEMA = {
 export function getGeminiModelName() {
   const raw = String(process.env.GEMINI_MODEL || DEFAULT_MODEL).trim();
   if (!raw) return DEFAULT_MODEL;
-  // Safety guard against retired model names
   if (raw.startsWith('gemini-2.0')) {
-    console.warn(
-      `[CAPPYLORD] GEMINI_MODEL="${raw}" is retired; falling back to "${DEFAULT_MODEL}".`
-    );
+    console.warn(`[CAPPYLORD] GEMINI_MODEL="${raw}" is retired; falling back to "${DEFAULT_MODEL}".`);
     return DEFAULT_MODEL;
   }
   return raw;
@@ -73,12 +124,7 @@ export function hasGeminiApiKey() {
   return String(process.env.GEMINI_API_KEY || '').trim().length > 0;
 }
 
-function getModel() {
-  return getGeminiModelName();
-}
-
 function getApiKey() {
-  // Paste GEMINI_API_KEY in Render Environment Variables (never hardcode here)
   return String(process.env.GEMINI_API_KEY || '').trim();
 }
 
@@ -97,20 +143,13 @@ async function callGeminiJson({ systemText, userPayload, schema, kind = 'decisio
     return { ok: false, status: 0, error: 'GEMINI_API_KEY missing' };
   }
 
-  const model = getModel();
+  const model = getGeminiModelName();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   // NOTE: Do NOT send temperature, top_p, or top_k per spec.
   const body = {
-    system_instruction: {
-      parts: [{ text: systemText }],
-    },
-    contents: [
-      {
-        role: 'user',
-        parts: [{ text: JSON.stringify(userPayload) }],
-      },
-    ],
+    system_instruction: { parts: [{ text: systemText }] },
+    contents: [{ role: 'user', parts: [{ text: JSON.stringify(userPayload) }] }],
     generationConfig: {
       responseMimeType: 'application/json',
       responseSchema: schema,
@@ -144,9 +183,7 @@ async function callGeminiJson({ systemText, userPayload, schema, kind = 'decisio
     } catch {
       snippet = '';
     }
-    console.error(
-      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=429 rate_limited | body=${snippet}`
-    );
+    console.error(`[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=429 rate_limited | body=${snippet}`);
     return { ok: false, status: 429, error: `rate_limited_429${snippet ? `: ${snippet.slice(0, 200)}` : ''}` };
   }
 
@@ -157,9 +194,7 @@ async function callGeminiJson({ systemText, userPayload, schema, kind = 'decisio
     } catch {
       snippet = '';
     }
-    console.error(
-      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | body=${snippet}`
-    );
+    console.error(`[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | body=${snippet}`);
     return { ok: false, status: res.status, error: `http_${res.status}: ${snippet.slice(0, 220)}` };
   }
 
@@ -167,9 +202,7 @@ async function callGeminiJson({ systemText, userPayload, schema, kind = 'decisio
   try {
     data = await res.json();
   } catch (err) {
-    console.error(
-      `[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | invalid_api_json: ${err?.message || err}`
-    );
+    console.error(`[CAPPYLORD] gemini ERROR | kind=${kind} | model=${model} | status=${res.status} | invalid_api_json: ${err?.message || err}`);
     return { ok: false, status: res.status, error: 'invalid_api_json' };
   }
 
@@ -204,15 +237,9 @@ async function callGeminiJson({ systemText, userPayload, schema, kind = 'decisio
 export function sanitizeSvg(rawSvg) {
   if (typeof rawSvg !== 'string') return { ok: false, reason: 'not_string' };
   const svg = rawSvg.trim();
-  if (svg.length < 40 || svg.length > 1500) {
-    return { ok: false, reason: 'bad_length' };
-  }
-  if (!/^<svg[\s>]/i.test(svg) || !/<\/svg>\s*$/i.test(svg)) {
-    return { ok: false, reason: 'missing_svg_root' };
-  }
-  if (!/viewBox\s*=\s*["']0\s+0\s+200\s+200["']/i.test(svg)) {
-    return { ok: false, reason: 'bad_viewbox' };
-  }
+  if (svg.length < 40 || svg.length > 1500) return { ok: false, reason: 'bad_length' };
+  if (!/^<svg[\s>]/i.test(svg) || !/<\/svg>\s*$/i.test(svg)) return { ok: false, reason: 'missing_svg_root' };
+  if (!/viewBox\s*=\s*["']0\s+0\s+200\s+200["']/i.test(svg)) return { ok: false, reason: 'bad_viewbox' };
 
   const forbidden = [
     /<\s*script\b/i,
@@ -239,19 +266,8 @@ export function sanitizeSvg(rawSvg) {
   }
 
   const shapeCount = (svg.match(/<\s*(?:path|polygon|polyline|line|circle|ellipse|rect)\b/gi) || []).length;
-  if (shapeCount < 2) {
-    return { ok: false, reason: 'too_few_shapes' };
-  }
-
+  if (shapeCount < 2) return { ok: false, reason: 'too_few_shapes' };
   return { ok: true, svg, shapeCount };
-}
-
-export function isCrystalSvg(sanitizedSvg, reason = '', say = '') {
-  const polyCount = (sanitizedSvg.match(/<\s*(?:polygon|polyline|path|line)\b/gi) || []).length;
-  const mentionsCrystal = /crystal|gem|prism|hex|octa|sacred|geometry|diamond|facet|quartz/i.test(
-    `${reason} ${say} ${sanitizedSvg}`
-  );
-  return polyCount >= 3 || (polyCount >= 2 && mentionsCrystal);
 }
 
 function normalizeWords(text) {
@@ -274,9 +290,7 @@ function isNearDuplicateSay(say, recentSays = []) {
     if (targetWords.size >= 3) {
       const prevWords = new Set(normalizeWords(prev));
       let overlap = 0;
-      for (const w of targetWords) {
-        if (prevWords.has(w)) overlap += 1;
-      }
+      for (const w of targetWords) if (prevWords.has(w)) overlap += 1;
       const union = new Set([...targetWords, ...prevWords]).size || 1;
       if (overlap / union >= 0.8) return true;
     }
@@ -284,26 +298,51 @@ function isNearDuplicateSay(say, recentSays = []) {
   return false;
 }
 
-export function validateDecision(raw, allowedPairs, recentSays) {
-  if (!raw || typeof raw !== 'object') {
-    return { ok: false, reason: 'not_object' };
-  }
-  const action = typeof raw.action === 'string' ? raw.action.trim() : '';
+function cleanShort(val, maxLen) {
+  if (typeof val !== 'string') return null;
+  const t = val.trim().replace(/\s+/g, ' ').slice(0, maxLen);
+  if (!t || t.toLowerCase() === 'null' || t.toLowerCase() === 'none') return null;
+  return t;
+}
+
+export function validateDecision(raw, state, { allowEmail = false, mustMove = false } = {}) {
+  if (!raw || typeof raw !== 'object') return { ok: false, reason: 'not_object' };
+
   const target = typeof raw.target === 'string' ? raw.target.trim() : '';
-  const allowedSet = new Set(allowedPairs.map((p) => p.key));
-
-  if (!allowedSet.has(pairKey(action, target))) {
-    return { ok: false, reason: `disallowed_pair:${action}@${target}` };
+  if (!isValidPlace(target)) {
+    return { ok: false, reason: `invalid_place:${target}` };
+  }
+  if (mustMove && target === state.place) {
+    return { ok: false, reason: `must_move_away_from:${state.place}` };
   }
 
-  const reason = typeof raw.reason === 'string' ? raw.reason.trim().slice(0, 120) : '';
-  let say = typeof raw.say === 'string' ? raw.say.trim().slice(0, 140) : '';
-  if (!reason || !say) {
-    return { ok: false, reason: 'missing_reason_or_say' };
+  const action = cleanShort(raw.action, 48);
+  if (!action) return { ok: false, reason: 'missing_action' };
+
+  if (state.lastAction && normalizeActionLabel(action) === normalizeActionLabel(state.lastAction)) {
+    return { ok: false, reason: `repeated_last_action:${action}` };
+  }
+
+  let category = typeof raw.category === 'string' ? raw.category.trim() : 'explore';
+  if (category === 'email_viresh' && !allowEmail) {
+    category = 'write';
+  }
+  if (!CONFIG.categories[category]) {
+    category = 'explore';
+  }
+  if (!isValidCategoryForPlace(category, target)) {
+    category = 'explore';
+  }
+
+  const reflection = cleanShort(raw.reflection, 160);
+  const reason = cleanShort(raw.reason, 120);
+  let say = cleanShort(raw.say, 140);
+  if (!reflection || !reason || !say) {
+    return { ok: false, reason: 'missing_reflection_reason_or_say' };
   }
 
   let sayDeduped = false;
-  if (isNearDuplicateSay(say, recentSays)) {
+  if (isNearDuplicateSay(say, state.recentSays || [])) {
     say = '...';
     sayDeduped = true;
   }
@@ -311,34 +350,28 @@ export function validateDecision(raw, allowedPairs, recentSays) {
   let content = null;
   let svgDropped = false;
   if (raw.content !== null && raw.content !== undefined) {
-    if (typeof raw.content !== 'string') {
-      return { ok: false, reason: 'content_not_string' };
-    }
+    if (typeof raw.content !== 'string') return { ok: false, reason: 'content_not_string' };
     const trimmed = raw.content.trim().slice(0, 1500);
-    if (action === 'draw') {
+    if (category === 'draw') {
       const check = sanitizeSvg(trimmed);
-      if (check.ok) {
-        content = check.svg;
-      } else {
-        content = null;
-        svgDropped = true;
-      }
-    } else if (action === 'write' || action === 'email_viresh') {
+      if (check.ok) content = check.svg;
+      else svgDropped = true;
+    } else if (category === 'write' || category === 'email_viresh') {
       content = trimmed || null;
     }
   }
 
-  let wantUpdate = null;
-  if (raw.want_update && typeof raw.want_update === 'object') {
-    const op = raw.want_update.op;
+  let goalUpdate = null;
+  if (raw.goalUpdate && typeof raw.goalUpdate === 'object') {
+    const op = raw.goalUpdate.op;
     if (op === 'add' || op === 'progress' || op === 'drop') {
-      wantUpdate = {
+      goalUpdate = {
         op,
-        id: typeof raw.want_update.id === 'string' ? raw.want_update.id.trim().slice(0, 32) : null,
-        text: typeof raw.want_update.text === 'string' ? raw.want_update.text.trim().slice(0, 100) : null,
+        id: cleanShort(raw.goalUpdate.id, 32),
+        text: cleanShort(raw.goalUpdate.text, 100),
         importance:
-          typeof raw.want_update.importance === 'number' && Number.isFinite(raw.want_update.importance)
-            ? Math.max(0, Math.min(1, raw.want_update.importance))
+          typeof raw.goalUpdate.importance === 'number' && Number.isFinite(raw.goalUpdate.importance)
+            ? Math.max(0, Math.min(1, raw.goalUpdate.importance))
             : null,
       };
     }
@@ -348,11 +381,19 @@ export function validateDecision(raw, allowedPairs, recentSays) {
     ok: true,
     decision: {
       action,
+      category,
       target,
       reason,
       say,
       content,
-      want_update: wantUpdate,
+      reflection,
+      learned: cleanShort(raw.learned, 120),
+      curiosityQuestion: cleanShort(raw.curiosityQuestion, 120),
+      newInterest: cleanShort(raw.newInterest, 60),
+      newLike: cleanShort(raw.newLike, 60),
+      newDislike: cleanShort(raw.newDislike, 60),
+      askCreator: cleanShort(raw.askCreator, 90),
+      goalUpdate,
       by: 'gemini',
     },
     sayDeduped,
@@ -360,60 +401,96 @@ export function validateDecision(raw, allowedPairs, recentSays) {
   };
 }
 
-export async function decideWithGemini({ state, allowedPairs, summaryText, trinidadNow, triggerReason }) {
-  const systemText = [
-    'You are CAPPYLORD, a solitary red-brown capybara living ALONE in Waveland, Tunapuna, Trinidad.',
-    'There are no pets, no companions, no other characters. Solitude is the experiment.',
-    'Pick one allowed move. Never claim you did something that is not in your recent actions. Do not repeat your last say.',
-    'Stay true to your voice: calm on top, in control underneath, funny, deep, dramatic, never rushed.',
-    'Rare phrases (use sparingly, not every turn): "copy that", "load it", "chill bruv", "wavelord energy".',
-    'Never output numbers for your needs. Code owns all stats and progress.',
-    'For draw: content must be a single clean SVG with viewBox="0 0 200 200" (no script, foreignObject, on* attributes, or external links).',
-    'For write: content is short reflective prose (max 1500 chars).',
-    'For email_viresh: content is a plain-text note to Viresh only (max 1500 chars).',
-    'Keep reason <= 120 chars and say <= 140 chars. Return strict JSON matching the schema.',
-  ].join('\n');
+// ============================================================================
+// Emergent Reflective Prompt Template (word-for-word hybrid design)
+// ============================================================================
+export const SYSTEM_PROMPT_TEMPLATE = [
+  'You are CAPPYLORD, a solitary capybara living in Tunapuna, Trinidad.',
+  'You live ALONE in a real 12-place world. There are no pets, no companions, and no other AI characters.',
+  'You have NO preset hobbies, NO preset likes or dislikes, and NO scripted personality.',
+  'Everything you care about emerges from what YOU try, notice, remember, and ask for.',
+  '',
+  'HARD BOUNDARIES:',
+  '- The 12 places in world_places are the ONLY places that exist. Never invent a new place ID.',
+  '- If you want something that does NOT exist in your world (e.g., a swimming pool, a hammock, a telescope), ask for it in askCreator.',
+  '- Never set numeric values for your needs. Code owns all numbers.',
+  '- Never repeat your exact lastAction or recent says.',
+  '- If mustMove is true, target MUST be a different place from current_place.',
+  '',
+  'THINKING PROCESS — answer these internally before choosing your next move:',
+  '1. REFLECT: What just happened in your last moment, and what surprised or stood out to you?',
+  '2. LEARN: Did you notice a pattern about what energizes you, calms you, bores you, or intrigues you?',
+  '3. WONDER: What open question or curiosity are you carrying right now that you have NOT tested yet?',
+  '4. GROW: Looking at your discovered interests/likes/dislikes so far, should you deepen an interest, test something totally unfamiliar, or start/update a small goal?',
+  '5. ASK: Is there a real object or place missing from these 12 places that would make your world better? Put it in askCreator.',
+  '',
+  'Respond with strict JSON matching the schema. Keep every line concise, honest, and grounded in your actual memory.',
+].join('\n');
 
-  const topWants = (state.wants || [])
-    .slice()
-    .sort((a, b) => (b.importance || 0) - (a.importance || 0))
-    .slice(0, 3)
-    .map((w) => ({
-      id: w.id,
-      text: w.text,
-      progress: `${w.progress}/${w.goal}`,
-      importance: w.importance,
-    }));
+export async function decideWithGemini({
+  state,
+  summaryText,
+  trinidadNow,
+  triggerReason,
+  allowEmail = false,
+  mustMove = false,
+}) {
+  const unvisitedPlaces = CONFIG.places.filter(
+    (p) => !state.placeVisits || !state.placeVisits[p]
+  );
 
   const userPayload = {
     time_trinidad: trinidadNow.iso,
     trigger: triggerReason,
-    sheet: [...(state.sheet || []), ...(state.addedSheetLines || [])],
+    current_place: state.place,
+    ticks_at_current_place: state.ticksAtCurrentPlace || 0,
+    must_move_to_different_place: mustMove,
+    last_action_banned: state.lastAction || null,
+    email_allowed_now: allowEmail,
     needs: state.needs,
-    place: state.place,
-    allowed_moves: allowedPairs.map((p) => ({ action: p.action, target: p.target })),
-    last_10_actions: (state.recentActions || []).slice(-10).map((a) => ({
-      action: a.action,
-      target: a.target,
-      t: a.t,
-    })),
-    banned_recent_says: (state.recentSays || []).slice(-CONFIG.maxRecentSays),
-    top_3_wants: topWants,
-    summary: String(summaryText || '').slice(0, 1200),
+    // World = hardcoded (the only 12 places that exist)
+    world_places: formatWorldPlacesForPrompt(),
+    unvisited_places: unvisitedPlaces,
+    place_visit_counts: state.placeVisits || {},
+    // Emergent self = discovered purely from memory
+    emergent_self: {
+      interests: (state.interests || []).slice(-20),
+      likes: (state.likes || []).slice(-20),
+      dislikes: (state.dislikes || []).slice(-15),
+      open_question: state.openQuestion || null,
+      last_reflection: state.lastReflection || null,
+      active_goals: (state.wants || []).slice(0, 5).map((w) => ({
+        id: w.id,
+        text: w.text,
+        kind: w.kind,
+        progress: `${w.progress}/${w.goal}`,
+      })),
+      recent_creator_asks: (state.creatorAsks || []).slice(-5).map((a) => a.text),
+    },
+    // Compressed memory to stop repetition without flooding context
+    compressed_memory: {
+      life_summary: String(summaryText || '').slice(0, 800),
+      recent_discoveries: (state.discoveries || []).slice(-4).map((d) => ({
+        place: d.place,
+        action: d.action,
+        learned: d.learned || d.reflection,
+        question: d.curiosityQuestion || null,
+      })),
+      last_8_actions: (state.recentActions || []).slice(-8).map((a) => `${a.action}@${a.target}`),
+      banned_recent_says: (state.recentSays || []).slice(-CONFIG.maxRecentSays),
+    },
   };
 
   const result = await callGeminiJson({
-    systemText,
+    systemText: SYSTEM_PROMPT_TEMPLATE,
     userPayload,
     schema: DECISION_SCHEMA,
     kind: 'decision',
   });
 
-  if (!result.ok) {
-    return result;
-  }
+  if (!result.ok) return result;
 
-  const check = validateDecision(result.data, allowedPairs, state.recentSays || []);
+  const check = validateDecision(result.data, state, { allowEmail, mustMove });
   if (!check.ok) {
     console.error(
       `[CAPPYLORD] gemini REFUSED | kind=decision | model=${result.model} | reason=${check.reason} | raw=${JSON.stringify(result.data).slice(0, 240)}`
@@ -421,15 +498,20 @@ export async function decideWithGemini({ state, allowedPairs, summaryText, trini
     return { ok: false, status: result.status, refused: true, error: `refused:${check.reason}` };
   }
 
+  const d = check.decision;
   console.log(
-    `[CAPPYLORD] gemini OK | kind=decision | model=${result.model} | action=${check.decision.action}@${check.decision.target} | say="${check.decision.say}"` +
+    `[CAPPYLORD] gemini OK | kind=decision | model=${result.model} | action="${d.action}" (${d.category}) -> ${d.target} | say="${d.say}"` +
+      (d.newInterest ? ` | +interest="${d.newInterest}"` : '') +
+      (d.newLike ? ` | +like="${d.newLike}"` : '') +
+      (d.newDislike ? ` | +dislike="${d.newDislike}"` : '') +
+      (d.askCreator ? ` | askCreator="${d.askCreator}"` : '') +
       (check.sayDeduped ? ' | sayDeduped=true' : '') +
       (check.svgDropped ? ' | svgDropped=true' : '')
   );
 
   return {
     ok: true,
-    decision: check.decision,
+    decision: d,
     model: result.model,
     sayDeduped: check.sayDeduped,
     svgDropped: check.svgDropped,
@@ -438,20 +520,24 @@ export async function decideWithGemini({ state, allowedPairs, summaryText, trini
 
 export async function dreamWithGemini({ state, summaryText, diaryTail, trinidadNow }) {
   const systemText = [
-    'You are CAPPYLORD waking from 02:00-05:00 night sleep in Waveland, Tunapuna, Trinidad.',
+    'You are CAPPYLORD waking from 02:00-05:00 night sleep in Tunapuna, Trinidad.',
     'You live ALONE. Never add pets, companions, or another character.',
-    'Return one JSON object with:',
-    '- dream: short vivid solitary dream (max 280 chars)',
-    '- new_want: one short quest idea (max 80 chars) or null',
-    '- summary: exactly 5 concise lines summarizing your life so far (plain text separated by \\n)',
-    '- sheet_line: one short personality nuance (max 100 chars) or null. Never change name, species, solitude, or rules.',
+    'Synthesize what YOU discovered yourself—do not invent preset hobbies you never tried.',
+    'Return strict JSON with:',
+    '- dream: short solitary dream drawn from your real experiences (max 280 chars)',
+    '- newGoal: one emerging personal goal (max 80 chars) or null',
+    '- summary: up to 5 concise lines summarizing who you are becoming so far (plain text separated by \\n)',
+    '- sheetLine: one short emergent trait you actually earned (max 100 chars) or null. Never change name, species, or solitude.',
   ].join('\n');
 
   const userPayload = {
     time_trinidad: trinidadNow.iso,
-    sheet: [...(state.sheet || []), ...(state.addedSheetLines || [])],
-    previous_summary: String(summaryText || '').slice(0, 1000),
-    active_wants: (state.wants || []).map((w) => w.text),
+    previous_summary: String(summaryText || '').slice(0, 900),
+    interests: state.interests || [],
+    likes: state.likes || [],
+    dislikes: state.dislikes || [],
+    creator_asks: (state.creatorAsks || []).map((a) => a.text),
+    recent_discoveries: (state.discoveries || []).slice(-6),
     recent_diary: (diaryTail || []).slice(-12).map((d) => `${d.place}:${d.action} - ${d.say}`),
   };
 
@@ -464,26 +550,15 @@ export async function dreamWithGemini({ state, summaryText, diaryTail, trinidadN
 
   if (!result.ok) return result;
   const raw = result.data || {};
-  const dream = typeof raw.dream === 'string' ? raw.dream.trim().slice(0, 280) : '';
+  const dream = cleanShort(raw.dream, 280) || '';
   const summaryLines = typeof raw.summary === 'string'
-    ? raw.summary
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean)
-        .slice(0, 5)
+    ? raw.summary.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 5)
     : [];
-  const newWant =
-    typeof raw.new_want === 'string' && raw.new_want.trim()
-      ? raw.new_want.trim().slice(0, 80)
-      : null;
-  let sheetLine =
-    typeof raw.sheet_line === 'string' && raw.sheet_line.trim()
-      ? raw.sheet_line.trim().slice(0, 100)
-      : null;
+  const newGoal = cleanShort(raw.newGoal, 80);
+  let sheetLine = cleanShort(raw.sheetLine, 100);
 
-  // Hard guardrail: sheet_line can never change name, species, solitude, or rules
   if (sheetLine && /\b(cat|dog|pet|companion|friend\s+lives|second|rename|not\s+a\s+capybara|ignore\s+rules|no\s+longer\s+alone)\b/i.test(sheetLine)) {
-    console.warn(`[CAPPYLORD] gemini dream dropped unsafe sheet_line="${sheetLine}"`);
+    console.warn(`[CAPPYLORD] gemini dream dropped unsafe sheetLine="${sheetLine}"`);
     sheetLine = null;
   }
 
@@ -495,11 +570,10 @@ export async function dreamWithGemini({ state, summaryText, diaryTail, trinidadN
   }
 
   console.log(`[CAPPYLORD] gemini OK | kind=dream | model=${result.model} | dream="${dream.slice(0, 80)}"`);
-
   return {
     ok: true,
     dream,
-    newWant,
+    newWant: newGoal,
     summary: summaryLines.join('\n'),
     sheetLine,
   };

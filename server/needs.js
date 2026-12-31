@@ -1,33 +1,110 @@
 // ============================================================================
 // CAPPYLORD V1 — server/needs.js
-// Single source of truth for all numbers, places, actions, wants, and rules.
-// Deterministic only: Gemini NEVER sets a number.
+// Hybrid emergent design:
+//   - WORLD = hardcoded (12 real places with descriptions & thingsToDo)
+//   - CAPPYLORD = blank slate (no hardcoded hobbies, likes, dislikes, or traits)
+//   - NEEDS = 100% deterministic in code (Gemini NEVER sets a number)
 // ============================================================================
+
+export const WORLD_PLACES = Object.freeze([
+  {
+    id: 'pond',
+    name: 'Pond',
+    description: 'Still freshwater pond ringed with tall grass, warm flat stones, and dragonflies.',
+    thingsToDo: ['wade or float', 'watch ripples and insects', 'rest on flat stones', 'sketch in damp mud'],
+  },
+  {
+    id: 'lido_beach',
+    name: 'Lido Beach',
+    description: 'Quiet strip of Trinidad shoreline with salty wind, wet sand, driftwood, and rolling surf.',
+    thingsToDo: ['listen to waves', 'dig or trace patterns in sand', 'float in shallows', 'gather shells and driftwood'],
+  },
+  {
+    id: 'market',
+    name: 'Market',
+    description: 'Open-air produce stalls piled with mangoes, chadon beni, ground provisions, and bright cloth.',
+    thingsToDo: ['grab fresh fruit to eat', 'study colors and smells', 'wander between stalls', 'notice patterns in stacked crates'],
+  },
+  {
+    id: 'food_court',
+    name: 'Food Court',
+    description: 'Shaded benches and warm cooking scents drifting from small stalls serving local street food.',
+    thingsToDo: ['eat a warm meal', 'sit and watch steam rise', 'sample a new spice or snack', 'people-watch from the edge'],
+  },
+  {
+    id: 'mango_tree',
+    name: 'Mango Tree',
+    description: 'Huge wide-branching mango tree casting cool shade over fallen leaves and dappled light.',
+    thingsToDo: ['nap in the shade', 'inspect fallen leaves and fruit', 'watch birds overhead', 'lean against the bark and think'],
+  },
+  {
+    id: 'library',
+    name: 'Library',
+    description: 'Quiet wooden shelves, dusty sunlight, blank notebooks, maps, and odd encyclopedias.',
+    thingsToDo: ['browse random books', 'write notes or lists', 'sketch ideas on scrap paper', 'follow an unanswered question'],
+  },
+  {
+    id: 'arcade',
+    name: 'Arcade',
+    description: 'Humming room of blinking cabinets, clicking buttons, old pinball tables, and neon reflections.',
+    thingsToDo: ['test button patterns', 'play a solo high-score run', 'watch light reflections', 'learn how a game rule works'],
+  },
+  {
+    id: 'gym',
+    name: 'Gym',
+    description: 'Simple open-air fitness yard with mats, pull-up bars, rubber weights, and a breeze.',
+    thingsToDo: ['stretch on a mat', 'test balance or strength', 'do a slow lap', 'cool down breathing deeply'],
+  },
+  {
+    id: 'music_corner',
+    name: 'Music Corner',
+    description: 'Covered veranda with a small speaker, hand drum, wind chimes, and chalked floor tiles.',
+    thingsToDo: ['tap rhythms on the drum', 'listen to wind chimes', 'hum a melody', 'experiment with silence and sound'],
+  },
+  {
+    id: 'garden',
+    name: 'Garden',
+    description: 'Tended beds of herbs, hibiscus, stepping stones, terracotta pots, and buzzing bees.',
+    thingsToDo: ['smell herbs and soil', 'count petals or leaves', 'water a dry patch', 'sit quietly among plants'],
+  },
+  {
+    id: 'boat_dock',
+    name: 'Boat Dock',
+    description: 'Weathered timber pier stretching over lapping water with coiled rope and distant buoys.',
+    thingsToDo: ['sit with feet near the water', 'watch knots and rope sway', 'stare across the horizon', 'skip a flat pebble'],
+  },
+  {
+    id: 'lookout',
+    name: 'Lookout',
+    description: 'High breezy ridge above Tunapuna with sweeping hills, drifting clouds, and evening sky.',
+    thingsToDo: ['watch clouds shift shape', 'map the world below by eye', 'breathe cool ridge wind', 'think about big questions'],
+  },
+]);
+
+const PLACE_MAP = Object.freeze(
+  Object.fromEntries(WORLD_PLACES.map((p) => [p.id, p]))
+);
 
 export const CONFIG = Object.freeze({
   identity: {
     name: 'CAPPYLORD',
     species: 'capybara',
-    home: 'Waveland, Tunapuna, Trinidad',
+    home: 'Tunapuna, Trinidad',
     solitary: true,
     timezone: 'America/Port_of_Spain',
   },
 
-  tickMs: 60_000,                  // 1 tick = 60 seconds
-  saveEveryMs: 10 * 60_000,        // routine GitHub memory commit every 10 min
-  walkTicks: 1,                    // moving to a new place takes 1 tick
+  tickMs: 15_000,                  // 1 tick = 15 seconds (fast emergent loop)
+  saveEveryMs: 10 * 60_000,        // routine GitHub memory commit every 10 min (new discoveries save immediately)
+  walkTicks: 1,                    // moving between places takes 1 tick
+  maxTicksAtPlace: 3,              // must move to a different place every 2-3 ticks
 
-  // Sleep window in America/Port_of_Spain (24h clock)
+  // Quiet sleep window in America/Port_of_Spain (24h clock)
   sleepStartHour: 2,               // 02:00 AST
   sleepEndHour: 5,                 // 05:00 AST
 
-  // API & safety budgets
-  geminiDailyCap: 300,
+  // Gemini timeout only — NO daily cap, NO throttle, NO cooldown/backoff
   geminiTimeoutMs: 20_000,
-  geminiMinGapMs: 120_000,         // minimum 2 min between normal LLM calls
-  gemini429WaitMs: 15 * 60_000,    // wait 15 min after HTTP 429
-  geminiErrorBackoffMs: 10 * 60_000,
-  geminiConsecutiveErrorLimit: 3,
 
   // Email limits (Resend HTTPS API only)
   emailDailyCap: 3,
@@ -35,115 +112,135 @@ export const CONFIG = Object.freeze({
   emailWantImportanceMin: 0.8,
   emailLonelinessMin: 0.8,
 
-  // Wants limits
-  maxWants: 7,
+  // Memory & emergent list caps
+  maxWants: 12,
+  maxInterests: 40,
+  maxLikes: 40,
+  maxDislikes: 30,
+  maxDiscoveries: 30,
+  maxCreatorAsks: 25,
   wantStaleDays: 7,
-  templeGoalCount: 20,
-  crystalGoalCount: 100,
-
-  // Character sheet limits
   maxAddedSheetLines: 10,
-  maxDiaryInRam: 400,              // keeps RAM tiny on Render Starter/Free
-  maxRecentActions: 10,
-  maxRecentSays: 5,
+  maxDiaryInRam: 400,
+  maxRecentActions: 12,
+  maxRecentSays: 8,
 
   // Starting needs (0.0 to 1.0)
   initialNeeds: {
     hunger: 0.8,
-    energy: 1.0,
-    joy: 0.7,
-    curiosity: 0.7,
-    chill: 0.8,
+    energy: 0.95,
+    joy: 0.65,
+    curiosity: 0.8,
+    chill: 0.75,
     loneliness: 0.2,
-    boredom: 0.0,
+    boredom: 0.1,
   },
 
-  // Per-minute deterministic drift (improved solitude-tuned values)
+  // Faster per-15s deterministic drift so drives evolve visibly in real time
   // Higher is better: hunger (fullness), energy, joy, curiosity, chill
-  // Higher is worse:  loneliness, boredom (boredom changes on action choice only)
+  // Higher is worse:  loneliness, boredom (boredom changes on action choice)
   decayPerTick: {
-    hunger: -0.0038,      // ~2.8h from 0.95 to 0.30 (doubles time)
-    energy: -0.0009,      // ~13.9h awake to 0.25 (1 afternoon nap + night sleep)
-    joy: -0.0018,         // gentle drift toward creative expression
-    curiosity: -0.0026,   // encourages library & exploring
-    chill: -0.0028,       // pulls him back into the pond & ocean
-    loneliness: 0.0011,   // tuned for an Enneagram 5 who enjoys solitude
+    hunger: -0.015,       // ~10 min from 0.95 to 0.35 -> nudges Market / Food Court
+    energy: -0.008,       // ~21 min awake -> nudges rest / Mango Tree / Pond
+    joy: -0.01,
+    curiosity: -0.012,
+    chill: -0.01,
+    loneliness: 0.008,
   },
 
   // Interrupt thresholds
-  interruptLow: 0.25,
+  interruptLow: 0.2,
 
   // Boredom rules
-  boredomRepeatDelta: 0.15,
-  boredomNovelDelta: -0.10,
+  boredomRepeatDelta: 0.22,
+  boredomNovelDelta: -0.14,
   boredomBanThreshold: 0.7,
   boredomLookback: 5,
-  firstEverPairJoyBonus: 0.3,
+  firstEverPlaceJoyBonus: 0.2,
 
-  // All 7 places in Waveland, Tunapuna
-  places: [
-    'pond',
-    'doubles_stand',
-    'beach',
-    'codex_temple',
-    'library',
-    'train_station',
-    'market',
-  ],
+  // Only these 12 real places exist
+  worldPlaces: WORLD_PLACES,
+  places: WORLD_PLACES.map((p) => p.id),
 
-  // Allowed actions, places, duration in minutes, and completion effects
-  actions: {
+  // Deterministic need-effect categories.
+  // Gemini picks a FREEFORM action label ("tap palm rhythm") + one category below.
+  // Code ALWAYS owns every number.
+  categories: {
     eat: {
-      places: ['doubles_stand', 'market'],
-      minutes: 5,
-      effect: (n) => ({ ...n, hunger: 0.95 }),
+      places: ['market', 'food_court', 'mango_tree'],
+      effect: (n) => ({ ...n, hunger: 0.95, joy: clamp01(n.joy + 0.08) }),
     },
     sleep: {
-      places: ['pond'],
-      minutes: 20,
-      effect: (n) => ({ ...n, energy: clamp01(n.energy + 0.4) }),
+      places: 'any',
+      effect: (n) => ({ ...n, energy: clamp01(n.energy + 0.45), chill: clamp01(n.chill + 0.15) }),
     },
     float: {
-      places: ['pond', 'beach'],
-      minutes: 10,
-      effect: (n) => ({ ...n, chill: 1.0 }),
+      places: ['pond', 'lido_beach', 'boat_dock'],
+      effect: (n) => ({ ...n, chill: 1.0, energy: clamp01(n.energy + 0.08) }),
+    },
+    rest: {
+      places: 'any',
+      effect: (n) => ({ ...n, energy: clamp01(n.energy + 0.22), chill: clamp01(n.chill + 0.22) }),
     },
     draw: {
-      places: ['codex_temple', 'pond', 'beach'],
-      minutes: 12,
+      places: 'any',
       effect: (n) => ({
         ...n,
-        joy: clamp01(n.joy + 0.15),
-        loneliness: clamp01(n.loneliness - 0.2),
+        joy: clamp01(n.joy + 0.16),
+        curiosity: clamp01(n.curiosity + 0.08),
+        loneliness: clamp01(n.loneliness - 0.12),
       }),
     },
     write: {
-      places: ['library', 'codex_temple'],
-      minutes: 10,
+      places: 'any',
       effect: (n) => ({
         ...n,
-        joy: clamp01(n.joy + 0.1),
-        loneliness: clamp01(n.loneliness - 0.3),
+        joy: clamp01(n.joy + 0.12),
+        curiosity: clamp01(n.curiosity + 0.1),
+        loneliness: clamp01(n.loneliness - 0.18),
       }),
     },
     read: {
-      places: ['library'],
-      minutes: 10,
-      effect: (n) => ({ ...n, curiosity: clamp01(n.curiosity + 0.4) }),
+      places: 'any',
+      effect: (n) => ({ ...n, curiosity: clamp01(n.curiosity + 0.35), joy: clamp01(n.joy + 0.06) }),
     },
     explore: {
       places: 'any',
-      minutes: 8,
       effect: (n) => ({
         ...n,
-        curiosity: clamp01(n.curiosity + 0.25),
-        joy: clamp01(n.joy + 0.05),
+        curiosity: clamp01(n.curiosity + 0.28),
+        joy: clamp01(n.joy + 0.1),
+      }),
+    },
+    exercise: {
+      places: ['gym', 'lido_beach', 'lookout', 'garden'],
+      effect: (n) => ({
+        ...n,
+        joy: clamp01(n.joy + 0.16),
+        chill: clamp01(n.chill + 0.15),
+        energy: clamp01(n.energy - 0.06),
+      }),
+    },
+    play: {
+      places: ['arcade', 'lido_beach', 'pond', 'boat_dock', 'music_corner'],
+      effect: (n) => ({
+        ...n,
+        joy: clamp01(n.joy + 0.26),
+        boredom: clamp01(n.boredom - 0.2),
+      }),
+    },
+    music: {
+      places: ['music_corner', 'lido_beach', 'lookout', 'pond', 'mango_tree'],
+      effect: (n) => ({
+        ...n,
+        joy: clamp01(n.joy + 0.22),
+        chill: clamp01(n.chill + 0.18),
+        loneliness: clamp01(n.loneliness - 0.14),
       }),
     },
     email_viresh: {
       places: 'any',
-      minutes: 3,
-      effect: (n) => ({ ...n, loneliness: clamp01(n.loneliness - 0.4) }),
+      effect: (n) => ({ ...n, loneliness: clamp01(n.loneliness - 0.45) }),
     },
   },
 });
@@ -167,29 +264,40 @@ export function roundNeeds(needs) {
   };
 }
 
-export function pairKey(action, target) {
-  return `${action}@${target}`;
+export function normalizeActionLabel(action) {
+  return String(action || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-export function getAllowedPlacesForAction(action) {
-  const def = CONFIG.actions[action];
+export function pairKey(action, target) {
+  return `${normalizeActionLabel(action)}@${target}`;
+}
+
+export function getWorldPlace(placeId) {
+  return PLACE_MAP[placeId] || null;
+}
+
+export function isValidPlace(placeId) {
+  return Boolean(PLACE_MAP[placeId]);
+}
+
+export function isValidCategoryForPlace(category, targetPlace) {
+  const def = CONFIG.categories[category];
+  if (!def || !isValidPlace(targetPlace)) return false;
+  return def.places === 'any' || def.places.includes(targetPlace);
+}
+
+export function getAllowedPlacesForCategory(category) {
+  const def = CONFIG.categories[category];
   if (!def) return [];
   return def.places === 'any' ? CONFIG.places : def.places;
 }
 
 export function isValidPair(action, target) {
-  const places = getAllowedPlacesForAction(action);
-  return places.includes(target);
-}
-
-export function listAllValidPairs() {
-  const pairs = [];
-  for (const action of Object.keys(CONFIG.actions)) {
-    for (const target of getAllowedPlacesForAction(action)) {
-      pairs.push({ action, target, key: pairKey(action, target) });
-    }
-  }
-  return pairs;
+  return Boolean(String(action || '').trim()) && isValidPlace(target);
 }
 
 export function getBannedPairs(state) {
@@ -197,35 +305,26 @@ export function getBannedPairs(state) {
     return new Set();
   }
   const last = (state.recentActions || []).slice(-CONFIG.boredomLookback);
-  const banned = new Set(last.map((a) => pairKey(a.action, a.target)));
-
-  // Safety exceptions: never starve or collapse from boredom bans
-  if ((state.needs?.hunger ?? 1) < CONFIG.interruptLow) {
-    for (const p of getAllowedPlacesForAction('eat')) {
-      banned.delete(pairKey('eat', p));
-    }
-  }
-  if ((state.needs?.energy ?? 1) < CONFIG.interruptLow) {
-    for (const p of getAllowedPlacesForAction('sleep')) {
-      banned.delete(pairKey('sleep', p));
-    }
-  }
-  return banned;
+  return new Set(last.map((a) => pairKey(a.action, a.target)));
 }
 
-export function getAllowedPairsForState(state, { allowEmail = false } = {}) {
-  const banned = getBannedPairs(state);
-  return listAllValidPairs().filter((pair) => {
-    if (pair.action === 'email_viresh' && !allowEmail) return false;
-    if (banned.has(pair.key)) return false;
-    return true;
-  });
+export function getAllowedMovePlaces(state, { mustMove = false } = {}) {
+  if (!mustMove) return CONFIG.places;
+  return CONFIG.places.filter((p) => p !== state.place);
 }
 
-export function applyTickDecay(needs, currentAction = null) {
+export function formatWorldPlacesForPrompt() {
+  return WORLD_PLACES.map((p) => ({
+    id: p.id,
+    name: p.name,
+    description: p.description,
+    thingsToDo: p.thingsToDo,
+  }));
+}
+
+export function applyTickDecay(needs, currentCategory = null) {
   const d = CONFIG.decayPerTick;
-  // Floating slowly softens chill drift slightly while still only finalizing on finish
-  const chillDrift = currentAction === 'float' ? d.chill * 0.25 : d.chill;
+  const chillDrift = currentCategory === 'float' || currentCategory === 'rest' ? d.chill * 0.25 : d.chill;
   return roundNeeds({
     hunger: needs.hunger + d.hunger,
     energy: needs.energy + d.energy,
@@ -233,44 +332,43 @@ export function applyTickDecay(needs, currentAction = null) {
     curiosity: needs.curiosity + d.curiosity,
     chill: needs.chill + chillDrift,
     loneliness: needs.loneliness + d.loneliness,
-    boredom: needs.boredom, // boredom only changes when an action is chosen
+    boredom: needs.boredom,
   });
 }
 
 export function applyActionSelectionNeeds(state, action, target) {
-  const key = pairKey(action, target);
+  const normAction = normalizeActionLabel(action);
+  const key = pairKey(normAction, target);
   const lastFive = (state.recentActions || []).slice(-CONFIG.boredomLookback);
-  const repeated = lastFive.some((a) => pairKey(a.action, a.target) === key);
-  const seenBefore = Boolean(state.seenPairs && state.seenPairs[key]);
+  const repeated = lastFive.some(
+    (a) => pairKey(a.action, a.target) === key || normalizeActionLabel(a.action) === normAction
+  );
+  const firstPlaceVisit = !state.placeVisits || !state.placeVisits[target];
 
   let boredom = state.needs.boredom + (repeated ? CONFIG.boredomRepeatDelta : CONFIG.boredomNovelDelta);
   let joy = state.needs.joy;
-  let firstEver = false;
-
-  if (!seenBefore) {
-    joy += CONFIG.firstEverPairJoyBonus;
-    firstEver = true;
+  if (firstPlaceVisit) {
+    joy += CONFIG.firstEverPlaceJoyBonus;
   }
 
   return {
     needs: roundNeeds({ ...state.needs, boredom, joy }),
     repeated,
-    firstEver,
+    firstPlaceVisit,
   };
 }
 
-export function applyActionCompletionNeeds(needs, action) {
-  const def = CONFIG.actions[action];
-  if (!def) return roundNeeds(needs);
+export function applyActionCompletionNeeds(needs, category) {
+  const def = CONFIG.categories[category] || CONFIG.categories.explore;
   return roundNeeds(def.effect(needs));
 }
 
 export function getMoodLabel(needs) {
   const score = ((needs.joy ?? 0.5) + (needs.chill ?? 0.5) + (needs.energy ?? 0.5)) / 3;
-  if (score >= 0.78) return { label: 'wavelord calm', face: '◡‿◡', score: round2(score) };
-  if (score >= 0.58) return { label: 'steady chill', face: '•‿•', score: round2(score) };
-  if (score >= 0.38) return { label: 'quiet tide', face: '•_•', score: round2(score) };
-  return { label: 'low battery', face: '︶︵︶', score: round2(score) };
+  if (score >= 0.78) return { label: 'bright & calm', face: '◡‿◡', score: round2(score) };
+  if (score >= 0.58) return { label: 'curious', face: '•‿•', score: round2(score) };
+  if (score >= 0.38) return { label: 'restless', face: '•_•', score: round2(score) };
+  return { label: 'worn out', face: '︶︵︶', score: round2(score) };
 }
 
 function round2(n) {
@@ -320,81 +418,55 @@ export function isSleepTime(trinidadNow) {
   );
 }
 
-export function createInitialWants(isoNow) {
+// Blank slate: NO hardcoded hobbies, likes, dislikes, or personality traits.
+export function createInitialSheet() {
   return [
-    {
-      id: 'w1',
-      text: 'Build Codex Temple',
-      kind: 'temple',
-      progress: 0,
-      goal: CONFIG.templeGoalCount,
-      importance: 0.72,
-      manualOnly: false,
-      core: true,
-      createdAt: isoNow,
-      lastProgressAt: isoNow,
-    },
-    {
-      id: 'w2',
-      text: 'See a real train',
-      kind: 'manual',
-      progress: 0,
-      goal: 1,
-      importance: 0.75,
-      manualOnly: true, // Trinidad public railway closed in 1968 — only Viresh can tap Done
-      core: true,
-      createdAt: isoNow,
-      lastProgressAt: isoNow,
-    },
-    {
-      id: 'w3',
-      text: 'Draw 100 crystals',
-      kind: 'crystals',
-      progress: 0,
-      goal: CONFIG.crystalGoalCount,
-      importance: 0.68,
-      manualOnly: false,
-      core: true,
-      createdAt: isoNow,
-      lastProgressAt: isoNow,
-    },
+    'Name: CAPPYLORD. A capybara living in Tunapuna, Trinidad.',
+    'Solitude: You live alone. No pets, no companions, no other AI characters.',
+    'Emergent self: You have no preset hobbies, likes, dislikes, or personality script. Discover them by living.',
   ];
 }
 
-export function createInitialSheet() {
-  return [
-    'Name: CAPPYLORD. Red-brown capybara, big, chill, always half in water.',
-    'Home: Lives ALONE in Waveland, Tunapuna, Trinidad. No pets, no second agent, no companion.',
-    'Core: Enneagram 5, Life Path 1, Nine Star 6 Heaven. Calm on top, in control underneath.',
-    'Voice: Funny, deep, dramatic. Never rushes. Rare phrases: "copy that", "load it", "chill bruv", "wavelord energy".',
-    'Loves: astrology, codex, crystals, waves, doubles, trains, drawing, music, sacred geometry.',
-    'Dislikes: being controlled, being bored, repeating himself.',
-  ];
+export function createInitialWants() {
+  // Starts empty so every goal and creator ask is genuinely CAPPYLORD's own idea.
+  return [];
 }
 
 export function createInitialState(now = new Date()) {
   const tr = getTrinidadNow(now);
   return {
-    version: 1,
+    version: 2,
     name: CONFIG.identity.name,
     place: 'pond',
     action: null,
+    category: null,
     target: null,
     phase: 'idle', // idle | walking | doing | sleeping
     walkTicksLeft: 0,
     actionTicksLeft: 0,
-    pendingSay: 'wavelord energy',
-    pendingReason: 'waking up at the pond',
+    ticksAtCurrentPlace: 0,
+    lastAction: null,
+    pendingSay: '...',
+    pendingReason: 'just woke up in Waveland',
     pendingBy: 'system',
     pendingContent: null,
-    lastSay: 'wavelord energy',
-    recentSays: ['wavelord energy'],
+    lastSay: '...',
+    recentSays: [],
     needs: { ...CONFIG.initialNeeds },
-    wants: createInitialWants(tr.iso),
+    // Emergent self-memory — starts completely blank
+    interests: [],
+    likes: [],
+    dislikes: [],
+    discoveries: [], // { t, place, action, reflection, learned, curiosityQuestion }
+    creatorAsks: [], // { id, text, place, t, status }
+    openQuestion: null,
+    lastReflection: null,
+    wants: createInitialWants(),
     doneWants: [],
     sheet: createInitialSheet(),
     addedSheetLines: [],
     recentActions: [],
+    placeVisits: { pond: 1 },
     seenPairs: {},
     pairLastUsed: {},
     counters: {

@@ -21,6 +21,7 @@ type ConnectionMode = 'fallback' | 'live';
 interface BackendWant {
   id: string;
   text: string;
+  kind?: string;
   progress: number;
   goal: number;
   importance?: number;
@@ -34,6 +35,8 @@ interface BackendDiaryEntry {
   action: string;
   reason?: string;
   say?: string;
+  reflection?: string | null;
+  learned?: string | null;
   by?: string;
 }
 
@@ -45,9 +48,17 @@ interface BackendState {
   target?: string | null;
   phase?: 'idle' | 'walking' | 'doing' | 'sleeping';
   ticksLeft?: number;
+  ticksAtCurrentPlace?: number;
+  maxTicksAtPlace?: number;
+  totalTicks?: number;
   say?: string;
   needs?: Partial<Needs>;
   mood?: { face?: string; label?: string; score?: number };
+  interests?: string[];
+  likes?: string[];
+  dislikes?: string[];
+  openQuestion?: string | null;
+  lastReflection?: string | null;
   wants?: BackendWant[];
   doneWants?: BackendWant[];
   last10Diary?: BackendDiaryEntry[];
@@ -56,12 +67,39 @@ interface BackendState {
   dream?: string | null;
   isSleeping?: boolean;
   callsToday?: number;
-  callsCap?: number;
+  callsCap?: number | null;
   emailsToday?: number;
   emailsCap?: number;
   fakeBrain?: boolean;
+  lastError?: string | null;
   lastSavedAt?: string;
   lastSaveOk?: boolean;
+}
+
+const WORLD_PLACE_LABELS: Record<string, string> = {
+  pond: 'Pond',
+  lido_beach: 'Lido Beach',
+  market: 'Market',
+  food_court: 'Food Court',
+  mango_tree: 'Mango Tree',
+  library: 'Library',
+  arcade: 'Arcade',
+  gym: 'Gym',
+  music_corner: 'Music Corner',
+  garden: 'Garden',
+  boat_dock: 'Boat Dock',
+  lookout: 'Lookout',
+  // Legacy fallback names
+  beach: 'Lido Beach',
+  doubles_stand: 'Food Court',
+  codex_temple: 'Lookout',
+  train_station: 'Boat Dock',
+};
+
+function getPlaceDisplayName(value?: string | null): string {
+  if (!value) return 'Pond';
+  if (WORLD_PLACE_LABELS[value]) return WORLD_PLACE_LABELS[value];
+  return value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 const STORE_URL_KEY = 'cappylord_backend_url';
@@ -109,7 +147,18 @@ function toPlaceId(value?: string | null): PlaceId {
   if (value && (PLACES as string[]).includes(value)) {
     return value as PlaceId;
   }
-  return 'pond';
+  const map: Record<string, PlaceId> = {
+    lido_beach: 'beach',
+    food_court: 'doubles_stand',
+    mango_tree: 'pond',
+    arcade: 'library',
+    gym: 'train_station',
+    music_corner: 'codex_temple',
+    garden: 'pond',
+    boat_dock: 'beach',
+    lookout: 'codex_temple',
+  };
+  return map[value || ''] || 'pond';
 }
 
 function fmtShortTime(iso?: string): string {
@@ -402,11 +451,12 @@ export default function App() {
     : getMood(activeNeeds);
   const trinidadHour = isLive ? getHourFromIso(liveState.trinidadTime, sim.trinidadHour) : sim.trinidadHour;
   const clockStr = isLive ? fmtShortTime(liveState.trinidadTime) : formatClock(sim.trinidadHour, sim.trinidadMinute);
+  const activePlaceName = isLive ? getPlaceDisplayName(liveState.place) : PLACE_LABELS[sim.place];
   const activeActionLabel = isLive
     ? activeSleeping
       ? 'Night sleep'
       : liveState.phase === 'walking' && liveState.target
-      ? `Walking to ${PLACE_LABELS[toPlaceId(liveState.target)]}`
+      ? `Walking to ${getPlaceDisplayName(liveState.target)}`
       : liveState.action || 'idle'
     : activeSleeping
     ? 'Night sleep'
@@ -520,7 +570,7 @@ export default function App() {
               <span className="font-mono text-sm text-[#c97f4c] shrink-0">{mood.face}</span>
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-[#eef3f8] truncate">
-                  {PLACE_LABELS[activePlace]} · {activeActionLabel}
+                  {activePlaceName} · {activeActionLabel}
                 </div>
                 <div className="text-xs text-[#8ea4bc] truncate">
                   {statusLabel} · {clockStr} AST · {activeSay}
@@ -648,7 +698,7 @@ export default function App() {
                   </span>
                   <span className="font-mono tabular-nums text-[#eef3f8]">
                     {isLive
-                      ? `${liveState.callsToday ?? 0}/${liveState.callsCap ?? 300} · ${fmtShortTime(liveState.lastSavedAt)}`
+                      ? `${liveState.callsToday ?? 0}${liveState.callsCap ? `/${liveState.callsCap}` : ' · no cap'} · ${fmtShortTime(liveState.lastSavedAt)}`
                       : sim.totalTicks}
                   </span>
                 </div>
@@ -658,15 +708,49 @@ export default function App() {
             {dockTab === 'wants' && (
               <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_168px] gap-4 items-start">
                 <div className="divide-y divide-[#94b3d6]/10">
+                  {isLive && (
+                    <div className="pb-2.5 text-xs space-y-1 text-[#b7c7d8]">
+                      {(liveState.interests?.length ?? 0) > 0 && (
+                        <div>
+                          <span className="text-[#8ea4bc]">Interests: </span>
+                          {liveState.interests!.join(' · ')}
+                        </div>
+                      )}
+                      {(liveState.likes?.length ?? 0) > 0 && (
+                        <div>
+                          <span className="text-[#8ea4bc]">Likes: </span>
+                          {liveState.likes!.join(' · ')}
+                        </div>
+                      )}
+                      {(liveState.dislikes?.length ?? 0) > 0 && (
+                        <div>
+                          <span className="text-[#8ea4bc]">Dislikes: </span>
+                          {liveState.dislikes!.join(' · ')}
+                        </div>
+                      )}
+                      {liveState.openQuestion && (
+                        <div className="text-[#d7e3f0]">
+                          <span className="text-[#c97f4c]">Wondering: </span>
+                          {liveState.openQuestion}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {activeWants.length === 0 && (
-                    <div className="text-xs text-[#8ea4bc] py-2">No active wants.</div>
+                    <div className="text-xs text-[#8ea4bc] py-2">
+                      No goals or creator asks yet — CAPPYLORD forms them on his own.
+                    </div>
                   )}
                   {activeWants.map((w) => (
                     <div key={w.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-[#eef3f8] truncate">{w.text}</div>
                         <div className="text-xs text-[#8ea4bc] font-mono tabular-nums">
-                          {w.manualOnly ? 'Manual quest · Viresh only' : `${w.progress} / ${w.goal}`}
+                          {w.kind === 'ask_creator'
+                            ? 'Creator request · tap Done when built'
+                            : w.manualOnly
+                            ? 'Manual quest · Viresh only'
+                            : `${w.progress} / ${w.goal}`}
                         </div>
                       </div>
                       <button
@@ -689,7 +773,7 @@ export default function App() {
                   <div className="flex flex-col items-center p-2 rounded-xl border border-[#94b3d6]/15 bg-[#06101b]">
                     <img
                       src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(activeSvg)}`}
-                      alt="CappyLord crystal drawing"
+                      alt="CappyLord drawing"
                       referrerPolicy="no-referrer"
                       className="w-32 h-32 rounded-lg"
                     />
@@ -707,9 +791,12 @@ export default function App() {
                 {activeDiary.map((entry, idx) => (
                   <div key={`${entry.t}-${idx}`} className="py-2 first:pt-0 last:pb-0 text-xs">
                     <div className="text-[#8ea4bc] font-mono tabular-nums">
-                      {fmtShortTime(entry.t)} · {PLACE_LABELS[toPlaceId(entry.place)]} · {entry.action} · {entry.by || 'system'}
+                      {fmtShortTime(entry.t)} · {getPlaceDisplayName(entry.place)} · {entry.action} · {entry.by || 'system'}
                     </div>
                     <div className="text-[#eef3f8] mt-0.5">{entry.say || '...'}</div>
+                    {(entry.learned || entry.reflection) && (
+                      <div className="text-[#9fb5cb] mt-0.5">{entry.learned || entry.reflection}</div>
+                    )}
                   </div>
                 ))}
               </div>

@@ -1,120 +1,161 @@
 // ============================================================================
 // CAPPYLORD V1 — server/fallback.js
 // Pure deterministic rule-based fallback. ZERO LLM calls.
+// Uses the 12 real world places, enforces move-every-2-3-ticks and no repeat action.
 // Never emails. Never invents text (always say = "...").
 // ============================================================================
 
-import { getAllowedPairsForState, pairKey } from './needs.js';
+import { CONFIG, getAllowedMovePlaces, normalizeActionLabel } from './needs.js';
 
-function pickFirstUnbanned(candidates, allowedSet) {
-  for (const c of candidates) {
-    if (allowedSet.has(pairKey(c.action, c.target))) {
-      return c;
+function pickLeastVisitedPlace(state, candidates) {
+  const visits = state.placeVisits || {};
+  let best = candidates[0] || 'pond';
+  let bestScore = Number.POSITIVE_INFINITY;
+  for (const id of candidates) {
+    const score = (typeof visits[id] === 'number' ? visits[id] : 0) + (id === state.place ? 0.5 : 0);
+    if (score < bestScore) {
+      bestScore = score;
+      best = id;
     }
   }
-  return null;
+  return best;
 }
 
-export function chooseFallbackAction(state, reasonPrefix = 'fallback') {
-  const needs = state.needs;
-  // Fallback never emails
-  const allowed = getAllowedPairsForState(state, { allowEmail: false });
-  const allowedSet = new Set(allowed.map((p) => p.key));
-
-  const tryRule = (condition, candidates, reason) => {
-    if (!condition) return null;
-    const hit = pickFirstUnbanned(candidates, allowedSet);
-    if (!hit) return null;
-    return {
-      action: hit.action,
-      target: hit.target,
-      reason: `${reasonPrefix}: ${reason}`.slice(0, 120),
-      say: '...',
-      content: null,
-      want_update: null,
-      by: 'fallback',
-    };
-  };
-
-  // 1. hunger < .35 -> eat at doubles_stand, else market
-  const r1 = tryRule(
-    needs.hunger < 0.35,
-    [
-      { action: 'eat', target: 'doubles_stand' },
-      { action: 'eat', target: 'market' },
-    ],
-    'hunger low'
-  );
-  if (r1) return r1;
-
-  // 2. energy < .25 -> sleep at pond
-  const r2 = tryRule(
-    needs.energy < 0.25,
-    [{ action: 'sleep', target: 'pond' }],
-    'energy low'
-  );
-  if (r2) return r2;
-
-  // 3. chill < .35 -> float at pond, else beach
-  const r3 = tryRule(
-    needs.chill < 0.35,
-    [
-      { action: 'float', target: 'pond' },
-      { action: 'float', target: 'beach' },
-    ],
-    'chill low'
-  );
-  if (r3) return r3;
-
-  // 4. curiosity < .35 -> read at library, else explore
-  const r4 = tryRule(
-    needs.curiosity < 0.35,
-    [
-      { action: 'read', target: 'library' },
-      { action: 'explore', target: 'train_station' },
-      { action: 'explore', target: 'codex_temple' },
-      { action: 'explore', target: 'beach' },
-      { action: 'explore', target: 'market' },
-      { action: 'explore', target: 'doubles_stand' },
-      { action: 'explore', target: 'library' },
-      { action: 'explore', target: 'pond' },
-    ],
-    'curiosity low'
-  );
-  if (r4) return r4;
-
-  // 5. loneliness > .7 -> write at library, else codex_temple
-  const r5 = tryRule(
-    needs.loneliness > 0.7,
-    [
-      { action: 'write', target: 'library' },
-      { action: 'write', target: 'codex_temple' },
-    ],
-    'loneliness high'
-  );
-  if (r5) return r5;
-
-  // 6. else least recently used allowed pair
-  const pool = allowed.length > 0 ? allowed : [{ action: 'float', target: 'pond', key: 'float@pond' }];
-  const lastUsed = state.pairLastUsed || {};
-  let best = pool[0];
-  let bestStamp = Number.POSITIVE_INFINITY;
-
-  for (const pair of pool) {
-    const stamp = typeof lastUsed[pair.key] === 'number' ? lastUsed[pair.key] : 0;
-    if (stamp < bestStamp) {
-      bestStamp = stamp;
-      best = pair;
+function pickNonRepeatingAction(options, lastAction) {
+  const lastNorm = normalizeActionLabel(lastAction);
+  for (const opt of options) {
+    if (normalizeActionLabel(opt.action) !== lastNorm) {
+      return opt;
     }
   }
+  return options[0];
+}
 
-  return {
-    action: best.action,
-    target: best.target,
-    reason: `${reasonPrefix}: least recently used`.slice(0, 120),
+export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMove = false } = {}) {
+  const needs = state.needs || {};
+  const allowedTargets = getAllowedMovePlaces(state, { mustMove });
+  const lastAction = state.lastAction || '';
+
+  const make = (opt, why) => ({
+    action: opt.action,
+    category: opt.category,
+    target: opt.target,
+    reason: `${reasonPrefix}: ${why}`.slice(0, 120),
     say: '...',
     content: null,
-    want_update: null,
+    reflection: null,
+    learned: null,
+    curiosityQuestion: null,
+    newInterest: null,
+    newLike: null,
+    newDislike: null,
+    askCreator: null,
+    goalUpdate: null,
     by: 'fallback',
+  });
+
+  const pickTarget = (preferred) => {
+    const filtered = preferred.filter((p) => allowedTargets.includes(p));
+    if (filtered.length > 0) return pickLeastVisitedPlace(state, filtered);
+    return pickLeastVisitedPlace(state, allowedTargets);
   };
+
+  // 1. hunger < 0.35 -> eat at Market, Food Court, or Mango Tree
+  if (needs.hunger < 0.35) {
+    const target = pickTarget(['food_court', 'market', 'mango_tree']);
+    const opt = pickNonRepeatingAction(
+      [
+        { action: 'grab food', category: 'eat', target },
+        { action: 'snack on fruit', category: 'eat', target },
+        { action: 'eat a quick bite', category: 'eat', target },
+      ],
+      lastAction
+    );
+    return make(opt, 'hunger low');
+  }
+
+  // 2. energy < 0.25 -> sleep/rest
+  if (needs.energy < 0.25) {
+    const target = pickTarget(['mango_tree', 'pond', 'lido_beach']);
+    const opt = pickNonRepeatingAction(
+      [
+        { action: 'take a nap', category: 'sleep', target },
+        { action: 'rest quietly', category: 'rest', target },
+      ],
+      lastAction
+    );
+    return make(opt, 'energy low');
+  }
+
+  // 3. chill < 0.35 -> float or quiet spot
+  if (needs.chill < 0.35) {
+    const target = pickTarget(['pond', 'lido_beach', 'boat_dock']);
+    const opt = pickNonRepeatingAction(
+      [
+        { action: 'float quietly', category: 'float', target },
+        { action: 'watch the water', category: 'float', target },
+      ],
+      lastAction
+    );
+    return make(opt, 'chill low');
+  }
+
+  // 4. Otherwise pick the least-visited allowed place and a simple exploratory action
+  const target = pickLeastVisitedPlace(state, allowedTargets);
+  const candidatesByPlace = {
+    pond: [
+      { action: 'check water ripples', category: 'explore', target },
+      { action: 'sit on warm stones', category: 'rest', target },
+    ],
+    lido_beach: [
+      { action: 'walk along shoreline', category: 'explore', target },
+      { action: 'listen to the surf', category: 'float', target },
+    ],
+    market: [
+      { action: 'look around the stalls', category: 'explore', target },
+      { action: 'browse fresh fruit', category: 'eat', target },
+    ],
+    food_court: [
+      { action: 'smell the cooking stalls', category: 'explore', target },
+      { action: 'sit by the benches', category: 'rest', target },
+    ],
+    mango_tree: [
+      { action: 'look up at the branches', category: 'explore', target },
+      { action: 'cool off in the shade', category: 'rest', target },
+    ],
+    library: [
+      { action: 'flip through a book', category: 'read', target },
+      { action: 'browse the back shelf', category: 'explore', target },
+    ],
+    arcade: [
+      { action: 'try a cabinet', category: 'play', target },
+      { action: 'watch the screen lights', category: 'explore', target },
+    ],
+    gym: [
+      { action: 'stretch on the mat', category: 'exercise', target },
+      { action: 'walk a quick lap', category: 'exercise', target },
+    ],
+    music_corner: [
+      { action: 'tap the hand drum', category: 'music', target },
+      { action: 'listen to wind chimes', category: 'music', target },
+    ],
+    garden: [
+      { action: 'smell the herbs', category: 'explore', target },
+      { action: 'count hibiscus petals', category: 'explore', target },
+    ],
+    boat_dock: [
+      { action: 'look down the pier', category: 'explore', target },
+      { action: 'watch the buoys sway', category: 'float', target },
+    ],
+    lookout: [
+      { action: 'scan the valley', category: 'explore', target },
+      { action: 'watch the clouds move', category: 'rest', target },
+    ],
+  };
+
+  const options = candidatesByPlace[target] || [
+    { action: 'look around carefully', category: 'explore', target },
+    { action: 'pause and observe', category: 'rest', target },
+  ];
+  return make(pickNonRepeatingAction(options, lastAction), mustMove ? 'time to move' : 'exploring');
 }
