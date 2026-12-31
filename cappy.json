@@ -2,36 +2,36 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "library",
-  "action": "browse random books",
-  "category": "read",
+  "action": "write notes or lists",
+  "category": "write",
   "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "browse random books",
-  "pendingSay": "Let us check the temperature stability inside the quiet library shelves.",
-  "pendingReason": "Testing whether enclosed indoor spaces hold heat differently than exposed ridge tops.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "write notes or lists",
+  "pendingSay": "The timber shelves shelter this space from sudden draft shifts.",
+  "pendingReason": "Recording thermal observations inside the wooden library to contrast with ridge cooling rates.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Let us check the temperature stability inside the quiet library shelves.",
+  "lastSay": "The timber shelves shelter this space from sudden draft shifts.",
   "recentSays": [
-    "The calm pond surface holds a steady thermal baseline as the day winds down.",
     "Let us see if the coastal shallows hold a different thermal gradient than the inland pond.",
     "The surf here carries a different rhythm and chill than the quiet pond.",
     "The beach sand and water retain distinct thermal signatures as the day transitions.",
     "Let us examine how the ridge draft compares to the shoreline breeze.",
     "The ridge cooling rates are visibly faster than the valley floor below.",
     "The high vantage point reveals how quickly the air temperature drops across the hills.",
-    "Let us check the temperature stability inside the quiet library shelves."
+    "Let us check the temperature stability inside the quiet library shelves.",
+    "The timber shelves shelter this space from sudden draft shifts."
   ],
   "needs": {
-    "hunger": 0.365,
-    "energy": 0.952,
+    "hunger": 0.35,
+    "energy": 0.944,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9475,
-    "loneliness": 0.668,
+    "chill": 0.9375,
+    "loneliness": 0.496,
     "boredom": 0
   },
   "interests": [
@@ -120,14 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:17:02-04:00",
-      "place": "lookout",
-      "action": "map the world below by eye",
-      "reflection": "Comparing the rapid cooling of the ridge air to the slow release of heat from the pond helps map the valley's thermal profile.",
-      "learned": "Ridge air temperature drops noticeably faster than the sheltered lowlands.",
-      "curiosityQuestion": "Does the valley air cool uniformly or does it settle in pockets below the ridge?"
-    },
     {
       "t": "2026-12-31T15:17:17-04:00",
       "place": "lookout",
@@ -359,11 +351,19 @@
       "reflection": "Leaving the high ridge to compare its cooling rates with the library's indoor thermal stability.",
       "learned": "Indoor structural mass slows down temperature drops compared to open hilltop ridges.",
       "curiosityQuestion": "Does the indoor library air cool slower than the breezy ridge at dusk?"
+    },
+    {
+      "t": "2026-12-31T15:25:49-04:00",
+      "place": "library",
+      "action": "write notes or lists",
+      "reflection": "Comparing indoor shelving micro-climates with outdoor thermal drafts helps map local heat retention.",
+      "learned": "Enclosed library spaces buffer diurnal temperature drops compared to open hilltop ridges.",
+      "curiosityQuestion": "Do enclosed wooden structures maintain a stable baseline while outdoor ridges drop?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does the indoor library air cool slower than the breezy ridge at dusk?",
-  "lastReflection": "Leaving the high ridge to compare its cooling rates with the library's indoor thermal stability.",
+  "openQuestion": "Do enclosed wooden structures maintain a stable baseline while outdoor ridges drop?",
+  "lastReflection": "Comparing indoor shelving micro-climates with outdoor thermal drafts helps map local heat retention.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "map ridge wind temperatures",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:22:49-04:00",
-      "by": "gemini"
-    },
     {
       "action": "track ridge cooling gradient",
       "category": "explore",
@@ -499,6 +492,13 @@
       "target": "library",
       "t": "2026-12-31T15:25:34-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "write notes or lists",
+      "category": "write",
+      "target": "library",
+      "t": "2026-12-31T15:25:49-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -506,7 +506,7 @@
     "lido_beach": 21,
     "market": 11,
     "lookout": 65,
-    "library": 10,
+    "library": 11,
     "garden": 20,
     "arcade": 12,
     "gym": 11,
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 252,
-    "totalGeminiCalls": 252,
+    "geminiCallsToday": 253,
+    "totalGeminiCalls": 253,
     "refusedCount": 6,
     "fallbackCount": 20,
     "dreamsCount": 0,
     "drawingsCount": 2,
-    "writingsCount": 3,
+    "writingsCount": 4,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 343
+    "totalTicks": 344
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798745134345,
+    "lastGeminiCallMs": 1798745149345,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -562,13 +562,13 @@
     "file": "creations/2026-12-31_0002.svg"
   },
   "latestWriting": {
-    "text": "Notes on paper rustles: short, high-frequency dry snaps followed by a soft settling hiss.",
+    "text": "Library Indoor Micro-Climate Log: Shelves retain ambient warmth longer than exposed hilltop stations due to timber insulation mass.",
     "place": "library",
-    "t": "2026-12-31T14:34:55-04:00",
-    "say": "A quiet room highlights the delicate rustle of old paper.",
-    "file": "creations/2026-12-31_0003.txt"
+    "t": "2026-12-31T15:25:49-04:00",
+    "say": "The timber shelves shelter this space from sudden draft shifts.",
+    "file": "creations/2026-12-31_0004.txt"
   },
-  "lastSavedAt": "2026-12-31T15:24:50-04:00",
+  "lastSavedAt": "2026-12-31T15:25:35-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
