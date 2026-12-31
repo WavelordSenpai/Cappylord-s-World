@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "lookout",
-  "action": "breathe cool ridge wind",
+  "action": "track ridge cooling gradient",
   "category": "explore",
   "target": "lookout",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "breathe cool ridge wind",
-  "pendingSay": "Let us see how the evening wind up on the ridge compares to the dock timber warmth.",
-  "pendingReason": "I want to compare the cooling rate of the ridge wind against the thermal stability of the boat dock.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "track ridge cooling gradient",
+  "pendingSay": "The high ridge air loses heat rapidly as the evening shadows stretch across Tunapuna.",
+  "pendingReason": "Directly testing my question about ridge air dropping in temperature faster than dock water air.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "Let us see how the evening wind up on the ridge compares to the dock timber warmth.",
+  "lastSay": "The high ridge air loses heat rapidly as the evening shadows stretch across Tunapuna.",
   "recentSays": [
-    "The shifting tide offers a brisk contrast to the calm pond water.",
-    "Let us see how the evening wind on the ridge compares to the salty breeze down at the shore.",
     "Let us track how this ridge wind temperature compares to the coastal breeze.",
     "The high clouds drift steadily across the fading light, showing the path of the ridge wind.",
     "Let us check the evening temperature gradient right down at the water surface.",
     "The horizon darkens evenly as the water surface settles into the evening.",
     "The seasoned wood holds onto the warmth much longer than the open air above.",
-    "Let us see how the evening wind up on the ridge compares to the dock timber warmth."
+    "Let us see how the evening wind up on the ridge compares to the dock timber warmth.",
+    "The ridge air holds a distinct evening chill compared to the sheltered valley below.",
+    "The high ridge air loses heat rapidly as the evening shadows stretch across Tunapuna."
   ],
   "needs": {
-    "hunger": 0.545,
-    "energy": 0.992,
+    "hunger": 0.515,
+    "energy": 0.976,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.572,
+    "chill": 0.9775,
+    "loneliness": 0.588,
     "boredom": 0
   },
   "interests": [
-    "evening water-sky reflections",
     "pond twilight mirroring",
     "petal cooling patterns",
     "petal cooling rates",
@@ -74,10 +73,10 @@
     "cloud drift thermodynamics",
     "dock level thermodynamics",
     "water surface micro-climates",
-    "ridge cooling rates"
+    "ridge cooling rates",
+    "ridge cooling gradients"
   ],
   "likes": [
-    "fresh ridge wind",
     "layered evening air currents",
     "high-altitude cloud glow",
     "rapid elevation temperature shifts",
@@ -116,26 +115,11 @@
     "active wave cooling dynamics",
     "cool ridge drafts",
     "high altitude cloud tracking",
-    "dock timber warmth"
+    "dock timber warmth",
+    "rapid ridge cooling patterns"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:13:47-04:00",
-      "place": "lookout",
-      "action": "watch clouds shift shape",
-      "reflection": "Feeling the temperature transition on the ridge helps answer my question about whether the cool down happens linearly or in sudden drops.",
-      "learned": "Ridge air temperature drops appear tied to passing cloud formations rather than a perfectly smooth linear gradient.",
-      "curiosityQuestion": "Do the passing cloud patterns correlate with sudden drops in ridge air temperature?"
-    },
-    {
-      "t": "2026-12-31T15:14:02-04:00",
-      "place": "boat_dock",
-      "action": "sit with feet near the water",
-      "reflection": "Leaving the windy ridge to test the thermal profile of the wooden dock as the sun begins its evening descent.",
-      "learned": "Elevated ridge air cools in step with cloud shifts, distinct from how solid structures retain heat.",
-      "curiosityQuestion": "Does dock timber cool faster or slower than the flat stones by the pond?"
-    },
     {
       "t": "2026-12-31T15:14:17-04:00",
       "place": "boat_dock",
@@ -359,11 +343,27 @@
       "reflection": "Leaving the dock to test if the high breezy ridge air cools faster than the water surface.",
       "learned": "Ridge drafts shift quickly as evening settles over Tunapuna.",
       "curiosityQuestion": "Does the ridge air drop in temperature faster than the air right above the dock water?"
+    },
+    {
+      "t": "2026-12-31T15:22:49-04:00",
+      "place": "lookout",
+      "action": "map ridge wind temperatures",
+      "reflection": "Comparing the cool ridge draft against the temperature readings I kept from the dock water.",
+      "learned": "Ridge drafts cool down much faster than sheltered dock timber as day transitions to evening.",
+      "curiosityQuestion": "Does the ridge air drop in temperature faster than the air right above the dock water?"
+    },
+    {
+      "t": "2026-12-31T15:23:04-04:00",
+      "place": "lookout",
+      "action": "track ridge cooling gradient",
+      "reflection": "Tracking how the ridge cooling rate relates to the dock timber measurements I took earlier.",
+      "learned": "Ridge drafts show a much steeper evening temperature drop than shoreline air.",
+      "curiosityQuestion": "Does the ridge cooling gradient match the rate of temperature drop in the valley below?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Does the ridge air drop in temperature faster than the air right above the dock water?",
-  "lastReflection": "Leaving the dock to test if the high breezy ridge air cools faster than the water surface.",
+  "openQuestion": "Does the ridge cooling gradient match the rate of temperature drop in the valley below?",
+  "lastReflection": "Tracking how the ridge cooling rate relates to the dock timber measurements I took earlier.",
   "wants": [
     {
       "id": "w2",
@@ -416,20 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "watch ripples and insects",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T15:18:32-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "sketch in damp mud",
-      "category": "draw",
-      "target": "pond",
-      "t": "2026-12-31T15:18:47-04:00",
-      "by": "gemini"
-    },
     {
       "action": "float in shallows",
       "category": "float",
@@ -499,13 +485,27 @@
       "target": "lookout",
       "t": "2026-12-31T15:22:34-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "map ridge wind temperatures",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T15:22:49-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "track ridge cooling gradient",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T15:23:04-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
     "pond": 25,
     "lido_beach": 18,
     "market": 11,
-    "lookout": 60,
+    "lookout": 62,
     "library": 9,
     "garden": 20,
     "arcade": 12,
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 240,
-    "totalGeminiCalls": 240,
+    "geminiCallsToday": 242,
+    "totalGeminiCalls": 242,
     "refusedCount": 6,
     "fallbackCount": 20,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 331
+    "totalTicks": 333
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798744954330,
+    "lastGeminiCallMs": 1798744984333,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "A quiet room highlights the delicate rustle of old paper.",
     "file": "creations/2026-12-31_0003.txt"
   },
-  "lastSavedAt": "2026-12-31T15:22:05-04:00",
+  "lastSavedAt": "2026-12-31T15:22:37-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
