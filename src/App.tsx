@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Compass, FastForward, Pause, Play, RefreshCw, S
 import { WavelandCanvas, type ExploreJoystick } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
 import { Minimap } from './components/Minimap';
+import { AdminPanel } from './components/AdminPanel';
 import {
   LearningBuildingPanel,
   TalkToCappyPanel,
@@ -34,8 +35,9 @@ import {
 } from './lib/cappySim';
 
 type ViewMode = 'world' | 'files';
-type DockTab = 'needs' | 'wants' | 'learning' | 'talk' | 'diary' | 'places';
+type DockTab = 'needs' | 'wants' | 'learning' | 'talk' | 'diary' | 'places' | 'admin';
 type ConnectionMode = 'fallback' | 'live';
+type AuthRole = 'none' | 'admin' | 'guest';
 
 interface BackendWant {
   id: string;
@@ -126,6 +128,9 @@ interface BackendState {
   emailsToday?: number;
   emailsCap?: number;
   fakeBrain?: boolean;
+  viewerRole?: 'admin' | 'guest';
+  characterSheet?: string[];
+  adminLogs?: string[];
   lastError?: string | null;
   lastSavedAt?: string;
   lastSaveOk?: boolean;
@@ -179,7 +184,9 @@ function getPlaceDisplayName(value?: string | null): string {
 
 const STORE_URL_KEY = 'cappylord_backend_url';
 const STORE_LEGACY_URL_KEY = 'cappylord_render_url';
-const STORE_PW_KEY = 'cappylord_app_pw';
+const STORE_ADMIN_PASSPORT_KEY = 'cappy_admin_passport';
+const STORE_LEGACY_PW_KEY = 'cappylord_app_pw';
+const STORE_GUEST_NAME_KEY = 'cappy_guest_name';
 
 function readStorage(key: string): string {
   try {
@@ -269,14 +276,32 @@ export default function App() {
   const [telemetry, setTelemetry] = useState<LiveTelemetrySnapshot | null>(null);
   const lastTelemetryPostRef = useRef<number>(0);
 
-  // Backend connection state
+  // Auth & Backend connection state
+  const [authRole, setAuthRole] = useState<AuthRole>(() => {
+    const savedPassport = readStorage(STORE_ADMIN_PASSPORT_KEY) || readStorage(STORE_LEGACY_PW_KEY);
+    if (savedPassport) return 'admin';
+    const savedGuest = readStorage(STORE_GUEST_NAME_KEY);
+    if (savedGuest) return 'guest';
+    return 'none';
+  });
+  const [guestName, setGuestName] = useState<string>(() => readStorage(STORE_GUEST_NAME_KEY) || '');
   const [mode, setMode] = useState<ConnectionMode>('fallback');
   const [backendUrl, setBackendUrl] = useState<string>(() => getInitialBackendUrl());
-  const [password, setPassword] = useState<string>(() => readStorage(STORE_PW_KEY));
+  const [passport, setPassport] = useState<string>(
+    () => readStorage(STORE_ADMIN_PASSPORT_KEY) || readStorage(STORE_LEGACY_PW_KEY)
+  );
+  const adminTokenRef = useRef<string>('');
   const [liveState, setLiveState] = useState<BackendState | null>(null);
-  const [connectOpen, setConnectOpen] = useState(false);
+  const [connectOpen, setConnectOpen] = useState<boolean>(() => {
+    const savedPassport = readStorage(STORE_ADMIN_PASSPORT_KEY) || readStorage(STORE_LEGACY_PW_KEY);
+    const savedGuest = readStorage(STORE_GUEST_NAME_KEY);
+    return !savedPassport && !savedGuest;
+  });
+  const [authChoice, setAuthChoice] = useState<'pick' | 'admin' | 'guest'>('pick');
   const [draftUrl, setDraftUrl] = useState<string>(() => getInitialBackendUrl());
-  const [draftPw, setDraftPw] = useState<string>(() => readStorage(STORE_PW_KEY));
+  const [draftPw, setDraftPw] = useState<string>('');
+  const [draftGuestName, setDraftGuestName] = useState<string>(() => readStorage(STORE_GUEST_NAME_KEY) || '');
+  const [showUrlField, setShowUrlField] = useState<boolean>(() => !getInitialBackendUrl());
   const [connectError, setConnectError] = useState<string>('');
   const [connecting, setConnecting] = useState(false);
   const [offlineSince, setOfflineSince] = useState<string | null>(null);
@@ -290,6 +315,32 @@ export default function App() {
     modeRef.current = mode;
   }, [mode]);
 
+  const buildAuthHeaders = useCallback(
+    (
+      roleOverride?: AuthRole,
+      passportOverride?: string,
+      guestOverride?: string,
+      extra?: Record<string, string>
+    ): Record<string, string> => {
+      const headers: Record<string, string> = { ...(extra || {}) };
+      const effectiveRole = roleOverride ?? authRole;
+      if (effectiveRole === 'admin') {
+        if (adminTokenRef.current) {
+          headers.Authorization = `Bearer ${adminTokenRef.current}`;
+        }
+        const activePass = passportOverride ?? passport;
+        if (activePass) {
+          headers['x-admin-passport'] = activePass;
+        }
+      } else if (effectiveRole === 'guest') {
+        const gName = (guestOverride ?? guestName).trim();
+        if (gName) headers['x-guest-name'] = gName;
+      }
+      return headers;
+    },
+    [authRole, passport, guestName]
+  );
+
   // Run local simulation ONLY while in FALLBACK mode. Stops immediately when LIVE.
   useEffect(() => {
     if (mode === 'live' || !running) return;
@@ -301,16 +352,16 @@ export default function App() {
   }, [mode, running, speed]);
 
   const fetchBackendState = useCallback(
-    async (rawUrl: string, rawPassword: string, fromModal: boolean): Promise<boolean> => {
+    async (
+      rawUrl: string,
+      role: AuthRole,
+      rawPassport: string,
+      rawGuestName: string,
+      fromModal: boolean
+    ): Promise<boolean> => {
       const cleanUrl = normalizeBackendUrl(rawUrl);
-      const cleanPw = rawPassword.trim();
-
       if (!cleanUrl || !isValidHttpUrl(cleanUrl)) {
         if (fromModal) setConnectError('Enter a valid https:// backend URL.');
-        return false;
-      }
-      if (!cleanPw) {
-        if (fromModal) setConnectError('Enter APP_PASSWORD.');
         return false;
       }
 
@@ -320,23 +371,65 @@ export default function App() {
       }
 
       try {
+        let activePassport = rawPassport.trim();
+        let activeGuest = rawGuestName.trim();
+
+        if (role === 'admin') {
+          if (!activePassport && !adminTokenRef.current) {
+            if (fromModal) setConnectError('Enter your Admin passport.');
+            return false;
+          }
+          if (!adminTokenRef.current && activePassport) {
+            const authRes = await fetch(`${cleanUrl}/api/auth/admin`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ passport: activePassport }),
+            });
+            if (authRes.status === 401) {
+              adminTokenRef.current = '';
+              writeStorage(STORE_ADMIN_PASSPORT_KEY, '');
+              writeStorage(STORE_LEGACY_PW_KEY, '');
+              setPassport('');
+              setAuthRole('none');
+              setMode('fallback');
+              setLiveState(null);
+              setConnectError('Wrong Admin passport.');
+              if (fromModal) setConnectOpen(true);
+              return false;
+            }
+            if (authRes.status === 429) {
+              setConnectError('Too many attempts. Wait 15 minutes.');
+              if (fromModal) setConnectOpen(true);
+              return false;
+            }
+            if (authRes.ok) {
+              const authData = (await authRes.json()) as { token?: string };
+              if (authData.token) adminTokenRef.current = authData.token;
+            }
+          }
+        } else if (role === 'guest') {
+          if (!activeGuest) activeGuest = 'Friend';
+          const guestRes = await fetch(`${cleanUrl}/api/auth/guest`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ guest_name: activeGuest }),
+          }).catch(() => null);
+          if (guestRes && guestRes.ok) {
+            const gJson = (await guestRes.json()) as { guestName?: string };
+            if (gJson.guestName) activeGuest = gJson.guestName;
+          }
+        }
+
         const res = await fetch(`${cleanUrl}/api/state`, {
           method: 'GET',
-          headers: {
-            'x-app-password': cleanPw,
-          },
+          headers: buildAuthHeaders(role, activePassport, activeGuest),
         });
 
         if (res.status === 401) {
+          adminTokenRef.current = '';
           setMode('fallback');
           setLiveState(null);
-          setConnectError('Wrong password');
-          if (fromModal) setConnectOpen(true);
-          return false;
-        }
-
-        if (res.status === 429) {
-          setConnectError('Too many tries');
+          setConnectError('Session expired or wrong Admin passport.');
           if (fromModal) setConnectOpen(true);
           return false;
         }
@@ -347,12 +440,22 @@ export default function App() {
 
         const data = (await res.json()) as BackendState;
         writeStorage(STORE_URL_KEY, cleanUrl);
-        writeStorage(STORE_PW_KEY, cleanPw);
         setBackendUrl(cleanUrl);
-        setPassword(cleanPw);
+
+        if (role === 'admin' && data.viewerRole === 'admin') {
+          if (activePassport) writeStorage(STORE_ADMIN_PASSPORT_KEY, activePassport);
+          writeStorage(STORE_GUEST_NAME_KEY, '');
+          setPassport(activePassport);
+          setAuthRole('admin');
+        } else if (role === 'guest') {
+          writeStorage(STORE_GUEST_NAME_KEY, activeGuest);
+          setGuestName(activeGuest);
+          setAuthRole('guest');
+        }
+
         setLiveState(data);
         setMode('live');
-        setRunning(false); // Stop local sim on live connection
+        setRunning(false);
         setOfflineSince(null);
         setConnectError('');
         setActionMsg('');
@@ -369,48 +472,98 @@ export default function App() {
         if (fromModal) setConnecting(false);
       }
     },
-    []
+    [buildAuthHeaders]
   );
 
-  // Auto-connect on mount if backend URL + password are already saved
+  // Auto-connect on mount if backend URL + saved Admin passport or Guest name exist
   const autoTriedRef = useRef(false);
   useEffect(() => {
     if (autoTriedRef.current) return;
     autoTriedRef.current = true;
     const url = getInitialBackendUrl();
-    const pw = readStorage(STORE_PW_KEY);
-    if (url && pw) {
-      void fetchBackendState(url, pw, false);
+    const savedPass = readStorage(STORE_ADMIN_PASSPORT_KEY) || readStorage(STORE_LEGACY_PW_KEY);
+    const savedGuest = readStorage(STORE_GUEST_NAME_KEY);
+    if (url && savedPass) {
+      void fetchBackendState(url, 'admin', savedPass, '', false);
+    } else if (url && savedGuest) {
+      void fetchBackendState(url, 'guest', '', savedGuest, false);
     }
   }, [fetchBackendState]);
 
-  // Poll every 10s when LIVE
+  // Poll every 10s when LIVE (works for both Admin and Guest)
   useEffect(() => {
-    if (mode !== 'live' || !backendUrl || !password) return;
+    if (mode !== 'live' || !backendUrl || authRole === 'none') return;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
-        void fetchBackendState(backendUrl, password, false);
+        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
       }
     }, 10_000);
     return () => window.clearInterval(timer);
-  }, [mode, backendUrl, password, fetchBackendState]);
+  }, [mode, backendUrl, authRole, passport, guestName, fetchBackendState]);
 
-  const handleConnectSubmit = async (e: FormEvent) => {
+  const handleAdminSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    await fetchBackendState(draftUrl, draftPw, true);
+    const targetUrl = normalizeBackendUrl(draftUrl || backendUrl || getInitialBackendUrl());
+    const cleanPass = draftPw.trim();
+    if (!cleanPass) {
+      setConnectError('Enter your Admin passport.');
+      return;
+    }
+    if (targetUrl && isValidHttpUrl(targetUrl)) {
+      await fetchBackendState(targetUrl, 'admin', cleanPass, '', true);
+    } else {
+      setConnectError('Enter your Render Backend URL above first.');
+      setShowUrlField(true);
+    }
   };
 
-  const handleDisconnect = () => {
-    writeStorage(STORE_PW_KEY, '');
-    setPassword('');
+  const handleGuestSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const cleanGuest = draftGuestName.trim().replace(/[^a-zA-Z0-9 ._-]+/g, ' ').trim().slice(0, 28);
+    if (!cleanGuest) {
+      setConnectError('Enter your name to continue as a Guest.');
+      return;
+    }
+    if (/(viresh|wavelord|creator|admin|owner|developer)/i.test(cleanGuest.replace(/[_.-]+/g, ' '))) {
+      setConnectError('Guests cannot use Viresh/Admin names. Tap "I\'m Viresh" if you have the Admin passport.');
+      return;
+    }
+    const targetUrl = normalizeBackendUrl(draftUrl || backendUrl || getInitialBackendUrl());
+    writeStorage(STORE_GUEST_NAME_KEY, cleanGuest);
+    writeStorage(STORE_ADMIN_PASSPORT_KEY, '');
+    writeStorage(STORE_LEGACY_PW_KEY, '');
+    adminTokenRef.current = '';
+    setPassport('');
+    setGuestName(cleanGuest);
+    setAuthRole('guest');
+    if (dockTab === 'admin') setDockTab('needs');
+
+    if (targetUrl && isValidHttpUrl(targetUrl)) {
+      await fetchBackendState(targetUrl, 'guest', '', cleanGuest, true);
+    } else {
+      setConnectOpen(false);
+      setActionMsg(`Entered as Guest: ${cleanGuest} (local preview — add Render URL in Switch to connect live).`);
+    }
+  };
+
+  const handleLogoutOrSwitch = () => {
+    adminTokenRef.current = '';
+    writeStorage(STORE_ADMIN_PASSPORT_KEY, '');
+    writeStorage(STORE_LEGACY_PW_KEY, '');
+    writeStorage(STORE_GUEST_NAME_KEY, '');
+    setPassport('');
     setDraftPw('');
+    setGuestName('');
+    setAuthRole('none');
+    setAuthChoice('pick');
     setLiveState(null);
     setMode('fallback');
     setOfflineSince(null);
     setConnectError('');
     setActionMsg('');
     setRunning(true);
-    setConnectOpen(false);
+    if (dockTab === 'admin') setDockTab('needs');
+    setConnectOpen(true);
   };
 
   const handleStep10 = () => {
@@ -422,23 +575,24 @@ export default function App() {
   };
 
   const handleMarkDone = async (id: string) => {
-    if (mode === 'live' && backendUrl && password) {
+    if (authRole !== 'admin') {
+      setActionMsg('Only Creator Viresh (Admin) can mark goals done.');
+      return;
+    }
+    if (mode === 'live' && backendUrl) {
       try {
         const res = await fetch(`${backendUrl}/api/want-done`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-app-password': password,
-          },
+          headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ id }),
         });
         if (res.status === 401) {
-          setConnectError('Wrong password');
+          setConnectError('Admin passport required');
           setConnectOpen(true);
           return;
         }
         if (res.status === 429) {
-          setConnectError('Too many tries');
+          setConnectError('Too many attempts');
           setConnectOpen(true);
           return;
         }
@@ -457,7 +611,7 @@ export default function App() {
           throw new Error(errCode);
         }
         setActionMsg('Marked done on server.');
-        await fetchBackendState(backendUrl, password, false);
+        await fetchBackendState(backendUrl, authRole, passport, guestName, false);
       } catch {
         setActionMsg('Failed to mark done.');
       }
@@ -493,59 +647,71 @@ export default function App() {
   };
 
   const handleSaveNow = async () => {
-    if (mode !== 'live' || !backendUrl || !password) return;
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return;
     setActionMsg('Saving...');
     try {
       const res = await fetch(`${backendUrl}/api/save`, {
         method: 'POST',
-        headers: { 'x-app-password': password },
+        headers: buildAuthHeaders('admin', passport),
       });
       if (res.status === 401) {
-        setConnectError('Wrong password');
-        setConnectOpen(true);
-        return;
-      }
-      if (res.status === 429) {
-        setConnectError('Too many tries');
+        setConnectError('Admin passport required');
         setConnectOpen(true);
         return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setActionMsg('Saved to memory branch.');
-      await fetchBackendState(backendUrl, password, false);
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
       setActionMsg('Save failed.');
     }
   };
 
   const handleRefillBowl = async () => {
-    if (mode !== 'live' || !backendUrl || !password) return;
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return;
     setActionMsg('Refilling Home bowl...');
     try {
       const res = await fetch(`${backendUrl}/api/refill-bowl`, {
         method: 'POST',
-        headers: { 'x-app-password': password },
+        headers: buildAuthHeaders('admin', passport),
       });
       if (res.status === 401) {
-        setConnectError('Wrong password');
-        setConnectOpen(true);
-        return;
-      }
-      if (res.status === 429) {
-        setConnectError('Too many tries');
+        setConnectError('Admin passport required');
         setConnectOpen(true);
         return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setActionMsg('Home bowl refilled.');
-      await fetchBackendState(backendUrl, password, false);
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
       setActionMsg('Could not refill Home bowl.');
     }
   };
 
+  const handleAdminReset = async (scope: 'guest_chat' | 'needs') => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return;
+    setActionMsg(scope === 'needs' ? 'Resetting needs...' : 'Clearing guest messages...');
+    try {
+      const res = await fetch(`${backendUrl}/api/admin/reset`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ scope }),
+      });
+      if (res.status === 401) {
+        setConnectError('Admin passport required');
+        setConnectOpen(true);
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setActionMsg(scope === 'needs' ? 'Needs reset to rested baseline.' : 'Guest chat & notes cleared.');
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+    } catch {
+      setActionMsg('Reset failed.');
+    }
+  };
+
   const handleSwitchProvider = async (payload: { provider?: string; model?: string }) => {
-    if (mode !== 'live' || !backendUrl || !password) return;
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return;
     const target = payload.provider ?? payload.model ?? 'auto';
     const groqModels = liveState?.availableGroqModels?.length ? liveState.availableGroqModels : GROQ_MODEL_OPTIONS;
     const wantsGroq = target === 'groq' || groqModels.includes(target);
@@ -558,19 +724,11 @@ export default function App() {
     try {
       const res = await fetch(`${backendUrl}/api/provider`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-app-password': password,
-        },
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
       });
       if (res.status === 401) {
-        setConnectError('Wrong password');
-        setConnectOpen(true);
-        return;
-      }
-      if (res.status === 429) {
-        setConnectError('Too many tries');
+        setConnectError('Admin passport required');
         setConnectOpen(true);
         return;
       }
@@ -586,37 +744,33 @@ export default function App() {
         return;
       }
       setActionMsg(`Switched to ${target}.`);
-      await fetchBackendState(backendUrl, password, false);
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
       setActionMsg('Failed to switch provider.');
     }
   };
 
   const handleSuggestVisit = async (placeId: WorldPlaceId, label: string) => {
-    if (mode === 'live' && backendUrl && password) {
+    if (authRole !== 'admin') {
+      setActionMsg('Only Creator Viresh (Admin) can send island invites.');
+      return;
+    }
+    if (mode === 'live' && backendUrl) {
       setActionMsg(`Asking Cappy about ${label}...`);
       try {
         const res = await fetch(`${backendUrl}/api/suggest-visit`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-app-password': password,
-          },
+          headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ place: placeId }),
         });
         if (res.status === 401) {
-          setConnectError('Wrong password');
-          setConnectOpen(true);
-          return;
-        }
-        if (res.status === 429) {
-          setConnectError('Too many tries');
+          setConnectError('Admin passport required');
           setConnectOpen(true);
           return;
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         setActionMsg(`Invited to ${label} — Cappy will decide yes, no, or later.`);
-        await fetchBackendState(backendUrl, password, false);
+        await fetchBackendState(backendUrl, authRole, passport, guestName, false);
       } catch {
         setActionMsg('Could not send invite right now.');
       }
@@ -644,24 +798,16 @@ export default function App() {
   };
 
   const handleProposalAction = async (decision: 'yes' | 'no') => {
-    if (mode !== 'live' || !backendUrl || !password) return;
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return;
     setActionMsg(decision === 'yes' ? 'Approving...' : 'Declining...');
     try {
       const res = await fetch(`${backendUrl}/api/proposal`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-app-password': password,
-        },
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ action: decision }),
       });
       if (res.status === 401) {
-        setConnectError('Wrong password');
-        setConnectOpen(true);
-        return;
-      }
-      if (res.status === 429) {
-        setConnectError('Too many tries');
+        setConnectError('Admin passport required');
         setConnectOpen(true);
         return;
       }
@@ -671,33 +817,27 @@ export default function App() {
           ? 'Approved! Cappy will build it on the next tick.'
           : 'Okay — keeping the island as it is.'
       );
-      await fetchBackendState(backendUrl, password, false);
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
       setActionMsg('Could not send proposal reply.');
     }
   };
 
   const handleSendTalkMessage = async (message: string) => {
-    if (mode === 'live' && backendUrl && password) {
+    const sendingAsAdmin = authRole === 'admin';
+    const activeGuest = sendingAsAdmin ? undefined : guestName || 'Friend';
+
+    if (mode === 'live' && backendUrl) {
       try {
         const res = await fetch(`${backendUrl}/api/talk`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-app-password': password,
-          },
-          body: JSON.stringify({ message }),
+          headers: buildAuthHeaders(authRole, passport, activeGuest, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify(
+            sendingAsAdmin
+              ? { message, speaker: 'creator_Viresh' }
+              : { message, speaker: 'guest', guest_name: activeGuest }
+          ),
         });
-        if (res.status === 401) {
-          setConnectError('Wrong password');
-          setConnectOpen(true);
-          return;
-        }
-        if (res.status === 429) {
-          setConnectError('Too many tries');
-          setConnectOpen(true);
-          return;
-        }
         if (res.status === 404) {
           setActionMsg('Backend missing /api/talk — sync & redeploy Render.');
           return;
@@ -719,7 +859,7 @@ export default function App() {
           );
         }
         setActionMsg('Sent to Cappy — he will read it on his next tick.');
-        void fetchBackendState(backendUrl, password, false);
+        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
       } catch {
         setActionMsg('Could not send message.');
       }
@@ -729,32 +869,28 @@ export default function App() {
     const nowIso = new Date().toISOString();
     setLocalTalk((prev) => [
       ...prev,
-      { id: `lm_${Date.now()}`, from: 'viresh', text: message, t: nowIso },
+      sendingAsAdmin
+        ? { id: `lm_${Date.now()}`, from: 'viresh', text: message, t: nowIso }
+        : { id: `lm_${Date.now()}`, from: 'guest', guestName: activeGuest, text: message, t: nowIso },
     ]);
     setActionMsg('Saved in local preview (connect LIVE to talk to Cappy).');
   };
 
-  const handleAddCreatorNote = async (type: 'note' | 'reminder', text: string) => {
-    if (mode === 'live' && backendUrl && password) {
+  const handleAddCreatorNote = async (type: 'note' | 'reminder' | 'guest_note', text: string) => {
+    const sendingAsAdmin = authRole === 'admin';
+    const activeGuest = sendingAsAdmin ? undefined : guestName || 'Friend';
+
+    if (mode === 'live' && backendUrl) {
       try {
         const res = await fetch(`${backendUrl}/api/note`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-app-password': password,
-          },
-          body: JSON.stringify({ type, text }),
+          headers: buildAuthHeaders(authRole, passport, activeGuest, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify(
+            sendingAsAdmin
+              ? { type, text, speaker: 'creator_Viresh' }
+              : { type: 'guest_note', text, speaker: 'guest', guest_name: activeGuest }
+          ),
         });
-        if (res.status === 401) {
-          setConnectError('Wrong password');
-          setConnectOpen(true);
-          return;
-        }
-        if (res.status === 429) {
-          setConnectError('Too many tries');
-          setConnectOpen(true);
-          return;
-        }
         if (res.status === 404) {
           setActionMsg('Backend missing /api/note — sync & redeploy Render.');
           return;
@@ -766,8 +902,12 @@ export default function App() {
             prev ? { ...prev, creatorNotes: payload.creatorNotes } : prev
           );
         }
-        setActionMsg(`${type === 'reminder' ? 'Reminder' : 'Note'} left for Cappy.`);
-        void fetchBackendState(backendUrl, password, false);
+        setActionMsg(
+          sendingAsAdmin
+            ? `${type === 'reminder' ? 'Reminder' : 'Note'} left for Cappy.`
+            : 'Guest note left for Cappy.'
+        );
+        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
       } catch {
         setActionMsg('Could not save note.');
       }
@@ -777,27 +917,37 @@ export default function App() {
     const nowIso = new Date().toISOString();
     setLocalNotes((prev) => [
       ...prev,
-      { id: `ln_${Date.now()}`, type, text, t: nowIso, status: 'unread' },
+      sendingAsAdmin
+        ? { id: `ln_${Date.now()}`, type, from: 'viresh', text, t: nowIso, status: 'unread' }
+        : {
+            id: `ln_${Date.now()}`,
+            type: 'guest_note',
+            from: 'guest',
+            guestName: activeGuest,
+            text: /^guest\s+/i.test(text) ? text : `Guest ${activeGuest}: ${text}`,
+            t: nowIso,
+            status: 'unread',
+          },
     ]);
     setActionMsg('Note saved in local preview.');
   };
 
   const pingPresence = useCallback(() => {
-    if (modeRef.current !== 'live' || !backendUrl || !password) return;
+    if (modeRef.current !== 'live' || !backendUrl || authRole === 'none') return;
     void fetch(`${backendUrl}/api/presence`, {
       method: 'POST',
-      headers: { 'x-app-password': password },
+      headers: buildAuthHeaders(authRole, passport, guestName),
     }).catch(() => {
       // non-blocking heartbeat
     });
-  }, [backendUrl, password]);
+  }, [backendUrl, authRole, passport, guestName, buildAuthHeaders]);
 
   const fetchTalkHistory = useCallback(async () => {
-    if (modeRef.current !== 'live' || !backendUrl || !password) return;
+    if (modeRef.current !== 'live' || !backendUrl || authRole === 'none') return;
     try {
       const res = await fetch(`${backendUrl}/api/talk`, {
         method: 'GET',
-        headers: { 'x-app-password': password },
+        headers: buildAuthHeaders(authRole, passport, guestName),
       });
       if (!res.ok) return;
       const payload = (await res.json()) as {
@@ -818,7 +968,7 @@ export default function App() {
     } catch {
       // Non-blocking
     }
-  }, [backendUrl, password]);
+  }, [backendUrl, authRole, passport, guestName, buildAuthHeaders]);
 
   const updateJoystick = (clientX: number, clientY: number) => {
     const base = joyBaseRef.current;
@@ -937,24 +1087,23 @@ export default function App() {
   const handleTelemetry = useCallback(
     (snap: LiveTelemetrySnapshot) => {
       setTelemetry(snap);
-      if (modeRef.current !== 'live' || !backendUrl || !password) return;
+      if (modeRef.current !== 'live' || !backendUrl || authRole === 'none') return;
       const now = Date.now();
-      const urgent = Boolean(snap.stuckEvent || snap.arrivedNote);
+      const urgent = Boolean(snap.stuckEvent || snap.stuckInPond || snap.arrivedNote);
       if (!urgent && now - lastTelemetryPostRef.current < 5_000) return;
       lastTelemetryPostRef.current = now;
       void fetch(`${backendUrl}/api/telemetry`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-app-password': password,
-        },
+        headers: buildAuthHeaders(authRole, passport, guestName, { 'Content-Type': 'application/json' }),
         body: JSON.stringify(snap),
       }).catch(() => {
         // Non-blocking best-effort awareness sync
       });
     },
-    [backendUrl, password]
+    [authRole, backendUrl, passport, guestName, buildAuthHeaders]
   );
+  const isAdmin = authRole === 'admin';
+  const isGuest = authRole === 'guest';
   const worldTotalPlaces = activeWorld?.totalPlaces ?? WORLD_PLACE_LIST.length + customPlaces.length;
   const worldTotalThings = activeWorld?.totalThings ?? 0;
   const worldMapLabel = activeWorld?.mapLabel ?? '60x60';
@@ -996,9 +1145,11 @@ export default function App() {
   const activeTalkMessages: TalkMessageItem[] = isLive ? liveState.talkMessages || [] : localTalk;
   const activeCreatorNotes: CreatorNoteItem[] = isLive ? liveState.creatorNotes || [] : localNotes;
   const activeCreatorStatus = exploreMode
-    ? 'Viresh is here with me (watching in Explore)'
+    ? `${isGuest ? `Guest ${guestName || 'Friend'}` : 'Viresh'} is here with me (watching in Explore)`
     : isLive
-    ? liveState.creatorStatus || 'Viresh is online / watching'
+    ? liveState.creatorStatus || (isGuest ? `Guest ${guestName || 'Friend'} is visiting` : 'Viresh is online / watching')
+    : isGuest
+    ? `Guest ${guestName || 'Friend'} (local preview)`
     : 'Viresh (local preview)';
   const activeSvg = isLive
     ? normalizeSafeSvg(liveState.latestDrawing?.svg)
@@ -1065,13 +1216,18 @@ export default function App() {
       ? `FALLBACK (offline ${offlineSince})`
       : liveState.fakeBrain
       ? 'LIVE (FAKE_BRAIN=1)'
+      : !isAdmin
+      ? `LIVE · Visiting as ${guestName || 'Guest'}`
       : rawProviderMode === 'auto'
       ? 'LIVE · Provider: Auto'
       : `LIVE · Provider: ${activeProviderName}`
+    : isGuest
+    ? `Preview · Guest: ${guestName || 'Friend'}`
     : 'FALLBACK · Local Preview';
-  const statusLine2 = isLive
-    ? `${activeProviderName} · ${activeModelName}`
-    : `${clockStr} AST · ${activeSay}`;
+  const statusLine2 =
+    isLive && isAdmin
+      ? `${activeProviderName} · ${activeModelName}`
+      : `${clockStr} AST · ${activeSay}`;
   const providerDropdownValue =
     rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
       ? 'gemini'
@@ -1153,23 +1309,48 @@ export default function App() {
           </button>
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setDraftUrl(backendUrl || getInitialBackendUrl());
-              setDraftPw(password);
-              setConnectError('');
-              setConnectOpen(true);
-            }}
-            className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 border ${
-              isLive && !offlineSince
-                ? 'bg-[#5fa99c]/20 border-[#5fa99c]/50 text-[#eef3f8]'
-                : 'bg-[#c97f4c] border-[#c97f4c] text-[#09131d]'
-            }`}
-          >
-            {isLive ? 'Connected' : 'Connect'}
-          </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {authRole !== 'none' ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftUrl(backendUrl || getInitialBackendUrl());
+                  setAuthChoice('pick');
+                  setConnectError('');
+                  setConnectOpen(true);
+                }}
+                className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 border ${
+                  isAdmin
+                    ? 'bg-[#c97f4c]/20 border-[#c97f4c]/55 text-[#fff3e2]'
+                    : 'bg-[#5fa99c]/20 border-[#5fa99c]/50 text-[#e2faf5]'
+                }`}
+                title="Current mode"
+              >
+                {isAdmin ? '👑 Admin: Viresh' : `👋 Guest: ${guestName || 'Friend'}`}
+              </button>
+              <button
+                type="button"
+                onClick={handleLogoutOrSwitch}
+                className="min-h-[34px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer whitespace-nowrap shrink-0 border border-[#94b3d6]/22 bg-[#102236] text-[#b7c7d8] hover:text-[#eef3f8]"
+              >
+                Switch
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setDraftUrl(backendUrl || getInitialBackendUrl());
+                setAuthChoice('pick');
+                setConnectError('');
+                setConnectOpen(true);
+              }}
+              className="min-h-[36px] px-3 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 border bg-[#c97f4c] border-[#c97f4c] text-[#09131d]"
+            >
+              Sign In / Guest
+            </button>
+          )}
         </div>
       </header>
 
@@ -1318,22 +1499,24 @@ export default function App() {
               <>
                 <button
                   type="button"
-                  onClick={() => void fetchBackendState(backendUrl, password, false)}
+                  onClick={() => void fetchBackendState(backendUrl, authRole, passport, guestName, false)}
                   aria-label="Refresh backend state"
                   className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Refresh
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void handleSaveNow()}
-                  aria-label="Save memory branch"
-                  className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  Save
-                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveNow()}
+                    aria-label="Save memory branch"
+                    className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    Save
+                  </button>
+                )}
                 <span className="ml-auto text-[10.5px] font-mono text-[#8ea4bc] truncate max-w-[140px]">
                   {clockStr} AST
                 </span>
@@ -1370,7 +1553,17 @@ export default function App() {
           {dockOpen && (
             <>
               <div className="flex items-center flex-wrap gap-1 px-2.5 py-1.5 border-b border-[#94b3d6]/12 shrink-0">
-                {(['needs', 'wants', 'learning', 'talk', 'diary', 'places'] as DockTab[]).map((tab) => (
+                {(
+                  [
+                    'needs',
+                    'wants',
+                    'learning',
+                    'talk',
+                    'diary',
+                    'places',
+                    ...(isAdmin ? (['admin'] as DockTab[]) : []),
+                  ] as DockTab[]
+                ).map((tab) => (
                   <button
                     key={tab}
                     type="button"
@@ -1389,6 +1582,8 @@ export default function App() {
                       ? `Learn (${activeProposalsCount})`
                       : tab === 'learning'
                       ? 'Learn'
+                      : tab === 'admin'
+                      ? '👑 Admin'
                       : tab}
                   </button>
                 ))}
@@ -1436,16 +1631,18 @@ export default function App() {
                     </div>
                   );
                 })}
-                <div className="flex items-center justify-between text-xs pt-1 border-t border-[#94b3d6]/10 sm:border-t-0">
-                  <span className="text-[#8ea4bc]">
-                    {isLive ? 'Calls today · saved' : 'Local fallback sim · ticks'}
-                  </span>
-                  <span className="font-mono tabular-nums text-[#eef3f8]">
-                    {isLive
-                      ? `${liveState.callsToday ?? 0}${liveState.callsCap ? `/${liveState.callsCap}` : ' · no cap'} · ${fmtShortTime(liveState.lastSavedAt)}`
-                      : sim.totalTicks}
-                  </span>
-                </div>
+                {(!isLive || isAdmin) && (
+                  <div className="flex items-center justify-between text-xs pt-1 border-t border-[#94b3d6]/10 sm:border-t-0">
+                    <span className="text-[#8ea4bc]">
+                      {isLive ? 'Calls today · saved' : 'Local fallback sim · ticks'}
+                    </span>
+                    <span className="font-mono tabular-nums text-[#eef3f8]">
+                      {isLive
+                        ? `${liveState.callsToday ?? 0}${liveState.callsCap ? `/${liveState.callsCap}` : ' · no cap'} · ${fmtShortTime(liveState.lastSavedAt)}`
+                        : sim.totalTicks}
+                    </span>
+                  </div>
+                )}
                 <div className="sm:col-span-2 pt-2 border-t border-[#94b3d6]/12 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#b7c7d8] min-w-0">
                     <span>
@@ -1455,7 +1652,7 @@ export default function App() {
                       Mangoes {activeFoodSummary.mangoes} · Coconuts {activeFoodSummary.coconuts} · Garden {activeFoodSummary.gardenReady} · Melons {activeFoodSummary.melonPatch} · Bowl {activeFoodSummary.homeBowl}
                     </span>
                   </div>
-                  {isLive && (
+                  {isLive && isAdmin && (
                     <button
                       type="button"
                       onClick={() => void handleRefillBowl()}
@@ -1471,76 +1668,38 @@ export default function App() {
             {dockTab === 'wants' && (
               <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_168px] gap-4 items-start">
                 <div className="divide-y divide-[#94b3d6]/10">
-                  {isLive && (
-                    <div className="pb-2.5 text-xs space-y-2 text-[#b7c7d8]">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label htmlFor="provider-select" className="text-[#8ea4bc] font-medium">
-                          Provider
-                        </label>
-                        <select
-                          id="provider-select"
-                          value={providerDropdownValue}
-                          onChange={(e) => void handleSwitchProvider({ provider: e.target.value })}
-                          className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] font-mono text-xs cursor-pointer"
-                        >
-                          <option value="auto">Auto (Gemini → Groq)</option>
-                          <option value="gemini">Force Gemini</option>
-                          <option value="groq">Force Groq</option>
-                        </select>
+                  {isLive &&
+                    ((liveState.interests?.length ?? 0) > 0 ||
+                      (liveState.likes?.length ?? 0) > 0 ||
+                      (liveState.dislikes?.length ?? 0) > 0 ||
+                      Boolean(liveState.openQuestion)) && (
+                      <div className="pb-2.5 text-xs space-y-1.5 text-[#b7c7d8]">
+                        {(liveState.interests?.length ?? 0) > 0 && (
+                          <div>
+                            <span className="text-[#8ea4bc]">Interests: </span>
+                            {liveState.interests!.join(' · ')}
+                          </div>
+                        )}
+                        {(liveState.likes?.length ?? 0) > 0 && (
+                          <div>
+                            <span className="text-[#8ea4bc]">Likes: </span>
+                            {liveState.likes!.join(' · ')}
+                          </div>
+                        )}
+                        {(liveState.dislikes?.length ?? 0) > 0 && (
+                          <div>
+                            <span className="text-[#8ea4bc]">Dislikes: </span>
+                            {liveState.dislikes!.join(' · ')}
+                          </div>
+                        )}
+                        {liveState.openQuestion && (
+                          <div className="text-[#d7e3f0]">
+                            <span className="text-[#c97f4c]">Wondering: </span>
+                            {liveState.openQuestion}
+                          </div>
+                        )}
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label htmlFor="model-select" className="text-[#8ea4bc] font-medium">
-                          Model selector
-                        </label>
-                        <select
-                          id="model-select"
-                          value={modelDropdownValue}
-                          onChange={(e) => void handleSwitchProvider({ model: e.target.value })}
-                          className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] font-mono text-xs cursor-pointer"
-                        >
-                          <option value="auto">Auto (rotate)</option>
-                          <optgroup label="Gemini">
-                            {geminiModelsList.map((m) => (
-                              <option key={m} value={m}>
-                                {m}
-                              </option>
-                            ))}
-                          </optgroup>
-                          <optgroup label="Groq">
-                            {groqModelsList.map((m) => (
-                              <option key={m} value={m}>
-                                {m}
-                              </option>
-                            ))}
-                          </optgroup>
-                        </select>
-                      </div>
-                      {(liveState.interests?.length ?? 0) > 0 && (
-                        <div>
-                          <span className="text-[#8ea4bc]">Interests: </span>
-                          {liveState.interests!.join(' · ')}
-                        </div>
-                      )}
-                      {(liveState.likes?.length ?? 0) > 0 && (
-                        <div>
-                          <span className="text-[#8ea4bc]">Likes: </span>
-                          {liveState.likes!.join(' · ')}
-                        </div>
-                      )}
-                      {(liveState.dislikes?.length ?? 0) > 0 && (
-                        <div>
-                          <span className="text-[#8ea4bc]">Dislikes: </span>
-                          {liveState.dislikes!.join(' · ')}
-                        </div>
-                      )}
-                      {liveState.openQuestion && (
-                        <div className="text-[#d7e3f0]">
-                          <span className="text-[#c97f4c]">Wondering: </span>
-                          {liveState.openQuestion}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                    )}
                   {isLive && activeWorld?.pendingProposal && (
                     <div className="mb-2.5 p-2.5 rounded-xl border border-[#c97f4c]/55 bg-[#c97f4c]/12 space-y-2">
                       <div className="text-[11px] font-semibold uppercase tracking-wide text-[#c97f4c]">
@@ -1558,7 +1717,7 @@ export default function App() {
                         <div className="text-[11px] text-[#5fa99c] font-semibold">
                           Approved — building on Cappy’s next tick!
                         </div>
-                      ) : (
+                      ) : isAdmin ? (
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
@@ -1575,46 +1734,52 @@ export default function App() {
                             No thanks
                           </button>
                         </div>
+                      ) : (
+                        <div className="text-[11px] text-[#8ea4bc]">
+                          Waiting for Creator Viresh (Admin) to approve.
+                        </div>
                       )}
                     </div>
                   )}
-                  <div className="pb-2.5 space-y-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
-                      Gentle island invites (Cappy chooses yes / no / later)
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(
-                        [
-                          ['gazebo', 'Gazebo', 'Do you feel like going to the Gazebo?'],
-                          ['barrel_den', 'Barrel Den', 'Do you feel like going to the Barrel Den for a nap?'],
-                          ['boat_dock', 'Pier', 'Do you feel like going to the Pier?'],
-                          ['library', 'Library', 'Do you feel like going to the Library?'],
-                        ] as Array<[WorldPlaceId, string, string]>
-                      ).map(([pid, lbl, prompt]) => (
-                        <button
-                          key={pid}
-                          type="button"
-                          onClick={() => void handleSuggestVisit(pid, lbl)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#5fa99c]/40 bg-[#5fa99c]/14 text-[#eef3f8] text-[11px] leading-tight text-left cursor-pointer"
-                        >
-                          {prompt}
-                        </button>
-                      ))}
-                    </div>
-                    {isLive && liveState.pendingInvite && (
-                      <div className="text-[11px] text-[#c97f4c]">
-                        Waiting for reply: “{liveState.pendingInvite.prompt}”
+                  {isAdmin && (
+                    <div className="pb-2.5 space-y-2">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                        Gentle island invites (Cappy chooses yes / no / later)
                       </div>
-                    )}
-                    {isLive && liveState.lastInviteReply && !liveState.pendingInvite && (
-                      <div className="text-[11px] text-[#9fb5cb]">
-                        Last reply ({getPlaceDisplayName(liveState.lastInviteReply.place)}):{' '}
-                        <span className="font-semibold text-[#eef3f8]">
-                          {liveState.lastInviteReply.reply}
-                        </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {(
+                          [
+                            ['gazebo', 'Gazebo', 'Do you feel like going to the Gazebo?'],
+                            ['barrel_den', 'Barrel Den', 'Do you feel like going to the Barrel Den for a nap?'],
+                            ['boat_dock', 'Pier', 'Do you feel like going to the Pier?'],
+                            ['library', 'Library', 'Do you feel like going to the Library?'],
+                          ] as Array<[WorldPlaceId, string, string]>
+                        ).map(([pid, lbl, prompt]) => (
+                          <button
+                            key={pid}
+                            type="button"
+                            onClick={() => void handleSuggestVisit(pid, lbl)}
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[#5fa99c]/40 bg-[#5fa99c]/14 text-[#eef3f8] text-[11px] leading-tight text-left cursor-pointer"
+                          >
+                            {prompt}
+                          </button>
+                        ))}
                       </div>
-                    )}
-                  </div>
+                      {isLive && liveState.pendingInvite && (
+                        <div className="text-[11px] text-[#c97f4c]">
+                          Waiting for reply: “{liveState.pendingInvite.prompt}”
+                        </div>
+                      )}
+                      {isLive && liveState.lastInviteReply && !liveState.pendingInvite && (
+                        <div className="text-[11px] text-[#9fb5cb]">
+                          Last reply ({getPlaceDisplayName(liveState.lastInviteReply.place)}):{' '}
+                          <span className="font-semibold text-[#eef3f8]">
+                            {liveState.lastInviteReply.reply}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {displayActiveWants.length === 0 && (
                     <div className="text-xs text-[#8ea4bc] py-2">
                       No goals or creator asks yet — CAPPYLORD forms them on his own.
@@ -1626,7 +1791,7 @@ export default function App() {
                         <div className="text-sm font-semibold text-[#eef3f8] truncate">{w.text}</div>
                         <div className="text-xs text-[#8ea4bc] font-mono tabular-nums">
                           {w.kind === 'ask_creator'
-                            ? 'Creator request · tap Done when built'
+                            ? 'Creator request · Admin marks Done when built'
                             : !isBuildQuestBuilt(w)
                             ? 'In progress (not built in world yet)'
                             : w.manualOnly
@@ -1634,13 +1799,15 @@ export default function App() {
                             : `In progress (${w.progress} of ${w.goal})`}
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => void handleMarkDone(w.id)}
-                        className="min-h-[36px] px-3 rounded-lg bg-[#c97f4c]/20 border border-[#c97f4c]/45 text-xs font-semibold text-[#eef3f8] cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        Done
-                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => void handleMarkDone(w.id)}
+                          className="min-h-[36px] px-3 rounded-lg bg-[#c97f4c]/20 border border-[#c97f4c]/45 text-xs font-semibold text-[#eef3f8] cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          Done
+                        </button>
+                      )}
                     </div>
                   ))}
                   {verifiedDoneWants.length > 0 && (
@@ -1688,6 +1855,7 @@ export default function App() {
             {dockTab === 'learning' && (
               <LearningBuildingPanel
                 isLive={isLive}
+                isAdmin={isAdmin}
                 pendingProposal={activeWorld?.pendingProposal || null}
                 creatorAsks={activeCreatorAsks}
                 builtItems={activeBuiltItems}
@@ -1707,6 +1875,8 @@ export default function App() {
             {dockTab === 'talk' && (
               <TalkToCappyPanel
                 isLive={isLive}
+                isAdmin={isAdmin}
+                guestName={guestName || 'Friend'}
                 isSleeping={activeSleeping}
                 creatorStatus={activeCreatorStatus}
                 messages={activeTalkMessages}
@@ -1824,90 +1994,268 @@ export default function App() {
                 )}
               </div>
             )}
+            {dockTab === 'admin' && isAdmin && (
+              <AdminPanel
+                isLive={isLive}
+                providerDropdownValue={providerDropdownValue}
+                modelDropdownValue={modelDropdownValue}
+                geminiModelsList={geminiModelsList}
+                groqModelsList={groqModelsList}
+                callsToday={liveState?.callsToday}
+                callsCap={liveState?.callsCap}
+                emailsToday={liveState?.emailsToday}
+                emailsCap={liveState?.emailsCap}
+                lastSavedAt={liveState?.lastSavedAt}
+                lastError={liveState?.lastError}
+                characterSheet={liveState?.characterSheet || []}
+                adminLogs={liveState?.adminLogs || []}
+                pendingProposal={activeWorld?.pendingProposal || null}
+                onSwitchProvider={handleSwitchProvider}
+                onRefillBowl={handleRefillBowl}
+                onSaveNow={handleSaveNow}
+                onProposalAction={(d) => void handleProposalAction(d)}
+                onAdminReset={handleAdminReset}
+              />
+            )}
           </div>
             </>
           )}
         </section>
       )}
 
-      {/* Connect Modal */}
+      {/* 2-Tier Role Modal: Admin Passport (Viresh) vs Guest Mode */}
       {connectOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050b13]/90">
-          <form
-            onSubmit={handleConnectSubmit}
-            className="w-full max-w-sm rounded-2xl border border-[#94b3d6]/20 bg-[#0b1827] p-5"
-          >
-            <div className="flex items-center justify-between gap-3 mb-2">
-              <h2 className="text-lg font-bold tracking-[0.06em] text-[#eef3f8]">Connect Backend</h2>
-              <button
-                type="button"
-                onClick={() => setConnectOpen(false)}
-                aria-label="Close"
-                className="min-w-[36px] min-h-[36px] rounded-lg border border-[#94b3d6]/20 text-[#8ea4bc] inline-flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-[#8ea4bc] mb-4 leading-relaxed">
-              Status: <span className="text-[#eef3f8] font-semibold">{statusLabel}</span>. Uses{' '}
-              <span className="font-mono">VITE_API_URL</span> or your saved Render URL and stores your password in localStorage only.
-            </p>
-
-            <div className="mb-3">
-              <label htmlFor="backend-url" className="block text-xs text-[#8ea4bc] mb-1">
-                Backend URL
-              </label>
-              <input
-                id="backend-url"
-                type="url"
-                value={draftUrl}
-                onChange={(e) => setDraftUrl(e.target.value)}
-                placeholder="https://cappy-lord.onrender.com"
-                autoComplete="off"
-                required
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-sm"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="app-password" className="block text-xs text-[#8ea4bc] mb-1">
-                App Password
-              </label>
-              <input
-                id="app-password"
-                type="password"
-                value={draftPw}
-                onChange={(e) => setDraftPw(e.target.value)}
-                placeholder="APP_PASSWORD from Render"
-                autoComplete="current-password"
-                required
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-sm"
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="submit"
-                disabled={connecting}
-                className="flex-1 min-h-[44px] rounded-lg bg-[#c97f4c] text-[#09131d] text-sm font-bold cursor-pointer disabled:opacity-60"
-              >
-                {connecting ? 'Connecting...' : 'Connect LIVE'}
-              </button>
-              {isLive && (
+          <div className="w-full max-w-sm rounded-2xl border border-[#94b3d6]/20 bg-[#0b1827] p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold tracking-[0.04em] text-[#eef3f8]">
+                  Visit CAPPYLORD
+                </h2>
+                <div className="text-[11px] text-[#8ea4bc]">
+                  Status: <span className="text-[#eef3f8] font-semibold">{statusLabel}</span>
+                </div>
+              </div>
+              {authRole !== 'none' && (
                 <button
                   type="button"
-                  onClick={handleDisconnect}
-                  className="min-h-[44px] px-3.5 rounded-lg border border-[#94b3d6]/25 text-xs font-semibold text-[#eef3f8] cursor-pointer"
+                  onClick={() => setConnectOpen(false)}
+                  aria-label="Close"
+                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#94b3d6]/20 text-[#8ea4bc] inline-flex items-center justify-center cursor-pointer"
                 >
-                  Disconnect
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {connectError && (
-              <div className="mt-3 text-xs text-[#f3c4c4]">{connectError}</div>
+            {authRole !== 'none' && (
+              <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-[#94b3d6]/18 bg-[#07121e] text-xs">
+                <span className="text-[#eef3f8] font-semibold truncate">
+                  {isAdmin ? '👑 Signed in: Creator Viresh (Admin)' : `👋 Signed in: Guest ${guestName}`}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogoutOrSwitch}
+                  className="text-[11px] font-semibold text-[#c97f4c] cursor-pointer shrink-0"
+                >
+                  Log out
+                </button>
+              </div>
             )}
-          </form>
+
+            {authChoice === 'pick' && (
+              <div className="space-y-2.5">
+                <p className="text-xs text-[#9fb5cb] leading-relaxed">
+                  Choose how you’re visiting Waveland Island:
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConnectError('');
+                    setAuthChoice('guest');
+                  }}
+                  className="w-full p-3.5 rounded-xl border border-[#5fa99c]/50 bg-[#5fa99c]/14 text-left cursor-pointer hover:bg-[#5fa99c]/22 transition-colors"
+                >
+                  <div className="text-sm font-bold text-[#eef3f8]">
+                    👋 I’m a Guest (enter your name)
+                  </div>
+                  <div className="text-[11px] text-[#b7c7d8] mt-0.5">
+                    Watch Cappy explore, read his world, and chat as a friend of Viresh.
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConnectError('');
+                    setAuthChoice('admin');
+                  }}
+                  className="w-full p-3.5 rounded-xl border border-[#c97f4c]/55 bg-[#c97f4c]/14 text-left cursor-pointer hover:bg-[#c97f4c]/22 transition-colors"
+                >
+                  <div className="text-sm font-bold text-[#eef3f8]">
+                    👑 I’m Viresh (Admin — enter passport)
+                  </div>
+                  <div className="text-[11px] text-[#b7c7d8] mt-0.5">
+                    Full creator access: approve builds, leave reminders, manage models & resets.
+                  </div>
+                </button>
+
+                <div className="pt-1 flex items-center justify-between text-[11px] text-[#8ea4bc]">
+                  <button
+                    type="button"
+                    onClick={() => setShowUrlField((v) => !v)}
+                    className="underline cursor-pointer"
+                  >
+                    {showUrlField ? 'Hide Render URL' : 'Change Render URL'}
+                  </button>
+                  {authRole === 'none' && (
+                    <button
+                      type="button"
+                      onClick={() => setConnectOpen(false)}
+                      className="text-[#8ea4bc] hover:text-[#eef3f8] cursor-pointer"
+                    >
+                      Watch offline preview
+                    </button>
+                  )}
+                </div>
+
+                {showUrlField && (
+                  <div>
+                    <label htmlFor="pick-backend-url" className="block text-[11px] text-[#8ea4bc] mb-1">
+                      Render Backend URL
+                    </label>
+                    <input
+                      id="pick-backend-url"
+                      type="url"
+                      value={draftUrl}
+                      onChange={(e) => setDraftUrl(e.target.value)}
+                      placeholder="https://cappy-lord.onrender.com"
+                      autoComplete="off"
+                      className="w-full min-h-[40px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-xs"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {authChoice === 'guest' && (
+              <form onSubmit={handleGuestSubmit} className="space-y-3">
+                {(showUrlField || !draftUrl) && (
+                  <div>
+                    <label htmlFor="guest-backend-url" className="block text-xs text-[#8ea4bc] mb-1">
+                      Render Backend URL
+                    </label>
+                    <input
+                      id="guest-backend-url"
+                      type="url"
+                      value={draftUrl}
+                      onChange={(e) => setDraftUrl(e.target.value)}
+                      placeholder="https://cappy-lord.onrender.com"
+                      autoComplete="off"
+                      className="w-full min-h-[42px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-xs"
+                    />
+                  </div>
+                )}
+                <div>
+                  <label htmlFor="guest-name-input" className="block text-xs text-[#8ea4bc] mb-1">
+                    Your first name or nickname
+                  </label>
+                  <input
+                    id="guest-name-input"
+                    type="text"
+                    value={draftGuestName}
+                    onChange={(e) => setDraftGuestName(e.target.value)}
+                    placeholder="e.g. Alicia"
+                    maxLength={28}
+                    required
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-sm"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={connecting}
+                    className="flex-1 min-h-[44px] rounded-lg bg-[#5fa99c] text-[#07111d] text-sm font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {connecting ? 'Entering...' : 'Enter as Guest'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConnectError('');
+                      setAuthChoice('pick');
+                    }}
+                    className="min-h-[44px] px-3.5 rounded-lg border border-[#94b3d6]/25 text-xs font-semibold text-[#eef3f8] cursor-pointer"
+                  >
+                    Back
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {authChoice === 'admin' && (
+              <form onSubmit={handleAdminSubmit} className="space-y-3">
+                {(showUrlField || !draftUrl) && (
+                  <div>
+                    <label htmlFor="admin-backend-url" className="block text-xs text-[#8ea4bc] mb-1">
+                      Render Backend URL
+                    </label>
+                    <input
+                      id="admin-backend-url"
+                      type="url"
+                      value={draftUrl}
+                      onChange={(e) => setDraftUrl(e.target.value)}
+                      placeholder="https://cappy-lord.onrender.com"
+                      autoComplete="off"
+                      required
+                      className="w-full min-h-[42px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-xs"
+                    />
+                  </div>
+                )}
+                <div>
+                  <label htmlFor="admin-passport-input" className="block text-xs text-[#8ea4bc] mb-1">
+                    Admin Passport (stored in localStorage: cappy_admin_passport)
+                  </label>
+                  <input
+                    id="admin-passport-input"
+                    type="password"
+                    value={draftPw}
+                    onChange={(e) => setDraftPw(e.target.value)}
+                    placeholder="ADMIN_PASSPORT from Render"
+                    autoComplete="current-password"
+                    required
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-sm"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={connecting}
+                    className="flex-1 min-h-[44px] rounded-lg bg-[#c97f4c] text-[#09131d] text-sm font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {connecting ? 'Verifying...' : 'Unlock Admin'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConnectError('');
+                      setAuthChoice('pick');
+                    }}
+                    className="min-h-[44px] px-3.5 rounded-lg border border-[#94b3d6]/25 text-xs font-semibold text-[#eef3f8] cursor-pointer"
+                  >
+                    Back
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {connectError && (
+              <div className="text-xs text-[#f3c4c4]">{connectError}</div>
+            )}
+          </div>
         </div>
       )}
     </div>

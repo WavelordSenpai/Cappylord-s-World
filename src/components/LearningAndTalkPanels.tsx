@@ -42,16 +42,23 @@ export interface GrowthSummary {
 
 export interface TalkMessageItem {
   id: string;
-  from: 'viresh' | 'cappy';
+  from: 'viresh' | 'guest' | 'cappy';
+  speaker?: string;
+  guestName?: string;
+  senderName?: string;
   text: string;
   t: string;
   seenByCappy?: boolean;
   replyToId?: string;
+  replyToSpeaker?: string;
+  replyToName?: string;
 }
 
 export interface CreatorNoteItem {
   id: string;
-  type: 'note' | 'reminder';
+  type: 'note' | 'reminder' | 'guest_note';
+  from?: 'viresh' | 'guest';
+  guestName?: string;
   text: string;
   t: string;
   status: 'unread' | 'read';
@@ -79,6 +86,7 @@ function fmtShort(iso?: string): string {
 
 interface LearningPanelProps {
   isLive: boolean;
+  isAdmin: boolean;
   pendingProposal: PendingBigProposal | null;
   creatorAsks: CreatorAskItem[];
   builtItems: BuiltItem[];
@@ -94,6 +102,7 @@ interface LearningPanelProps {
 
 export function LearningBuildingPanel({
   isLive,
+  isAdmin,
   pendingProposal,
   creatorAsks,
   builtItems,
@@ -188,7 +197,7 @@ export function LearningBuildingPanel({
                   <div className="text-[11px] text-[#5fa99c] font-semibold">
                     Approved — building on next tick.
                   </div>
-                ) : (
+                ) : isAdmin ? (
                   <div className="flex items-center gap-2 pt-0.5">
                     <button
                       type="button"
@@ -205,6 +214,10 @@ export function LearningBuildingPanel({
                       No
                     </button>
                   </div>
+                ) : (
+                  <div className="text-[11px] text-[#9fb5cb] italic">
+                    Waiting for Creator Viresh (Admin) to approve or decline.
+                  </div>
                 )}
               </div>
             )}
@@ -219,13 +232,15 @@ export function LearningBuildingPanel({
                     {ask.place ? getPlaceName(ask.place) : 'Island'} · {fmtShort(ask.t)}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onMarkAskDone(ask.id)}
-                  className="min-h-[36px] px-3 rounded-md border border-[#c97f4c]/45 bg-[#c97f4c]/18 text-[#eef3f8] text-[11px] font-semibold shrink-0 cursor-pointer"
-                >
-                  Done
-                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => onMarkAskDone(ask.id)}
+                    className="min-h-[36px] px-3 rounded-md border border-[#c97f4c]/45 bg-[#c97f4c]/18 text-[#eef3f8] text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    Done
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -303,6 +318,8 @@ export function LearningBuildingPanel({
 
 interface TalkPanelProps {
   isLive: boolean;
+  isAdmin: boolean;
+  guestName?: string;
   isSleeping?: boolean;
   creatorStatus: string;
   messages: TalkMessageItem[];
@@ -316,11 +333,13 @@ interface TalkPanelProps {
   clockStr: string;
   env: WorldEnvData | null;
   onSendMessage: (message: string) => Promise<void>;
-  onAddNote: (type: 'note' | 'reminder', text: string) => Promise<void>;
+  onAddNote: (type: 'note' | 'reminder' | 'guest_note', text: string) => Promise<void>;
 }
 
 export function TalkToCappyPanel({
   isLive,
+  isAdmin,
+  guestName = 'Friend',
   isSleeping = false,
   creatorStatus,
   messages,
@@ -346,7 +365,7 @@ export function TalkToCappyPanel({
   const readNotes = notes.filter((n) => n.status === 'read');
   const hasWaitingMessage =
     isLive &&
-    messages.some((m) => m.from === 'viresh' && m.seenByCappy === false);
+    messages.some((m) => (m.from === 'viresh' || m.from === 'guest') && m.seenByCappy === false);
 
   const handleMsgSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -363,11 +382,11 @@ export function TalkToCappyPanel({
 
   const handleNoteSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const clean = draftNote.trim();
+    const clean = draftNote.trim() || (!isAdmin ? `Guest ${guestName} says hi` : '');
     if (!clean || sendingNote) return;
     setSendingNote(true);
     try {
-      await onAddNote(noteType, clean);
+      await onAddNote(isAdmin ? noteType : 'guest_note', clean);
       setDraftNote('');
     } finally {
       setSendingNote(false);
@@ -376,12 +395,12 @@ export function TalkToCappyPanel({
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-2 text-xs">
-      {/* FIXED TOP CONTROLS: Header + Talk input (48px Send) + Note input (48px Save) — NEVER buried at bottom corner */}
+      {/* FIXED TOP CONTROLS: Speaker identity + Talk input (48px Send) + Note input (48px Save) */}
       <div className="shrink-0 space-y-2 pb-2 border-b border-[#94b3d6]/14">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
           <div className="min-w-0">
             <div className="font-semibold text-[#eef3f8] text-[13px] leading-tight">
-              Talk to Cappy
+              {isAdmin ? 'Speaking as 👑 Creator Viresh (Admin)' : `Speaking as 👋 Guest: ${guestName}`}
             </div>
             <div className="text-[10.5px] text-[#9fb5cb] truncate">
               {creatorStatus}
@@ -406,7 +425,7 @@ export function TalkToCappyPanel({
             onChange={(e) => setDraftMsg(e.target.value)}
             maxLength={400}
             enterKeyHint="send"
-            placeholder="Talk to Cappy..."
+            placeholder={isAdmin ? 'Talk to Cappy as Creator Viresh...' : `Say hi to Cappy as ${guestName}...`}
             aria-label="Message to Cappy"
             className="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl border border-[#94b3d6]/30 bg-[#07121e] text-[#eef3f8] text-base sm:text-xs"
           />
@@ -419,17 +438,23 @@ export function TalkToCappyPanel({
           </button>
         </form>
 
-        {/* Note / Reminder form right at the top too — always reachable without scrolling */}
+        {/* Note / Guest greeting form */}
         <form onSubmit={handleNoteSubmit} className="flex items-stretch gap-1.5">
-          <select
-            value={noteType}
-            onChange={(e) => setNoteType(e.target.value === 'reminder' ? 'reminder' : 'note')}
-            aria-label="Note type"
-            className="min-h-[48px] px-2 rounded-xl border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-sm sm:text-xs cursor-pointer shrink-0"
-          >
-            <option value="note">Note</option>
-            <option value="reminder">Reminder</option>
-          </select>
+          {isAdmin ? (
+            <select
+              value={noteType}
+              onChange={(e) => setNoteType(e.target.value === 'reminder' ? 'reminder' : 'note')}
+              aria-label="Note type"
+              className="min-h-[48px] px-2 rounded-xl border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-sm sm:text-xs cursor-pointer shrink-0"
+            >
+              <option value="note">Note</option>
+              <option value="reminder">Reminder</option>
+            </select>
+          ) : (
+            <span className="min-h-[48px] px-2.5 rounded-xl border border-[#5fa99c]/35 bg-[#07121e] text-[#5fa99c] text-xs font-semibold inline-flex items-center shrink-0">
+              Guest note
+            </span>
+          )}
           <input
             type="text"
             value={draftNote}
@@ -437,17 +462,21 @@ export function TalkToCappyPanel({
             maxLength={240}
             enterKeyHint="done"
             placeholder={
-              noteType === 'reminder' ? 'Leave reminder...' : 'Leave note...'
+              !isAdmin
+                ? `Leave note (default: "Guest ${guestName} says hi")`
+                : noteType === 'reminder'
+                ? 'Leave reminder...'
+                : 'Leave note...'
             }
             aria-label="Note or reminder text"
             className="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-base sm:text-xs"
           />
           <button
             type="submit"
-            disabled={sendingNote || !draftNote.trim()}
+            disabled={sendingNote || (isAdmin && !draftNote.trim())}
             className="min-h-[48px] min-w-[68px] px-3.5 rounded-xl border border-[#5fa99c]/60 bg-[#5fa99c]/24 text-[#eef3f8] text-sm sm:text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 touch-manipulation"
           >
-            {sendingNote ? '...' : 'Save'}
+            {sendingNote ? '...' : isAdmin ? 'Save' : 'Leave'}
           </button>
         </form>
       </div>
@@ -461,25 +490,38 @@ export function TalkToCappyPanel({
               No messages yet. Type above and tap Send — Cappy reads it on his next tick (15-60s) and answers in his `say` if he wants.
             </div>
           ) : (
-            messages.slice(-20).map((m) => (
-              <div
-                key={m.id}
-                className={`rounded-lg px-2.5 py-1.5 text-[11.5px] break-words ${
-                  m.from === 'viresh'
-                    ? 'bg-[#c97f4c]/18 border border-[#c97f4c]/35 text-[#eef3f8] ml-4'
-                    : 'bg-[#102236] border border-[#94b3d6]/18 text-[#d7e3f0] mr-4'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#8ea4bc] mb-0.5">
-                  <span>
-                    {m.from === 'viresh' ? 'Viresh' : 'CAPPYLORD'}
-                    {m.from === 'viresh' && m.seenByCappy === false && isLive ? ' · waiting for tick' : ''}
-                  </span>
-                  <span>{fmtShort(m.t)}</span>
+            messages.slice(-20).map((m) => {
+              const isCreator = m.from === 'viresh';
+              const isGuest = m.from === 'guest';
+              const senderLabel = isCreator
+                ? '👑 Creator Viresh'
+                : isGuest
+                ? `👋 Guest: ${m.guestName || m.senderName || 'Friend'}`
+                : m.replyToName
+                ? `CAPPYLORD → ${m.replyToName}`
+                : 'CAPPYLORD';
+              return (
+                <div
+                  key={m.id}
+                  className={`rounded-lg px-2.5 py-1.5 text-[11.5px] break-words ${
+                    isCreator
+                      ? 'bg-[#c97f4c]/18 border border-[#c97f4c]/35 text-[#eef3f8] ml-4'
+                      : isGuest
+                      ? 'bg-[#5fa99c]/16 border border-[#5fa99c]/35 text-[#eef3f8] ml-4'
+                      : 'bg-[#102236] border border-[#94b3d6]/18 text-[#d7e3f0] mr-4'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#8ea4bc] mb-0.5">
+                    <span>
+                      {senderLabel}
+                      {(isCreator || isGuest) && m.seenByCappy === false && isLive ? ' · waiting for tick' : ''}
+                    </span>
+                    <span>{fmtShort(m.t)}</span>
+                  </div>
+                  <div>{m.text}</div>
                 </div>
-                <div>{m.text}</div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -497,7 +539,7 @@ export function TalkToCappyPanel({
                     className="text-[11px] text-[#eef3f8] bg-[#07121e]/70 border border-[#94b3d6]/15 rounded-md px-2 py-1 break-words"
                   >
                     <span className="uppercase font-mono text-[9.5px] text-[#c97f4c] mr-1.5">
-                      {n.type}
+                      {n.from === 'guest' ? `guest:${n.guestName || 'friend'}` : n.type}
                     </span>
                     {n.text}
                   </div>
@@ -511,7 +553,9 @@ export function TalkToCappyPanel({
                 </div>
                 {readNotes.slice(-6).map((n) => (
                   <div key={n.id} className="text-[11px] text-[#8ea4bc] break-words">
-                    <span className="uppercase font-mono text-[9.5px] mr-1.5">{n.type}</span>
+                    <span className="uppercase font-mono text-[9.5px] mr-1.5">
+                      {n.from === 'guest' ? `guest:${n.guestName || 'friend'}` : n.type}
+                    </span>
                     {n.text}
                   </div>
                 ))}

@@ -21,7 +21,11 @@ export const FRIEND_INFO = Object.freeze({
 // Known static landmark objects for spatial awareness & sight-cone queries
 const LANDMARK_OBJECTS = Object.freeze([
   { label: 'pond water', kind: 'water', x: 0, z: 0 },
-  { label: 'teak sun deck', kind: 'deck', x: 1.2, z: 4.7 },
+  { label: 'north pond exit ramp', kind: 'ramp', x: 0, z: -4.2 },
+  { label: 'south pond exit ramp', kind: 'ramp', x: 0, z: 4.2 },
+  { label: 'east pond exit ramp', kind: 'ramp', x: 4.8, z: 0 },
+  { label: 'west pond exit ramp', kind: 'ramp', x: -4.8, z: 0 },
+  { label: 'teak sun deck', kind: 'deck', x: 2.5, z: 4.8 },
   { label: 'sleeping mat', kind: 'bed', x: -5.6, z: 2.6 },
   { label: 'fruit bowl', kind: 'food', x: -3.1, z: 4.6 },
   { label: 'home front door', kind: 'door', x: -0.8, z: -7.2 },
@@ -86,7 +90,7 @@ export function getGroundTypeAt(x, z, placeId = 'pond') {
   const coastCurve = 18.8 + Math.sin(z * 0.14) * 1.45;
   if (pondD < 0.92 || x > coastCurve + 0.4) return 'water';
   // Wood decks (Pond deck, Gazebo, Food court, Music corner)
-  if (x >= -0.7 && x <= 3.1 && z >= 3.7 && z <= 5.7) return 'wood_deck';
+  if (x >= 0.9 && x <= 4.1 && z >= 3.85 && z <= 5.75) return 'wood_deck';
   if (Math.hypot(x - 9.8, z + 12.6) <= 2.8) return 'wood_deck';
   if (Math.hypot(x + 9.0, z - 12.8) <= 2.6) return 'wood_deck';
   if (Math.hypot(x - 12.6, z - 12.4) <= 2.2) return 'wood_deck';

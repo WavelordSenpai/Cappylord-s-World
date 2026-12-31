@@ -7,6 +7,7 @@ import { buildPicoFriend, buildPolynesianHome } from '../lib/buildHomeAndFriend'
 import { createWorldTextures } from '../lib/proceduralTextures';
 import {
   HOME_BOUNDS,
+  POND_EXIT_RAMPS,
   WATER_LEVEL,
   WORLD_PLACE_LIST,
   canStepSurface,
@@ -671,22 +672,39 @@ export function WavelandCanvas({
     scene.add(bowlGroup);
     addCircle(bowlX, bowlZ, 0.44, 'food_bowl');
 
-    // Cozy teak courtyard sun deck + olive loungers by the Pond edge
-    const pondDeck = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.16, 1.85), woodMat);
-    pondDeck.position.set(1.2, getTerrainHeight(1.2, 4.7) + 0.08, 4.7);
+    // 4 subtle sloped natural riverstone Pond exit ramps (North, South, East, West)
+    for (const ramp of POND_EXIT_RAMPS) {
+      const steps = 4;
+      for (let i = 0; i < steps; i++) {
+        const u = (i + 0.35) / steps;
+        const rx = THREE.MathUtils.lerp(ramp.innerX, ramp.bankX, u);
+        const rz = THREE.MathUtils.lerp(ramp.innerZ, ramp.bankZ, u);
+        const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.08, 10), stonePathMat);
+        stone.position.set(rx, getTerrainHeight(rx, rz) + 0.015, rz);
+        stone.scale.set(1.15, 1, 0.92);
+        stone.rotation.y = (i * 0.65) % Math.PI;
+        stone.receiveShadow = true;
+        scene.add(stone);
+      }
+    }
+
+    // Cozy teak courtyard sun deck + olive loungers positioned east of South Pond exit
+    const pondDeckY = getTerrainHeight(2.5, 4.8);
+    const pondDeck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 1.85), woodMat);
+    pondDeck.position.set(2.5, pondDeckY + 0.08, 4.8);
     pondDeck.receiveShadow = true;
     pondDeck.castShadow = true;
     scene.add(pondDeck);
     const loungerMat = new THREE.MeshStandardMaterial({ color: 0x7e8d47, roughness: 0.86 });
-    [0.35, 2.05].forEach((lx) => {
+    [1.75, 3.25].forEach((lx) => {
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 1.45), darkWoodMat);
-      base.position.set(lx, getTerrainHeight(1.2, 4.7) + 0.26, 4.7);
+      base.position.set(lx, pondDeckY + 0.26, 4.8);
       base.castShadow = true;
       const cush = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 1.36), loungerMat);
-      cush.position.set(lx, getTerrainHeight(1.2, 4.7) + 0.4, 4.7);
+      cush.position.set(lx, pondDeckY + 0.4, 4.8);
       scene.add(base, cush);
     });
-    addBox(1.2, 4.7, 1.9, 0.9, 'pond_loungers');
+    addBox(2.5, 4.8, 1.6, 0.9, 'pond_loungers');
 
     // =========================================================================
     // 2. BEACH (Golden coral sand, leaning coconut palms, thatched umbrella)
@@ -1597,6 +1615,10 @@ export function WavelandCanvas({
     let progressTimer = 0;
     let progressAnchorX = cappy.root.position.x;
     let progressAnchorZ = cappy.root.position.z;
+    let pondStuckTimer = 0;
+    let pondStuckTicks = 0;
+    let pondAnchorX = cappy.root.position.x;
+    let pondAnchorZ = cappy.root.position.z;
     let lastArrivedPlace = 'pond';
     let lastTelemetrySentMs = 0;
     let lastDoorState: 'open' | 'closed' = 'closed';
@@ -1803,15 +1825,41 @@ export function WavelandCanvas({
         }
       }
 
-      const toX = destX - cappy.root.position.x;
-      const toZ = destZ - cappy.root.position.z;
-      const distToDest = Math.hypot(toX, toZ);
       const curGround = getGroundTypeAt(cappy.root.position.x, cappy.root.position.z);
       const groundFactor = getGroundSpeedFactor(curGround);
       const curSupport = getCappySupportHeight(cappy.root.position.x, cappy.root.position.z, worldExpansions);
+
+      // When Cappy is inside the Pond basin and wants to leave onto land, route smoothly through the best N/S/E/W exit ramp
+      let steerX = destX;
+      let steerZ = destZ;
+      const inCentralPond =
+        curSupport.inWater && Math.hypot(cappy.root.position.x / 6.0, cappy.root.position.z / 5.2) < 1.25;
+      const destOutsidePond =
+        Math.hypot(destX / 5.8, destZ / 5.0) > 1.22 || !isWaterAt(destX, destZ);
+      if (inCentralPond && destOutsidePond) {
+        let bestRamp = POND_EXIT_RAMPS[0];
+        let bestScore = Infinity;
+        for (const r of POND_EXIT_RAMPS) {
+          const score =
+            Math.hypot(r.bankX - cappy.root.position.x, r.bankZ - cappy.root.position.z) +
+            Math.hypot(destX - r.bankX, destZ - r.bankZ);
+          if (score < bestScore) {
+            bestScore = score;
+            bestRamp = r;
+          }
+        }
+        steerX = bestRamp.bankX;
+        steerZ = bestRamp.bankZ;
+      }
+
+      const toX = steerX - cappy.root.position.x;
+      const toZ = steerZ - cappy.root.position.z;
+      const distToSteer = Math.hypot(toX, toZ);
+      const distToDest = Math.hypot(destX - cappy.root.position.x, destZ - cappy.root.position.z);
       let instSpeed = 0;
       let isBlocked = false;
       let stuckEvent = false;
+      let stuckInPond = false;
       let arrivedNote = '';
 
       if (distToDest > 0.36 && !cur.isSleeping) {
@@ -1828,7 +1876,7 @@ export function WavelandCanvas({
           return canStepSurface(curSupport.surfaceY, tx, tz, worldExpansions).ok;
         };
 
-        // Turn cleanly around obstacles or cliffs/tall walls using consistent turnBiasSign (no left-right oscillation!)
+        // Turn cleanly around tall walls/trees using consistent turnBiasSign (low Pond ramps & edges stay walkable!)
         if (!lookCheck(dirX, dirZ)) {
           const angles = [
             turnBiasSign * (Math.PI / 4),
@@ -1860,7 +1908,7 @@ export function WavelandCanvas({
         }
 
         if (!isBlocked) {
-          const moveSpeed = Math.min(2.55, 1.3 + distToDest * 0.22) * groundFactor;
+          const moveSpeed = Math.min(2.55, 1.3 + Math.max(distToDest, distToSteer) * 0.22) * groundFactor;
           const stepX = cappy.root.position.x + dirX * moveSpeed * dt;
           const stepZ = cappy.root.position.z + dirZ * moveSpeed * dt;
           const resolved = resolveCircleCollisions(stepX, stepZ, CAPPY_RADIUS, colliders, true, worldExpansions);
@@ -1875,20 +1923,63 @@ export function WavelandCanvas({
               isBlocked = true;
             }
           } else {
-            // Vertical drop > 1.0m or step > 0.35m — stop cleanly and turn!
             isBlocked = true;
             steerBiasAngle += turnBiasSign * (Math.PI / 4);
           }
         }
 
-        // Net displacement stuck check over 3.0s (stops bouncing/flapping forever)
+        // Pond-specific >5-tick stuck rescue: move 1m toward nearest N/S/E/W exit ramp & re-path cleanly
+        if (inCentralPond && destOutsidePond && distToDest > 0.85) {
+          pondStuckTimer += dt;
+          if (pondStuckTimer >= 0.5) {
+            const pondMoved = Math.hypot(cappy.root.position.x - pondAnchorX, cappy.root.position.z - pondAnchorZ);
+            pondAnchorX = cappy.root.position.x;
+            pondAnchorZ = cappy.root.position.z;
+            pondStuckTimer = 0;
+            if (pondMoved < 0.14) {
+              pondStuckTicks += 1;
+            } else {
+              pondStuckTicks = 0;
+            }
+            if (pondStuckTicks > 5) {
+              stuckInPond = true;
+              pondStuckTicks = 0;
+              let nearRamp = POND_EXIT_RAMPS[0];
+              let nearDist = Infinity;
+              for (const r of POND_EXIT_RAMPS) {
+                const d = Math.hypot(r.bankX - cappy.root.position.x, r.bankZ - cappy.root.position.z);
+                if (d < nearDist) {
+                  nearDist = d;
+                  nearRamp = r;
+                }
+              }
+              const rx = nearRamp.bankX - cappy.root.position.x;
+              const rz = nearRamp.bankZ - cappy.root.position.z;
+              const rLen = Math.max(0.01, Math.hypot(rx, rz));
+              const jumpX = cappy.root.position.x + (rx / rLen) * 1.0;
+              const jumpZ = cappy.root.position.z + (rz / rLen) * 1.0;
+              const safeExit = resolveCircleCollisions(jumpX, jumpZ, CAPPY_RADIUS, colliders, true, worldExpansions);
+              cappy.root.position.x = safeExit.x;
+              cappy.root.position.z = safeExit.z;
+              steerBiasAngle = 0;
+              turnBiasSign = -turnBiasSign;
+            }
+          }
+        } else {
+          pondStuckTimer = 0;
+          pondStuckTicks = 0;
+          pondAnchorX = cappy.root.position.x;
+          pondAnchorZ = cappy.root.position.z;
+        }
+
+        // General land displacement stuck check over 3.0s
         progressTimer += dt;
         if (progressTimer >= 3.0) {
           const netMoved = Math.hypot(cappy.root.position.x - progressAnchorX, cappy.root.position.z - progressAnchorZ);
           progressAnchorX = cappy.root.position.x;
           progressAnchorZ = cappy.root.position.z;
           progressTimer = 0;
-          if (netMoved < 0.45 && distToDest > 0.85) {
+          if (netMoved < 0.45 && distToDest > 0.85 && !stuckInPond) {
             stuckEvent = true;
             isBlocked = true;
             const backX = cappy.root.position.x - Math.sin(cappyYaw) * 0.95;
@@ -1914,6 +2005,10 @@ export function WavelandCanvas({
         progressTimer = 0;
         progressAnchorX = cappy.root.position.x;
         progressAnchorZ = cappy.root.position.z;
+        pondStuckTimer = 0;
+        pondStuckTicks = 0;
+        pondAnchorX = cappy.root.position.x;
+        pondAnchorZ = cappy.root.position.z;
         steerBiasAngle = 0;
         if (lastArrivedPlace !== cur.place) {
           lastArrivedPlace = cur.place;
@@ -2001,7 +2096,7 @@ export function WavelandCanvas({
 
       // Emit throttled minimap + spatial telemetry (~4 Hz or immediate on stuck/arrived)
       const nowPerf = performance.now();
-      if (onTelemetryRef.current && (stuckEvent || arrivedNote || nowPerf - lastTelemetrySentMs >= 260)) {
+      if (onTelemetryRef.current && (stuckEvent || stuckInPond || arrivedNote || nowPerf - lastTelemetrySentMs >= 260)) {
         lastTelemetrySentMs = nowPerf;
         let passingLabel = '';
         let bestMidDist = 7.5;
@@ -2043,6 +2138,7 @@ export function WavelandCanvas({
               : 0,
           },
           ...(stuckEvent ? { stuckEvent: true } : {}),
+          ...(stuckInPond ? { stuckInPond: true } : {}),
           ...(arrivedNote ? { arrivedNote } : {}),
         });
       }

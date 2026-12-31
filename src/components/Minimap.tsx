@@ -1,4 +1,4 @@
-import { WORLD_PLACE_LIST, type DynamicPlaceData, type LiveTelemetrySnapshot } from '../lib/worldData';
+import { POND_EXIT_RAMPS, WORLD_PLACE_LIST, type DynamicPlaceData, type LiveTelemetrySnapshot } from '../lib/worldData';
 
 interface MinimapProps {
   telemetry: LiveTelemetrySnapshot | null;
@@ -61,6 +61,24 @@ export function Minimap({
           <circle cx={HALF} cy={HALF} r={HALF - 4} fill="#142d2b" stroke="#3c7a78" strokeWidth="0.9" />
           {/* Pond water oval */}
           <ellipse cx={HALF} cy={HALF} rx="10" ry="8" fill="#1f9bb0" opacity="0.72" />
+          {/* 4 N/S/E/W Pond exit ramps */}
+          {POND_EXIT_RAMPS.map((ramp) => {
+            const [x1, y1] = toSvg(ramp.innerX, ramp.innerZ);
+            const [x2, y2] = toSvg(ramp.bankX, ramp.bankZ);
+            return (
+              <line
+                key={ramp.id}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="#e6d4b7"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                opacity="0.9"
+              />
+            );
+          })}
           {/* East lagoon edge */}
           <path d={`M ${SIZE - 18} 10 Q ${SIZE - 12} ${HALF} ${SIZE - 18} ${SIZE - 10} L ${SIZE - 4} ${SIZE - 10} L ${SIZE - 4} 10 Z`} fill="#198da3" opacity="0.55" />
 

@@ -9,7 +9,8 @@
 //   GITHUB_TOKEN     -> Fine-grained token (cappy-lord only, Contents R/W)
 //   GITHUB_REPO      -> owner/cappy-lord
 //   MEMORY_BRANCH    -> memory
-//   APP_PASSWORD     -> strong password for your phone panel
+//   APP_PASSWORD     -> legacy fallback password (optional if ADMIN_PASSPORT is set)
+//   ADMIN_PASSPORT   -> secret phrase or sha256:<hex> hash for Creator Viresh Admin access
 //   RESEND_API_KEY   -> Resend API key (from resend.com)
 //   VIRESH_EMAIL     -> your email (verified on Resend)
 //   ALLOWED_ORIGIN   -> https://your-site.netlify.app
@@ -24,7 +25,12 @@ import { VALID_PROVIDER_MODES, isValidProviderMode } from './llm.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const ALLOWED_ORIGIN = String(process.env.ALLOWED_ORIGIN || '').trim().replace(/\/+$/, '');
+const ADMIN_PASSPORT = String(process.env.ADMIN_PASSPORT || '').trim();
 const APP_PASSWORD = String(process.env.APP_PASSWORD || '').trim();
+const EFFECTIVE_ADMIN_SECRET = ADMIN_PASSPORT || APP_PASSWORD;
+const SESSION_SIGNING_KEY =
+  String(process.env.SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
+const ADMIN_TOKEN_TTL_MS = 14 * 24 * 60 * 60_000;
 
 const RATE_WINDOW_MS = 15 * 60_000;
 const RATE_MAX_FAILS = 10;
@@ -51,7 +57,10 @@ app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-app-password');
+    res.setHeader(
+      'Access-Control-Allow-Headers',
+      'Content-Type,Authorization,x-admin-passport,x-app-password,x-guest-name'
+    );
   }
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
@@ -59,13 +68,64 @@ app.use((req, res, next) => {
   next();
 });
 
-function sha256(str) {
+function sha256Buf(str) {
   return crypto.createHash('sha256').update(String(str)).digest();
 }
 
-function passwordMatches(provided) {
-  if (!APP_PASSWORD || !provided) return false;
-  return crypto.timingSafeEqual(sha256(provided), sha256(APP_PASSWORD));
+function sha256Hex(str) {
+  return crypto.createHash('sha256').update(String(str)).digest('hex');
+}
+
+function passportMatches(provided) {
+  if (!EFFECTIVE_ADMIN_SECRET || !provided) return false;
+  const rawProvided = String(provided);
+  if (/^sha256:[0-9a-f]{64}$/i.test(EFFECTIVE_ADMIN_SECRET)) {
+    const expectedHex = EFFECTIVE_ADMIN_SECRET.slice(7).toLowerCase();
+    const providedHex = sha256Hex(rawProvided);
+    return crypto.timingSafeEqual(Buffer.from(providedHex, 'utf8'), Buffer.from(expectedHex, 'utf8'));
+  }
+  return crypto.timingSafeEqual(sha256Buf(rawProvided), sha256Buf(EFFECTIVE_ADMIN_SECRET));
+}
+
+function signAdminToken() {
+  const exp = Date.now() + ADMIN_TOKEN_TTL_MS;
+  const payload = `admin.${exp}`;
+  const sig = crypto
+    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .update(payload)
+    .digest('hex');
+  return `${payload}.${sig}`;
+}
+
+function verifyAdminToken(token) {
+  if (typeof token !== 'string') return false;
+  const parts = token.trim().split('.');
+  if (parts.length !== 3 || parts[0] !== 'admin') return false;
+  const exp = Number(parts[1]);
+  if (!Number.isFinite(exp) || Date.now() > exp) return false;
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SIGNING_KEY)
+    .update(`admin.${parts[1]}`)
+    .digest('hex');
+  if (parts[2].length !== expectedSig.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(parts[2], 'utf8'), Buffer.from(expectedSig, 'utf8'));
+}
+
+function extractAdminBearer(req) {
+  const auth = String(req.headers.authorization || '').trim();
+  if (auth.toLowerCase().startsWith('bearer ')) {
+    return auth.slice(7).trim();
+  }
+  return '';
+}
+
+function isAdminRequest(req) {
+  const bearer = extractAdminBearer(req);
+  if (bearer && verifyAdminToken(bearer)) return true;
+  const headerPassport = String(
+    req.headers['x-admin-passport'] || req.headers['x-app-password'] || ''
+  );
+  return passportMatches(headerPassport);
 }
 
 function pruneFailMap(nowMs) {
@@ -79,32 +139,36 @@ function pruneFailMap(nowMs) {
   }
 }
 
-function requireAppPassword(req, res, next) {
-  if (!APP_PASSWORD) {
-    return res.status(503).json({ error: 'APP_PASSWORD not configured on server.' });
+function recordAuthFail(ip, nowMs) {
+  pruneFailMap(nowMs);
+  const rec = failMap.get(ip);
+  if (!rec || nowMs >= rec.resetAt) {
+    failMap.set(ip, { count: 1, resetAt: nowMs + RATE_WINDOW_MS });
+  } else {
+    rec.count += 1;
+    failMap.set(ip, rec);
   }
+}
 
+function isRateLimited(ip, nowMs) {
+  const rec = failMap.get(ip);
+  return Boolean(rec && nowMs < rec.resetAt && rec.count >= RATE_MAX_FAILS);
+}
+
+function requireAdmin(req, res, next) {
+  if (!EFFECTIVE_ADMIN_SECRET) {
+    return res.status(503).json({ error: 'ADMIN_PASSPORT not configured on server.' });
+  }
   const nowMs = Date.now();
   const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
-  const rec = failMap.get(ip);
-
-  if (rec && nowMs < rec.resetAt && rec.count >= RATE_MAX_FAILS) {
-    return res.status(429).json({ error: 'Too many wrong passwords. Wait 15 minutes.' });
+  if (isRateLimited(ip, nowMs)) {
+    return res.status(429).json({ error: 'Too many wrong attempts. Wait 15 minutes.' });
   }
-
-  const provided = String(req.headers['x-app-password'] || '');
-  if (!passwordMatches(provided)) {
-    pruneFailMap(nowMs);
-    if (!rec || nowMs >= rec.resetAt) {
-      failMap.set(ip, { count: 1, resetAt: nowMs + RATE_WINDOW_MS });
-    } else {
-      rec.count += 1;
-      failMap.set(ip, rec);
-    }
-    return res.status(401).json({ error: 'Invalid password.' });
+  if (!isAdminRequest(req)) {
+    recordAuthFail(ip, nowMs);
+    return res.status(401).json({ error: 'Admin passport required.' });
   }
-
-  if (rec) failMap.delete(ip);
+  failMap.delete(ip);
   next();
 }
 
@@ -115,17 +179,56 @@ app.get('/health', (_req, res) => {
   res.type('text/plain').status(200).send('ok');
 });
 
-// Protected state endpoint
-app.get('/api/state', requireAppPassword, (_req, res) => {
+// Admin Passport login -> verifies passphrase on server and returns signed Bearer token
+app.post('/api/auth/admin', (req, res) => {
+  if (!EFFECTIVE_ADMIN_SECRET) {
+    return res.status(503).json({ error: 'ADMIN_PASSPORT not configured on server.' });
+  }
+  const nowMs = Date.now();
+  const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+  if (isRateLimited(ip, nowMs)) {
+    return res.status(429).json({ error: 'Too many wrong attempts. Wait 15 minutes.' });
+  }
+  const provided = String(
+    req.body?.passport || req.headers['x-admin-passport'] || req.headers['x-app-password'] || ''
+  );
+  if (!passportMatches(provided)) {
+    recordAuthFail(ip, nowMs);
+    return res.status(401).json({ error: 'Wrong Admin passport.' });
+  }
+  failMap.delete(ip);
+  if (brain.ready) brain.markCreatorSeen();
+  res.json({ ok: true, role: 'admin', name: 'Viresh', token: signAdminToken() });
+});
+
+// Guest entry -> sanitized display name only (no Admin capabilities)
+app.post('/api/auth/guest', (req, res) => {
+  const rawName = String(req.body?.guest_name || req.body?.guestName || req.body?.name || '').trim();
+  if (!rawName) {
+    return res.status(400).json({ error: 'Please enter your name.' });
+  }
+  const guestName = brain.sanitizeGuestName(rawName);
+  if (brain.ready) brain.markGuestSeen(guestName);
+  res.json({ ok: true, role: 'guest', guestName });
+});
+
+// Shared state endpoint (Guests receive public world & learning state; Admin receives sheet, logs, and settings)
+app.get('/api/state', (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD still loading memory from GitHub.' });
   }
-  brain.markCreatorSeen();
-  res.json(brain.getPublicState());
+  const isAdmin = isAdminRequest(req);
+  if (isAdmin) {
+    brain.markCreatorSeen();
+  } else {
+    const guestHeader = String(req.headers['x-guest-name'] || '').trim();
+    if (guestHeader) brain.markGuestSeen(guestHeader);
+  }
+  res.json(brain.getPublicState(isAdmin ? 'admin' : 'guest'));
 });
 
-// Protected manual quest completion (only way w2 "See a real train" finishes)
-app.post('/api/want-done', requireAppPassword, async (req, res) => {
+// ADMIN ONLY: manual quest completion
+app.post('/api/want-done', requireAdmin, async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
@@ -135,13 +238,14 @@ app.post('/api/want-done', requireAppPassword, async (req, res) => {
   }
   const result = await brain.markWantDoneByViresh(id);
   if (!result.ok) {
-    return res.status(404).json({ error: result.error });
+    const status = result.error === 'not_built_in_world_yet' ? 400 : 404;
+    return res.status(status).json({ error: result.error });
   }
   res.json({ ok: true, want: result.want });
 });
 
-// Protected provider & model selector ('auto' | 'gemini' | 'groq' | specific Gemini/Groq model)
-app.post('/api/provider', requireAppPassword, async (req, res) => {
+// ADMIN ONLY: provider & model selector
+app.post('/api/provider', requireAdmin, async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
@@ -162,8 +266,8 @@ app.post('/api/provider', requireAppPassword, async (req, res) => {
   res.json(result);
 });
 
-// Protected gentle visit suggestion (optional & non-destructive — Cappy decides yes/no/later)
-app.post('/api/suggest-visit', requireAppPassword, async (req, res) => {
+// ADMIN ONLY: gentle visit suggestion from Creator Viresh
+app.post('/api/suggest-visit', requireAdmin, async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
@@ -178,8 +282,8 @@ app.post('/api/suggest-visit', requireAppPassword, async (req, res) => {
   res.json(result);
 });
 
-// Protected approval endpoint for Cappy's create_place / expand_map proposals
-app.post('/api/proposal', requireAppPassword, async (req, res) => {
+// ADMIN ONLY: approve/decline Cappy's create_place / expand_map proposals
+app.post('/api/proposal', requireAdmin, async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
@@ -194,12 +298,17 @@ app.post('/api/proposal', requireAppPassword, async (req, res) => {
   res.json(result);
 });
 
-// Protected live spatial telemetry from the 3D viewer (heading, ground, Home door, Explore viewer, stuck/arrived)
-app.post('/api/telemetry', requireAppPassword, (req, res) => {
+// Live spatial telemetry from 3D viewer (Admin updates creator presence; Guest updates guest presence)
+app.post('/api/telemetry', (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
-  brain.markCreatorSeen();
+  if (isAdminRequest(req)) {
+    brain.markCreatorSeen();
+  } else {
+    const guestHeader = String(req.headers['x-guest-name'] || '').trim();
+    if (guestHeader) brain.markGuestSeen(guestHeader);
+  }
   const result = brain.recordTelemetry(req.body || {});
   if (!result.ok) {
     return res.status(400).json({ error: result.error });
@@ -207,12 +316,17 @@ app.post('/api/telemetry', requireAppPassword, (req, res) => {
   res.json(result);
 });
 
-// Protected direct Talk to Cappy history & notes endpoint
-app.get('/api/talk', requireAppPassword, (_req, res) => {
+// Talk history & notes (visible to Guests and Admin)
+app.get('/api/talk', (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
-  brain.markCreatorSeen();
+  if (isAdminRequest(req)) {
+    brain.markCreatorSeen();
+  } else {
+    const guestHeader = String(req.headers['x-guest-name'] || '').trim();
+    if (guestHeader) brain.markGuestSeen(guestHeader);
+  }
   res.json({
     ok: true,
     talkMessages: (brain.state?.talkMessages || []).slice(-40),
@@ -221,8 +335,8 @@ app.get('/api/talk', requireAppPassword, (_req, res) => {
   });
 });
 
-// Protected direct Talk to Cappy message from Creator Viresh (emergent reply, never forced)
-app.post('/api/talk', requireAppPassword, async (req, res) => {
+// Talk to Cappy: Admin Passport -> Creator Viresh (admin); otherwise strictly Guest (never Creator Viresh)
+app.post('/api/talk', async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
@@ -230,41 +344,61 @@ app.post('/api/talk', requireAppPassword, async (req, res) => {
   if (!message) {
     return res.status(400).json({ error: 'Missing message.' });
   }
-  const result = await brain.receiveTalkMessage(message);
+  const isAdmin = isAdminRequest(req);
+  const rawGuestName = String(
+    req.body?.guest_name || req.body?.guestName || req.headers['x-guest-name'] || 'Friend'
+  );
+  const result = await brain.receiveTalkMessage(message, {
+    role: isAdmin ? 'admin' : 'guest',
+    guestName: isAdmin ? null : rawGuestName,
+  });
   if (!result.ok) {
     return res.status(400).json({ error: result.error });
   }
   res.json(result);
 });
 
-// Protected Creator Notes & Reminders for Cappy
-app.post('/api/note', requireAppPassword, async (req, res) => {
+// Notes / Reminders: Admin can leave Notes or Reminders; Guests can only leave tagged Guest notes
+app.post('/api/note', async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
+  const isAdmin = isAdminRequest(req);
   const type = typeof req.body?.type === 'string' ? req.body.type : 'note';
-  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  const rawGuestName = String(
+    req.body?.guest_name || req.body?.guestName || req.headers['x-guest-name'] || 'Friend'
+  );
+  const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  const text = !isAdmin && !rawText ? `Guest ${brain.sanitizeGuestName(rawGuestName)} says hi` : rawText;
   if (!text) {
     return res.status(400).json({ error: 'Missing note text.' });
   }
-  const result = await brain.addCreatorNote(type, text);
+  const result = await brain.addCreatorNote(type, text, {
+    role: isAdmin ? 'admin' : 'guest',
+    guestName: isAdmin ? null : rawGuestName,
+  });
   if (!result.ok) {
     return res.status(400).json({ error: result.error });
   }
   res.json(result);
 });
 
-// Protected lightweight creator presence heartbeat
-app.post('/api/presence', requireAppPassword, (_req, res) => {
+// Lightweight presence heartbeat
+app.post('/api/presence', (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
-  brain.markCreatorSeen();
+  if (isAdminRequest(req)) {
+    brain.markCreatorSeen();
+  } else {
+    const guestHeader = String(req.headers['x-guest-name'] || '').trim();
+    if (guestHeader) brain.markGuestSeen(guestHeader);
+  }
   res.json({ ok: true, creatorStatus: brain.getCreatorStatus() });
 });
 
-// Protected Home food bowl refill button
-app.post('/api/refill-bowl', requireAppPassword, async (_req, res) => {
+// ADMIN ONLY: Home food bowl refill button
+app.post('/api/refill-bowl', requireAdmin, async (_req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
@@ -276,13 +410,23 @@ app.post('/api/refill-bowl', requireAppPassword, async (_req, res) => {
   res.json(result);
 });
 
-// Protected manual flush (useful right before inspecting memory branch on your phone)
-app.post('/api/save', requireAppPassword, async (_req, res) => {
+// ADMIN ONLY: manual flush to GitHub memory branch
+app.post('/api/save', requireAdmin, async (_req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
   const result = await brain.flushMemory('memory: manual flush');
   res.status(result.ok ? 200 : 502).json(result);
+});
+
+// ADMIN ONLY: maintenance reset (clear guest chat/notes or soft-reset needs)
+app.post('/api/admin/reset', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const scope = req.body?.scope === 'needs' ? 'needs' : 'guest_chat';
+  const result = await brain.adminReset(scope);
+  res.json(result);
 });
 
 app.use((_req, res) => {
@@ -307,7 +451,7 @@ async function start() {
     const hasResendKey = String(process.env.RESEND_API_KEY || '').trim().length > 0;
     console.log(`[CAPPYLORD] HTTP listening on :${PORT}`);
     console.log(
-      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | hasGithubToken=${hasGithubToken} | hasAppPassword=${Boolean(APP_PASSWORD)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
+      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | hasGithubToken=${hasGithubToken} | hasAdminPassport=${Boolean(EFFECTIVE_ADMIN_SECRET)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
     );
   });
 

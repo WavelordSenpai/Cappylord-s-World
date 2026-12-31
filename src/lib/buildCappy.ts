@@ -151,10 +151,12 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
     color: 0x3b312a,
     roughness: 0.72,
   });
-  const nosePadMat = new THREE.MeshStandardMaterial({
-    color: 0x302824,
-    roughness: 0.48,
+  const nosePadMat = new THREE.MeshPhysicalMaterial({
+    color: 0x261f1c,
+    roughness: 0.34,
     metalness: 0.04,
+    clearcoat: 0.38,
+    clearcoatRoughness: 0.28,
   });
   const eyeMat = new THREE.MeshPhysicalMaterial({
     color: 0x110d0b,
@@ -172,7 +174,15 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
     map: furTexture,
     roughness: 0.94,
   });
-  const mouthMat = new THREE.MeshBasicMaterial({ color: 0x2c221d });
+  const mouthMat = new THREE.MeshStandardMaterial({
+    color: 0x2c221d,
+    roughness: 0.85,
+  });
+  const toothMat = new THREE.MeshStandardMaterial({
+    color: 0xf4efe3,
+    roughness: 0.32,
+    metalness: 0.02,
+  });
 
   // Soft contact grounding shadow disc beneath Cappy
   const shadowCanvas = document.createElement('canvas');
@@ -206,14 +216,14 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
     22,
     (u) => {
       const z = -0.94 + u * 1.62; // back (-0.94) -> chest/neck collar (+0.68)
-      // Smooth rounded potato silhouette: dome rump, arched middle-back, thick neckless front
-      const cap = Math.sin(Math.pow(u, 0.88) * Math.PI);
+      // Smooth rounded potato silhouette sealed cleanly at u=0 and u=1 (no end gaps!)
+      const cap = u <= 0.001 || u >= 0.999 ? 0 : Math.sin(Math.pow(u, 0.88) * Math.PI);
       const rearFullness = 1 + 0.14 * Math.exp(-Math.pow((u - 0.32) / 0.24, 2));
-      const rx = Math.max(0.015, 0.50 * Math.pow(Math.max(0.0001, cap), 0.56) * rearFullness);
+      const rx = cap === 0 ? 0 : 0.50 * Math.pow(Math.max(0.0001, cap), 0.56) * rearFullness;
       // Higher arch at mid-rear (classic capybara hump in Photo 2!)
       const archLift = Math.sin(u * Math.PI) * 0.11 + (1 - u) * 0.05;
-      const ryTop = Math.max(0.015, 0.45 * Math.pow(Math.max(0.0001, cap), 0.52) + archLift * cap);
-      const ryBot = Math.max(0.015, 0.35 * Math.pow(Math.max(0.0001, cap), 0.52));
+      const ryTop = cap === 0 ? 0 : 0.45 * Math.pow(Math.max(0.0001, cap), 0.52) + archLift * cap;
+      const ryBot = cap === 0 ? 0 : 0.35 * Math.pow(Math.max(0.0001, cap), 0.52);
       const cy = 0.62 + (u > 0.55 ? (u - 0.55) * 0.18 : 0) - Math.pow(Math.max(0, 0.18 - u), 1.5) * 0.45;
       return { z, cy, rx, ryTop, ryBot, squareness: 2.35 };
     },
@@ -238,39 +248,39 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
   bodyPivot.add(headPivot);
 
   const headGeo = buildLoftedMesh(
-    22,
-    22,
+    26,
+    24,
     (u) => {
-      const z = -0.22 + u * 1.12; // overlaps smoothly into torso back (-0.22) -> blunt nose tip (+0.90)
-      // Rear blends thick into shoulders; front ends flat & blunt like Photo 1 & 2!
-      const backCap = smoothstep(0.0, 0.18, u);
-      const frontCap = 1 - Math.pow(smoothstep(0.84, 1.0, u), 2.1);
-      const env = Math.max(0.02, backCap * frontCap);
+      const z = -0.22 + u * 1.10; // overlaps smoothly into torso (-0.22) -> closed blunt snout tip (+0.88)
+      // Closed watertight cap at BOTH ends (env -> 0 at u=0 and u=1) so there is NEVER a nose hole!
+      const backCap = u <= 0.001 ? 0 : smoothstep(0.0, 0.18, u);
+      const frontCap = u >= 0.999 ? 0 : 1 - Math.pow(smoothstep(0.86, 1.0, u), 2.4);
+      const env = backCap * frontCap;
 
-      // Broad wide head back tapering gently to a boxy-blunt muzzle
-      const widthBase = THREE.MathUtils.lerp(0.41, 0.245, smoothstep(0.18, 0.85, u));
-      const rx = widthBase * Math.pow(env, 0.38);
+      // Broad wide head back tapering gently to a boxy-blunt solid muzzle
+      const widthBase = THREE.MathUtils.lerp(0.41, 0.255, smoothstep(0.18, 0.86, u));
+      const rx = env === 0 ? 0 : widthBase * Math.pow(env, 0.36);
 
       // Flat high top forehead running smoothly down the snout (classic capy profile!)
-      const topH = THREE.MathUtils.lerp(0.35, 0.24, smoothstep(0.28, 0.88, u));
-      const botH = THREE.MathUtils.lerp(0.31, 0.20, smoothstep(0.28, 0.88, u));
-      const ryTop = topH * Math.pow(env, 0.34);
-      const ryBot = botH * Math.pow(env, 0.34);
+      const topH = THREE.MathUtils.lerp(0.35, 0.235, smoothstep(0.28, 0.88, u));
+      const botH = THREE.MathUtils.lerp(0.31, 0.205, smoothstep(0.28, 0.88, u));
+      const ryTop = env === 0 ? 0 : topH * Math.pow(env, 0.34);
+      const ryBot = env === 0 ? 0 : botH * Math.pow(env, 0.34);
 
-      const cy = THREE.MathUtils.lerp(0.06, 0.03, smoothstep(0.35, 0.9, u));
+      const cy = THREE.MathUtils.lerp(0.06, 0.025, smoothstep(0.35, 0.9, u));
       // Squareness ramps higher at snout for iconic blunt square-ish muzzle!
-      const squareness = THREE.MathUtils.lerp(2.25, 3.6, smoothstep(0.42, 0.85, u));
+      const squareness = THREE.MathUtils.lerp(2.25, 3.55, smoothstep(0.42, 0.86, u));
       return { z, cy, rx, ryTop, ryBot, squareness };
     },
     (u, _nx, sy, _z, out) => {
       // Base brown-top -> golden-tan cheeks/chin
       out.copy(COL_BELLY).lerp(COL_SIDE, smoothstep(-0.52, 0.05, sy));
       out.lerp(COL_TOP, smoothstep(0.12, 0.78, sy));
-      // Smoothly transition front muzzle into muted grey-brown (matches Photos 1, 4, 5!)
-      const snoutBlend = smoothstep(0.56, 0.84, u);
-      out.lerp(COL_SNOUT, snoutBlend * 0.85);
-      const tipBlend = smoothstep(0.84, 0.98, u);
-      out.lerp(COL_MUZZLE_TIP, tipBlend * 0.75);
+      // Smoothly transition front muzzle into muted warm grey-brown (matches reference photos!)
+      const snoutBlend = smoothstep(0.56, 0.86, u);
+      out.lerp(COL_SNOUT, snoutBlend * 0.78);
+      const tipBlend = smoothstep(0.86, 0.98, u);
+      out.lerp(COL_MUZZLE_TIP, tipBlend * 0.42);
     }
   );
   const headMesh = new THREE.Mesh(headGeo, furMat);
@@ -278,32 +288,44 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
   headMesh.receiveShadow = true;
   headPivot.add(headMesh);
 
-  // Dark wide velvety nose pad sitting HIGH on the front blunt snout (Photo 1!)
-  const nosePad = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), nosePadMat);
-  nosePad.scale.set(1.52, 0.74, 0.56);
-  nosePad.position.set(0, 0.145, 0.865);
+  // Solid rounded slightly-shiny dark brown-black nose pad sitting HIGH ON TOP of the snout (no gap/hole!)
+  const nosePad = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), nosePadMat);
+  nosePad.scale.set(1.48, 0.72, 0.68);
+  nosePad.position.set(0, 0.148, 0.858);
+  nosePad.castShadow = true;
   headPivot.add(nosePad);
 
-  // Tilted dark almond nostrils tucked into the nose pad
-  const nostrilGeo = new THREE.SphereGeometry(0.025, 8, 8);
+  // Solid tilted dark nostrils set neatly on front corners of the nose pad
+  const nostrilGeo = new THREE.SphereGeometry(0.024, 10, 8);
   const nostrilL = new THREE.Mesh(nostrilGeo, eyeMat);
-  nostrilL.scale.set(0.85, 1.15, 0.55);
-  nostrilL.rotation.z = -0.35;
-  nostrilL.position.set(-0.072, 0.138, 0.902);
+  nostrilL.scale.set(0.82, 1.12, 0.52);
+  nostrilL.rotation.z = -0.32;
+  nostrilL.position.set(-0.072, 0.138, 0.905);
   const nostrilR = nostrilL.clone();
-  nostrilR.rotation.z = 0.35;
+  nostrilR.rotation.z = 0.32;
   nostrilR.position.x = 0.072;
   headPivot.add(nostrilL, nostrilR);
 
-  // Low subtle mouth line under the blunt snout (classic unbothered expression!)
-  const mouthLine = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.018, 0.03), mouthMat);
-  mouthLine.position.set(0, -0.095, 0.84);
+  // Clean fur bridge sits visibly between nose bottom (y~0.08) and mouth line (y~-0.045)
+  // Faint subtle warm-brown crease (NOT a black slot cutting into the nose)
+  const philtrumMat = new THREE.MeshStandardMaterial({ color: 0x5c4b3f, roughness: 0.9 });
+  const philtrum = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.095, 4, 6), philtrumMat);
+  philtrum.position.set(0, 0.025, 0.875);
+  headPivot.add(philtrum);
+
+  // Mouth line + slight dark mouth recess plate BELOW the fur bridge
+  const mouthLine = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.15, 4, 8), mouthMat);
+  mouthLine.rotation.z = Math.PI / 2;
+  mouthLine.position.set(0, -0.048, 0.865);
   headPivot.add(mouthLine);
 
-  // Soft vertical philtrum groove between nose and mouth
-  const philtrum = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.21, 0.02), mouthMat);
-  philtrum.position.set(0, 0.02, 0.885);
-  headPivot.add(philtrum);
+  // Two cute small white front incisors tucked neatly BELOW the mouth line (never inside nose!)
+  const toothGeo = new THREE.BoxGeometry(0.028, 0.036, 0.024);
+  const toothL = new THREE.Mesh(toothGeo, toothMat);
+  toothL.position.set(-0.018, -0.074, 0.862);
+  const toothR = new THREE.Mesh(toothGeo, toothMat);
+  toothR.position.set(0.018, -0.074, 0.862);
+  headPivot.add(toothL, toothR);
 
   // =========================================================================
   // 3. SMALL DARK ALMOND EYES — HIGH ON TOP OF HEAD (like Photos 1, 2, 4, 5)

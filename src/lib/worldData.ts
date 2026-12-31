@@ -148,9 +148,26 @@ export interface WorldPlaceDef {
 }
 
 export const WATER_LEVEL = 0.08;
+export const POND_BED_Y = -0.42; // Max 0.50m water depth (WATER_LEVEL - POND_BED_Y)
 export const WORLD_BOUND_RADIUS = 27.5;
 export const MAX_STEP_UP = 0.35;
 export const MAX_SAFE_DROP = 1.0;
+
+export interface PondExitRamp {
+  id: 'north' | 'south' | 'east' | 'west';
+  label: string;
+  innerX: number;
+  innerZ: number;
+  bankX: number;
+  bankZ: number;
+}
+
+export const POND_EXIT_RAMPS: PondExitRamp[] = [
+  { id: 'north', label: 'North exit', innerX: 0, innerZ: -2.4, bankX: 0, bankZ: -5.4 },
+  { id: 'south', label: 'South exit', innerX: 0, innerZ: 2.4, bankX: 0, bankZ: 5.4 },
+  { id: 'east', label: 'East exit', innerX: 3.1, innerZ: 0, bankX: 6.1, bankZ: 0 },
+  { id: 'west', label: 'West exit', innerX: -3.1, innerZ: 0, bankX: -6.1, bankZ: 0 },
+];
 
 export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
   {
@@ -371,6 +388,7 @@ export interface LiveTelemetrySnapshot {
   picoDoing: string;
   viewer: { active: boolean; x: number; z: number; distance: number };
   stuckEvent?: boolean;
+  stuckInPond?: boolean;
   arrivedNote?: string;
 }
 
@@ -401,7 +419,7 @@ export function getGroundTypeAt(x: number, z: number): GroundType {
     return 'pier';
   }
   if (isWaterAt(x, z)) return 'water';
-  if (x >= -0.7 && x <= 3.1 && z >= 3.7 && z <= 5.7) return 'wood_deck';
+  if (x >= 0.9 && x <= 4.1 && z >= 3.85 && z <= 5.75) return 'wood_deck';
   if (Math.hypot(x - 9.8, z + 12.6) <= 2.8) return 'wood_deck';
   if (Math.hypot(x + 9.0, z - 12.8) <= 2.6) return 'wood_deck';
   if (Math.hypot(x - 12.6, z - 12.4) <= 2.2) return 'wood_deck';
@@ -529,12 +547,28 @@ export function getTerrainHeight(x: number, z: number): number {
     h = h * (1 - shoreT) + -0.85 * shoreT;
   }
 
-  // Central carved freshwater Pond / courtyard lagoon pool basin
-  const pd = Math.hypot(x / 5.1, z / 4.2);
-  if (pd < 1.38) {
-    const basin = 1 - smoothstep(0.55, 1.38, pd);
-    const pondBed = -0.58;
-    h = h * (1 - basin) + pondBed * basin;
+  // Central carved shallow Pond bowl (max water depth 0.50m) with gentle N/S/E/W exit ramps
+  const pd = Math.hypot(x / 5.2, z / 4.3);
+  if (pd < 1.56) {
+    const basin = 1 - smoothstep(0.32, 1.56, pd);
+    h = h * (1 - basin) + POND_BED_Y * basin;
+  }
+
+  // 4 gentle Pond exit ramps (North, South, East, West — ~9° smooth slope from shallow water onto grass)
+  for (const ramp of POND_EXIT_RAMPS) {
+    const rdx = ramp.bankX - ramp.innerX;
+    const rdz = ramp.bankZ - ramp.innerZ;
+    const lenSq = rdx * rdx + rdz * rdz;
+    const tProj = Math.max(0, Math.min(1, ((x - ramp.innerX) * rdx + (z - ramp.innerZ) * rdz) / lenSq));
+    const closestX = ramp.innerX + rdx * tProj;
+    const closestZ = ramp.innerZ + rdz * tProj;
+    const perpDist = Math.hypot(x - closestX, z - closestZ);
+    const halfWidth = 1.35;
+    if (perpDist < halfWidth) {
+      const rampH = POND_BED_Y + smoothstep(0.0, 1.0, tProj) * (0.42 - POND_BED_Y);
+      const latBlend = (1 - smoothstep(0.45, halfWidth, perpDist)) * Math.sin(Math.min(1, Math.max(0.08, tProj)) * Math.PI * 0.85);
+      h = Math.max(h, h * (1 - latBlend) + rampH * latBlend);
+    }
   }
 
   // Wooden Polynesian Pier boardwalk & pavilion deck override
@@ -672,9 +706,9 @@ export function getWalkablePlatformHeight(x: number, z: number): number | null {
     raise(getTerrainHeight(-5.6, 2.6) + 0.11);
   }
 
-  // Pond teak sun deck
-  if (x >= -0.7 && x <= 3.1 && z >= 3.77 && z <= 5.63) {
-    raise(getTerrainHeight(1.2, 4.7) + 0.16);
+  // Pond teak sun deck (positioned cleanly east of South exit ramp so (0, 4.7) stays wide open)
+  if (x >= 0.9 && x <= 4.1 && z >= 3.85 && z <= 5.75) {
+    raise(getTerrainHeight(2.5, 4.8) + 0.16);
   }
 
   // Gazebo cylindrical teak floor
@@ -754,7 +788,7 @@ export function getSupportHeight(x: number, z: number, expansions?: WorldExpansi
   return Math.max(surf, WATER_LEVEL);
 }
 
-/** Ground height strictly for Cappy: follows raised decks cleanly & floats in water */
+/** Ground height strictly for Cappy: follows sloped pond bowl & exit ramps smoothly with ZERO rim wall */
 export function getCappySupportHeight(
   x: number,
   z: number,
@@ -763,9 +797,12 @@ export function getCappySupportHeight(
   const surf = getWalkableSurfaceHeight(x, z, expansions);
   const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
   const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
-  if (!onPierWalk && !onPierPavilion && surf < WATER_LEVEL - 0.14) {
-    // Buoyant capybara swim waterline: only top of back, head, eyes, nose & tiny ears above water
-    return { y: WATER_LEVEL - 0.56, inWater: true, surfaceY: WATER_LEVEL - 0.56 };
+  const inWater = !onPierWalk && !onPierPavilion && surf < WATER_LEVEL - 0.1;
+  if (inWater) {
+    // Buoyant capybara swim depth max ~0.44m under waterline; gently touches ramp/slope as water shallows
+    // Keep surfaceY = surf so exiting up ANY gentle Pond slope or exit ramp never hits an invisible step wall!
+    const swimY = Math.max(surf, WATER_LEVEL - 0.44);
+    return { y: swimY, inWater: true, surfaceY: surf };
   }
   return { y: surf, inWater: false, surfaceY: surf };
 }

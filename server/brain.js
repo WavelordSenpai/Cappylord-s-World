@@ -104,6 +104,14 @@ export class CappyBrain {
     this.telemetry = null;
     this.lastStuckLogMs = 0;
     this.lastCreatorSeenMs = 0;
+    this.lastGuestSeen = null;
+    this.recentLogs = [];
+  }
+
+  logEvent(line) {
+    const tr = getTrinidadNow();
+    const stamp = tr.iso.slice(11, 19);
+    this.recentLogs = [...(this.recentLogs || []), `${stamp} AST · ${String(line || '').slice(0, 140)}`].slice(-40);
   }
 
   async boot() {
@@ -543,35 +551,86 @@ export class CappyBrain {
     this.lastCreatorSeenMs = Date.now();
   }
 
+  markGuestSeen(rawName) {
+    const name = this.sanitizeGuestName(rawName);
+    this.lastGuestSeen = { name, atMs: Date.now() };
+    return name;
+  }
+
+  sanitizeGuestName(rawName) {
+    const stripped = typeof rawName === 'string'
+      ? rawName.replace(/[^a-zA-Z0-9 ._-]+/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 28)
+      : '';
+    if (!stripped) return 'Friend';
+    const norm = stripped.replace(/[_.-]+/g, ' ');
+    if (/(viresh|wavelord|creator|admin|owner|developer)/i.test(norm)) {
+      return 'Guest Friend';
+    }
+    return stripped;
+  }
+
   getCreatorStatus() {
     if (this.telemetry?.viewer?.active) {
       return 'Viresh is here with me (watching in Explore)';
     }
-    const elapsedMs = Date.now() - (this.lastCreatorSeenMs || 0);
+    const nowMs = Date.now();
+    const elapsedMs = nowMs - (this.lastCreatorSeenMs || 0);
     if (this.lastCreatorSeenMs > 0 && elapsedMs < 3 * 60_000) {
       return 'Viresh is online / watching';
+    }
+    if (this.lastGuestSeen && nowMs - this.lastGuestSeen.atMs < 3 * 60_000) {
+      return `Guest ${this.lastGuestSeen.name} is visiting (Viresh is away)`;
     }
     return 'Viresh is away';
   }
 
-  async receiveTalkMessage(rawMessage) {
+  async receiveTalkMessage(rawMessage, options = {}) {
     const clean = typeof rawMessage === 'string' ? rawMessage.trim().replace(/\s+/g, ' ').slice(0, 400) : '';
     if (!clean) return { ok: false, error: 'Message cannot be empty.' };
-    this.markCreatorSeen();
+    const isAdmin = options.role === 'admin';
+    const guestName = isAdmin ? null : this.sanitizeGuestName(options.guestName);
+    if (isAdmin) {
+      this.markCreatorSeen();
+    } else {
+      this.markGuestSeen(guestName);
+    }
+
     const tr = getTrinidadNow();
     const id = `msg_${Date.now().toString(36)}`;
-    const entry = {
-      id,
-      from: 'viresh',
-      text: clean,
-      t: tr.iso,
-      seenByCappy: false,
-    };
+    const entry = isAdmin
+      ? {
+          id,
+          from: 'viresh',
+          speaker: 'creator_Viresh (admin)',
+          senderName: 'Viresh',
+          text: clean,
+          t: tr.iso,
+          seenByCappy: false,
+        }
+      : {
+          id,
+          from: 'guest',
+          speaker: 'guest',
+          guestName,
+          senderName: guestName,
+          text: clean,
+          t: tr.iso,
+          seenByCappy: false,
+        };
     this.state.talkMessages = [...(this.state.talkMessages || []), entry].slice(-50);
+    const memoryLine = isAdmin
+      ? `Creator Viresh said: "${clean}"`.slice(0, 220)
+      : `Guest ${guestName} said: "${clean}"`.slice(0, 220);
+
     if (this.world) {
       this.world.memories = [
         ...(this.world.memories || []),
-        { t: tr.iso, place: this.state.place, type: 'creator_message', note: `Creator Viresh said: "${clean}"`.slice(0, 220) },
+        {
+          t: tr.iso,
+          place: this.state.place,
+          type: isAdmin ? 'creator_message' : 'guest_message',
+          note: memoryLine,
+        },
       ].slice(-200);
       this.world.updatedAt = tr.iso;
       this.dirtyWorld = true;
@@ -579,12 +638,15 @@ export class CappyBrain {
     this.dirty = true;
     this.pushDiary(tr, {
       place: this.state.place,
-      action: 'creator_talk',
-      reason: 'Viresh sent a message',
-      say: `Viresh said: "${clean.slice(0, 110)}"`,
-      by: 'viresh',
+      action: isAdmin ? 'creator_talk' : 'guest_talk',
+      reason: isAdmin ? 'Viresh sent a message' : `Guest ${guestName} sent a message`,
+      say: isAdmin
+        ? `Viresh said: "${clean.slice(0, 105)}"`
+        : `Guest ${guestName} said: "${clean.slice(0, 95)}"`,
+      by: isAdmin ? 'viresh' : 'guest',
     });
-    await this.flushMemory('talk: creator message');
+    this.logEvent(isAdmin ? `Talk from Creator Viresh` : `Talk from Guest ${guestName}`);
+    await this.flushMemory(isAdmin ? 'talk: creator message' : `talk: guest ${guestName}`);
     return {
       ok: true,
       message: entry,
@@ -593,17 +655,36 @@ export class CappyBrain {
     };
   }
 
-  async addCreatorNote(rawType, rawText) {
-    const type = String(rawType || '').trim().toLowerCase() === 'reminder' ? 'reminder' : 'note';
+  async addCreatorNote(rawType, rawText, options = {}) {
+    const isAdmin = options.role === 'admin';
+    const guestName = isAdmin ? null : this.sanitizeGuestName(options.guestName);
+    const type = isAdmin
+      ? String(rawType || '').trim().toLowerCase() === 'reminder'
+        ? 'reminder'
+        : 'note'
+      : 'guest_note';
     const clean = typeof rawText === 'string' ? rawText.trim().replace(/\s+/g, ' ').slice(0, 240) : '';
     if (!clean) return { ok: false, error: 'Note text cannot be empty.' };
-    this.markCreatorSeen();
+
+    if (isAdmin) {
+      this.markCreatorSeen();
+    } else {
+      this.markGuestSeen(guestName);
+    }
+
     const tr = getTrinidadNow();
     const id = `note_${Date.now().toString(36)}`;
+    const storedText = isAdmin
+      ? clean
+      : /^guest\s+/i.test(clean)
+      ? clean
+      : `Guest ${guestName}: ${clean}`.slice(0, 240);
     const note = {
       id,
       type,
-      text: clean,
+      from: isAdmin ? 'viresh' : 'guest',
+      guestName: guestName || undefined,
+      text: storedText,
       t: tr.iso,
       status: 'unread',
       readAt: null,
@@ -615,8 +696,8 @@ export class CappyBrain {
         {
           t: tr.iso,
           place: this.state.place,
-          type: 'creator_note',
-          note: `Creator ${type}: "${clean}"`.slice(0, 220),
+          type: isAdmin ? 'creator_note' : 'guest_note',
+          note: (isAdmin ? `Creator ${type}: "${clean}"` : storedText).slice(0, 220),
         },
       ].slice(-200);
       this.world.updatedAt = tr.iso;
@@ -625,13 +706,42 @@ export class CappyBrain {
     this.dirty = true;
     this.pushDiary(tr, {
       place: this.state.place,
-      action: type === 'reminder' ? 'creator_reminder' : 'creator_note',
-      reason: `Viresh left a ${type}`,
-      say: `${type === 'reminder' ? 'Reminder' : 'Note'} from Viresh: ${clean.slice(0, 100)}`,
-      by: 'viresh',
+      action: isAdmin ? (type === 'reminder' ? 'creator_reminder' : 'creator_note') : 'guest_note',
+      reason: isAdmin ? `Viresh left a ${type}` : `Guest ${guestName} left a note`,
+      say: isAdmin
+        ? `${type === 'reminder' ? 'Reminder' : 'Note'} from Viresh: ${clean.slice(0, 100)}`
+        : storedText.slice(0, 120),
+      by: isAdmin ? 'viresh' : 'guest',
     });
-    await this.flushMemory(`note: creator ${type}`);
+    this.logEvent(isAdmin ? `Creator ${type} saved` : `Guest note from ${guestName}`);
+    await this.flushMemory(isAdmin ? `note: creator ${type}` : `note: guest ${guestName}`);
     return { ok: true, note, creatorNotes: (this.state.creatorNotes || []).slice(-40) };
+  }
+
+  async adminReset(scope = 'guest_chat') {
+    const tr = getTrinidadNow();
+    if (scope === 'needs') {
+      this.state.needs = { ...CONFIG.initialNeeds };
+      this.state.lastError = null;
+      this.dirty = true;
+      this.pushDiary(tr, {
+        place: this.state.place,
+        action: 'admin_reset_needs',
+        reason: 'Creator Viresh reset needs to rested baseline',
+        say: 'feeling fresh again',
+        by: 'viresh',
+      });
+      this.logEvent('Admin reset needs to rested baseline');
+      await this.flushMemory('admin: reset needs');
+      return { ok: true, scope: 'needs' };
+    }
+
+    this.state.talkMessages = (this.state.talkMessages || []).filter((m) => m && m.from !== 'guest');
+    this.state.creatorNotes = (this.state.creatorNotes || []).filter((n) => n && n.from !== 'guest');
+    this.dirty = true;
+    this.logEvent('Admin cleared guest chat and guest notes');
+    await this.flushMemory('admin: cleared guest chat & notes');
+    return { ok: true, scope: 'guest_chat' };
   }
 
   async refillHomeBowl() {
@@ -1085,7 +1195,7 @@ export class CappyBrain {
       });
 
       const pendingCreatorMessages = (this.state.talkMessages || []).filter(
-        (m) => m && m.from === 'viresh' && !m.seenByCappy
+        (m) => m && (m.from === 'viresh' || m.from === 'guest') && !m.seenByCappy
       );
       const pendingCreatorMessage =
         pendingCreatorMessages[pendingCreatorMessages.length - 1] || null;
@@ -1209,9 +1319,9 @@ export class CappyBrain {
     // Record emergent discoveries + creator asks immediately
     const discoveredSomething = this.recordEmergentDiscoveries(decision, tr);
 
-    // If there were unseen messages from Viresh, mark them seen (and record Cappy's reply ONLY if he spoke!)
+    // If there were unseen messages from Viresh or Guests, mark them seen (and record Cappy's reply ONLY if he spoke!)
     const unseenMsgs = (this.state.talkMessages || []).filter(
-      (m) => m && m.from === 'viresh' && !m.seenByCappy
+      (m) => m && (m.from === 'viresh' || m.from === 'guest') && !m.seenByCappy
     );
     if (unseenMsgs.length > 0 && decision.by && decision.by !== 'fallback') {
       for (const m of unseenMsgs) {
@@ -1224,9 +1334,12 @@ export class CappyBrain {
           {
             id: `rep_${Date.now().toString(36)}`,
             from: 'cappy',
+            speaker: 'cappy',
             text: decision.say.trim().slice(0, 200),
             t: tr.iso,
             replyToId: lastUnseen.id,
+            replyToSpeaker: lastUnseen.from === 'viresh' ? 'creator_Viresh (admin)' : 'guest',
+            replyToName: lastUnseen.from === 'viresh' ? 'Viresh' : (lastUnseen.guestName || 'Friend'),
           },
         ].slice(-50);
       }
@@ -1601,7 +1714,16 @@ export class CappyBrain {
     this.telemetry = clean;
 
     const nowMs = Date.now();
-    if (payload.stuckEvent && nowMs - this.lastStuckLogMs > 45_000) {
+    if (payload.stuckInPond && nowMs - this.lastStuckLogMs > 25_000) {
+      this.lastStuckLogMs = nowMs;
+      this.pushDiary(tr, {
+        place: this.state?.place || 'pond',
+        action: 'pond_exit',
+        reason: 'in Pond > 5 ticks wanting to leave',
+        say: "I'm stuck in Pond, heading to the nearest exit ramp.",
+        by: 'awareness',
+      });
+    } else if (payload.stuckEvent && nowMs - this.lastStuckLogMs > 45_000) {
       this.lastStuckLogMs = nowMs;
       this.pushDiary(tr, {
         place: this.state?.place || 'pond',
@@ -1623,7 +1745,8 @@ export class CappyBrain {
     return { ok: true };
   }
 
-  getPublicState() {
+  getPublicState(role = 'guest') {
+    const isAdmin = role === 'admin';
     const tr = getTrinidadNow();
     const todayDiary = this.getDiaryList(tr.date);
     const env = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
@@ -1657,8 +1780,9 @@ export class CappyBrain {
     }));
     const allBuilt = [...builtPlaces, ...builtThings].slice(-40).reverse();
 
-    return {
+    const baseState = {
       name: CONFIG.identity.name,
+      viewerRole: isAdmin ? 'admin' : 'guest',
       trinidadTime: tr.iso,
       env,
       awareness,
@@ -1684,10 +1808,6 @@ export class CappyBrain {
       builtItems: allBuilt,
       learnedWords: (this.world?.vocabulary || []).slice(-40).reverse(),
       recentMemories: (this.world?.memories || []).slice(-10).reverse(),
-      characterSheet: [
-        ...ensureLockedSheet(this.state.sheet),
-        ...(this.state.addedSheetLines || []).slice(-CONFIG.maxAddedSheetLines),
-      ],
       place: this.state.place,
       action: this.state.action,
       category: this.state.category || null,
@@ -1722,7 +1842,6 @@ export class CappyBrain {
         : null,
       pendingInvite: this.state.pendingInvite || null,
       lastInviteReply: this.state.lastInviteReply || null,
-      visitSuggestions: GENTLE_VISIT_PROMPTS,
       wants: this.state.wants || [],
       doneWants: (this.state.doneWants || []).slice(-10),
       last10Diary: todayDiary.slice(-10).reverse(),
@@ -1730,6 +1849,22 @@ export class CappyBrain {
       latestWriting: this.state.latestWriting,
       dream: this.state.sleep.lastDream,
       isSleeping: this.state.sleep.isSleeping,
+      fakeBrain: isFakeBrain(),
+      lastSavedAt: this.state.lastSavedAt,
+      lastSaveOk: this.state.lastSaveOk,
+    };
+
+    if (!isAdmin) {
+      return baseState;
+    }
+
+    return {
+      ...baseState,
+      characterSheet: [
+        ...ensureLockedSheet(this.state.sheet),
+        ...(this.state.addedSheetLines || []).slice(-CONFIG.maxAddedSheetLines),
+      ],
+      visitSuggestions: GENTLE_VISIT_PROMPTS,
       callsToday: this.state.counters.geminiCallsToday,
       callsCap: null,
       providerMode: this.state.providerMode || 'auto',
@@ -1749,12 +1884,10 @@ export class CappyBrain {
       fallbackCount: this.state.counters.fallbackCount,
       drawingsCount: this.state.counters.drawingsCount,
       writingsCount: this.state.counters.writingsCount,
-      fakeBrain: isFakeBrain(),
       lastError: this.state.lastError || null,
       geminiCooldownUntilMs: 0,
-      lastSavedAt: this.state.lastSavedAt,
-      lastSaveOk: this.state.lastSaveOk,
       summary: this.summaryText,
+      adminLogs: (this.recentLogs || []).slice(-25).reverse(),
     };
   }
 }
