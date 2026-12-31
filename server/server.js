@@ -22,6 +22,7 @@ import express from 'express';
 import { CappyBrain } from './brain.js';
 import { getGeminiModelName, hasGeminiApiKey, hasGroqApiKey } from './gemini.js';
 import { VALID_PROVIDER_MODES, isValidProviderMode } from './llm.js';
+import { getNotifyEmail, sendEmailToViresh } from './mail.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const ALLOWED_ORIGIN = String(process.env.ALLOWED_ORIGIN || '').trim().replace(/\/+$/, '');
@@ -427,6 +428,21 @@ app.post('/api/admin/reset', requireAdmin, async (req, res) => {
   const scope = req.body?.scope === 'needs' ? 'needs' : 'guest_chat';
   const result = await brain.adminReset(scope);
   res.json(result);
+});
+
+// ADMIN ONLY: test notification email to Viresh
+app.post('/api/admin/test-email', requireAdmin, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const resEmail = await sendEmailToViresh({
+    subject: 'Test from CappyLord',
+    text: `Hey Viresh,\n\nThis is a test notification from CappyLord on your Waveland island app!\n\nhttps://cappy-lord-world.netlify.app\n\n- Cappy, your little one`,
+  });
+  if (!resEmail.ok) {
+    return res.status(400).json({ ok: false, error: resEmail.error, notifyEmail: getNotifyEmail() || 'missing' });
+  }
+  res.json({ ok: true, notifyEmail: getNotifyEmail() });
 });
 
 app.use((_req, res) => {

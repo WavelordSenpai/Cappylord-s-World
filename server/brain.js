@@ -40,7 +40,7 @@ import {
   normalizeProviderStats,
   resetDailyModelRetirements,
 } from './llm.js';
-import { canSendEmail, sendEmailToViresh } from './mail.js';
+import { canSendEmail, sendEmailToViresh, sendCappyNotification } from './mail.js';
 import { commitMemoryBatch, loadBootMemory } from './memory.js';
 import {
   applyCreatePlace,
@@ -1328,6 +1328,21 @@ export class CappyBrain {
           // Big proposals flush right away; small things/plants/memories batch every ~3 min!
           if (toolRes.proposed || toolRes.tool === 'create_place' || toolRes.tool === 'expand_map') {
             worldChangedImmediate = true;
+            sendCappyNotification({
+              type: 'proposal',
+              title: toolRes.proposal?.name || toolRes.proposal?.tool || 'Proposal',
+              detail: toolRes.proposal?.question,
+              state: this.state,
+              tr,
+            }).catch(() => {});
+          } else if (toolRes.item) {
+            sendCappyNotification({
+              type: 'build',
+              title: toolRes.item.name || toolRes.item.kind,
+              detail: toolRes.item.placeId || this.state.place,
+              state: this.state,
+              tr,
+            }).catch(() => {});
           }
         }
         if (toolRes.moodTag) this.state.moodTag = toolRes.moodTag;
@@ -1751,6 +1766,15 @@ export class CappyBrain {
     this.telemetry = clean;
 
     const nowMs = Date.now();
+    if (payload.stuckInPond || payload.stuckEvent) {
+      sendCappyNotification({
+        type: 'stuck',
+        title: 'Stuck',
+        detail: this.state?.place || 'island',
+        state: this.state,
+        tr,
+      }).catch(() => {});
+    }
     if (payload.stuckInPond && nowMs - this.lastStuckLogMs > 25_000) {
       this.lastStuckLogMs = nowMs;
       this.pushDiary(tr, {

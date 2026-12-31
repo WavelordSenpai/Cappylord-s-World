@@ -19,6 +19,7 @@ interface AdminPanelProps {
   onSwitchProvider: (payload: { provider?: string; model?: string }) => Promise<void>;
   onRefillBowl: () => Promise<void>;
   onSaveNow: () => Promise<void>;
+  onTestEmail?: () => Promise<void>;
   onProposalAction: (decision: 'yes' | 'no') => void;
   onAdminReset: (scope: 'guest_chat' | 'needs') => Promise<void>;
 }
@@ -41,6 +42,7 @@ export function AdminPanel({
   onSwitchProvider,
   onRefillBowl,
   onSaveNow,
+  onTestEmail,
   onProposalAction,
   onAdminReset,
 }: AdminPanelProps) {
@@ -58,21 +60,30 @@ export function AdminPanel({
           </div>
         </div>
         {isLive && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
               onClick={() => void onRefillBowl()}
-              className="min-h-[34px] px-3 rounded-lg border border-[#5fa99c]/50 bg-[#5fa99c]/18 text-[#eef3f8] font-semibold cursor-pointer whitespace-nowrap"
+              className="min-h-[34px] px-2.5 rounded-lg border border-[#5fa99c]/50 bg-[#5fa99c]/18 text-[#eef3f8] font-semibold cursor-pointer whitespace-nowrap"
             >
               Refill Bowl
             </button>
             <button
               type="button"
               onClick={() => void onSaveNow()}
-              className="min-h-[34px] px-3 rounded-lg border border-[#c97f4c]/55 bg-[#c97f4c]/20 text-[#eef3f8] font-semibold cursor-pointer whitespace-nowrap"
+              className="min-h-[34px] px-2.5 rounded-lg border border-[#c97f4c]/55 bg-[#c97f4c]/20 text-[#eef3f8] font-semibold cursor-pointer whitespace-nowrap"
             >
               Save Memory
             </button>
+            {onTestEmail && (
+              <button
+                type="button"
+                onClick={() => void onTestEmail()}
+                className="min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] font-semibold cursor-pointer whitespace-nowrap"
+              >
+                Send test email
+              </button>
+            )}
           </div>
         )}
       </div>
