@@ -1,45 +1,46 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lookout",
-  "action": "breathe cool ridge wind",
+  "place": "library",
+  "action": "walk down to library",
   "category": "explore",
-  "target": "lookout",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "breathe cool ridge wind",
-  "pendingSay": "The high ridge must give a wide view of Tunapuna from above.",
-  "pendingReason": "I need to visit an unvisited place and the high ridge offers a fresh perspective.",
+  "lastAction": "walk down to library",
+  "pendingSay": "Let's see what quiet mysteries are waiting inside the wooden shelves of the library.",
+  "pendingReason": "I want to visit an unvisited place to discover what books and notes are stored there.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The high ridge must give a wide view of Tunapuna from above.",
+  "lastSay": "Let's see what quiet mysteries are waiting inside the wooden shelves of the library.",
   "recentSays": [
-    "Stillness is not absence of motion. It is the master gear.",
-    "Every ripple tells a different story about the breeze.",
-    "The ocean brings strange shapes to the edge of the sand.",
     "The ocean breeze has a steady voice today.",
     "Let us see what fruits are piled high today.",
     "The piles of herbs and bright citrus create a whole landscape of color.",
     "The sharp aroma of fresh cilantro and chadon beni fills the entire lane.",
-    "The high ridge must give a wide view of Tunapuna from above."
+    "The high ridge must give a wide view of Tunapuna from above.",
+    "The roofs and green patches look like small colored tiles from up here.",
+    "The shifting clouds above Tunapuna trace slow, silent maps across the sky.",
+    "Let's see what quiet mysteries are waiting inside the wooden shelves of the library."
   ],
   "needs": {
-    "hunger": 0.5108,
-    "energy": 0.968,
+    "hunger": 0.4658,
+    "energy": 0.944,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9675,
-    "loneliness": 0.1707,
-    "boredom": 0.08
+    "chill": 0.9375,
+    "loneliness": 0.1947,
+    "boredom": 0
   },
   "interests": [
     "watching water insects",
     "beachcombing",
     "market browsing",
     "spice sniffing",
-    "ridge viewpoint observation"
+    "ridge viewpoint observation",
+    "book browsing"
   ],
   "likes": [
     "mirror-like ponds",
@@ -105,11 +106,35 @@
       "reflection": "Leaving the market stalls behind, I want to feel the cool open breeze from the high ridge.",
       "learned": "High elevation places change the quality of the wind entirely compared to sheltered markets.",
       "curiosityQuestion": "How far can I see across Tunapuna from the highest ridge?"
+    },
+    {
+      "t": "2026-12-31T14:18:55-04:00",
+      "place": "lookout",
+      "action": "map the world below by eye",
+      "reflection": "The vast expanse from the lookout reveals the layout of Tunapuna spread out beneath the clouds.",
+      "learned": "High viewpoints reveal how different parts of Tunapuna connect visually.",
+      "curiosityQuestion": "Can I spot the distant glimmer of the pond from this high elevation?"
+    },
+    {
+      "t": "2026-12-31T14:19:10-04:00",
+      "place": "lookout",
+      "action": "watch clouds shift shape",
+      "reflection": "Scanning the terrain from the high ridge, I search for the hidden reflective gleam of the pond far below.",
+      "learned": "Cloud movement provides a changing canopy over the entire valley.",
+      "curiosityQuestion": "Can I spot the distant glimmer of the pond from this high elevation?"
+    },
+    {
+      "t": "2026-12-31T14:19:25-04:00",
+      "place": "library",
+      "action": "walk down to library",
+      "reflection": "Leaving the high ridge behind, I am eager to explore a completely new place I haven't visited yet.",
+      "learned": "Stepping into new territories expands my understanding of Tunapuna beyond the open markets and high ridges.",
+      "curiosityQuestion": "What forgotten maps or strange books might be resting on the wooden library shelves?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "How far can I see across Tunapuna from the highest ridge?",
-  "lastReflection": "Leaving the market stalls behind, I want to feel the cool open breeze from the high ridge.",
+  "openQuestion": "What forgotten maps or strange books might be resting on the wooden library shelves?",
+  "lastReflection": "Leaving the high ridge behind, I am eager to explore a completely new place I haven't visited yet.",
   "wants": [
     {
       "id": "w1",
@@ -159,24 +184,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "float",
-      "target": "pond",
-      "t": "2026-12-31T13:40:49-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "float",
-      "target": "pond",
-      "t": "2026-12-31T13:50:49-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "float",
-      "target": "pond",
-      "t": "2026-12-31T14:00:49-04:00",
-      "by": "gemini"
-    },
     {
       "action": "float",
       "target": "pond",
@@ -238,13 +245,35 @@
       "target": "lookout",
       "t": "2026-12-31T14:18:40-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "map the world below by eye",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T14:18:55-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "watch clouds shift shape",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T14:19:10-04:00",
+      "by": "gemini"
+    },
+    {
+      "action": "walk down to library",
+      "category": "explore",
+      "target": "library",
+      "t": "2026-12-31T14:19:25-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
     "pond": 2,
     "lido_beach": 3,
     "market": 3,
-    "lookout": 1
+    "lookout": 3,
+    "library": 1
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -262,8 +291,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 14,
-    "totalGeminiCalls": 14,
+    "geminiCallsToday": 17,
+    "totalGeminiCalls": 17,
     "refusedCount": 0,
     "fallbackCount": 5,
     "dreamsCount": 0,
@@ -272,11 +301,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 105
+    "totalTicks": 108
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798741120732,
+    "lastGeminiCallMs": 1798741165734,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -293,7 +322,7 @@
     "file": "creations/2026-12-31_0001.svg"
   },
   "latestWriting": null,
-  "lastSavedAt": "2026-12-31T14:18:13-04:00",
+  "lastSavedAt": "2026-12-31T14:18:41-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
