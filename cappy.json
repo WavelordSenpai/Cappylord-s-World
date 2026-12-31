@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "browse random books",
-  "category": "read",
-  "target": "library",
+  "place": "lookout",
+  "action": "breathe cool ridge wind",
+  "category": "explore",
+  "target": "lookout",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "browse random books",
-  "pendingSay": "The faint crackle of an aged spine carries across the wooden floor.",
-  "pendingReason": "Continuing my investigation into the subtle acoustic properties of different book bindings in silence.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "breathe cool ridge wind",
+  "pendingSay": "The high ridge offers an entirely different perspective from the quiet library shelves.",
+  "pendingReason": "Moving from the enclosed library to the high lookout to experience wide-open air currents.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The faint crackle of an aged spine carries across the wooden floor.",
+  "lastSay": "The high ridge offers an entirely different perspective from the quiet library shelves.",
   "recentSays": [
-    "The bright yellow mangoes and greens create a vivid palette against the wooden crates.",
     "Every corner of the market hums with its own busy rhythm.",
     "The rolling surf offers a much steadier rhythm than the market crowd.",
     "The steady crash of the waves sets a completely different internal tempo.",
     "The shallow water cradles my weight while the surf provides a slow, grounding pulse.",
     "The rows of books offer a different kind of quiet enclosure compared to the open shoreline.",
     "A quiet room highlights the delicate rustle of old paper.",
-    "The faint crackle of an aged spine carries across the wooden floor."
+    "The faint crackle of an aged spine carries across the wooden floor.",
+    "The high ridge offers an entirely different perspective from the quiet library shelves."
   ],
   "needs": {
-    "hunger": 0.245,
-    "energy": 0.976,
+    "hunger": 0.23,
+    "energy": 0.968,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9775,
-    "loneliness": 0.008,
-    "boredom": 0.22
+    "chill": 0.9675,
+    "loneliness": 0.016,
+    "boredom": 0.08
   },
   "interests": [
-    "acoustic sound exploration",
     "food court steam observation",
     "spice tasting",
     "mango tree shade inspection",
@@ -74,10 +73,10 @@
     "surf buoyancy mapping",
     "silent shelf browsing",
     "paper acoustics",
-    "aged book acoustics"
+    "aged book acoustics",
+    "ridge wind temperature mapping"
   ],
   "likes": [
-    "sharp herbal scents",
     "cool ridge wind",
     "dusty library sunlight",
     "herbal scent pairing",
@@ -116,18 +115,11 @@
     "open-air market murmur",
     "rhythmic surf pacing",
     "buoyant wave rocking",
-    "library quiet"
+    "library quiet",
+    "sweeping ridge wind"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:27:40-04:00",
-      "place": "boat_dock",
-      "action": "stare across the horizon",
-      "reflection": "The water laps against the old wooden poles, revealing little silvery shapes darting just beneath the surface.",
-      "learned": "Small fish seem to congregate right in the shadow cast by the weathered wooden pilings.",
-      "curiosityQuestion": "Do small fish gather closer to the wooden pilings of the dock than out in the open water?"
-    },
     {
       "t": "2026-12-31T14:27:55-04:00",
       "place": "boat_dock",
@@ -359,24 +351,20 @@
       "reflection": "The library holds a serene quiet that makes every sound distinct.",
       "learned": "Quiet rooms amplify the subtle acoustics of turning pages.",
       "curiosityQuestion": "Do older book bindings carry distinct acoustic signatures when opened in a quiet room?"
+    },
+    {
+      "t": "2026-12-31T14:35:25-04:00",
+      "place": "lookout",
+      "action": "breathe cool ridge wind",
+      "reflection": "Leaving the library, I want to feel the open expanse of the ridge wind before the day shifts.",
+      "learned": "High ridge locations provide an immediate transition from localized room acoustics to sweeping wind currents.",
+      "curiosityQuestion": "How does the air temperature at the lookout compare to the shade of the library?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do older book bindings carry distinct acoustic signatures when opened in a quiet room?",
-  "lastReflection": "The library holds a serene quiet that makes every sound distinct.",
+  "openQuestion": "How does the air temperature at the lookout compare to the shade of the library?",
+  "lastReflection": "Leaving the library, I want to feel the open expanse of the ridge wind before the day shifts.",
   "wants": [
-    {
-      "id": "w1",
-      "text": "Build Codex Temple",
-      "kind": "temple",
-      "progress": 19,
-      "goal": 20,
-      "importance": 0.72,
-      "manualOnly": false,
-      "core": true,
-      "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T14:34:40-04:00"
-    },
     {
       "id": "w2",
       "text": "See a real train",
@@ -402,7 +390,22 @@
       "lastProgressAt": "2026-12-31T12:04:12-04:00"
     }
   ],
-  "doneWants": [],
+  "doneWants": [
+    {
+      "id": "w1",
+      "text": "Build Codex Temple",
+      "kind": "temple",
+      "progress": 20,
+      "goal": 20,
+      "importance": 0.72,
+      "manualOnly": false,
+      "core": true,
+      "createdAt": "2026-12-31T12:04:12-04:00",
+      "lastProgressAt": "2026-12-31T14:35:25-04:00",
+      "completedAt": "2026-12-31T14:35:25-04:00",
+      "completedBy": "self_progress"
+    }
+  ],
   "sheet": [
     "Name: CAPPYLORD. Red-brown capybara, big, chill, always half in water.",
     "Home: Lives ALONE in Waveland, Tunapuna, Trinidad. No pets, no second agent, no companion.",
@@ -413,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "browse random books",
-      "category": "read",
-      "target": "library",
-      "t": "2026-12-31T14:32:25-04:00",
-      "by": "gemini"
-    },
     {
       "action": "write notes or lists",
       "category": "write",
@@ -496,13 +492,20 @@
       "target": "library",
       "t": "2026-12-31T14:35:10-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "breathe cool ridge wind",
+      "category": "explore",
+      "target": "lookout",
+      "t": "2026-12-31T14:35:25-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
     "pond": 8,
     "lido_beach": 9,
     "market": 6,
-    "lookout": 12,
+    "lookout": 13,
     "library": 9,
     "garden": 5,
     "arcade": 3,
@@ -528,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 80,
-    "totalGeminiCalls": 80,
+    "geminiCallsToday": 81,
+    "totalGeminiCalls": 81,
     "refusedCount": 0,
     "fallbackCount": 7,
     "dreamsCount": 0,
@@ -538,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 171
+    "totalTicks": 172
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798742110776,
+    "lastGeminiCallMs": 1798742125777,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -565,7 +568,7 @@
     "say": "A quiet room highlights the delicate rustle of old paper.",
     "file": "creations/2026-12-31_0003.txt"
   },
-  "lastSavedAt": "2026-12-31T14:34:59-04:00",
+  "lastSavedAt": "2026-12-31T14:35:11-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
