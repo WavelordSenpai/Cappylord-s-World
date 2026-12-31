@@ -28,11 +28,8 @@ export interface HomeHandle {
   doorCollider: WorldCollider;
   updateDoor: (opts: {
     dt: number;
-    cappyX: number;
-    cappyZ: number;
-    cappyGoingHome: boolean;
-    picoX: number;
-    picoZ: number;
+    homeDoorOpen: boolean;
+    homeBowlCount?: number;
     lightsOn: boolean;
   }) => 'open' | 'closed';
   bedWorld: { x: number; z: number };
@@ -56,6 +53,13 @@ export function buildPolynesianHome(
   floor.receiveShadow = true;
   floor.castShadow = true;
   group.add(floor);
+
+  // Low front porch step (+0.10m rise) so Cappy walks smoothly onto the Home porch without jumping!
+  const porchStep = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.72), mats.woodMat);
+  porchStep.position.set(0, 0.05, 3.08);
+  porchStep.receiveShadow = true;
+  porchStep.castShadow = true;
+  group.add(porchStep);
 
   const wallH = 2.45;
   const wallT = 0.16;
@@ -176,15 +180,23 @@ export function buildPolynesianHome(
   }
   group.add(shelf);
 
-  // 4) Ceramic Food Bowl inside right side
+  // 4) Ceramic Food Bowl inside right side (dynamic fruit count!)
   const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.18, 12), mats.ceramicMat);
   bowl.position.set(1.42, 0.29, 0.45);
-  const mango = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 8, 6),
-    new THREE.MeshStandardMaterial({ color: 0xf4a83a, roughness: 0.5 })
-  );
-  mango.position.set(1.42, 0.41, 0.45);
-  group.add(bowl, mango);
+  group.add(bowl);
+  const fruitMatA = new THREE.MeshStandardMaterial({ color: 0xf4a83a, roughness: 0.5 });
+  const fruitMatB = new THREE.MeshStandardMaterial({ color: 0xe8645c, roughness: 0.55 });
+  const bowlFruits: THREE.Mesh[] = [
+    [1.36, 0.4, 0.42, fruitMatA],
+    [1.48, 0.4, 0.48, fruitMatB],
+    [1.42, 0.45, 0.45, fruitMatA],
+    [1.42, 0.39, 0.37, fruitMatB],
+  ].map(([fx, fy, fz, mat]) => {
+    const piece = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), mat as THREE.Material);
+    piece.position.set(fx as number, fy as number, fz as number);
+    group.add(piece);
+    return piece;
+  });
 
   // 5) Hanging Warm Lantern inside Home + Porch Lantern (auto ON at night, OFF in day!)
   const insideOrb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), mats.lanternMat);
@@ -204,7 +216,7 @@ export function buildPolynesianHome(
   addBox(cx - 1.54, cz + 1.92, 0.8, 0.22, 'home_front_left_wall');
   addBox(cx + 1.54, cz + 1.92, 0.8, 0.22, 'home_front_right_wall');
 
-  // Dynamic Door Collider — blocks walking through when closed, slides out of way when open!
+  // Dynamic Door Collider — blocks walking through when closed, swings out of way ONLY when Cappy opens it!
   const doorCollider: WorldCollider = {
     kind: 'aabb',
     minX: cx - 0.78,
@@ -215,24 +227,13 @@ export function buildPolynesianHome(
   };
 
   let doorOpenAmt = 0; // 0 = closed, 1 = open
-  let doorHoldTimer = 0;
 
   return {
     group,
     doorCollider,
     bedWorld: { x: cx - 1.35, z: cz - 1.05 },
-    updateDoor({ dt, cappyX, cappyZ, cappyGoingHome, picoX, picoZ, lightsOn }) {
-      const distCappy = Math.hypot(cappyX - HOME_BOUNDS.doorX, cappyZ - HOME_BOUNDS.doorZ);
-      const distPico = Math.hypot(picoX - HOME_BOUNDS.doorX, picoZ - HOME_BOUNDS.doorZ);
-      const wantOpen = distCappy < 2.25 || distPico < 1.35 || (cappyGoingHome && distCappy < 3.4);
-
-      if (wantOpen) {
-        doorHoldTimer = 1.6;
-      } else {
-        doorHoldTimer = Math.max(0, doorHoldTimer - dt);
-      }
-
-      const target = doorHoldTimer > 0 ? 1 : 0;
+    updateDoor({ dt, homeDoorOpen, homeBowlCount = 3, lightsOn }) {
+      const target = homeDoorOpen ? 1 : 0;
       doorOpenAmt = THREE.MathUtils.damp(doorOpenAmt, target, 6.5, dt);
       doorPivot.rotation.y = doorOpenAmt * (Math.PI * 0.56);
 
@@ -244,12 +245,15 @@ export function buildPolynesianHome(
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minZ = cz + 1.76;
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxZ = cz + 2.08;
       } else {
-        // Tuck away harmlessly far outside play area when swung open
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minX = 999;
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxX = 999.1;
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).minZ = 999;
         (doorCollider as Extract<WorldCollider, { kind: 'aabb' }>).maxZ = 999.1;
       }
+
+      bowlFruits.forEach((mesh, idx) => {
+        mesh.visible = idx < homeBowlCount;
+      });
 
       homeLight.intensity = THREE.MathUtils.damp(homeLight.intensity, lightsOn ? 2.6 : 0.0, 3.0, dt);
       insideOrb.visible = lightsOn;

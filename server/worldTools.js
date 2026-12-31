@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { WORLD_PLACES, getTrinidadNow, normalizePlaceId } from './needs.js';
+import { createInitialFoods, normalizeFoods } from './worldFood.js';
 
 export const WORLD_TOOL_NAMES = Object.freeze([
   'create_thing',
@@ -23,6 +24,11 @@ export const WORLD_TOOL_NAMES = Object.freeze([
   'set_mood',
   'change_time_of_day',
   'dream',
+  'open_door',
+  'close_door',
+  'eat',
+  'pick_up',
+  'drop',
 ]);
 
 export const BIG_WORLD_TOOLS = Object.freeze(['create_place', 'expand_map']);
@@ -83,6 +89,7 @@ export function createInitialWorld(tr = getTrinidadNow()) {
     paths: [], // Custom stone walkways between places
     memories: [], // Keepsakes saved via save_memory
     vocabulary: [], // Words learned via learn_word
+    foods: createInitialFoods(), // Natural regrowing foods + Home bowl
     pendingProposal: null, // Waiting for Viresh Yes/No before big creation
     toolStats: {
       totalCalls: 0,
@@ -118,6 +125,7 @@ export function normalizeWorldState(raw, tr = getTrinidadNow()) {
     paths: Array.isArray(raw.paths) ? raw.paths : [],
     memories: Array.isArray(raw.memories) ? raw.memories : [],
     vocabulary: Array.isArray(raw.vocabulary) ? raw.vocabulary : [],
+    foods: normalizeFoods(raw.foods),
     pendingProposal:
       raw.pendingProposal && typeof raw.pendingProposal === 'object' ? raw.pendingProposal : null,
     toolStats: {
@@ -330,6 +338,7 @@ export function sanitizeToolCall(rawTool) {
       description: cleanText(args.description, 140),
       note: cleanText(args.note || args.text || args.question || args.word, 160),
       meaning: cleanText(args.meaning, 120),
+      food: cleanText(args.food || args.name || args.kind || args.note, 40),
       direction: cleanText(args.direction, 16).toLowerCase(),
       size: cleanText(args.size, 16).toLowerCase(),
       terrain: cleanText(args.terrain, 16).toLowerCase(),
@@ -701,6 +710,43 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
     if (world.memories.length > 200) world.memories = world.memories.slice(-200);
     world.updatedAt = tr.iso;
     return { ok: true, tool: name, worldChanged: true, log: `Daydreamed: "${note.slice(0, 55)}"` };
+  }
+
+  if (name === 'open_door') {
+    return { ok: true, tool: name, worldChanged: false, doorAction: 'open', log: 'Cappy opened the door' };
+  }
+
+  if (name === 'close_door') {
+    return { ok: true, tool: name, worldChanged: false, doorAction: 'close', log: 'Cappy closed the door' };
+  }
+
+  if (name === 'eat') {
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      foodQuery: args.food || args.name || '',
+      log: `Eat ${args.food || args.name || 'food'}`,
+    };
+  }
+
+  if (name === 'pick_up') {
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      foodQuery: args.food || args.name || '',
+      log: `Pick up ${args.food || args.name || 'food'}`,
+    };
+  }
+
+  if (name === 'drop') {
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      log: 'Drop carried food',
+    };
   }
 
   return { ok: false, skipped: true, reason: 'unhandled_tool' };

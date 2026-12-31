@@ -35,6 +35,8 @@ export interface CappyRig {
     isSleeping: boolean;
     isEating: boolean;
     moodScore: number;
+    slopePitch?: number;
+    isBlocked?: boolean;
   }) => void;
 }
 
@@ -422,6 +424,7 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
   let curHeadYaw = 0;
   let curBodyY = 0;
   let curBodyRoll = 0;
+  let curBodyPitch = 0;
 
   const updatePose: CappyRig['updatePose'] = ({
     t,
@@ -431,8 +434,10 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
     isSleeping,
     isEating,
     moodScore,
+    slopePitch = 0,
+    isBlocked = false,
   }) => {
-    const walking = speed > 0.16 && !isSleeping;
+    const walking = speed > 0.22 && !isSleeping && !isBlocked;
 
     // Slow calm capybara breathing
     const breathe = Math.sin(t * (isSleeping ? 1.25 : 2.1));
@@ -515,13 +520,17 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
       targetHeadYaw = Math.sin(t * 0.45) * 0.22;
     }
 
+    const targetPitch = isSleeping || inWater ? 0 : slopePitch;
+
     curBodyY = THREE.MathUtils.damp(curBodyY, targetBodyY, 6, dt);
     curBodyRoll = THREE.MathUtils.damp(curBodyRoll, targetRoll, 5, dt);
+    curBodyPitch = THREE.MathUtils.damp(curBodyPitch, targetPitch, 7, dt);
     curHeadPitch = THREE.MathUtils.damp(curHeadPitch, targetHeadPitch, 6, dt);
     curHeadYaw = THREE.MathUtils.damp(curHeadYaw, targetHeadYaw, 4, dt);
 
     bodyPivot.position.y = curBodyY;
     bodyPivot.rotation.z = curBodyRoll;
+    bodyPivot.rotation.x = curBodyPitch;
     headPivot.rotation.x = curHeadPitch;
     headPivot.rotation.y = curHeadYaw;
 

@@ -17,6 +17,7 @@ import {
 import {
   WORLD_PLACE_LIST,
   toWorldPlaceId,
+  type FoodSummaryCounts,
   type FriendStateData,
   type LiveTelemetrySnapshot,
   type WorldEnvData,
@@ -83,6 +84,11 @@ interface BackendState {
   env?: WorldEnvData | null;
   friend?: FriendStateData | null;
   homeDoor?: 'open' | 'closed';
+  homeDoorOpen?: boolean;
+  insideHome?: boolean;
+  carryingFood?: { id: string; name: string } | null;
+  foods?: WorldSnapshotData['foods'];
+  foodSummary?: FoodSummaryCounts;
   creatorStatus?: string;
   talkMessages?: TalkMessageItem[];
   creatorNotes?: CreatorNoteItem[];
@@ -493,6 +499,32 @@ export default function App() {
     }
   };
 
+  const handleRefillBowl = async () => {
+    if (mode !== 'live' || !backendUrl || !password) return;
+    setActionMsg('Refilling Home bowl...');
+    try {
+      const res = await fetch(`${backendUrl}/api/refill-bowl`, {
+        method: 'POST',
+        headers: { 'x-app-password': password },
+      });
+      if (res.status === 401) {
+        setConnectError('Wrong password');
+        setConnectOpen(true);
+        return;
+      }
+      if (res.status === 429) {
+        setConnectError('Too many tries');
+        setConnectOpen(true);
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setActionMsg('Home bowl refilled.');
+      await fetchBackendState(backendUrl, password, false);
+    } catch {
+      setActionMsg('Could not refill Home bowl.');
+    }
+  };
+
   const handleSwitchProvider = async (payload: { provider?: string; model?: string }) => {
     if (mode !== 'live' || !backendUrl || !password) return;
     const target = payload.provider ?? payload.model ?? 'auto';
@@ -757,7 +789,14 @@ export default function App() {
 
   // Unified view model (LIVE backend wins 100% when connected)
   const isLive = mode === 'live' && liveState !== null;
-  const activeWorld: WorldSnapshotData | null = isLive ? liveState.world || null : null;
+  const activeWorld: WorldSnapshotData | null = isLive && liveState.world
+    ? {
+        ...liveState.world,
+        foods: liveState.foods || liveState.world.foods,
+      }
+    : isLive && liveState.foods
+    ? { foods: liveState.foods }
+    : null;
   const customPlaces = activeWorld?.customPlaces || activeWorld?.places || [];
   const activePlaceRaw: WorldPlaceId = isLive
     ? toWorldPlaceId(liveState.place, customPlaces)
@@ -797,7 +836,22 @@ export default function App() {
         z: telemetry?.picoZ ?? 4.4,
         doing: telemetry?.picoDoing || 'perching in palm shade',
       };
-  const activeDoorState = telemetry?.homeDoor || (isLive ? liveState.homeDoor : 'closed') || 'closed';
+  const activeHomeDoorOpen = isLive
+    ? Boolean(liveState.homeDoorOpen ?? liveState.homeDoor === 'open')
+    : false;
+  const activeDoorLabel = activeHomeDoorOpen ? 'Open' : 'Closed';
+  const activeCarryingFood = isLive ? liveState.carryingFood || null : null;
+  const activeFoodSummary: FoodSummaryCounts = isLive && liveState.foodSummary
+    ? liveState.foodSummary
+    : {
+        mangoes: Number(activeWorld?.foods?.mango?.amount ?? 5),
+        coconuts: Number(activeWorld?.foods?.coconut?.amount ?? 3),
+        gardenReady: Number(activeWorld?.foods?.carrot_lettuce?.amount ?? 4),
+        melonPatch:
+          Number(activeWorld?.foods?.watermelon?.amount ?? 3) +
+          Number(activeWorld?.foods?.pumpkin?.amount ?? 2),
+        homeBowl: Number(activeWorld?.foods?.home_bowl?.amount ?? 3),
+      };
   const targetPlaceLabel = telemetry?.targetPlace
     ? customPlaces.find((p) => p.id === telemetry.targetPlace)?.name || getPlaceDisplayName(telemetry.targetPlace)
     : activePlaceName;
@@ -936,6 +990,7 @@ export default function App() {
             moodScore={mood.score}
             trinidadHour={trinidadHour}
             timeOverride={activeTimeOverride}
+            homeDoorOpen={activeHomeDoorOpen}
             env={activeEnv}
             friend={activeFriend}
             worldData={activeWorld}
@@ -1091,8 +1146,13 @@ export default function App() {
                     {activeFriend?.place === liveState?.place || (!isLive && activeFriend?.place === activePlaceRaw) ? ' with Cappy' : ''}
                   </span>
                   <span className="text-[#8ea4bc]">
-                    · Home door: {activeDoorState}
+                    · Home door: {activeDoorLabel}
                   </span>
+                  {activeCarryingFood && (
+                    <span className="text-[#c97f4c]">
+                      · Carrying: {activeCarryingFood.name}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -1268,6 +1328,25 @@ export default function App() {
                       ? `${liveState.callsToday ?? 0}${liveState.callsCap ? `/${liveState.callsCap}` : ' · no cap'} · ${fmtShortTime(liveState.lastSavedAt)}`
                       : sim.totalTicks}
                   </span>
+                </div>
+                <div className="sm:col-span-2 pt-2 border-t border-[#94b3d6]/12 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#b7c7d8] min-w-0">
+                    <span>
+                      Home door: <strong className="text-[#eef3f8]">{activeDoorLabel}</strong>
+                    </span>
+                    <span className="font-mono text-[11px] text-[#8ea4bc]">
+                      Mangoes {activeFoodSummary.mangoes} · Coconuts {activeFoodSummary.coconuts} · Garden {activeFoodSummary.gardenReady} · Melons {activeFoodSummary.melonPatch} · Bowl {activeFoodSummary.homeBowl}
+                    </span>
+                  </div>
+                  {isLive && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRefillBowl()}
+                      className="min-h-[34px] px-3 rounded-lg border border-[#5fa99c]/45 bg-[#5fa99c]/16 text-[#eef3f8] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Refill Bowl
+                    </button>
+                  )}
                 </div>
               </div>
             )}

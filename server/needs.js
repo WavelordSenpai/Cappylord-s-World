@@ -249,7 +249,7 @@ export const CONFIG = Object.freeze({
   // Code ALWAYS owns every number.
   categories: {
     eat: {
-      places: ['market', 'food_court', 'mango_tree', 'home'],
+      places: ['market', 'food_court', 'mango_tree', 'home', 'lido_beach', 'garden', 'pond'],
       effect: (n) => ({ ...n, hunger: 0.95, joy: clamp01(n.joy + 0.08) }),
     },
     sleep: {
@@ -615,6 +615,9 @@ export function createInitialState(now = new Date()) {
     doneWants: [],
     sheet: createInitialSheet(),
     addedSheetLines: [],
+    homeDoorOpen: false, // Closed by default — Cappy chooses open_door / close_door himself!
+    insideHome: false,
+    carryingFood: null, // { id, name, hunger_restore, taste }
     recentActions: [],
     placeVisits: { pond: 1 },
     seenPairs: {},

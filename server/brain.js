@@ -61,6 +61,12 @@ import {
   getCachedEnvSnapshot,
   getRealTrinidadWeather,
 } from './worldEnv.js';
+import {
+  applySpecificFoodHunger,
+  findFoodItem,
+  getFoodSummaryCounts,
+  tickFoodRegrow,
+} from './worldFood.js';
 
 function isFakeBrain() {
   return String(process.env.FAKE_BRAIN || '').trim() === '1';
@@ -129,6 +135,9 @@ export class CappyBrain {
         creatorAsks: Array.isArray(loaded.state.creatorAsks) ? loaded.state.creatorAsks : [],
         talkMessages: Array.isArray(loaded.state.talkMessages) ? loaded.state.talkMessages.slice(-50) : [],
         creatorNotes: Array.isArray(loaded.state.creatorNotes) ? loaded.state.creatorNotes.slice(-40) : [],
+        homeDoorOpen: Boolean(loaded.state.homeDoorOpen),
+        insideHome: Boolean(loaded.state.insideHome),
+        carryingFood: loaded.state.carryingFood && typeof loaded.state.carryingFood === 'object' ? loaded.state.carryingFood : null,
         sheet: ensureLockedSheet(loaded.state.sheet),
         placeVisits:
           loaded.state.placeVisits && typeof loaded.state.placeVisits === 'object'
@@ -599,6 +608,31 @@ export class CappyBrain {
     return { ok: true, note };
   }
 
+  async refillHomeBowl() {
+    if (!this.world || !this.world.foods || !this.world.foods.home_bowl) {
+      return { ok: false, error: 'home_bowl_unavailable' };
+    }
+    const tr = getTrinidadNow();
+    const bowl = this.world.foods.home_bowl;
+    bowl.amount = bowl.maxAmount || 4;
+    this.world.updatedAt = tr.iso;
+    this.dirtyWorld = true;
+    this.dirty = true;
+    this.pushDiary(tr, {
+      place: this.state?.place || 'home',
+      action: 'refill_bowl',
+      reason: 'Viresh refilled the Home ceramic food bowl',
+      say: 'fresh fruit bowl waiting inside Home',
+      by: 'viresh',
+    });
+    await this.flushMemory('food: Viresh refilled Home bowl');
+    return {
+      ok: true,
+      homeBowl: bowl.amount,
+      foodSummary: getFoodSummaryCounts(this.world.foods),
+    };
+  }
+
   acknowledgeNotesFromDecision(decision, toolRes, tr) {
     const notes = this.state.creatorNotes || [];
     const unread = notes.filter((n) => n && n.status === 'unread');
@@ -1058,6 +1092,13 @@ export class CappyBrain {
         if (toolRes.askQuestionText) {
           this.recordCreatorAsk(toolRes.askQuestionText, tr);
         }
+        if (toolRes.doorAction === 'open') {
+          this.state.homeDoorOpen = true;
+          this.dirty = true;
+        } else if (toolRes.doorAction === 'close') {
+          this.state.homeDoorOpen = false;
+          this.dirty = true;
+        }
         if (toolRes.moveTo && findAnyPlace(toolRes.moveTo, this.world)) {
           decision.target = toolRes.moveTo;
         }
@@ -1096,7 +1137,7 @@ export class CappyBrain {
     // Check if Cappy acknowledged any unread creator notes/reminders emergently
     this.acknowledgeNotesFromDecision(decision, toolRes, tr);
 
-    // Deterministic need updates (selection + completion)
+    // Deterministic need updates (selection)
     const sel = applyActionSelectionNeeds(this.state, decision.action, decision.target);
     this.state.needs = sel.needs;
 
@@ -1117,10 +1158,41 @@ export class CappyBrain {
       this.dirty = true;
     }
 
-    // Move if target changed
+    // Handle pick_up / drop tools
+    let pickedOrDroppedNote = null;
+    if (toolRes?.tool === 'pick_up' && this.world?.foods) {
+      const item = findFoodItem(this.world.foods, toolRes.foodQuery || decision.action, decision.target);
+      if (item && item.amount > 0) {
+        if (!item.ephemeral) {
+          item.amount = Math.max(0, item.amount - 1);
+          this.dirtyWorld = true;
+        }
+        this.state.carryingFood = {
+          id: item.id,
+          name: item.name,
+          hunger_restore: item.hunger_restore,
+          taste: item.taste,
+        };
+        pickedOrDroppedNote = `Cappy picked up a ${item.name}`;
+      }
+    } else if (toolRes?.tool === 'drop') {
+      if (this.state.carryingFood) {
+        const droppedName = this.state.carryingFood.name || 'food';
+        const match = this.world?.foods?.[this.state.carryingFood.id];
+        if (match && match.amount < (match.maxAmount || 6)) {
+          match.amount += 1;
+          this.dirtyWorld = true;
+        }
+        this.state.carryingFood = null;
+        pickedOrDroppedNote = `Cappy dropped ${droppedName}`;
+      }
+    }
+
+    // Move if target changed (respect Home door for Home transitions when closed — wait outside cleanly)
     const moved = decision.target !== this.state.place;
     const prevPlace = this.state.place;
     this.state.place = decision.target;
+    this.state.insideHome = decision.target === 'home' && Boolean(this.state.homeDoorOpen);
     this.state.ticksAtCurrentPlace = moved ? 1 : (this.state.ticksAtCurrentPlace || 0) + 1;
     this.state.placeVisits = this.state.placeVisits || {};
     this.state.placeVisits[decision.target] = (this.state.placeVisits[decision.target] || 0) + 1;
@@ -1128,10 +1200,33 @@ export class CappyBrain {
       console.log(`[CAPPYLORD] moved ${prevPlace} -> ${decision.target}`);
     }
 
-    // Apply action effects & side effects
+    // Apply action effects & side effects (ZERO auto-feed: eat ONLY restores hunger if food exists!)
     let mailFlushed = false;
     let creationFlushed = false;
-    if (decision.category === 'email_viresh') {
+    let eatenFoodNote = null;
+    const wantsToEat = toolRes?.tool === 'eat' || decision.category === 'eat';
+    if (wantsToEat) {
+      const q = toolRes?.foodQuery || decision.action;
+      let chosenFood = null;
+      if (
+        this.state.carryingFood &&
+        (!toolRes?.foodQuery ||
+          String(this.state.carryingFood.name || '').toLowerCase().includes(String(toolRes.foodQuery).toLowerCase()))
+      ) {
+        chosenFood = { ...this.state.carryingFood, fromCarry: true };
+        this.state.carryingFood = null;
+      } else if (this.world?.foods) {
+        chosenFood = findFoodItem(this.world.foods, q, decision.target);
+      }
+      if (chosenFood) {
+        if (!chosenFood.fromCarry && !chosenFood.ephemeral && chosenFood.amount > 0) {
+          chosenFood.amount = Math.max(0, chosenFood.amount - 1);
+          this.dirtyWorld = true;
+        }
+        this.state.needs = applySpecificFoodHunger(this.state.needs, chosenFood.hunger_restore);
+        eatenFoodNote = `Cappy ate ${chosenFood.name}`;
+      }
+    } else if (decision.category === 'email_viresh') {
       if (emailGate.allowed && decision.content && decision.by && decision.by !== 'fallback') {
         const mailRes = await sendEmailToViresh({
           subject: `CAPPYLORD from ${decision.target}`,
@@ -1188,11 +1283,21 @@ export class CappyBrain {
 
     this.recordSay(decision.say);
     const diaryReason =
-      toolRes && toolRes.log
+      eatenFoodNote
+        ? `${decision.reason} | ${eatenFoodNote}`.slice(0, 120)
+        : pickedOrDroppedNote
+        ? `${decision.reason} | ${pickedOrDroppedNote}`.slice(0, 120)
+        : toolRes && toolRes.log
         ? `${decision.reason} | ${toolRes.log}`.slice(0, 120)
         : decision.reason;
     const diarySay =
-      toolRes && toolRes.diaryNote
+      eatenFoodNote
+        ? `${eatenFoodNote} — ${decision.say}`.slice(0, 140)
+        : pickedOrDroppedNote
+        ? `${pickedOrDroppedNote} — ${decision.say}`.slice(0, 140)
+        : toolRes && toolRes.doorAction
+        ? `${toolRes.log} — ${decision.say}`.slice(0, 140)
+        : toolRes && toolRes.diaryNote
         ? toolRes.diaryNote
         : toolRes && toolRes.proposed && toolRes.proposal?.question
         ? `Proposed: ${toolRes.proposal.question}`
@@ -1301,6 +1406,11 @@ export class CappyBrain {
 
       // Execute any approved big world creation (create_place / expand_map) right on this tick!
       await this.executeApprovedProposalIfReady(tr);
+
+      // Slow natural food regrow (except Home bowl which Viresh refills)
+      if (this.world?.foods && tickFoodRegrow(this.world.foods, nowMs)) {
+        this.dirtyWorld = true;
+      }
 
       // Deterministic decay (ONLY Cappy's own actions change needs — no proximity bonuses)
       this.state.needs = applyTickDecay(this.state.needs, this.state.category);
@@ -1455,6 +1565,11 @@ export class CappyBrain {
       awareness,
       friend: awareness.friend,
       homeDoor: awareness.home_door,
+      homeDoorOpen: Boolean(this.state.homeDoorOpen),
+      insideHome: Boolean(this.state.insideHome),
+      carryingFood: this.state.carryingFood || null,
+      foods: this.world?.foods || {},
+      foodSummary: getFoodSummaryCounts(this.world?.foods),
       creatorStatus: this.getCreatorStatus(),
       talkMessages: (this.state.talkMessages || []).slice(-40),
       creatorNotes: (this.state.creatorNotes || []).slice(-40),

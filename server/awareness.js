@@ -10,6 +10,7 @@
 // ============================================================================
 
 import { WORLD_PLACES, getWorldPlace } from './needs.js';
+import { getNearbyFoodForPrompt } from './worldFood.js';
 
 export const FRIEND_INFO = Object.freeze({
   name: 'Pico',
@@ -264,12 +265,8 @@ export function buildSpatialAwareness({
   const friendDir = friend ? relativeDirection(x, z, yaw, friend.x ?? 0, friend.z ?? 0) : null;
 
   const homeDist = Math.hypot(-0.8 - x, -7.2 - z);
-  const homeDoor =
-    typeof telemetry?.homeDoor === 'string'
-      ? telemetry.homeDoor
-      : state.place === 'home' || homeDist < 2.6
-      ? 'open'
-      : 'closed';
+  const homeDoorOpen = Boolean(state?.homeDoorOpen);
+  const homeDoor = homeDoorOpen ? 'open' : 'closed';
 
   const bodyState = [];
   if (groundType === 'water') bodyState.push('in water up to belly', 'feet are wet');
@@ -300,6 +297,8 @@ export function buildSpatialAwareness({
       }
     : { active: false };
 
+  const nearbyFood = getNearbyFoodForPrompt(world?.foods, x, z, state.place);
+
   return {
     x,
     z,
@@ -312,6 +311,16 @@ export function buildSpatialAwareness({
     nearby_sounds: getNearbySounds(state.place, env?.weather, env?.isNight),
     body_state: bodyState,
     home_door: homeDoor,
+    door: {
+      home_door: homeDoor,
+      at_home_door: homeDist <= 2.8,
+      inside_home: groundType === 'inside_home',
+      note: homeDoorOpen
+        ? 'Home front door is open'
+        : 'Home front door is closed — you can choose open_door when you want',
+    },
+    nearby_food: nearbyFood,
+    carrying_food: state.carryingFood || null,
     trinidad_time: env?.displayTime || '',
     day_phase: env?.dayPhase || 'day',
     light_level: env?.lightLevel ?? 0.85,

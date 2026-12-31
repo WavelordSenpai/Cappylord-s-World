@@ -138,6 +138,7 @@ export const DECISION_SCHEMA = {
             place: { type: 'STRING', nullable: true },
             connects_to: { type: 'STRING', nullable: true },
             description: { type: 'STRING', nullable: true },
+            food: { type: 'STRING', nullable: true },
             note: { type: 'STRING', nullable: true },
             meaning: { type: 'STRING', nullable: true },
             direction: { type: 'STRING', nullable: true, enum: ALLOWED_DIRECTIONS },
@@ -406,6 +407,8 @@ export const SYSTEM_PROMPT_TEMPLATE = [
   'YOUR 15 SAFE WORLD & LIFE TOOLS (optional, max 1 toolCall per tick — NO hard total cap on your world!):',
   `- Small additions (instant, Polynesian cozy theme): create_thing (kind: ${ALLOWED_THING_KINDS.join('|')}), plant_tree (kind: ${ALLOWED_TREE_KINDS.join('|')}), decorate (kind: ${ALLOWED_DECOR_KINDS.join('|')}), build_path (place -> connects_to), make_food.`,
   '- Big expansions (ALWAYS ask Viresh first — never built until Viresh taps Yes): create_place (args: name, description, connects_to, objects), expand_map (args: direction north|east|south|west, size small|medium, terrain beach|grass|jungle).',
+  '- Home door & food tools (100% your own free choice — NEVER automatic, NEVER forced): open_door, close_door (Home front door stays closed unless you open it; closed door blocks walking through), eat (args: { food }), pick_up (args: { food }), drop.',
+  '- Natural foods exist on the island in `awareness.nearby_food` (mango, coconut, watermelon, pumpkin, carrots and lettuce, grass and leaves, home food bowl). Choose if/what/when to eat, carry, drop, or ignore.',
   '- Life & memory tools: go_to, save_memory (when you genuinely learn something new from experience), write_diary_entry, learn_word (args: name, meaning), set_mood (args: mood), change_time_of_day (auto|day|golden|evening), dream, ask_question (max 1/hour).',
   '',
   'HARD BOUNDARIES:',
@@ -486,6 +489,8 @@ export async function decideWithGemini({
         ? unreadCreatorNotes.slice(-8).map((n) => ({ type: n.type, text: n.text, t: n.t }))
         : [],
     needs: state.needs,
+    door_state: state.homeDoorOpen ? 'open' : 'closed',
+    carrying_food: state.carryingFood || null,
     // Factual real-world & spatial senses (NO hardcoded feeling rules!)
     awareness: awareness || null,
     // Locked core sheet (includes Viresh Creator Bond) + lines Cappy earned during sleep dreams

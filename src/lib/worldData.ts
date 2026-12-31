@@ -105,7 +105,30 @@ export interface WorldSnapshotData {
   memoriesCount?: number;
   memories?: Array<{ t?: string; place?: string; note: string }>;
   vocabulary?: Array<{ word: string; meaning?: string; t?: string }>;
+  foods?: Record<
+    string,
+    {
+      id: string;
+      name: string;
+      place: string;
+      x: number;
+      z: number;
+      amount: number;
+      maxAmount: number;
+      hunger_restore?: number;
+      taste?: string;
+    }
+  >;
   pendingProposal?: WorldProposalData | null;
+}
+
+export interface FoodSummaryCounts {
+  mangoes: number;
+  coconuts: number;
+  gardenReady: number;
+  melonPatch: number;
+  homeBowl: number;
+  grass?: number;
 }
 
 export interface WorldPlaceDef {
@@ -126,6 +149,8 @@ export interface WorldPlaceDef {
 
 export const WATER_LEVEL = 0.08;
 export const WORLD_BOUND_RADIUS = 27.5;
+export const MAX_STEP_UP = 0.35;
+export const MAX_SAFE_DROP = 1.0;
 
 export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
   {
@@ -275,6 +300,15 @@ export const HOME_BOUNDS = {
   doorZ: -7.2,
   doorHalfW: 0.78,
 } as const;
+
+export function isInsideHomeBounds(x: number, z: number): boolean {
+  return (
+    x >= HOME_BOUNDS.cx - HOME_BOUNDS.halfW + 0.12 &&
+    x <= HOME_BOUNDS.cx + HOME_BOUNDS.halfW - 0.12 &&
+    z >= HOME_BOUNDS.cz - HOME_BOUNDS.halfD + 0.12 &&
+    z <= HOME_BOUNDS.cz + HOME_BOUNDS.halfD - 0.12
+  );
+}
 
 export type GroundType =
   | 'inside_home'
@@ -617,26 +651,161 @@ export function resolveExpansionTerrainHeight(
   return h;
 }
 
-/** Safe walking surface height (floats smoothly at water level inside pond/shallows) */
-export function getSupportHeight(x: number, z: number, expansions?: WorldExpansions | null): number {
-  const ground = expansions ? resolveExpansionTerrainHeight(x, z, expansions) : getTerrainHeight(x, z);
-  return Math.max(ground, WATER_LEVEL);
+/** Walkable raised decks, floors, porch steps & mats (all <= 0.35m step-up per tier) */
+export function getWalkablePlatformHeight(x: number, z: number): number | null {
+  let top: number | null = null;
+  const raise = (val: number) => {
+    top = top === null ? val : Math.max(top, val);
+  };
+
+  // Home teak foundation & front porch (z = -11.30 .. -6.40) + front porch step (z = -6.40 .. -5.85)
+  const homeBaseY = getTerrainHeight(HOME_BOUNDS.cx, HOME_BOUNDS.cz);
+  if (x >= HOME_BOUNDS.cx - 2.55 && x <= HOME_BOUNDS.cx + 2.55 && z >= HOME_BOUNDS.cz - 2.15 && z <= HOME_BOUNDS.cz + 2.8) {
+    raise(homeBaseY + 0.2);
+  }
+  if (x >= HOME_BOUNDS.cx - 1.25 && x <= HOME_BOUNDS.cx + 1.25 && z >= HOME_BOUNDS.cz + 2.75 && z <= HOME_BOUNDS.cz + 3.45) {
+    raise(homeBaseY + 0.1);
+  }
+
+  // Pond sleeping mat
+  if (Math.hypot(x + 5.6, z - 2.6) <= 0.92) {
+    raise(getTerrainHeight(-5.6, 2.6) + 0.11);
+  }
+
+  // Pond teak sun deck
+  if (x >= -0.7 && x <= 3.1 && z >= 3.77 && z <= 5.63) {
+    raise(getTerrainHeight(1.2, 4.7) + 0.16);
+  }
+
+  // Gazebo cylindrical teak floor
+  if (Math.hypot(x - 9.8, z + 12.6) <= 2.9) {
+    raise(getTerrainHeight(9.8, -12.6) + 0.22);
+  }
+
+  // Barrel Den inner teak floor (rotated 0.4 rad)
+  {
+    const dx = x + 9.5;
+    const dz = z + 12.8;
+    const c = Math.cos(-0.4);
+    const s = Math.sin(-0.4);
+    const lx = dx * c - dz * s;
+    const lz = dx * s + dz * c;
+    if (Math.abs(lx) <= 1.44 && Math.abs(lz) <= 1.16) {
+      raise(getTerrainHeight(-9.5, -12.8) + 0.21);
+    }
+  }
+
+  // Outdoor Library stone floor (rotated 0.45 rad)
+  {
+    const dx = x + 16.4;
+    const dz = z + 4.4;
+    const c = Math.cos(-0.45);
+    const s = Math.sin(-0.45);
+    const lx = dx * c - dz * s;
+    const lz = dx * s + dz * c;
+    if (Math.abs(lx) <= 3.22 && Math.abs(lz) <= 2.62) {
+      raise(getTerrainHeight(-16.4, -4.4) + 0.14);
+    }
+  }
+
+  // Food Court thatched dining deck
+  if (x >= -11.8 && x <= -6.2 && z >= 10.6 && z <= 15.0) {
+    raise(getTerrainHeight(-9.0, 12.8) + 0.18);
+  }
+
+  // Music Corner veranda deck (rotated -0.55 rad)
+  {
+    const dx = x - 12.6;
+    const dz = z - 12.4;
+    const c = Math.cos(0.55);
+    const s = Math.sin(0.55);
+    const lx = dx * c - dz * s;
+    const lz = dx * s + dz * c;
+    if (Math.abs(lx) <= 1.92 && Math.abs(lz) <= 1.52) {
+      raise(getTerrainHeight(12.6, 12.4) + 0.16);
+    }
+  }
+
+  // Cliff Moai stone platform step
+  if (Math.abs(x) <= 3.45 && z >= -21.2 && z <= -18.55) {
+    raise(getTerrainHeight(0, -18.8) + 0.32);
+  }
+
+  // Pier boardwalk & circular pavilion
+  const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
+  const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
+  if (onPierWalk || onPierPavilion) {
+    raise(0.68);
+  }
+
+  return top;
 }
 
-/** Ground height strictly for Cappy: slightly submerged when swimming in pond/beach! */
+/** Combined dry ground or raised platform height under (x, z) */
+export function getWalkableSurfaceHeight(x: number, z: number, expansions?: WorldExpansions | null): number {
+  const ground = expansions ? resolveExpansionTerrainHeight(x, z, expansions) : getTerrainHeight(x, z);
+  const plat = getWalkablePlatformHeight(x, z);
+  return plat !== null ? Math.max(ground, plat) : ground;
+}
+
+/** Safe walking surface height (floats smoothly at water level inside pond/shallows) */
+export function getSupportHeight(x: number, z: number, expansions?: WorldExpansions | null): number {
+  const surf = getWalkableSurfaceHeight(x, z, expansions);
+  return Math.max(surf, WATER_LEVEL);
+}
+
+/** Ground height strictly for Cappy: follows raised decks cleanly & floats in water */
 export function getCappySupportHeight(
   x: number,
   z: number,
   expansions?: WorldExpansions | null
-): { y: number; inWater: boolean } {
-  const ground = expansions ? resolveExpansionTerrainHeight(x, z, expansions) : getTerrainHeight(x, z);
+): { y: number; inWater: boolean; surfaceY: number } {
+  const surf = getWalkableSurfaceHeight(x, z, expansions);
   const onPierWalk = x >= 14.4 && x <= 25.4 && z >= -9.2 && z <= -6.4;
   const onPierPavilion = Math.hypot(x - 24.4, z + 7.8) <= 2.4;
-  if (!onPierWalk && !onPierPavilion && ground < WATER_LEVEL - 0.14) {
+  if (!onPierWalk && !onPierPavilion && surf < WATER_LEVEL - 0.14) {
     // Buoyant capybara swim waterline: only top of back, head, eyes, nose & tiny ears above water
-    return { y: WATER_LEVEL - 0.56, inWater: true };
+    return { y: WATER_LEVEL - 0.56, inWater: true, surfaceY: WATER_LEVEL - 0.56 };
   }
-  return { y: ground, inWater: false };
+  return { y: surf, inWater: false, surfaceY: surf };
+}
+
+/**
+ * Step-up / cliff guard check along step:
+ *  - Allows smooth stepping up <= MAX_STEP_UP (0.35m)
+ *  - Treats vertical jump > MAX_STEP_UP as impassable obstacle
+ *  - Guards steep drop > MAX_SAFE_DROP (1.0m) unless sliding into shallow water
+ */
+export function canStepSurface(
+  curSurfaceY: number,
+  nextX: number,
+  nextZ: number,
+  expansions?: WorldExpansions | null
+): { ok: boolean; reason?: 'too_high' | 'cliff_drop'; nextY: number } {
+  const nextY = getWalkableSurfaceHeight(nextX, nextZ, expansions);
+  const dy = nextY - curSurfaceY;
+  if (dy > MAX_STEP_UP) {
+    return { ok: false, reason: 'too_high', nextY };
+  }
+  if (curSurfaceY - nextY > MAX_SAFE_DROP && nextY < WATER_LEVEL - 0.4) {
+    return { ok: false, reason: 'cliff_drop', nextY };
+  }
+  return { ok: true, nextY };
+}
+
+/** Samples smooth forward terrain slope angle in radians for body pitch tilting */
+export function sampleSlopePitch(
+  x: number,
+  z: number,
+  yawRad: number,
+  expansions?: WorldExpansions | null
+): number {
+  const fx = Math.sin(yawRad) * 0.45;
+  const fz = Math.cos(yawRad) * 0.45;
+  const hFront = getWalkableSurfaceHeight(x + fx, z + fz, expansions);
+  const hBack = getWalkableSurfaceHeight(x - fx, z - fz, expansions);
+  const rawPitch = -Math.atan2(hFront - hBack, 0.9);
+  return Math.max(-0.24, Math.min(0.24, rawPitch));
 }
 
 export function isPondBankSafeForPlayer(x: number, z: number): boolean {

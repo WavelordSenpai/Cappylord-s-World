@@ -249,6 +249,19 @@ app.post('/api/presence', requireAppPassword, (_req, res) => {
   res.json({ ok: true, creatorStatus: brain.getCreatorStatus() });
 });
 
+// Protected Home food bowl refill button
+app.post('/api/refill-bowl', requireAppPassword, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  const result = await brain.refillHomeBowl();
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
 // Protected manual flush (useful right before inspecting memory branch on your phone)
 app.post('/api/save', requireAppPassword, async (_req, res) => {
   if (!brain.ready) {

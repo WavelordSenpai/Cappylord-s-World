@@ -7,6 +7,7 @@ import fallbackJs from '../../server/fallback.js?raw';
 import llmJs from '../../server/llm.js?raw';
 import geminiJs from '../../server/gemini.js?raw';
 import worldToolsJs from '../../server/worldTools.js?raw';
+import worldFoodJs from '../../server/worldFood.js?raw';
 import worldEnvJs from '../../server/worldEnv.js?raw';
 import awarenessJs from '../../server/awareness.js?raw';
 import mailJs from '../../server/mail.js?raw';
@@ -29,7 +30,8 @@ const BUNDLE_FILES: BundleFile[] = [
   { path: 'server/needs.js', role: 'CONFIG numbers & Trinidad clock', content: needsJs },
   { path: 'server/llm.js', role: 'Gemini & Groq rotation & stats', content: llmJs },
   { path: 'server/gemini.js', role: 'Emergent prompt, schema, sanitizer', content: geminiJs },
-  { path: 'server/worldTools.js', role: '15 safe world tools & world.json', content: worldToolsJs },
+  { path: 'server/worldTools.js', role: 'World & door/food tools + world.json', content: worldToolsJs },
+  { path: 'server/worldFood.js', role: 'Natural foods, regrow & bowl', content: worldFoodJs },
   { path: 'server/worldEnv.js', role: 'Real Trinidad time, light & weather', content: worldEnvJs },
   { path: 'server/awareness.js', role: 'Spatial senses & Pico bird friend', content: awarenessJs },
   { path: 'server/fallback.js', role: 'Rule-based zero-LLM fallback', content: fallbackJs },
