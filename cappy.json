@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "food_court",
-  "action": "sample a new spice or snack",
-  "category": "eat",
+  "action": "watch cooking steam rise",
+  "category": "rest",
   "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "sample a new spice or snack",
-  "pendingSay": "The spices here carry a warm, distinct aroma that drifts through the court.",
-  "pendingReason": "Testing the thermal properties and scent trails of food court snacks.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "watch cooking steam rise",
+  "pendingSay": "The steam paths carry the warm spice scents high into the air.",
+  "pendingReason": "I am observing how spice aromas travel along the upward vertical draft of steam.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The spices here carry a warm, distinct aroma that drifts through the court.",
+  "lastSay": "The steam paths carry the warm spice scents high into the air.",
   "recentSays": [
-    "Let us see if the water at the dock holds onto more warmth than the ridge air.",
     "The timber retains a damp coolness as the evening shadows stretch across the pilings.",
     "The breeze brushes lightly across the damp timber boards.",
     "Let us check whether the stacked crates trap warmth differently than the open water breeze.",
     "The packed fruit crates seem to trap a gentle warmth long after the sun starts dipping.",
     "The packed fruit crates seem to cradle a gentle pocket of warmth away from the wind.",
     "Let us see if the cooking steam creates a different thermal pocket than the market crates.",
-    "The spices here carry a warm, distinct aroma that drifts through the court."
+    "The spices here carry a warm, distinct aroma that drifts through the court.",
+    "The steam paths carry the warm spice scents high into the air."
   ],
   "needs": {
-    "hunger": 0.95,
-    "energy": 0.844,
-    "joy": 1,
-    "curiosity": 0.976,
-    "chill": 0.9475,
-    "loneliness": 0.16,
+    "hunger": 0.935,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.964,
+    "chill": 1,
+    "loneliness": 0.168,
     "boredom": 0
   },
   "interests": [
-    "library browsing",
     "historic book binding scents",
     "topographic map reading",
     "market crowd acoustics",
@@ -74,7 +73,8 @@
     "timber pier moisture shifts",
     "market crate thermal retention",
     "thermal current tracking",
-    "spice aroma thermal currents"
+    "spice aroma thermal currents",
+    "cooking steam thermodynamics"
   ],
   "likes": [
     "weathered pier posts",
@@ -120,14 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:44:02-04:00",
-      "place": "lookout",
-      "action": "watch clouds shift shape",
-      "reflection": "Tracking the shifting shadows from the high ridge offers a calming contrast to the intense sounds of the arcade.",
-      "learned": "Slow-moving high-altitude clouds provide a steady visual rhythm for observing passage of time.",
-      "curiosityQuestion": "Do cloud edges appear sharper when viewed from the ridge compared to down by the pond?"
-    },
     {
       "t": "2026-12-31T14:44:17-04:00",
       "place": "lookout",
@@ -359,11 +351,19 @@
       "reflection": "The rising cooking steam traced thin vertical paths before cooling into the air.",
       "learned": "Cooking steam carries distinct warm spice scents along its upward vertical current.",
       "curiosityQuestion": "Do strong spice aromas travel further upward along cooking steam currents than cold air drafts?"
+    },
+    {
+      "t": "2026-12-31T14:51:47-04:00",
+      "place": "food_court",
+      "action": "watch cooking steam rise",
+      "reflection": "The rising cooking steam carried aromatic spice scents straight upward into the cooler air above.",
+      "learned": "Vertical cooking steam drafts reliably transport warm spice notes upward.",
+      "curiosityQuestion": "Do strong spice aromas travel further upward along cooking steam currents than cold air drafts?"
     }
   ],
   "creatorAsks": [],
   "openQuestion": "Do strong spice aromas travel further upward along cooking steam currents than cold air drafts?",
-  "lastReflection": "The rising cooking steam traced thin vertical paths before cooling into the air.",
+  "lastReflection": "The rising cooking steam carried aromatic spice scents straight upward into the cooler air above.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "sit with feet near the water",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T14:48:47-04:00",
-      "by": "gemini"
-    },
     {
       "action": "breathe cool ridge wind",
       "category": "explore",
@@ -499,6 +492,13 @@
       "target": "food_court",
       "t": "2026-12-31T14:51:32-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "watch cooking steam rise",
+      "category": "rest",
+      "target": "food_court",
+      "t": "2026-12-31T14:51:47-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -511,7 +511,7 @@
     "arcade": 6,
     "gym": 6,
     "music_corner": 8,
-    "food_court": 7,
+    "food_court": 8,
     "mango_tree": 6,
     "boat_dock": 12
   },
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 121,
-    "totalGeminiCalls": 121,
+    "geminiCallsToday": 122,
+    "totalGeminiCalls": 122,
     "refusedCount": 2,
     "fallbackCount": 10,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 212
+    "totalTicks": 213
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798743092847,
+    "lastGeminiCallMs": 1798743107848,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "A quiet room highlights the delicate rustle of old paper.",
     "file": "creations/2026-12-31_0003.txt"
   },
-  "lastSavedAt": "2026-12-31T14:51:19-04:00",
+  "lastSavedAt": "2026-12-31T14:51:34-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
