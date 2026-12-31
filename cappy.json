@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lookout",
-  "action": "watch clouds shift shape",
-  "category": "rest",
-  "target": "lookout",
+  "place": "library",
+  "action": "browse random books",
+  "category": "read",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "watch clouds shift shape",
-  "pendingSay": "The cloud edges are sharpening against the pinkening evening sky.",
-  "pendingReason": "Checking if high elevation cloud formations change speed as evening thermal drafts pick up.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "browse random books",
+  "pendingSay": "Checking if the dense rows of books keep the indoor air insulated from the night chill.",
+  "pendingReason": "Testing whether enclosed indoor spaces resist the rapid evening temperature drop found on the open ridge.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The cloud edges are sharpening against the pinkening evening sky.",
+  "lastSay": "Checking if the dense rows of books keep the indoor air insulated from the night chill.",
   "recentSays": [
-    "Heading into the library to see how the enclosed wooden shelves hold against the evening air.",
     "The tight rows of books create an exceptionally stable microclimate away from drafts.",
     "The rubber absorbs body contact differently than the wood of the dock or shelves.",
     "The chime vibrations carry cleanly through the cooling veranda air.",
     "The drumhead feels taut in this cooler air.",
     "The evening breeze up here always resets my sense of scale.",
     "The hills below fold into deep blue shadows as the sun dips lower.",
-    "The cloud edges are sharpening against the pinkening evening sky."
+    "The cloud edges are sharpening against the pinkening evening sky.",
+    "Checking if the dense rows of books keep the indoor air insulated from the night chill."
   ],
   "needs": {
-    "hunger": 0.53,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.024,
+    "hunger": 0.515,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.032,
     "boredom": 0
   },
   "interests": [
-    "indoor micro-climate retention",
     "rope and timber thermal exchange",
     "market micro-climates",
     "market crate thermal buffering",
@@ -74,7 +73,8 @@
     "gym mat thermal insulation",
     "wind chime acoustic resonance",
     "hand drum acoustics",
-    "cloud edge thermodynamics"
+    "cloud edge thermodynamics",
+    "library shelf thermal insulation"
   ],
   "likes": [
     "ridge cloud formations",
@@ -120,14 +120,6 @@
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:37:04-04:00",
-      "place": "lookout",
-      "action": "map the world below by eye",
-      "reflection": "Comparing the sharp, clean ridge wind here to the sheltered warmth of the market crates down below.",
-      "learned": "The open ridge experiences convective cooling much faster than enclosed valley pockets.",
-      "curiosityQuestion": "Does the valley floor retain heat longer than the exposed ridge crest after sunset?"
-    },
     {
       "t": "2026-12-31T15:37:19-04:00",
       "place": "lookout",
@@ -359,11 +351,19 @@
       "reflection": "Tracking how the cooling ridge wind strips warmth from the ground faster than the valley.",
       "learned": "Ridge level air currents alter cloud edge definition rapidly as sunset approaches.",
       "curiosityQuestion": "Do upper-level cloud layers accelerate as ridge cooling deepens?"
+    },
+    {
+      "t": "2026-12-31T15:45:19-04:00",
+      "place": "library",
+      "action": "browse random books",
+      "reflection": "Leaving the high ridge to check how the enclosed wooden shelves in the library hold warmth as evening falls.",
+      "learned": "The library interior offers a stable thermal baseline compared to the shifting wind currents of the ridge.",
+      "curiosityQuestion": "Do enclosed shelf rows trap daytime heat longer than open outdoor spaces?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do upper-level cloud layers accelerate as ridge cooling deepens?",
-  "lastReflection": "Tracking how the cooling ridge wind strips warmth from the ground faster than the valley.",
+  "openQuestion": "Do enclosed shelf rows trap daytime heat longer than open outdoor spaces?",
+  "lastReflection": "Leaving the high ridge to check how the enclosed wooden shelves in the library hold warmth as evening falls.",
   "wants": [
     {
       "id": "w2",
@@ -416,13 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "stare across the horizon",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:42:19-04:00",
-      "by": "gemini"
-    },
     {
       "action": "skip a flat pebble",
       "category": "play",
@@ -499,6 +492,13 @@
       "target": "lookout",
       "t": "2026-12-31T15:45:04-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "browse random books",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T15:45:19-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -506,7 +506,7 @@
     "lido_beach": 24,
     "market": 17,
     "lookout": 82,
-    "library": 17,
+    "library": 18,
     "garden": 20,
     "arcade": 15,
     "gym": 16,
@@ -531,8 +531,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 330,
-    "totalGeminiCalls": 330,
+    "geminiCallsToday": 331,
+    "totalGeminiCalls": 331,
     "refusedCount": 10,
     "fallbackCount": 28,
     "dreamsCount": 0,
@@ -541,11 +541,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 421
+    "totalTicks": 422
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798746304422,
+    "lastGeminiCallMs": 1798746319423,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The tight rows of books create an exceptionally stable microclimate away from drafts.",
     "file": "creations/2026-12-31_0006.txt"
   },
-  "lastSavedAt": "2026-12-31T15:44:22-04:00",
+  "lastSavedAt": "2026-12-31T15:45:08-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
