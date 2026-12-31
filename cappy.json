@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lookout",
-  "action": "map the world below by eye",
+  "place": "mango_tree",
+  "action": "inspect fallen leaves and fruit",
   "category": "explore",
-  "target": "lookout",
+  "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "map the world below by eye",
-  "pendingSay": "The valley lights below twinkle steadily as the evening settles over Tunapuna.",
-  "pendingReason": "Mapping the valley lights helps track urban thermal distribution relative to the cooling ridge.",
+  "lastAction": "inspect fallen leaves and fruit",
+  "pendingSay": "The dappled shade keeps the fallen fruit cooler than the open market stalls.",
+  "pendingReason": "Checking if fallen mango skin retains more warmth in the dappled shade than bare timber.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The valley lights below twinkle steadily as the evening settles over Tunapuna.",
+  "lastSay": "The dappled shade keeps the fallen fruit cooler than the open market stalls.",
   "recentSays": [
-    "The high ridge wind brings a distinct chill compared to the lower valley air.",
     "Let us check if the dock timber retains more heat than this high ridge wind.",
     "The skipping pebble disturbs the stable surface water layer just before twilight sets in.",
     "The coiled rope sways gently as the water laps against the weathered wooden pilings.",
     "The metallic notes ring clear in the cooler evening draft.",
     "The hand drum resonates deeply as the evening air settles around the veranda.",
     "The high ridge clouds drift slowly as the evening twilight cools the upper atmosphere.",
-    "The valley lights below twinkle steadily as the evening settles over Tunapuna."
+    "The valley lights below twinkle steadily as the evening settles over Tunapuna.",
+    "The dappled shade keeps the fallen fruit cooler than the open market stalls."
   ],
   "needs": {
-    "hunger": 0.665,
-    "energy": 0.992,
+    "hunger": 0.62,
+    "energy": 0.968,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.148,
+    "chill": 0.9675,
+    "loneliness": 0.172,
     "boredom": 0
   },
   "interests": [
-    "coastal air density",
     "coastal sand moisture gradients",
     "soil moisture gradients",
     "petal geometry",
@@ -74,10 +73,10 @@
     "wind chime resonance thermodynamics",
     "hand drum resonance thermodynamics",
     "ridge cloud thermodynamics",
-    "valley light thermodynamics"
+    "valley light thermodynamics",
+    "mango leaf micro-insulation"
   ],
   "likes": [
-    "dock timber cooling speed",
     "horizon twilight gradient",
     "crisp ridge breezes",
     "sharp ridge air drops",
@@ -116,18 +115,11 @@
     "evening water surface calm",
     "evening wind chime resonance",
     "hand drum timber warmth",
-    "evening valley light clarity"
+    "evening valley light clarity",
+    "dappled shade thermal stability"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T15:23:49-04:00",
-      "place": "pond",
-      "action": "watch ripples and insects",
-      "reflection": "Observing how the pond surface maintains its steady thermal baseline as dusk approaches.",
-      "learned": "Freshwater ponds retain heat very steadily compared to open air currents.",
-      "curiosityQuestion": "Does the pond water temperature remain entirely steady throughout the first hour after sunset?"
-    },
     {
       "t": "2026-12-31T15:24:04-04:00",
       "place": "lido_beach",
@@ -359,11 +351,19 @@
       "reflection": "From the high ridge, I map the sprawling valley below by eye as evening lights begin to flicker on in Tunapuna.",
       "learned": "Valley lights appear sharper and more distinct as the ridge air temperature drops into evening.",
       "curiosityQuestion": "Do lights in the valley create a detectable localized warmth island visible from the ridge?"
+    },
+    {
+      "t": "2026-12-31T15:32:34-04:00",
+      "place": "mango_tree",
+      "action": "inspect fallen leaves and fruit",
+      "reflection": "Under the wide canopy of the mango tree, fallen leaves catch the golden afternoon light differently than the open ridge.",
+      "learned": "Fallen mango leaves create a micro-insulation layer that stabilizes ground temperature under the tree.",
+      "curiosityQuestion": "Do decaying mango leaves on the ground retain localized heat under the shade?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do lights in the valley create a detectable localized warmth island visible from the ridge?",
-  "lastReflection": "From the high ridge, I map the sprawling valley below by eye as evening lights begin to flicker on in Tunapuna.",
+  "openQuestion": "Do decaying mango leaves on the ground retain localized heat under the shade?",
+  "lastReflection": "Under the wide canopy of the mango tree, fallen leaves catch the golden afternoon light differently than the open ridge.",
   "wants": [
     {
       "id": "w2",
@@ -416,27 +416,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "sit with feet near water",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T15:29:04-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "breathe cool ridge wind",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:29:19-04:00",
-      "by": "gemini"
-    },
-    {
-      "action": "watch clouds shift shape",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T15:29:34-04:00",
-      "by": "gemini"
-    },
     {
       "action": "map the world below by eye",
       "category": "explore",
@@ -499,6 +478,27 @@
       "target": "lookout",
       "t": "2026-12-31T15:31:49-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "smell the cooking stalls",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2026-12-31T15:32:04-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "look up at the branches",
+      "category": "explore",
+      "target": "mango_tree",
+      "t": "2026-12-31T15:32:19-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "inspect fallen leaves and fruit",
+      "category": "explore",
+      "target": "mango_tree",
+      "t": "2026-12-31T15:32:34-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -511,8 +511,8 @@
     "arcade": 12,
     "gym": 14,
     "music_corner": 14,
-    "food_court": 12,
-    "mango_tree": 12,
+    "food_court": 13,
+    "mango_tree": 14,
     "boat_dock": 43
   },
   "seenPairs": {
@@ -531,21 +531,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 277,
-    "totalGeminiCalls": 277,
+    "geminiCallsToday": 280,
+    "totalGeminiCalls": 280,
     "refusedCount": 9,
-    "fallbackCount": 23,
+    "fallbackCount": 25,
     "dreamsCount": 0,
     "drawingsCount": 3,
     "writingsCount": 4,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 368
+    "totalTicks": 371
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798745509357,
+    "lastGeminiCallMs": 1798745554361,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -568,7 +568,7 @@
     "say": "The timber shelves shelter this space from sudden draft shifts.",
     "file": "creations/2026-12-31_0004.txt"
   },
-  "lastSavedAt": "2026-12-31T15:31:38-04:00",
+  "lastSavedAt": "2026-12-31T15:31:53-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
