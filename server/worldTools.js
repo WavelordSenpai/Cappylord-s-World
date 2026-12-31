@@ -7,6 +7,7 @@
 
 import { WORLD_PLACES, getTrinidadNow, normalizePlaceId } from './needs.js';
 import { createInitialFoods, normalizeFoods } from './worldFood.js';
+import { fetchLinkContent } from './linkViewer.js';
 
 export const WORLD_TOOL_NAMES = Object.freeze([
   'create_thing',
@@ -33,6 +34,8 @@ export const WORLD_TOOL_NAMES = Object.freeze([
   'rotate_thing',
   'resize_thing',
   'delete_thing',
+  'view_link',
+  'fetch_url',
 ]);
 
 export const BIG_WORLD_TOOLS = Object.freeze(['create_place', 'expand_map']);
@@ -718,6 +721,7 @@ export function sanitizeToolCall(rawTool) {
       z: Number.isFinite(Number(args.z)) ? Number(args.z) : null,
       rotation: Number(args.rotation || args.angle) || 0,
       scale: Number(args.scale) || 1.0,
+      url: typeof args.url === 'string' ? args.url.trim().slice(0, 500) : '',
       objects: Array.isArray(args.objects)
         ? args.objects
             .map((o) => cleanText(o, 28))
@@ -848,7 +852,7 @@ export function applyExpandMap(world, proposal, tr = getTrinidadNow()) {
  * Executes a single safe tool per tick (with soft cooldowns & approval gates).
  * Never mutates code files, never deletes existing places, never leaves the island.
  */
-export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow(), nowMs = Date.now() }) {
+export async function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow(), nowMs = Date.now(), cachedLinkPreview = null }) {
   const check = sanitizeToolCall(toolCall);
   if (!check.ok) {
     return { ok: false, skipped: true, reason: check.reason };
@@ -1203,6 +1207,43 @@ export function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow()
     const [removed] = world.things.splice(idx, 1);
     world.updatedAt = tr.iso;
     return { ok: true, tool: name, worldChanged: true, log: `Deleted ${removed.name || removed.kind}` };
+  }
+
+  if (name === 'view_link' || name === 'fetch_url') {
+    const targetUrl = args.url || args.note || args.name || cachedLinkPreview?.url;
+    if (!targetUrl) return { ok: false, skipped: true, reason: 'empty_url' };
+    let preview = cachedLinkPreview && cachedLinkPreview.url === targetUrl ? cachedLinkPreview : null;
+    if (!preview) {
+      preview = await fetchLinkContent(targetUrl);
+    }
+    if (!preview.ok) {
+      return {
+        ok: true,
+        tool: name,
+        worldChanged: false,
+        linkFailed: true,
+        url: targetUrl,
+        error: preview.error || 'Failed to open link',
+        log: `Link failed to load: ${preview.error || 'error'}`,
+      };
+    }
+    const memoryNote = `Visited link: ${preview.title || 'Page'} (${preview.url}) — ${preview.summary || preview.description || 'read webpage'}`.slice(0, 200);
+    world.memories.push({
+      t: tr.iso,
+      place: state.place,
+      type: 'visited_link',
+      url: preview.url,
+      note: memoryNote,
+    });
+    if (world.memories.length > 200) world.memories = world.memories.slice(-200);
+    world.updatedAt = tr.iso;
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: true,
+      linkPreview: preview,
+      log: `Visited ${preview.title || preview.url}: ${preview.summary || 'read page'}`,
+    };
   }
 
   return { ok: false, skipped: true, reason: 'unhandled_tool' };
