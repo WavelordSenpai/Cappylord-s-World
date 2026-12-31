@@ -198,11 +198,15 @@ const DREAM_SCHEMA = {
 // Strict SVG sanitizer: drops scripts, foreignObject, on* handlers, external links, CSS urls.
 export function sanitizeSvg(rawSvg) {
   if (typeof rawSvg !== 'string') return { ok: false, reason: 'not_string' };
-  const svg = rawSvg.trim();
+  let svg = rawSvg.trim();
   if (svg.length < 40 || svg.length > 1500) return { ok: false, reason: 'bad_length' };
   if (!/^<svg[\s>]/i.test(svg) || !/<\/svg>\s*$/i.test(svg)) return { ok: false, reason: 'missing_svg_root' };
   if (!/viewBox\s*=\s*["']0\s+0\s+200\s+200["']/i.test(svg)) return { ok: false, reason: 'bad_viewbox' };
+  if (!/\bxmlns\s*=/i.test(svg)) {
+    svg = svg.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
 
+  const scanTarget = svg.replace(/\bxmlns\s*=\s*(['"])http:\/\/www\.w3\.org\/2000\/svg\1/gi, '');
   const forbidden = [
     /<\s*script\b/i,
     /<\s*foreignObject\b/i,
@@ -224,7 +228,7 @@ export function sanitizeSvg(rawSvg) {
     /<!ENTITY|<!DOCTYPE/i,
   ];
   for (const rx of forbidden) {
-    if (rx.test(svg)) return { ok: false, reason: `blocked_pattern:${rx.source}` };
+    if (rx.test(scanTarget)) return { ok: false, reason: `blocked_pattern:${rx.source}` };
   }
 
   const shapeCount = (svg.match(/<\s*(?:path|polygon|polyline|line|circle|ellipse|rect)\b/gi) || []).length;

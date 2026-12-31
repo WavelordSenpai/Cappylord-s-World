@@ -189,6 +189,7 @@ export class CappyBrain {
     await getRealTrinidadWeather(tr, true);
 
     this.resetDailyCountersIfNeeded(tr);
+    this.reconcileBuiltWants(tr);
 
     if (!loaded.state || !loaded.world) {
       this.dirtySummary = !loaded.state;
@@ -396,13 +397,20 @@ export class CappyBrain {
       this.pushDiary(tr, {
         place: res.place?.id || this.state.place,
         action: approved.tool,
-        reason: `Built: ${res.log}`.slice(0, 120),
-        say: `Built: ${builtLabel}`,
+        reason: `Built ${builtLabel} at ${res.place?.connectsToName || res.place?.connectsTo || 'island'}`.slice(0, 120),
+        say: `Built ${builtLabel} at ${res.place?.connectsToName || res.place?.connectsTo || 'island'}`.slice(0, 140),
         by: 'world_tools',
       });
       if (res.place) {
         this.state.placeVisits = this.state.placeVisits || {};
         this.state.placeVisits[res.place.id] = (this.state.placeVisits[res.place.id] || 0) + 1;
+        // Mark any matching "Build <Name>" want as done now that the place actually exists in world.json
+        const lowerBuilt = String(res.place.name || '').toLowerCase();
+        for (const w of [...(this.state.wants || [])]) {
+          if (String(w.text || '').toLowerCase().includes(lowerBuilt)) {
+            this.completeWantById(w.id, tr, 'world_tools');
+          }
+        }
       }
       await this.flushMemory(`world: ${res.log}`);
       return true;
@@ -601,6 +609,19 @@ export class CappyBrain {
       readAt: null,
     };
     this.state.creatorNotes = [...(this.state.creatorNotes || []), note].slice(-40);
+    if (this.world) {
+      this.world.memories = [
+        ...(this.world.memories || []),
+        {
+          t: tr.iso,
+          place: this.state.place,
+          type: 'creator_note',
+          note: `Creator ${type}: "${clean}"`.slice(0, 220),
+        },
+      ].slice(-200);
+      this.world.updatedAt = tr.iso;
+      this.dirtyWorld = true;
+    }
     this.dirty = true;
     this.pushDiary(tr, {
       place: this.state.place,
@@ -720,10 +741,77 @@ export class CappyBrain {
     }
   }
 
+  hasBuiltTargetInWorld(wantItem) {
+    if (!wantItem) return true;
+    const text = String(wantItem.text || '').trim();
+    const isBuildQuest = wantItem.kind === 'temple' || /^build\s+/i.test(text);
+    if (!isBuildQuest) return true;
+    const targetName = text.replace(/^build\s+/i, '').trim().toLowerCase();
+    if (!targetName) return true;
+    const builtPlaces = Array.isArray(this.world?.places) ? this.world.places : [];
+    const builtThings = Array.isArray(this.world?.things) ? this.world.things : [];
+    return (
+      builtPlaces.some(
+        (p) =>
+          String(p.name || '').toLowerCase() === targetName ||
+          String(p.id || '').toLowerCase().replace(/_/g, ' ') === targetName
+      ) ||
+      builtThings.some(
+        (t) =>
+          String(t.name || '').toLowerCase() === targetName ||
+          String(t.kind || '').toLowerCase() === targetName
+      )
+    );
+  }
+
+  reconcileBuiltWants(tr = getTrinidadNow()) {
+    if (!this.state) return false;
+    const done = Array.isArray(this.state.doneWants) ? this.state.doneWants : [];
+    const wants = Array.isArray(this.state.wants) ? this.state.wants : [];
+    const keptDone = [];
+    let changed = false;
+
+    for (const item of done) {
+      if (!this.hasBuiltTargetInWorld(item)) {
+        changed = true;
+        // Move unbuilt fake-done quest back to In Progress / Proposals so Done strictly means built in world
+        const existsInWants = wants.some(
+          (w) => String(w.text || '').toLowerCase() === String(item.text || '').toLowerCase()
+        );
+        if (!existsInWants && wants.length < CONFIG.maxWants) {
+          const restored = { ...item, progress: 0, goal: 1, manualOnly: false };
+          delete restored.completedAt;
+          delete restored.completedBy;
+          wants.push(restored);
+        }
+      } else {
+        keptDone.push(item);
+      }
+    }
+
+    if (changed) {
+      this.state.doneWants = keptDone;
+      this.state.wants = wants;
+      this.dirty = true;
+      this.pushDiary(tr, {
+        place: this.state.place || 'pond',
+        action: 'reconcile_builds',
+        reason: 'Moved unbuilt place quest back to In Progress until actually built in world.json',
+        say: 'not built in the world yet — keeping it in progress',
+        by: 'system',
+      });
+    }
+    return changed;
+  }
+
   completeWantById(id, tr = getTrinidadNow(), completedBy = 'viresh') {
     const wants = this.state.wants || [];
     const idx = wants.findIndex((w) => w.id === id);
     if (idx === -1) return { ok: false, error: 'want_not_found' };
+    const candidate = wants[idx];
+    if (!this.hasBuiltTargetInWorld(candidate)) {
+      return { ok: false, error: 'not_built_in_world_yet' };
+    }
     const [done] = wants.splice(idx, 1);
     done.completedAt = tr.iso;
     done.completedBy = completedBy;

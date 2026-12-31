@@ -232,14 +232,19 @@ function getHourFromIso(iso?: string, fallbackHour = 14): number {
   return Number.isFinite(n) ? n : fallbackHour;
 }
 
-function isSafeSvgString(raw?: string | null): boolean {
-  if (typeof raw !== 'string') return false;
+function normalizeSafeSvg(raw?: string | null): string | null {
+  if (typeof raw !== 'string') return null;
   const s = raw.trim();
-  if (s.length < 40 || s.length > 2000) return false;
-  if (!/^<svg[\s>]/i.test(s) || !/<\/svg>\s*$/i.test(s)) return false;
+  if (s.length < 40 || s.length > 2500) return null;
+  if (!/^<svg[\s>]/i.test(s) || !/<\/svg>\s*$/i.test(s)) return null;
+  const scanTarget = s.replace(/\bxmlns\s*=\s*(['"])http:\/\/www\.w3\.org\/2000\/svg\1/gi, '');
   const blocked =
     /<\s*(script|foreignObject|iframe|object|embed|link|style|image|feImage)\b|\bon[a-z]+\s*=|\b(xlink:)?href\s*=|\bsrc\s*=|javascript:|data:|https?:\/\/|@import|url\s*\(|<!ENTITY|<!DOCTYPE/i;
-  return !blocked.test(s);
+  if (blocked.test(scanTarget)) return null;
+  if (!/\bxmlns\s*=/i.test(s)) {
+    return s.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
+  return s;
 }
 
 function fmtHHMM(date: Date): string {
@@ -278,6 +283,7 @@ export default function App() {
   const [actionMsg, setActionMsg] = useState<string>('');
   const [localTalk, setLocalTalk] = useState<TalkMessageItem[]>([]);
   const [localNotes, setLocalNotes] = useState<CreatorNoteItem[]>([]);
+  const [drawingImgStage, setDrawingImgStage] = useState<'svg' | 'cappy_png' | 'emoji'>('svg');
 
   const modeRef = useRef<ConnectionMode>(mode);
   useEffect(() => {
@@ -436,7 +442,20 @@ export default function App() {
           setConnectOpen(true);
           return;
         }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          let errCode = `HTTP ${res.status}`;
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            if (errJson?.error) errCode = errJson.error;
+          } catch {
+            // ignore non-JSON body
+          }
+          if (errCode === 'not_built_in_world_yet') {
+            setActionMsg('Not built in world yet — wait until Cappy creates the place.');
+            return;
+          }
+          throw new Error(errCode);
+        }
         setActionMsg('Marked done on server.');
         await fetchBackendState(backendUrl, password, false);
       } catch {
@@ -773,6 +792,34 @@ export default function App() {
     });
   }, [backendUrl, password]);
 
+  const fetchTalkHistory = useCallback(async () => {
+    if (modeRef.current !== 'live' || !backendUrl || !password) return;
+    try {
+      const res = await fetch(`${backendUrl}/api/talk`, {
+        method: 'GET',
+        headers: { 'x-app-password': password },
+      });
+      if (!res.ok) return;
+      const payload = (await res.json()) as {
+        talkMessages?: TalkMessageItem[];
+        creatorNotes?: CreatorNoteItem[];
+        creatorStatus?: string;
+      };
+      setLiveState((prev) =>
+        prev
+          ? {
+              ...prev,
+              talkMessages: Array.isArray(payload.talkMessages) ? payload.talkMessages : prev.talkMessages,
+              creatorNotes: Array.isArray(payload.creatorNotes) ? payload.creatorNotes : prev.creatorNotes,
+              creatorStatus: payload.creatorStatus || prev.creatorStatus,
+            }
+          : prev
+      );
+    } catch {
+      // Non-blocking
+    }
+  }, [backendUrl, password]);
+
   const updateJoystick = (clientX: number, clientY: number) => {
     const base = joyBaseRef.current;
     if (!base) return;
@@ -954,10 +1001,39 @@ export default function App() {
     ? liveState.creatorStatus || 'Viresh is online / watching'
     : 'Viresh (local preview)';
   const activeSvg = isLive
-    ? isSafeSvgString(liveState.latestDrawing?.svg)
-      ? liveState.latestDrawing?.svg || null
-      : null
-    : sim.latestSvg;
+    ? normalizeSafeSvg(liveState.latestDrawing?.svg)
+    : normalizeSafeSvg(sim.latestSvg);
+  const isBuildQuestBuilt = (w: BackendWant): boolean => {
+    const text = String(w.text || '').trim();
+    const isBuildQuest = w.kind === 'temple' || /^build\s+/i.test(text);
+    if (!isBuildQuest) return true;
+    const targetName = text.replace(/^build\s+/i, '').trim().toLowerCase();
+    if (!targetName) return true;
+    return (
+      customPlaces.some(
+        (p) =>
+          String(p.name || '').toLowerCase() === targetName ||
+          String(p.id || '').toLowerCase().replace(/_/g, ' ') === targetName
+      ) ||
+      activeBuiltItems.some(
+        (b) =>
+          String(b.name || '').toLowerCase() === targetName ||
+          String(b.id || '').toLowerCase().replace(/_/g, ' ') === targetName
+      )
+    );
+  };
+  const verifiedDoneWants = activeDoneWants.filter(isBuildQuestBuilt);
+  const unbuiltFakeDoneWants = activeDoneWants.filter((w) => !isBuildQuestBuilt(w));
+  const displayActiveWants = [
+    ...activeWants,
+    ...unbuiltFakeDoneWants.filter(
+      (u) => !activeWants.some((a) => a.text.toLowerCase() === u.text.toLowerCase())
+    ),
+  ];
+
+  useEffect(() => {
+    setDrawingImgStage(activeSvg ? 'svg' : 'cappy_png');
+  }, [activeSvg]);
 
   const statusLabel = isLive
     ? offlineSince
@@ -1207,6 +1283,7 @@ export default function App() {
                 setDockOpen(true);
                 setDockTab('talk');
                 pingPresence();
+                void fetchTalkHistory();
               }}
               className="min-h-[40px] px-3 rounded-lg border border-[#5fa99c]/55 bg-[#5fa99c]/22 text-[#eef3f8] text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 touch-manipulation"
             >
@@ -1300,6 +1377,7 @@ export default function App() {
                     onClick={() => {
                       setDockTab(tab);
                       if (tab === 'talk' || tab === 'learning') pingPresence();
+                      if (tab === 'talk') void fetchTalkHistory();
                     }}
                     className={`flex-1 min-w-[50px] min-h-[36px] px-1.5 rounded-lg text-[11px] font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap touch-manipulation ${
                       dockTab === tab
@@ -1537,21 +1615,23 @@ export default function App() {
                       </div>
                     )}
                   </div>
-                  {activeWants.length === 0 && (
+                  {displayActiveWants.length === 0 && (
                     <div className="text-xs text-[#8ea4bc] py-2">
                       No goals or creator asks yet — CAPPYLORD forms them on his own.
                     </div>
                   )}
-                  {activeWants.map((w) => (
+                  {displayActiveWants.map((w) => (
                     <div key={w.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-[#eef3f8] truncate">{w.text}</div>
                         <div className="text-xs text-[#8ea4bc] font-mono tabular-nums">
                           {w.kind === 'ask_creator'
                             ? 'Creator request · tap Done when built'
+                            : !isBuildQuestBuilt(w)
+                            ? 'In progress (not built in world yet)'
                             : w.manualOnly
                             ? 'Manual quest · Viresh only'
-                            : `${w.progress} / ${w.goal}`}
+                            : `In progress (${w.progress} of ${w.goal})`}
                         </div>
                       </div>
                       <button
@@ -1563,24 +1643,45 @@ export default function App() {
                       </button>
                     </div>
                   ))}
-                  {activeDoneWants.length > 0 && (
+                  {verifiedDoneWants.length > 0 && (
                     <div className="pt-2.5 text-xs text-[#8ea4bc]">
-                      Done: {activeDoneWants.map((d) => d.text).join(' · ')}
+                      {verifiedDoneWants.length}{' '}
+                      {verifiedDoneWants.length === 1 ? 'proposal done' : 'proposals done'}:{' '}
+                      {verifiedDoneWants.map((d) => d.text).join(' · ')}
                     </div>
                   )}
                 </div>
 
-                {activeSvg && (
-                  <div className="flex flex-col items-center p-2 rounded-xl border border-[#94b3d6]/15 bg-[#06101b]">
+                <div className="flex flex-col items-center p-2.5 rounded-xl border border-[#94b3d6]/15 bg-[#06101b]">
+                  {drawingImgStage === 'svg' && activeSvg ? (
                     <img
                       src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(activeSvg)}`}
                       alt="CappyLord drawing"
                       referrerPolicy="no-referrer"
-                      className="w-32 h-32 rounded-lg"
+                      onError={() => setDrawingImgStage('cappy_png')}
+                      className="w-32 h-32 rounded-lg object-contain bg-[#091524]"
                     />
-                    <div className="text-[11px] text-[#8ea4bc] mt-1.5">Rendered via img data URI</div>
+                  ) : drawingImgStage !== 'emoji' ? (
+                    <img
+                      src="/cappy.png"
+                      alt="CappyLord"
+                      onError={() => setDrawingImgStage('emoji')}
+                      className="w-32 h-32 rounded-lg object-cover bg-[#091524]"
+                    />
+                  ) : (
+                    <div className="w-32 h-32 rounded-lg bg-[#091524] border border-[#94b3d6]/15 flex flex-col items-center justify-center gap-1 text-center">
+                      <span className="text-4xl leading-none" role="img" aria-label="Capybara">
+                        🐹
+                      </span>
+                      <span className="text-[11px] font-bold tracking-wider text-[#eef3f8]">
+                        CAPPYLORD
+                      </span>
+                    </div>
+                  )}
+                  <div className="text-[11px] text-[#8ea4bc] mt-1.5 text-center">
+                    {drawingImgStage === 'svg' && activeSvg ? 'Cappy sketch' : 'CAPPYLORD'}
                   </div>
-                )}
+                </div>
               </div>
             )}
 

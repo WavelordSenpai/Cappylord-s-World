@@ -207,6 +207,20 @@ app.post('/api/telemetry', requireAppPassword, (req, res) => {
   res.json(result);
 });
 
+// Protected direct Talk to Cappy history & notes endpoint
+app.get('/api/talk', requireAppPassword, (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  res.json({
+    ok: true,
+    talkMessages: (brain.state?.talkMessages || []).slice(-40),
+    creatorNotes: (brain.state?.creatorNotes || []).slice(-40),
+    creatorStatus: brain.getCreatorStatus(),
+  });
+});
+
 // Protected direct Talk to Cappy message from Creator Viresh (emergent reply, never forced)
 app.post('/api/talk', requireAppPassword, async (req, res) => {
   if (!brain.ready) {

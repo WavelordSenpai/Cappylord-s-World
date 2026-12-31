@@ -226,9 +226,7 @@ export function createInitialSim(): SimState {
       boredom: 0.0,
     },
     wants: [
-      { id: 'w1', text: 'Build Codex Temple', kind: 'temple', progress: 0, goal: 20, importance: 0.72, manualOnly: false },
-      { id: 'w2', text: 'See a real train', kind: 'manual', progress: 0, goal: 1, importance: 0.75, manualOnly: true },
-      { id: 'w3', text: 'Draw 100 crystals', kind: 'crystals', progress: 1, goal: 100, importance: 0.68, manualOnly: false },
+      { id: 'w1', text: 'Explore the Polynesian island spots', kind: 'custom', progress: 1, goal: 13, importance: 0.72, manualOnly: false },
     ],
     doneWants: [],
     recentActions: [{ action: 'float', target: 'pond' }],
@@ -401,11 +399,9 @@ export function stepSim(prev: SimState): SimState {
       s.needs = ACTION_DEF[doneAction].effect(s.needs);
       if (doneAction === 'draw') {
         s.drawingsCount += 1;
-        const w3 = s.wants.find((w) => w.kind === 'crystals');
-        if (w3 && w3.progress < w3.goal) w3.progress += 1;
       }
-      if ((doneAction === 'draw' || doneAction === 'write') && s.place === 'codex_temple') {
-        const w1 = s.wants.find((w) => w.kind === 'temple');
+      if (doneAction === 'explore') {
+        const w1 = s.wants.find((w) => w.id === 'w1');
         if (w1 && w1.progress < w1.goal) w1.progress += 1;
       }
       const next = chooseNext(s);
