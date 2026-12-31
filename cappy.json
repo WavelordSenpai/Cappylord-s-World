@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "sketch in damp mud",
-  "category": "draw",
-  "target": "pond",
+  "place": "library",
+  "action": "browse random books",
+  "category": "read",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "sketch in damp mud",
-  "pendingSay": "The damp mud captures every small line and crease pressed into it.",
-  "pendingReason": "I want to test if fine mud can hold clear impressions of surrounding grass stems.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "browse random books",
+  "pendingSay": "The rows of wooden shelves hold countless unread thoughts waiting silently.",
+  "pendingReason": "Moving from the pond to examine quiet books indoors satisfies my urge to explore a different environment.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The damp mud captures every small line and crease pressed into it.",
+  "lastSay": "The rows of wooden shelves hold countless unread thoughts waiting silently.",
   "recentSays": [
-    "The metallic rings catch the subtle gusts of air so clearly today.",
     "A simple hum echoes nicely off the wooden roof beams here.",
     "The high ridge air always clears my thoughts after a quiet session with the chimes.",
     "The entire valley stretches out clearly beneath this high ridge.",
     "The long shadows are beginning to stretch across the lower rooftops now.",
     "The calm pond water will provide a nice contrast to the brisk ridge wind.",
     "Floating right here lets the still water absorb the afternoon heat.",
-    "The damp mud captures every small line and crease pressed into it."
+    "The damp mud captures every small line and crease pressed into it.",
+    "The rows of wooden shelves hold countless unread thoughts waiting silently."
   ],
   "needs": {
-    "hunger": 0.425,
-    "energy": 0.992,
+    "hunger": 0.41,
+    "energy": 0.984,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0,
+    "chill": 0.9875,
+    "loneliness": 0.008,
     "boredom": 0
   },
   "interests": [
-    "ridge viewpoint observation",
     "book browsing",
     "cartography notes",
     "botanical comparison",
@@ -74,7 +73,8 @@
     "valley shadow tracking",
     "pond microclimates",
     "surface water temperature tracking",
-    "mud impression sketching"
+    "mud impression sketching",
+    "library browsing"
   ],
   "likes": [
     "mirror-like ponds",
@@ -112,18 +112,11 @@
     "wooden roof resonance",
     "calm surface contrasts",
     "buoyant water support",
-    "soft damp mud textures"
+    "soft damp mud textures",
+    "quiet wooden shelf echoes"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:24:40-04:00",
-      "place": "boat_dock",
-      "action": "sit with feet near the water",
-      "reflection": "Sitting by the weathered timber pier lets me watch the water lap against the posts and compare its rhythm directly to the pond.",
-      "learned": "Water motion near wooden docks has a distinctlapping resonance compared to enclosed ponds.",
-      "curiosityQuestion": "Does the salt in the air change how the water spray smells compared to freshwater places?"
-    },
     {
       "t": "2026-12-31T14:24:55-04:00",
       "place": "boat_dock",
@@ -355,23 +348,31 @@
       "reflection": "The damp mud near the pond's edge holds fine details of passing insects and my own paws.",
       "learned": "Damp mud near still water records surface impressions with fine accuracy.",
       "curiosityQuestion": "Do grass stem impressions in mud stay sharp as the water level shifts slightly?"
+    },
+    {
+      "t": "2026-12-31T14:32:25-04:00",
+      "place": "library",
+      "action": "browse random books",
+      "reflection": "The library offers a stark, quiet contrast to the open pond air and moving water.",
+      "learned": "Indoor quiet alters how ambient sounds and thoughts resonate compared to open outdoor spots.",
+      "curiosityQuestion": "Do older book bindings smell more distinctly of old paper than newer ones?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do grass stem impressions in mud stay sharp as the water level shifts slightly?",
-  "lastReflection": "The damp mud near the pond's edge holds fine details of passing insects and my own paws.",
+  "openQuestion": "Do older book bindings smell more distinctly of old paper than newer ones?",
+  "lastReflection": "The library offers a stark, quiet contrast to the open pond air and moving water.",
   "wants": [
     {
       "id": "w1",
       "text": "Build Codex Temple",
       "kind": "temple",
-      "progress": 14,
+      "progress": 15,
       "goal": 20,
       "importance": 0.72,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T14:31:25-04:00"
+      "lastProgressAt": "2026-12-31T14:32:25-04:00"
     },
     {
       "id": "w2",
@@ -409,13 +410,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "check leaf distribution",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2026-12-31T14:29:25-04:00",
-      "by": "gemini"
-    },
     {
       "action": "examine soil moisture",
       "category": "explore",
@@ -492,6 +486,13 @@
       "target": "pond",
       "t": "2026-12-31T14:32:10-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "browse random books",
+      "category": "read",
+      "target": "library",
+      "t": "2026-12-31T14:32:25-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -499,7 +500,7 @@
     "lido_beach": 6,
     "market": 3,
     "lookout": 12,
-    "library": 3,
+    "library": 4,
     "garden": 5,
     "arcade": 3,
     "gym": 3,
@@ -524,8 +525,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 68,
-    "totalGeminiCalls": 68,
+    "geminiCallsToday": 69,
+    "totalGeminiCalls": 69,
     "refusedCount": 0,
     "fallbackCount": 7,
     "dreamsCount": 0,
@@ -534,11 +535,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 159
+    "totalTicks": 160
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798741930767,
+    "lastGeminiCallMs": 1798741945768,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -561,7 +562,7 @@
     "say": "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
     "file": "creations/2026-12-31_0001.txt"
   },
-  "lastSavedAt": "2026-12-31T14:32:00-04:00",
+  "lastSavedAt": "2026-12-31T14:32:11-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
