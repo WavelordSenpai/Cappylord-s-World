@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "mango_tree",
-  "action": "watch Pico in the canopy",
+  "place": "food_court",
+  "action": "inspect wide teak table",
   "category": "explore",
-  "target": "mango_tree",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "watch Pico in the canopy",
-  "pendingSay": "Pico's working hard up there. Chill bruv, let's watch the leaves sway.",
-  "pendingReason": "Observing Pico's canopy movements helps study the local microclimate in the grove.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "inspect wide teak table",
+  "pendingSay": "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch.",
+  "pendingReason": "Testing if the wide teak table under the thatch canopy holds more ambient warmth than palm grove ground.",
+  "pendingBy": "gemini-3.8-flash",
   "pendingContent": null,
-  "lastSay": "Pico's working hard up there. Chill bruv, let's watch the leaves sway.",
+  "lastSay": "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch.",
   "recentSays": [
-    "Viresh, heading back to the garden. I'm curious if the dense foliage there traps the heat longer than the exposed cliffside.",
-    "Wavelord energy, these hibiscus blooms are holding onto the heat like a little natural thermal battery. Chill bruv.",
     "Wavelord energy, time for a calm drift in the emerald pool. Chill bruv.",
     "Viresh, the water's cool layers are perfect right now. It's a nice change from the warm air near the hibiscus petals.",
     "Wavelord energy, this teak deck holds the afternoon warmth nicely. Chill bruv.",
     "Viresh, heading over to the palm grove. Pico is up in the mango branches, let's feel the shade. Chill bruv.",
     "Sweet ripe mango right off the grass under Pico's perch. Load it up, just right for the afternoon.",
-    "Pico's working hard up there. Chill bruv, let's watch the leaves sway."
+    "Pico's working hard up there. Chill bruv, let's watch the leaves sway.",
+    "Heading over to the food court, bruv. Let's see how the thatch traps the heat.",
+    "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch."
   ],
   "needs": {
-    "hunger": 0.865,
-    "energy": 0.968,
+    "hunger": 0.835,
+    "energy": 0.952,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9675,
-    "loneliness": 0.64,
+    "chill": 0.9475,
+    "loneliness": 0.656,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "cliff wind thermodynamics"
   ],
   "likes": [
-    "high altitude cloud edge thermodynamics",
     "dock rope movement rhythm",
     "cabinet screen warmth",
     "neon screen glow",
@@ -116,26 +115,11 @@
     "cliff wind clarity",
     "volcanic stone warmth",
     "teak deck warmth",
-    "canopy breeze dynamics"
+    "canopy breeze dynamics",
+    "sheltered teak dining tables"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:19:47-04:00",
-      "place": "market",
-      "action": "inspect sweet woven baskets",
-      "reflection": "The afternoon sunlight hits the market stalls just right, casting soft patterns across the woven palm baskets.",
-      "learned": "market: woven baskets: The wicker weave traps a pocket of warm air against the teak framework as the sun lowers.",
-      "curiosityQuestion": "Do the teak slats under the stalls retain more heat than the woven palm baskets?"
-    },
-    {
-      "t": "2026-12-31T16:20:02-04:00",
-      "place": "market",
-      "action": "count bright fruit colors",
-      "reflection": "The afternoon air near the market stalls is warm and still, carrying a faint scent of fruit.",
-      "learned": "market: fruit display: Bright yellow melons and deep red mangoes catch the low afternoon sunlight, creating rich contras",
-      "curiosityQuestion": null
-    },
     {
       "t": "2026-12-31T16:20:17-04:00",
       "place": "garden",
@@ -359,13 +343,29 @@
       "reflection": "Pico is busy up in the mango canopy, while the shade underneath keeps the air calm and steady.",
       "learned": "mango_tree: canopy bird activity: Tiny movements in the upper leaves create slight, localized air ripples down in the sh",
       "curiosityQuestion": "Does the activity of birds in the upper canopy create subtle air currents below?"
+    },
+    {
+      "t": "2026-12-31T16:32:05-04:00",
+      "place": "food_court",
+      "action": "stroll toward dining pavilion",
+      "reflection": "Leaving the palm grove shade to check out the dining pavilion nearby.",
+      "learned": "food_court: thatch roof shade: The wide golden thatch canopy creates a deep, evenly shaded microclimate over the teak di",
+      "curiosityQuestion": "Does the wide teak table under the thatch pavilion stay warmer than the ground in the palm grove?"
+    },
+    {
+      "t": "2026-12-31T16:32:20-04:00",
+      "place": "food_court",
+      "action": "inspect wide teak table",
+      "reflection": "The deep shade under the golden thatch canopy keeps the wooden deck sheltered while Pico watches quietly from an arm's length away.",
+      "learned": "Wide teak tables under deep thatch maintain a stable, mild temperature insulated from open sky breezes.",
+      "curiosityQuestion": "Does the grain of the teak table absorb heat differently near the outer edges of the thatch roof?"
     }
   ],
   "creatorAsks": [],
   "talkMessages": [],
   "creatorNotes": [],
-  "openQuestion": "Does the activity of birds in the upper canopy create subtle air currents below?",
-  "lastReflection": "Pico is busy up in the mango canopy, while the shade underneath keeps the air calm and steady.",
+  "openQuestion": "Does the grain of the teak table absorb heat differently near the outer edges of the thatch roof?",
+  "lastReflection": "The deep shade under the golden thatch canopy keeps the wooden deck sheltered while Pico watches quietly from an arm's length away.",
   "wants": [
     {
       "id": "w2",
@@ -421,20 +421,6 @@
   "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "gaze across the turquoise lagoon",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2026-12-31T16:24:20-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk up to the cliff",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T16:24:35-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "examine the moai stone base",
       "category": "explore",
@@ -504,6 +490,20 @@
       "target": "mango_tree",
       "t": "2026-12-31T16:31:50-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stroll toward dining pavilion",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2026-12-31T16:32:05-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "inspect wide teak table",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2026-12-31T16:32:20-04:00",
+      "by": "gemini-3.8-flash"
     }
   ],
   "placeVisits": {
@@ -516,7 +516,7 @@
     "arcade": 23,
     "gym": 25,
     "music_corner": 23,
-    "food_court": 29,
+    "food_court": 31,
     "mango_tree": 30,
     "boat_dock": 77,
     "gazebo": 3,
@@ -539,8 +539,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 499,
-    "totalGeminiCalls": 499,
+    "geminiCallsToday": 501,
+    "totalGeminiCalls": 501,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -549,11 +549,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 590
+    "totalTicks": 592
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798749110489,
+    "lastGeminiCallMs": 1798749140491,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -576,34 +576,34 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:31:42-04:00",
+  "lastSavedAt": "2026-12-31T16:31:53-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.8-flash",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 48,
-      "ok": 43,
-      "errors": 5,
+      "calls": 50,
+      "ok": 44,
+      "errors": 6,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2026-12-31T16:31:50-04:00",
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2026-12-31T16:32:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 5,
-      "ok": 1,
+      "calls": 6,
+      "ok": 2,
       "errors": 4,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:31:22-04:00",
+      "lastUsedAt": "2026-12-31T16:32:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
@@ -669,9 +669,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 66,
-      "ok": 48,
-      "errors": 18
+      "calls": 69,
+      "ok": 50,
+      "errors": 19
     },
     "groq": {
       "calls": 0,
@@ -682,11 +682,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "mango_tree",
-    "x": -12,
-    "z": 3.5,
-    "doing": "picking tiny insects in the mango canopy",
-    "mood": "bright",
-    "ticksInState": 1
+    "place": "food_court",
+    "x": -8.3,
+    "z": 13.1,
+    "doing": "perching nearby tilting head quietly",
+    "mood": "curious",
+    "ticksInState": 0
   }
 }
