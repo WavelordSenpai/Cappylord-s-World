@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "library",
-  "action": "browse random books",
-  "category": "read",
+  "action": "write notes or lists",
+  "category": "write",
   "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "browse random books",
-  "pendingSay": "The rows of wooden shelves hold countless unread thoughts waiting silently.",
-  "pendingReason": "Moving from the pond to examine quiet books indoors satisfies my urge to explore a different environment.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "write notes or lists",
+  "pendingSay": "The faint scent of old paper lingers heavily between these wooden covers.",
+  "pendingReason": "I am testing whether older volumes carry a distinct aroma compared to modern paper stocks.",
   "pendingBy": "gemini",
   "pendingContent": null,
-  "lastSay": "The rows of wooden shelves hold countless unread thoughts waiting silently.",
+  "lastSay": "The faint scent of old paper lingers heavily between these wooden covers.",
   "recentSays": [
-    "A simple hum echoes nicely off the wooden roof beams here.",
     "The high ridge air always clears my thoughts after a quiet session with the chimes.",
     "The entire valley stretches out clearly beneath this high ridge.",
     "The long shadows are beginning to stretch across the lower rooftops now.",
     "The calm pond water will provide a nice contrast to the brisk ridge wind.",
     "Floating right here lets the still water absorb the afternoon heat.",
     "The damp mud captures every small line and crease pressed into it.",
-    "The rows of wooden shelves hold countless unread thoughts waiting silently."
+    "The rows of wooden shelves hold countless unread thoughts waiting silently.",
+    "The faint scent of old paper lingers heavily between these wooden covers."
   ],
   "needs": {
-    "hunger": 0.41,
-    "energy": 0.984,
+    "hunger": 0.395,
+    "energy": 0.976,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9875,
-    "loneliness": 0.008,
+    "chill": 0.9775,
+    "loneliness": 0,
     "boredom": 0
   },
   "interests": [
-    "book browsing",
     "cartography notes",
     "botanical comparison",
     "herbal aroma testing",
@@ -74,7 +73,8 @@
     "pond microclimates",
     "surface water temperature tracking",
     "mud impression sketching",
-    "library browsing"
+    "library browsing",
+    "historic book binding scents"
   ],
   "likes": [
     "mirror-like ponds",
@@ -113,18 +113,11 @@
     "calm surface contrasts",
     "buoyant water support",
     "soft damp mud textures",
-    "quiet wooden shelf echoes"
+    "quiet wooden shelf echoes",
+    "aged paper aromas"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T14:24:55-04:00",
-      "place": "boat_dock",
-      "action": "stare across the horizon",
-      "reflection": "Staring out across the horizon from the timber pier lets me watch the distant buoys drift with the tide.",
-      "learned": "Staring across open water from a pier offers a different perspective on distance than sitting beside a pond.",
-      "curiosityQuestion": "Does the salt in the air change how the water spray smells compared to freshwater places?"
-    },
     {
       "t": "2026-12-31T14:25:10-04:00",
       "place": "lookout",
@@ -356,23 +349,31 @@
       "reflection": "The library offers a stark, quiet contrast to the open pond air and moving water.",
       "learned": "Indoor quiet alters how ambient sounds and thoughts resonate compared to open outdoor spots.",
       "curiosityQuestion": "Do older book bindings smell more distinctly of old paper than newer ones?"
+    },
+    {
+      "t": "2026-12-31T14:32:40-04:00",
+      "place": "library",
+      "action": "write notes or lists",
+      "reflection": "The old atlas pages crinkle softly under my paws, smelling faintly of dried glue and pressed ink.",
+      "learned": "Older book bindings retain a distinct earthy scent from aging paper and glues.",
+      "curiosityQuestion": "Does ink age change the texture of the page surface over decades?"
     }
   ],
   "creatorAsks": [],
-  "openQuestion": "Do older book bindings smell more distinctly of old paper than newer ones?",
-  "lastReflection": "The library offers a stark, quiet contrast to the open pond air and moving water.",
+  "openQuestion": "Does ink age change the texture of the page surface over decades?",
+  "lastReflection": "The old atlas pages crinkle softly under my paws, smelling faintly of dried glue and pressed ink.",
   "wants": [
     {
       "id": "w1",
       "text": "Build Codex Temple",
       "kind": "temple",
-      "progress": 15,
+      "progress": 16,
       "goal": 20,
       "importance": 0.72,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T14:32:25-04:00"
+      "lastProgressAt": "2026-12-31T14:32:40-04:00"
     },
     {
       "id": "w2",
@@ -410,13 +411,6 @@
   ],
   "addedSheetLines": [],
   "recentActions": [
-    {
-      "action": "examine soil moisture",
-      "category": "explore",
-      "target": "garden",
-      "t": "2026-12-31T14:29:40-04:00",
-      "by": "gemini"
-    },
     {
       "action": "count petals or leaves",
       "category": "explore",
@@ -493,6 +487,13 @@
       "target": "library",
       "t": "2026-12-31T14:32:25-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "write notes or lists",
+      "category": "write",
+      "target": "library",
+      "t": "2026-12-31T14:32:40-04:00",
+      "by": "gemini"
     }
   ],
   "placeVisits": {
@@ -500,7 +501,7 @@
     "lido_beach": 6,
     "market": 3,
     "lookout": 12,
-    "library": 4,
+    "library": 5,
     "garden": 5,
     "arcade": 3,
     "gym": 3,
@@ -525,21 +526,21 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 69,
-    "totalGeminiCalls": 69,
+    "geminiCallsToday": 70,
+    "totalGeminiCalls": 70,
     "refusedCount": 0,
     "fallbackCount": 7,
     "dreamsCount": 0,
     "drawingsCount": 1,
-    "writingsCount": 1,
+    "writingsCount": 2,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 160
+    "totalTicks": 161
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798741945768,
+    "lastGeminiCallMs": 1798741960768,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -556,13 +557,13 @@
     "file": "creations/2026-12-31_0001.svg"
   },
   "latestWriting": {
-    "text": "Notes on Library Volumes: 1. Unlabeled cartography of the valley. 2. Botanical sketches of Trinidad flora.",
+    "text": "Notes on paper age and binding scents: older volumes smell sweeter and more earthy.",
     "place": "library",
-    "t": "2026-12-31T14:19:55-04:00",
-    "say": "Let us jot down the titles of these ancient volumes and see if any patterns emerge.",
-    "file": "creations/2026-12-31_0001.txt"
+    "t": "2026-12-31T14:32:40-04:00",
+    "say": "The faint scent of old paper lingers heavily between these wooden covers.",
+    "file": "creations/2026-12-31_0002.txt"
   },
-  "lastSavedAt": "2026-12-31T14:32:11-04:00",
+  "lastSavedAt": "2026-12-31T14:32:27-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
