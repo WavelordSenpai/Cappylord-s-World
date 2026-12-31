@@ -2,13 +2,13 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "pond",
-  "action": null,
-  "target": null,
-  "phase": "idle",
+  "action": "float",
+  "target": "pond",
+  "phase": "doing",
   "walkTicksLeft": 0,
-  "actionTicksLeft": 0,
-  "pendingSay": "load it",
-  "pendingReason": "Capturing the refraction of midday light through the surface of the lonely water.",
+  "actionTicksLeft": 7,
+  "pendingSay": "Floating is the ultimate strategy.",
+  "pendingReason": "Savoring the stillness of the water.",
   "pendingBy": "gemini",
   "pendingContent": null,
   "lastSay": "load it",
@@ -17,13 +17,13 @@
     "load it"
   ],
   "needs": {
-    "hunger": 0.7866,
-    "energy": 0.9802,
-    "joy": 1,
-    "curiosity": 0.5544,
-    "chill": 0.9664,
-    "loneliness": 0.0616,
-    "boredom": 0
+    "hunger": 0.7752,
+    "energy": 0.9775,
+    "joy": 0.9946,
+    "curiosity": 0.5466,
+    "chill": 0.9643,
+    "loneliness": 0.0649,
+    "boredom": 0.15
   },
   "wants": [
     {
@@ -103,26 +103,32 @@
       "target": "pond",
       "t": "2026-12-31T13:14:15-04:00",
       "by": "gemini"
+    },
+    {
+      "action": "float",
+      "target": "pond",
+      "t": "2026-12-31T13:26:15-04:00",
+      "by": "gemini"
     }
   ],
   "seenPairs": {
     "eat@doubles_stand": 1,
     "eat@market": 1,
     "sleep@pond": 1,
-    "float@pond": 1,
+    "float@pond": 2,
     "draw@pond": 1
   },
   "pairLastUsed": {
     "eat@doubles_stand": 1798733448662,
     "eat@market": 1798734411201,
     "sleep@pond": 1798734771206,
-    "float@pond": 1798736591694,
+    "float@pond": 1798737975890,
     "draw@pond": 1798737255880
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 1,
-    "totalGeminiCalls": 1,
+    "geminiCallsToday": 2,
+    "totalGeminiCalls": 2,
     "refusedCount": 0,
     "fallbackCount": 4,
     "dreamsCount": 0,
@@ -131,11 +137,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 56
+    "totalTicks": 59
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798737255880,
+    "lastGeminiCallMs": 1798737975890,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -152,7 +158,7 @@
     "file": "creations/2026-12-31_0001.svg"
   },
   "latestWriting": null,
-  "lastSavedAt": "2026-12-31T13:22:15-04:00",
+  "lastSavedAt": "2026-12-31T13:26:15-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00"
