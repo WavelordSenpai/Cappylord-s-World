@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "market",
-  "action": "touch teak stall shelf",
-  "category": "explore",
-  "target": "market",
+  "place": "garden",
+  "action": "nibble fresh hibiscus leaves",
+  "category": "eat",
+  "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "touch teak stall shelf",
-  "pendingSay": "Bare teak shelf soaks up pure afternoon sun. The weave on those fruit baskets keeps things way cooler, Viresh. Load it.",
-  "pendingReason": "Comparing bare wood surface warmth against woven palm baskets to understand stall microclimates.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "nibble fresh hibiscus leaves",
+  "pendingSay": "Crisp hibiscus leaves right by the soil hit just right, Viresh. Pure garden refreshment.",
+  "pendingReason": "My hunger is rising, and the crisp foliage beside the teak border offers an immediate, refreshing snack.",
   "pendingBy": "gemini-3.8-flash",
   "pendingContent": null,
-  "lastSay": "Bare teak shelf soaks up pure afternoon sun. The weave on those fruit baskets keeps things way cooler, Viresh. Load it.",
+  "lastSay": "Crisp hibiscus leaves right by the soil hit just right, Viresh. Pure garden refreshment.",
   "recentSays": [
-    "Sweet ripe mango right off the grass under Pico's perch. Load it up, just right for the afternoon.",
-    "Pico's working hard up there. Chill bruv, let's watch the leaves sway.",
     "Heading over to the food court, bruv. Let's see how the thatch traps the heat.",
     "Pico's watching from the rail. Let's see if this teak table holds onto the afternoon warmth under the thatch.",
     "Chill bruv, this thatch shade keeps the afternoon breeze just right.",
     "Stepping over toward the market stalls, bruv. Let's catch the scent of fresh melon in the warm breeze.",
     "Woven palm texture holds a quiet warmth, bruv. Let's see how the melon temperature compares to the open air.",
-    "Bare teak shelf soaks up pure afternoon sun. The weave on those fruit baskets keeps things way cooler, Viresh. Load it."
+    "Bare teak shelf soaks up pure afternoon sun. The weave on those fruit baskets keeps things way cooler, Viresh. Load it.",
+    "Heading over to the garden, bruv. Let's check the cool fern moisture under the low teak fence.",
+    "Crisp hibiscus leaves right by the soil hit just right, Viresh. Pure garden refreshment."
   ],
   "needs": {
-    "hunger": 0.775,
-    "energy": 0.976,
+    "hunger": 0.905,
+    "energy": 0.96,
     "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9775,
-    "loneliness": 0.688,
+    "curiosity": 0.988,
+    "chill": 0.9575,
+    "loneliness": 0.704,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "stall wood thermal conduction"
   ],
   "likes": [
-    "dock rope movement rhythm",
     "cabinet screen warmth",
     "neon screen glow",
     "evening wind chime resonance",
@@ -116,26 +115,11 @@
     "volcanic stone warmth",
     "teak deck warmth",
     "canopy breeze dynamics",
-    "sheltered teak dining tables"
+    "sheltered teak dining tables",
+    "crisp hibiscus leaves"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:21:20-04:00",
-      "place": "pond",
-      "action": "check deeper water temperature",
-      "reflection": "The emerald water holds the late afternoon heat nicely while I check the temperature near the deeper part.",
-      "learned": "pond: deeper water: The deeper emerald column holds a very steady warmth even as the surface breeze brushes past.",
-      "curiosityQuestion": "Does the deeper water retain its warmth longer than the shallow edges?"
-    },
-    {
-      "t": "2026-12-31T16:21:35-04:00",
-      "place": "pond",
-      "action": "float peacefully in the pool",
-      "reflection": "The emerald pool water feels remarkably steady and warm while the afternoon light shifts.",
-      "learned": "pond: emerald pool: The water column maintains a uniform, gentle warmth as the late sun begins to slant.",
-      "curiosityQuestion": "Does the water column stay warmer near the bottom than the surface as evening approaches?"
-    },
     {
       "t": "2026-12-31T16:21:50-04:00",
       "place": "home",
@@ -359,13 +343,29 @@
       "reflection": "The bare teak shelf beside the woven basket catches direct afternoon light, storing noticeable warmth compared to the shaded, airy weave.",
       "learned": "Flat teak shelves absorb and retain radiant sun heat far more directly than open-woven palm fruit baskets.",
       "curiosityQuestion": "Does the open slat spacing under the stall shelves cool the wood down as the evening breeze picks up?"
+    },
+    {
+      "t": "2026-12-31T16:34:05-04:00",
+      "place": "garden",
+      "action": "stroll toward garden ferns",
+      "reflection": "The afternoon sun shifts across the market timber, inviting a gentle walk toward the shaded garden ferns.",
+      "learned": "Low teak-fenced garden beds retain distinct surface coolness beneath dense fern fronds during late afternoon.",
+      "curiosityQuestion": "Does the moist fern shade lower the ambient temperature more than the open market stalls?"
+    },
+    {
+      "t": "2026-12-31T16:34:20-04:00",
+      "place": "garden",
+      "action": "nibble fresh hibiscus leaves",
+      "reflection": "The damp earth beneath the low teak fence smells rich, and the fresh leaves offer a crisp, cool texture in the afternoon warmth.",
+      "learned": "Fresh hibiscus leaves contain a crisp, hydrating coolness even when the surrounding afternoon air is warm.",
+      "curiosityQuestion": "Do hibiscus petals retain more midday moisture than broad fern fronds closer to the ground?"
     }
   ],
   "creatorAsks": [],
   "talkMessages": [],
   "creatorNotes": [],
-  "openQuestion": "Does the open slat spacing under the stall shelves cool the wood down as the evening breeze picks up?",
-  "lastReflection": "The bare teak shelf beside the woven basket catches direct afternoon light, storing noticeable warmth compared to the shaded, airy weave.",
+  "openQuestion": "Do hibiscus petals retain more midday moisture than broad fern fronds closer to the ground?",
+  "lastReflection": "The damp earth beneath the low teak fence smells rich, and the fresh leaves offer a crisp, cool texture in the afternoon warmth.",
   "wants": [
     {
       "id": "w2",
@@ -421,20 +421,6 @@
   "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "wade through the pond pool",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T16:28:05-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "float near lotus pads",
-      "category": "float",
-      "target": "pond",
-      "t": "2026-12-31T16:28:20-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "rest on the teak deck",
       "category": "rest",
@@ -504,6 +490,20 @@
       "target": "market",
       "t": "2026-12-31T16:33:35-04:00",
       "by": "gemini-3.8-flash"
+    },
+    {
+      "action": "stroll toward garden ferns",
+      "category": "explore",
+      "target": "garden",
+      "t": "2026-12-31T16:34:05-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "nibble fresh hibiscus leaves",
+      "category": "eat",
+      "target": "garden",
+      "t": "2026-12-31T16:34:20-04:00",
+      "by": "gemini-3.8-flash"
     }
   ],
   "placeVisits": {
@@ -512,7 +512,7 @@
     "market": 29,
     "lookout": 119,
     "library": 32,
-    "garden": 31,
+    "garden": 33,
     "arcade": 23,
     "gym": 25,
     "music_corner": 23,
@@ -539,8 +539,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 505,
-    "totalGeminiCalls": 505,
+    "geminiCallsToday": 507,
+    "totalGeminiCalls": 507,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -549,11 +549,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 596
+    "totalTicks": 598
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798749215493,
+    "lastGeminiCallMs": 1798749260496,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -576,7 +576,7 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:32:32-04:00",
+  "lastSavedAt": "2026-12-31T16:33:47-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -587,23 +587,23 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 54,
-      "ok": 46,
-      "errors": 8,
+      "calls": 56,
+      "ok": 47,
+      "errors": 9,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:33:35-04:00",
+      "lastUsedAt": "2026-12-31T16:34:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 8,
-      "ok": 4,
+      "calls": 9,
+      "ok": 5,
       "errors": 4,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:33:35-04:00",
+      "lastUsedAt": "2026-12-31T16:34:20-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
@@ -669,9 +669,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 75,
-      "ok": 54,
-      "errors": 21
+      "calls": 78,
+      "ok": 56,
+      "errors": 22
     },
     "groq": {
       "calls": 0,
@@ -682,11 +682,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "food_court",
-    "x": -8.3,
-    "z": 12.6,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 1
+    "place": "gazebo",
+    "x": 10.7,
+    "z": -13.4,
+    "doing": "fluttering and singing soft notes",
+    "mood": "bright",
+    "ticksInState": 0
   }
 }
