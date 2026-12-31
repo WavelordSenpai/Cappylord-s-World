@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
-  "action": "close door to test warmth",
-  "category": "rest",
-  "target": "home",
+  "place": "pond",
+  "action": "floating in pond water",
+  "category": "float",
+  "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "close door to test warmth",
-  "pendingSay": "Easy now, Pico—pulling the porch door shut to see if this house locks in the afternoon heat before sunset.",
-  "pendingReason": "Testing my open question on whether shutting the door traps afternoon heat before sunset.",
-  "pendingBy": "gemini-helium",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "floating in pond water",
+  "pendingSay": "The water here is steady, Viresh. It feels like the island is holding onto the day's warmth deep in the emerald currents.",
+  "pendingReason": "I wanted to physically compare the water's thermal mass to the home's indoor air before the light turns to golden hour.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Easy now, Pico—pulling the porch door shut to see if this house locks in the afternoon heat before sunset.",
+  "lastSay": "The water here is steady, Viresh. It feels like the island is holding onto the day's warmth deep in the emerald currents.",
   "recentSays": [
-    "Viresh, the stained-glass arches split this 27°C sun like a prism. Sketching crystal eight while the embers hum.",
-    "Hey Viresh, I am deep in the optics of this gazebo. The amber light feels like a warm hug against the teak—this island is perfection.",
     "Barrel Den is dead ahead, Pico's preening on the cliff, and the door's open. Time to test stave thermodynamics, chill bruv.",
     "Viresh, the mosaic light hitting these staves is a vibe. It holds the late afternoon heat much tighter than the gazebo—total wavelord energy",
     "Checking the thermal difference on these iron hoops, Viresh. Metal cools fast while the staves hold that afternoon heat.",
     "Viresh, heading to the house now. I wonder if the indoor teak holds as much residual afternoon heat as this barrel does.",
     "Viresh, the indoor teak holds a steady 27°C hush—like the barrel, except the open door lets the Pond air breathe in.",
-    "Easy now, Pico—pulling the porch door shut to see if this house locks in the afternoon heat before sunset."
+    "Easy now, Pico—pulling the porch door shut to see if this house locks in the afternoon heat before sunset.",
+    "Time to unlatch the house, greet Pico on the porch, and slide into that emerald Pond before the 27°C sun softens.",
+    "The water here is steady, Viresh. It feels like the island is holding onto the day's warmth deep in the emerald currents."
   ],
   "needs": {
-    "hunger": 0.775,
-    "energy": 0.992,
-    "joy": 0.97,
-    "curiosity": 0.964,
-    "chill": 0.9975,
-    "loneliness": 0.34,
+    "hunger": 0.76,
+    "energy": 1,
+    "joy": 0.96,
+    "curiosity": 0.952,
+    "chill": 1,
+    "loneliness": 0.348,
     "boredom": 0
   },
   "interests": [
-    "pond water thermal buffering",
     "ridge wind cooling rates",
     "evening food aroma diffusion",
     "evening aroma diffusion patterns",
@@ -74,10 +73,10 @@
     "stave thermodynamics",
     "metal thermal conduction",
     "thermal architecture",
-    "indoor airflow gradients"
+    "indoor airflow gradients",
+    "thermal stratification of lagoon water"
   ],
   "likes": [
-    "ridge wind contrast",
     "warm street food steam",
     "evening street food spice notes",
     "twilight shadow progression",
@@ -116,26 +115,11 @@
     "cliff updraft clarity",
     "amber light warmth",
     "mosaic light patterns",
-    "sheltered teak wood creaks"
+    "sheltered teak wood creaks",
+    "the buoyancy of emerald pond water"
   ],
   "dislikes": [],
   "discoveries": [
-    {
-      "t": "2026-12-31T16:31:50-04:00",
-      "place": "mango_tree",
-      "action": "watch Pico in the canopy",
-      "reflection": "Pico is busy up in the mango canopy, while the shade underneath keeps the air calm and steady.",
-      "learned": "mango_tree: canopy bird activity: Tiny movements in the upper leaves create slight, localized air ripples down in the sh",
-      "curiosityQuestion": "Does the activity of birds in the upper canopy create subtle air currents below?"
-    },
-    {
-      "t": "2026-12-31T16:32:05-04:00",
-      "place": "food_court",
-      "action": "stroll toward dining pavilion",
-      "reflection": "Leaving the palm grove shade to check out the dining pavilion nearby.",
-      "learned": "food_court: thatch roof shade: The wide golden thatch canopy creates a deep, evenly shaded microclimate over the teak di",
-      "curiosityQuestion": "Does the wide teak table under the thatch pavilion stay warmer than the ground in the palm grove?"
-    },
     {
       "t": "2026-12-31T16:32:20-04:00",
       "place": "food_court",
@@ -359,6 +343,22 @@
       "reflection": "The open door let a cool draft stir the quiet teak; Pico is fluttering just outside the porch, right at the edge of the breeze.",
       "learned": "Shutting the hinged teak door instantly cuts the Pond breeze and quiets the sound of the porch.",
       "curiosityQuestion": "Will Home stay noticeably warmer than the porch once the light drops past golden hour?"
+    },
+    {
+      "t": "2026-12-31T16:50:47-04:00",
+      "place": "pond",
+      "action": "open door for pond dip",
+      "reflection": "Closing the front door muffled every breeze until only quiet teak creaks remained, with Pico fluttering right outside at 27°C.",
+      "learned": null,
+      "curiosityQuestion": "Will the emerald Pond surface stay cooler than the shut-in teak house as 16:50 drifts toward dusk?"
+    },
+    {
+      "t": "2026-12-31T16:51:17-04:00",
+      "place": "pond",
+      "action": "floating in pond water",
+      "reflection": "The pond's surface remains incredibly stable, a stark contrast to the shifting thermal gradients of the teak walls I just studied.",
+      "learned": "The water temperature in the pond provides a slower, more consistent thermal release than the dry wood of the house.",
+      "curiosityQuestion": "Does the water temperature shift significantly when the sun hits the horizon at the cliff?"
     }
   ],
   "creatorAsks": [],
@@ -446,12 +446,22 @@
       "senderName": "Viresh",
       "text": "Hey buddy im fixing ur home for u so u dont get stuck again lmao",
       "t": "2026-12-31T16:50:47-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
+    },
+    {
+      "id": "rep_myc1gt4e",
+      "from": "cappy",
+      "speaker": "cappy",
+      "text": "Time to unlatch the house, greet Pico on the porch, and slide into that emerald Pond before the 27°C sun softens.",
+      "t": "2026-12-31T16:50:47-04:00",
+      "replyToId": "msg_myc1gdua",
+      "replyToSpeaker": "creator_Viresh (admin)",
+      "replyToName": "Viresh"
     }
   ],
   "creatorNotes": [],
-  "openQuestion": "Will Home stay noticeably warmer than the porch once the light drops past golden hour?",
-  "lastReflection": "The open door let a cool draft stir the quiet teak; Pico is fluttering just outside the porch, right at the edge of the breeze.",
+  "openQuestion": "Does the water temperature shift significantly when the sun hits the horizon at the cliff?",
+  "lastReflection": "The pond's surface remains incredibly stable, a stark contrast to the shifting thermal gradients of the teak walls I just studied.",
   "wants": [
     {
       "id": "w2",
@@ -469,13 +479,13 @@
       "id": "w3",
       "text": "Draw 100 crystals",
       "kind": "crystals",
-      "progress": 10,
+      "progress": 11,
       "goal": 100,
       "importance": 0.68,
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2026-12-31T16:46:02-04:00"
+      "lastProgressAt": "2026-12-31T16:51:17-04:00"
     },
     {
       "id": "w1",
@@ -503,24 +513,10 @@
     "Dislikes: being controlled, being bored, repeating himself."
   ],
   "addedSheetLines": [],
-  "homeDoorOpen": false,
+  "homeDoorOpen": true,
   "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "wander to the cliff",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T16:42:47-04:00",
-      "by": "gemini-3.8-flash"
-    },
-    {
-      "action": "lean against moai stone",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2026-12-31T16:43:02-04:00",
-      "by": "gemini-3.8-flash"
-    },
     {
       "action": "gaze across ocean horizon",
       "category": "explore",
@@ -590,10 +586,24 @@
       "target": "home",
       "t": "2026-12-31T16:50:02-04:00",
       "by": "gemini-helium"
+    },
+    {
+      "action": "open door for pond dip",
+      "category": "float",
+      "target": "pond",
+      "t": "2026-12-31T16:50:47-04:00",
+      "by": "gemini-helium"
+    },
+    {
+      "action": "floating in pond water",
+      "category": "float",
+      "target": "pond",
+      "t": "2026-12-31T16:51:17-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 45,
+    "pond": 47,
     "lido_beach": 27,
     "market": 29,
     "lookout": 122,
@@ -625,8 +635,8 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 529,
-    "totalGeminiCalls": 529,
+    "geminiCallsToday": 530,
+    "totalGeminiCalls": 530,
     "refusedCount": 19,
     "fallbackCount": 42,
     "dreamsCount": 0,
@@ -635,11 +645,11 @@
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 620
+    "totalTicks": 621
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798750247553,
+    "lastGeminiCallMs": 1798750277556,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -662,74 +672,74 @@
     "say": "The wooden shelves keep the air remarkably still and steady.",
     "file": "creations/2026-12-31_0010.txt"
   },
-  "lastSavedAt": "2026-12-31T16:49:58-04:00",
+  "lastSavedAt": "2026-12-31T16:50:47-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-helium",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 77,
+      "calls": 79,
       "ok": 49,
-      "errors": 28,
+      "errors": 30,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:50:02-04:00",
+      "lastUsedAt": "2026-12-31T16:51:17-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 28,
+      "calls": 30,
       "ok": 11,
-      "errors": 17,
+      "errors": 19,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T16:50:02-04:00",
+      "lastUsedAt": "2026-12-31T16:51:17-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 17,
+      "calls": 19,
       "ok": 3,
-      "errors": 14,
+      "errors": 16,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2026-12-31T16:50:02-04:00",
+      "lastUsedAt": "2026-12-31T16:51:17-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 14,
-      "ok": 3,
-      "errors": 11,
+      "calls": 16,
+      "ok": 4,
+      "errors": 12,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2026-12-31T16:50:02-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2026-12-31T16:51:17-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-4-hydrogen": {
-      "calls": 11,
+      "calls": 12,
       "ok": 1,
-      "errors": 10,
+      "errors": 11,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2026-12-31T16:48:47-04:00",
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2026-12-31T16:51:17-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 10,
-      "ok": 10,
+      "calls": 11,
+      "ok": 11,
       "errors": 0,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2026-12-31T16:47:32-04:00",
+      "lastUsedAt": "2026-12-31T16:51:17-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
@@ -755,9 +765,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 157,
-      "ok": 77,
-      "errors": 80
+      "calls": 167,
+      "ok": 79,
+      "errors": 88
     },
     "groq": {
       "calls": 0,
@@ -769,10 +779,10 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": -0.9,
-    "z": -8.7,
+    "x": -1.2,
+    "z": -8.8,
     "doing": "fluttering outside Home porch",
     "mood": "curious",
-    "ticksInState": 1
+    "ticksInState": 2
   }
 }
