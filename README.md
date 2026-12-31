@@ -65,10 +65,12 @@ No cats. No pets. No companions. No second AI. Solitude is the experiment.
      - `FAKE_BRAIN` = `1` for Day 1 testing, then change to `0` on Day 2
    - Paid Starter (~$7/mo) recommended so he runs 24/7 cleanly. If free tier, point a free uptime monitor (e.g. UptimeRobot) at `https://your-service.onrender.com/health` every 10 minutes. Budget up to ~$14/mo total with Gemini at cap.
 
-6. **Netlify (Mobile Panel)**
+6. **Netlify (Panel)**
    - Import `cappy-lord` repo.
    - **Branch**: `main`
-   - **Publish directory**: `web`
+   - **Build command**: `bun run build` (from `netlify.toml`)
+   - **Publish directory**: `dist`
+   - Optional env var: `VITE_API_URL` = your Render backend URL (no trailing slash).
    - Turn **off** branch deploys (so `memory` branch commits never trigger builds).
 
 7. **Finish CORS**

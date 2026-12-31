@@ -815,8 +815,8 @@
           .catch(function (err) {
             if (err && err.auth) {
               authErr.textContent = err.status === 429
-                ? 'Too many wrong passwords. Wait 15 minutes.'
-                : 'Wrong password.';
+                ? 'Too many tries'
+                : 'Wrong password';
               authModal.classList.remove('hidden');
               return;
             }

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, FastForward, Pause, Play } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ChevronDown, ChevronUp, FastForward, Pause, Play, RefreshCw, Save, X } from 'lucide-react';
 import { WavelandCanvas } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
 import {
@@ -9,12 +9,136 @@ import {
   formatClock,
   getMood,
   stepSim,
+  type Needs,
   type PlaceId,
   type SimState,
 } from './lib/cappySim';
 
 type ViewMode = 'world' | 'files';
 type DockTab = 'needs' | 'wants' | 'diary' | 'places';
+type ConnectionMode = 'fallback' | 'live';
+
+interface BackendWant {
+  id: string;
+  text: string;
+  progress: number;
+  goal: number;
+  importance?: number;
+  manualOnly?: boolean;
+  completedAt?: string;
+}
+
+interface BackendDiaryEntry {
+  t: string;
+  place: string;
+  action: string;
+  reason?: string;
+  say?: string;
+  by?: string;
+}
+
+interface BackendState {
+  name?: string;
+  trinidadTime?: string;
+  place?: string;
+  action?: string | null;
+  target?: string | null;
+  phase?: 'idle' | 'walking' | 'doing' | 'sleeping';
+  ticksLeft?: number;
+  say?: string;
+  needs?: Partial<Needs>;
+  mood?: { face?: string; label?: string; score?: number };
+  wants?: BackendWant[];
+  doneWants?: BackendWant[];
+  last10Diary?: BackendDiaryEntry[];
+  latestDrawing?: { svg?: string; place?: string; t?: string; say?: string } | null;
+  latestWriting?: { text?: string; place?: string; t?: string } | null;
+  dream?: string | null;
+  isSleeping?: boolean;
+  callsToday?: number;
+  callsCap?: number;
+  emailsToday?: number;
+  emailsCap?: number;
+  fakeBrain?: boolean;
+  lastSavedAt?: string;
+  lastSaveOk?: boolean;
+}
+
+const STORE_URL_KEY = 'cappylord_backend_url';
+const STORE_LEGACY_URL_KEY = 'cappylord_render_url';
+const STORE_PW_KEY = 'cappylord_app_pw';
+
+function readStorage(key: string): string {
+  try {
+    return localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors in private mode / restricted webviews
+  }
+}
+
+function normalizeBackendUrl(raw: string): string {
+  return String(raw || '').trim().replace(/\/+$/, '');
+}
+
+function isValidHttpUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function getInitialBackendUrl(): string {
+  const fromEnv = normalizeBackendUrl((import.meta.env.VITE_API_URL as string | undefined) || '');
+  if (fromEnv) return fromEnv;
+  const fromStore = normalizeBackendUrl(readStorage(STORE_URL_KEY) || readStorage(STORE_LEGACY_URL_KEY));
+  return fromStore;
+}
+
+function toPlaceId(value?: string | null): PlaceId {
+  if (value && (PLACES as string[]).includes(value)) {
+    return value as PlaceId;
+  }
+  return 'pond';
+}
+
+function fmtShortTime(iso?: string): string {
+  if (!iso || typeof iso !== 'string') return '--:--';
+  const match = iso.match(/T(\d{2}:\d{2})/);
+  return match ? match[1] : iso.slice(0, 16);
+}
+
+function getHourFromIso(iso?: string, fallbackHour = 14): number {
+  if (!iso || typeof iso !== 'string') return fallbackHour;
+  const match = iso.match(/T(\d{2}):/);
+  if (!match) return fallbackHour;
+  const n = Number(match[1]);
+  return Number.isFinite(n) ? n : fallbackHour;
+}
+
+function isSafeSvgString(raw?: string | null): boolean {
+  if (typeof raw !== 'string') return false;
+  const s = raw.trim();
+  if (s.length < 40 || s.length > 2000) return false;
+  if (!/^<svg[\s>]/i.test(s) || !/<\/svg>\s*$/i.test(s)) return false;
+  const blocked =
+    /<\s*(script|foreignObject|iframe|object|embed|link|style|image|feImage)\b|\bon[a-z]+\s*=|\b(xlink:)?href\s*=|\bsrc\s*=|javascript:|data:|https?:\/\/|@import|url\s*\(|<!ENTITY|<!DOCTYPE/i;
+  return !blocked.test(s);
+}
+
+function fmtHHMM(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
 
 export default function App() {
   const [view, setView] = useState<ViewMode>('world');
@@ -25,17 +149,146 @@ export default function App() {
   const [dockTab, setDockTab] = useState<DockTab>('needs');
   const [focusOverride, setFocusOverride] = useState<PlaceId | null>(null);
 
+  // Backend connection state
+  const [mode, setMode] = useState<ConnectionMode>('fallback');
+  const [backendUrl, setBackendUrl] = useState<string>(() => getInitialBackendUrl());
+  const [password, setPassword] = useState<string>(() => readStorage(STORE_PW_KEY));
+  const [liveState, setLiveState] = useState<BackendState | null>(null);
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [draftUrl, setDraftUrl] = useState<string>(() => getInitialBackendUrl());
+  const [draftPw, setDraftPw] = useState<string>(() => readStorage(STORE_PW_KEY));
+  const [connectError, setConnectError] = useState<string>('');
+  const [connecting, setConnecting] = useState(false);
+  const [offlineSince, setOfflineSince] = useState<string | null>(null);
+  const [actionMsg, setActionMsg] = useState<string>('');
+
+  const modeRef = useRef<ConnectionMode>(mode);
   useEffect(() => {
-    if (!running) return;
+    modeRef.current = mode;
+  }, [mode]);
+
+  // Run local simulation ONLY while in FALLBACK mode. Stops immediately when LIVE.
+  useEffect(() => {
+    if (mode === 'live' || !running) return;
     const ms = speed === 10 ? 180 : 1200;
     const timer = window.setInterval(() => {
       setSim((prev) => stepSim(prev));
     }, ms);
     return () => window.clearInterval(timer);
-  }, [running, speed]);
+  }, [mode, running, speed]);
 
-  const mood = getMood(sim.needs);
-  const clockStr = formatClock(sim.trinidadHour, sim.trinidadMinute);
+  const fetchBackendState = useCallback(
+    async (rawUrl: string, rawPassword: string, fromModal: boolean): Promise<boolean> => {
+      const cleanUrl = normalizeBackendUrl(rawUrl);
+      const cleanPw = rawPassword.trim();
+
+      if (!cleanUrl || !isValidHttpUrl(cleanUrl)) {
+        if (fromModal) setConnectError('Enter a valid https:// backend URL.');
+        return false;
+      }
+      if (!cleanPw) {
+        if (fromModal) setConnectError('Enter APP_PASSWORD.');
+        return false;
+      }
+
+      if (fromModal) {
+        setConnecting(true);
+        setConnectError('');
+      }
+
+      try {
+        const res = await fetch(`${cleanUrl}/api/state`, {
+          method: 'GET',
+          headers: {
+            'x-app-password': cleanPw,
+          },
+        });
+
+        if (res.status === 401) {
+          setMode('fallback');
+          setLiveState(null);
+          setConnectError('Wrong password');
+          if (fromModal) setConnectOpen(true);
+          return false;
+        }
+
+        if (res.status === 429) {
+          setConnectError('Too many tries');
+          if (fromModal) setConnectOpen(true);
+          return false;
+        }
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = (await res.json()) as BackendState;
+        writeStorage(STORE_URL_KEY, cleanUrl);
+        writeStorage(STORE_PW_KEY, cleanPw);
+        setBackendUrl(cleanUrl);
+        setPassword(cleanPw);
+        setLiveState(data);
+        setMode('live');
+        setRunning(false); // Stop local sim on live connection
+        setOfflineSince(null);
+        setConnectError('');
+        setActionMsg('');
+        if (fromModal) setConnectOpen(false);
+        return true;
+      } catch {
+        if (fromModal) {
+          setConnectError('Could not reach backend. Check URL and ALLOWED_ORIGIN.');
+        } else if (modeRef.current === 'live') {
+          setOfflineSince((prev) => prev || fmtHHMM(new Date()));
+        }
+        return false;
+      } finally {
+        if (fromModal) setConnecting(false);
+      }
+    },
+    []
+  );
+
+  // Auto-connect on mount if backend URL + password are already saved
+  const autoTriedRef = useRef(false);
+  useEffect(() => {
+    if (autoTriedRef.current) return;
+    autoTriedRef.current = true;
+    const url = getInitialBackendUrl();
+    const pw = readStorage(STORE_PW_KEY);
+    if (url && pw) {
+      void fetchBackendState(url, pw, false);
+    }
+  }, [fetchBackendState]);
+
+  // Poll every 10s when LIVE
+  useEffect(() => {
+    if (mode !== 'live' || !backendUrl || !password) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        void fetchBackendState(backendUrl, password, false);
+      }
+    }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [mode, backendUrl, password, fetchBackendState]);
+
+  const handleConnectSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    await fetchBackendState(draftUrl, draftPw, true);
+  };
+
+  const handleDisconnect = () => {
+    writeStorage(STORE_PW_KEY, '');
+    setPassword('');
+    setDraftPw('');
+    setLiveState(null);
+    setMode('fallback');
+    setOfflineSince(null);
+    setConnectError('');
+    setActionMsg('');
+    setRunning(true);
+    setConnectOpen(false);
+  };
 
   const handleStep10 = () => {
     setSim((prev) => {
@@ -45,7 +298,37 @@ export default function App() {
     });
   };
 
-  const handleMarkDone = (id: string) => {
+  const handleMarkDone = async (id: string) => {
+    if (mode === 'live' && backendUrl && password) {
+      try {
+        const res = await fetch(`${backendUrl}/api/want-done`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-app-password': password,
+          },
+          body: JSON.stringify({ id }),
+        });
+        if (res.status === 401) {
+          setConnectError('Wrong password');
+          setConnectOpen(true);
+          return;
+        }
+        if (res.status === 429) {
+          setConnectError('Too many tries');
+          setConnectOpen(true);
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setActionMsg('Marked done on server.');
+        await fetchBackendState(backendUrl, password, false);
+      } catch {
+        setActionMsg('Failed to mark done.');
+      }
+      return;
+    }
+
+    const clockStr = formatClock(sim.trinidadHour, sim.trinidadMinute);
     setSim((prev) => {
       const idx = prev.wants.findIndex((w) => w.id === id);
       if (idx === -1) return prev;
@@ -73,15 +356,87 @@ export default function App() {
     });
   };
 
+  const handleSaveNow = async () => {
+    if (mode !== 'live' || !backendUrl || !password) return;
+    setActionMsg('Saving...');
+    try {
+      const res = await fetch(`${backendUrl}/api/save`, {
+        method: 'POST',
+        headers: { 'x-app-password': password },
+      });
+      if (res.status === 401) {
+        setConnectError('Wrong password');
+        setConnectOpen(true);
+        return;
+      }
+      if (res.status === 429) {
+        setConnectError('Too many tries');
+        setConnectOpen(true);
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setActionMsg('Saved to memory branch.');
+      await fetchBackendState(backendUrl, password, false);
+    } catch {
+      setActionMsg('Save failed.');
+    }
+  };
+
+  // Unified view model (LIVE backend wins 100% when connected)
+  const isLive = mode === 'live' && liveState !== null;
+  const activePlace: PlaceId = isLive ? toPlaceId(liveState.place) : sim.place;
+  const activeSleeping = isLive ? Boolean(liveState.isSleeping) : sim.phase === 'sleeping';
+  const activeNeeds: Needs = isLive
+    ? {
+        hunger: Number(liveState.needs?.hunger ?? 0),
+        energy: Number(liveState.needs?.energy ?? 0),
+        joy: Number(liveState.needs?.joy ?? 0),
+        curiosity: Number(liveState.needs?.curiosity ?? 0),
+        chill: Number(liveState.needs?.chill ?? 0),
+        loneliness: Number(liveState.needs?.loneliness ?? 0),
+        boredom: Number(liveState.needs?.boredom ?? 0),
+      }
+    : sim.needs;
+  const mood = isLive && liveState.mood?.face && typeof liveState.mood.score === 'number'
+    ? { face: liveState.mood.face, label: liveState.mood.label || 'live', score: liveState.mood.score }
+    : getMood(activeNeeds);
+  const trinidadHour = isLive ? getHourFromIso(liveState.trinidadTime, sim.trinidadHour) : sim.trinidadHour;
+  const clockStr = isLive ? fmtShortTime(liveState.trinidadTime) : formatClock(sim.trinidadHour, sim.trinidadMinute);
+  const activeActionLabel = isLive
+    ? activeSleeping
+      ? 'Night sleep'
+      : liveState.phase === 'walking' && liveState.target
+      ? `Walking to ${PLACE_LABELS[toPlaceId(liveState.target)]}`
+      : liveState.action || 'idle'
+    : activeSleeping
+    ? 'Night sleep'
+    : sim.action || 'idle';
+  const activeSay = isLive ? liveState.say || '...' : sim.lastSay;
+  const activeWants: BackendWant[] = isLive ? liveState.wants || [] : sim.wants;
+  const activeDoneWants: BackendWant[] = isLive ? liveState.doneWants || [] : sim.doneWants;
+  const activeDiary: BackendDiaryEntry[] = isLive ? liveState.last10Diary || [] : sim.diary;
+  const activeSvg = isLive
+    ? isSafeSvgString(liveState.latestDrawing?.svg)
+      ? liveState.latestDrawing?.svg || null
+      : null
+    : sim.latestSvg;
+
+  const statusLabel = isLive
+    ? offlineSince
+      ? `FALLBACK (offline since ${offlineSince})`
+      : liveState.fakeBrain
+      ? 'LIVE (FAKE_BRAIN=1)'
+      : 'LIVE'
+    : 'FALLBACK';
+
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#07111d] text-[#eef3f8]">
-      {/* Live 3D Waveland Viewport */}
       {view === 'world' && (
         <WavelandCanvas
-          place={sim.place}
-          isSleeping={sim.phase === 'sleeping'}
+          place={activePlace}
+          isSleeping={activeSleeping}
           moodScore={mood.score}
-          trinidadHour={sim.trinidadHour}
+          trinidadHour={trinidadHour}
           focusOverride={focusOverride}
         />
       )}
@@ -125,67 +480,101 @@ export default function App() {
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
-          {view === 'world' ? (
-            <button
-              type="button"
-              onClick={handleStep10}
-              className="min-h-[36px] px-3 rounded-lg bg-[#c97f4c] text-[#09131d] text-xs font-semibold inline-flex items-center gap-1 hover:bg-[#d8905f] cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <FastForward className="w-3.5 h-3.5" />
-              +10m
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setView('world')}
-              className="min-h-[36px] px-3 rounded-lg border border-[#94b3d6]/25 bg-[#102236] text-[#eef3f8] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Back to 3D
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setDraftUrl(backendUrl || getInitialBackendUrl());
+              setDraftPw(password);
+              setConnectError('');
+              setConnectOpen(true);
+            }}
+            className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 border ${
+              isLive && !offlineSince
+                ? 'bg-[#5fa99c]/20 border-[#5fa99c]/50 text-[#eef3f8]'
+                : 'bg-[#c97f4c] border-[#c97f4c] text-[#09131d]'
+            }`}
+          >
+            {isLive ? 'Connected' : 'Connect'}
+          </button>
         </div>
       </header>
 
-      {/* Files View */}
+      {/* Non-blocking status banner when offline or error returned outside modal */}
+      {(offlineSince || (!connectOpen && connectError)) && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-lg border border-[#c46a6a]/50 bg-[#220f14]/95 text-[#f3c4c4] text-xs whitespace-nowrap">
+          {connectError || `FALLBACK · offline since ${offlineSince}`}
+        </div>
+      )}
+
       {view === 'files' && <FileVault />}
 
-      {/* Collapsible Bottom Dock (solid/rgba surface — no backdrop-blur over WebGL) */}
+      {/* Collapsible Bottom Dock */}
       {view === 'world' && (
         <section
           className={`fixed left-1/2 -translate-x-1/2 bottom-0 sm:bottom-4 z-20 w-full sm:w-[min(920px,94vw)] bg-[#0b1827]/95 border border-[#94b3d6]/16 sm:rounded-2xl rounded-t-2xl transition-transform duration-200 ease-out ${
             dockOpen ? 'translate-y-0' : 'translate-y-[calc(100%-60px)]'
           }`}
         >
-          {/* Compact summary header row */}
           <div className="flex items-center justify-between gap-3 px-4 h-[60px] border-b border-[#94b3d6]/12">
             <div className="flex items-center gap-3 min-w-0">
               <span className="font-mono text-sm text-[#c97f4c] shrink-0">{mood.face}</span>
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-[#eef3f8] truncate">
-                  {PLACE_LABELS[sim.place]} · {sim.phase === 'sleeping' ? 'Night sleep' : sim.action || 'idle'}
+                  {PLACE_LABELS[activePlace]} · {activeActionLabel}
                 </div>
                 <div className="text-xs text-[#8ea4bc] truncate">
-                  {sim.lastSay} · {clockStr} AST
+                  {statusLabel} · {clockStr} AST · {activeSay}
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setRunning((r) => !r)}
-                aria-label={running ? 'Pause simulation' : 'Resume simulation'}
-                className="min-w-[38px] min-h-[38px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer"
-              >
-                {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSpeed((s) => (s === 1 ? 10 : 1))}
-                className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] font-mono text-xs cursor-pointer whitespace-nowrap"
-              >
-                {speed}x
-              </button>
+              {isLive ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void fetchBackendState(backendUrl, password, false)}
+                    aria-label="Refresh backend state"
+                    className="min-w-[38px] min-h-[38px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveNow()}
+                    aria-label="Save memory branch"
+                    className="min-w-[38px] min-h-[38px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setRunning((r) => !r)}
+                    aria-label={running ? 'Pause simulation' : 'Resume simulation'}
+                    className="min-w-[38px] min-h-[38px] rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] inline-flex items-center justify-center cursor-pointer"
+                  >
+                    {running ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSpeed((s) => (s === 1 ? 10 : 1))}
+                    className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] font-mono text-xs cursor-pointer whitespace-nowrap"
+                  >
+                    {speed}x
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleStep10}
+                    className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-xs font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  >
+                    <FastForward className="w-3.5 h-3.5" />
+                    +10m
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => setDockOpen((o) => !o)}
@@ -197,7 +586,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Dock tabs */}
           <div className="flex items-center gap-1 px-3 py-2 border-b border-[#94b3d6]/12">
             {(['needs', 'wants', 'diary', 'places'] as DockTab[]).map((tab) => (
               <button
@@ -218,8 +606,11 @@ export default function App() {
             ))}
           </div>
 
-          {/* Dock body */}
           <div className="p-4 max-h-56 overflow-y-auto">
+            {actionMsg && (
+              <div className="text-xs text-[#c97f4c] mb-2">{actionMsg}</div>
+            )}
+
             {dockTab === 'needs' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
                 {(
@@ -233,7 +624,7 @@ export default function App() {
                     ['boredom', 'Boredom (pressure)', true],
                   ] as const
                 ).map(([k, label, isPressure]) => {
-                  const val = sim.needs[k];
+                  const val = activeNeeds[k];
                   const fillColor = isPressure
                     ? 'bg-[#c46a6a]'
                     : val < 0.35
@@ -252,8 +643,14 @@ export default function App() {
                   );
                 })}
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-[#94b3d6]/10 sm:border-t-0">
-                  <span className="text-[#8ea4bc]">Solitary preview · ticks</span>
-                  <span className="font-mono tabular-nums text-[#eef3f8]">{sim.totalTicks}</span>
+                  <span className="text-[#8ea4bc]">
+                    {isLive ? 'Calls today · saved' : 'Local fallback sim · ticks'}
+                  </span>
+                  <span className="font-mono tabular-nums text-[#eef3f8]">
+                    {isLive
+                      ? `${liveState.callsToday ?? 0}/${liveState.callsCap ?? 300} · ${fmtShortTime(liveState.lastSavedAt)}`
+                      : sim.totalTicks}
+                  </span>
                 </div>
               </div>
             )}
@@ -261,7 +658,10 @@ export default function App() {
             {dockTab === 'wants' && (
               <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_168px] gap-4 items-start">
                 <div className="divide-y divide-[#94b3d6]/10">
-                  {sim.wants.map((w) => (
+                  {activeWants.length === 0 && (
+                    <div className="text-xs text-[#8ea4bc] py-2">No active wants.</div>
+                  )}
+                  {activeWants.map((w) => (
                     <div key={w.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                       <div className="min-w-0">
                         <div className="text-sm font-semibold text-[#eef3f8] truncate">{w.text}</div>
@@ -271,25 +671,25 @@ export default function App() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleMarkDone(w.id)}
+                        onClick={() => void handleMarkDone(w.id)}
                         className="min-h-[36px] px-3 rounded-lg bg-[#c97f4c]/20 border border-[#c97f4c]/45 text-xs font-semibold text-[#eef3f8] cursor-pointer whitespace-nowrap shrink-0"
                       >
                         Done
                       </button>
                     </div>
                   ))}
-                  {sim.doneWants.length > 0 && (
+                  {activeDoneWants.length > 0 && (
                     <div className="pt-2.5 text-xs text-[#8ea4bc]">
-                      Done: {sim.doneWants.map((d) => d.text).join(' · ')}
+                      Done: {activeDoneWants.map((d) => d.text).join(' · ')}
                     </div>
                   )}
                 </div>
 
-                {sim.latestSvg && (
+                {activeSvg && (
                   <div className="flex flex-col items-center p-2 rounded-xl border border-[#94b3d6]/15 bg-[#06101b]">
                     <img
-                      src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(sim.latestSvg)}`}
-                      alt="Sample crystal drawing"
+                      src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(activeSvg)}`}
+                      alt="CappyLord crystal drawing"
                       referrerPolicy="no-referrer"
                       className="w-32 h-32 rounded-lg"
                     />
@@ -301,12 +701,15 @@ export default function App() {
 
             {dockTab === 'diary' && (
               <div className="divide-y divide-[#94b3d6]/10">
-                {sim.diary.map((entry, idx) => (
+                {activeDiary.length === 0 && (
+                  <div className="text-xs text-[#8ea4bc] py-2">No diary entries recorded yet.</div>
+                )}
+                {activeDiary.map((entry, idx) => (
                   <div key={`${entry.t}-${idx}`} className="py-2 first:pt-0 last:pb-0 text-xs">
                     <div className="text-[#8ea4bc] font-mono tabular-nums">
-                      {entry.t} · {PLACE_LABELS[entry.place]} · {entry.action} · {entry.by}
+                      {fmtShortTime(entry.t)} · {PLACE_LABELS[toPlaceId(entry.place)]} · {entry.action} · {entry.by || 'system'}
                     </div>
-                    <div className="text-[#eef3f8] mt-0.5">{entry.say}</div>
+                    <div className="text-[#eef3f8] mt-0.5">{entry.say || '...'}</div>
                   </div>
                 ))}
               </div>
@@ -343,6 +746,87 @@ export default function App() {
             )}
           </div>
         </section>
+      )}
+
+      {/* Connect Modal */}
+      {connectOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050b13]/90">
+          <form
+            onSubmit={handleConnectSubmit}
+            className="w-full max-w-sm rounded-2xl border border-[#94b3d6]/20 bg-[#0b1827] p-5"
+          >
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <h2 className="text-lg font-bold tracking-[0.06em] text-[#eef3f8]">Connect Backend</h2>
+              <button
+                type="button"
+                onClick={() => setConnectOpen(false)}
+                aria-label="Close"
+                className="min-w-[36px] min-h-[36px] rounded-lg border border-[#94b3d6]/20 text-[#8ea4bc] inline-flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-[#8ea4bc] mb-4 leading-relaxed">
+              Status: <span className="text-[#eef3f8] font-semibold">{statusLabel}</span>. Uses{' '}
+              <span className="font-mono">VITE_API_URL</span> or your saved Render URL and stores your password in localStorage only.
+            </p>
+
+            <div className="mb-3">
+              <label htmlFor="backend-url" className="block text-xs text-[#8ea4bc] mb-1">
+                Backend URL
+              </label>
+              <input
+                id="backend-url"
+                type="url"
+                value={draftUrl}
+                onChange={(e) => setDraftUrl(e.target.value)}
+                placeholder="https://cappy-lord.onrender.com"
+                autoComplete="off"
+                required
+                className="w-full min-h-[44px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-sm"
+              />
+            </div>
+
+            <div className="mb-4">
+              <label htmlFor="app-password" className="block text-xs text-[#8ea4bc] mb-1">
+                App Password
+              </label>
+              <input
+                id="app-password"
+                type="password"
+                value={draftPw}
+                onChange={(e) => setDraftPw(e.target.value)}
+                placeholder="APP_PASSWORD from Render"
+                autoComplete="current-password"
+                required
+                className="w-full min-h-[44px] px-3 rounded-lg border border-[#94b3d6]/20 bg-[#07121e] text-[#eef3f8] text-sm"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={connecting}
+                className="flex-1 min-h-[44px] rounded-lg bg-[#c97f4c] text-[#09131d] text-sm font-bold cursor-pointer disabled:opacity-60"
+              >
+                {connecting ? 'Connecting...' : 'Connect LIVE'}
+              </button>
+              {isLive && (
+                <button
+                  type="button"
+                  onClick={handleDisconnect}
+                  className="min-h-[44px] px-3.5 rounded-lg border border-[#94b3d6]/25 text-xs font-semibold text-[#eef3f8] cursor-pointer"
+                >
+                  Disconnect
+                </button>
+              )}
+            </div>
+
+            {connectError && (
+              <div className="mt-3 text-xs text-[#f3c4c4]">{connectError}</div>
+            )}
+          </form>
+        </div>
       )}
     </div>
   );
