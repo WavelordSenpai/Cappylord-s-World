@@ -1,27 +1,27 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": null,
-  "target": null,
-  "phase": "idle",
+  "place": "doubles_stand",
+  "action": "eat",
+  "target": "doubles_stand",
+  "phase": "doing",
   "walkTicksLeft": 0,
-  "actionTicksLeft": 0,
-  "pendingSay": "wavelord energy",
-  "pendingReason": "waking up at the pond",
-  "pendingBy": "system",
+  "actionTicksLeft": 2,
+  "pendingSay": "...",
+  "pendingReason": "fake_brain: least recently used",
+  "pendingBy": "fallback",
   "pendingContent": null,
   "lastSay": "wavelord energy",
   "recentSays": [
     "wavelord energy"
   ],
   "needs": {
-    "hunger": 0.8,
-    "energy": 1,
-    "joy": 0.7,
-    "curiosity": 0.7,
-    "chill": 0.8,
-    "loneliness": 0.2,
+    "hunger": 0.781,
+    "energy": 0.9955,
+    "joy": 0.991,
+    "curiosity": 0.687,
+    "chill": 0.786,
+    "loneliness": 0.2055,
     "boredom": 0
   },
   "wants": [
@@ -72,22 +72,33 @@
     "Dislikes: being controlled, being bored, repeating himself."
   ],
   "addedSheetLines": [],
-  "recentActions": [],
-  "seenPairs": {},
-  "pairLastUsed": {},
+  "recentActions": [
+    {
+      "action": "eat",
+      "target": "doubles_stand",
+      "t": "2026-12-31T12:05:16-04:00",
+      "by": "fallback"
+    }
+  ],
+  "seenPairs": {
+    "eat@doubles_stand": 1
+  },
+  "pairLastUsed": {
+    "eat@doubles_stand": 1798733116148
+  },
   "counters": {
     "geminiCallsDate": "2026-12-31",
     "geminiCallsToday": 0,
     "totalGeminiCalls": 0,
     "refusedCount": 0,
-    "fallbackCount": 0,
+    "fallbackCount": 1,
     "dreamsCount": 0,
     "drawingsCount": 0,
     "writingsCount": 0,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 0
+    "totalTicks": 5
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
