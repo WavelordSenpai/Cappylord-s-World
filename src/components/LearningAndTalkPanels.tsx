@@ -107,12 +107,18 @@ export function LearningBuildingPanel({
   onMarkAskDone,
 }: LearningPanelProps) {
   const openAsks = creatorAsks.filter((a) => a && a.status !== 'done');
-  const hasAnyProposal = Boolean(pendingProposal) || openAsks.length > 0;
+  const proposalsCount = (pendingProposal ? 1 : 0) + openAsks.length;
+  const hasAnyProposal = proposalsCount > 0;
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="space-y-3 text-xs pb-[env(safe-area-inset-bottom)]">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#94b3d6]/12">
-        <div className="font-semibold text-[#eef3f8] text-[13px]">Learning &amp; Building</div>
+        <div>
+          <div className="font-semibold text-[#eef3f8] text-[13px]">Learning &amp; Building</div>
+          <div className="font-mono text-[11px] text-[#c97f4c] mt-0.5">
+            Proposals: {proposalsCount} · Built: {growth.builtCount} · Words: {growth.wordsCount}
+          </div>
+        </div>
         <div className="font-mono text-[10.5px] text-[#8ea4bc]">
           {isLive ? 'Live memory' : 'Local preview'}
         </div>
@@ -162,7 +168,7 @@ export function LearningBuildingPanel({
       {/* Proposals from Cappy — always shown */}
       <div className="space-y-1.5">
         <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
-          Proposals from Cappy ({(pendingProposal ? 1 : 0) + openAsks.length})
+          Proposals from Cappy ({proposalsCount})
         </div>
         {!hasAnyProposal ? (
           <div className="text-[#8ea4bc] italic">
@@ -187,14 +193,14 @@ export function LearningBuildingPanel({
                     <button
                       type="button"
                       onClick={() => onProposalAction('yes')}
-                      className="min-h-[32px] px-3 rounded-lg bg-[#5fa99c] text-[#07111d] font-bold text-xs cursor-pointer"
+                      className="min-h-[40px] px-4 rounded-lg bg-[#5fa99c] text-[#07111d] font-bold text-xs cursor-pointer"
                     >
                       Yes
                     </button>
                     <button
                       type="button"
                       onClick={() => onProposalAction('no')}
-                      className="min-h-[32px] px-3 rounded-lg border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] font-semibold text-xs cursor-pointer"
+                      className="min-h-[40px] px-4 rounded-lg border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] font-semibold text-xs cursor-pointer"
                     >
                       No
                     </button>
@@ -216,7 +222,7 @@ export function LearningBuildingPanel({
                 <button
                   type="button"
                   onClick={() => onMarkAskDone(ask.id)}
-                  className="min-h-[30px] px-2.5 rounded-md border border-[#c97f4c]/45 bg-[#c97f4c]/18 text-[#eef3f8] text-[11px] font-semibold shrink-0 cursor-pointer"
+                  className="min-h-[36px] px-3 rounded-md border border-[#c97f4c]/45 bg-[#c97f4c]/18 text-[#eef3f8] text-[11px] font-semibold shrink-0 cursor-pointer"
                 >
                   Done
                 </button>
@@ -297,6 +303,7 @@ export function LearningBuildingPanel({
 
 interface TalkPanelProps {
   isLive: boolean;
+  isSleeping?: boolean;
   creatorStatus: string;
   messages: TalkMessageItem[];
   notes: CreatorNoteItem[];
@@ -314,6 +321,7 @@ interface TalkPanelProps {
 
 export function TalkToCappyPanel({
   isLive,
+  isSleeping = false,
   creatorStatus,
   messages,
   notes,
@@ -336,6 +344,9 @@ export function TalkToCappyPanel({
 
   const unreadNotes = notes.filter((n) => n.status === 'unread');
   const readNotes = notes.filter((n) => n.status === 'read');
+  const hasWaitingMessage =
+    isLive &&
+    messages.some((m) => m.from === 'viresh' && m.seenByCappy === false);
 
   const handleMsgSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -364,105 +375,57 @@ export function TalkToCappyPanel({
   };
 
   return (
-    <div className="space-y-3 text-xs">
-      {/* Header + Creator Bond status */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#94b3d6]/12">
-        <div>
-          <div className="font-semibold text-[#eef3f8] text-[13px]">Talk to Cappy</div>
-          <div className="text-[10.5px] text-[#9fb5cb]">
-            Creator: Viresh Singh (The.Wavelord) · {creatorStatus}
-          </div>
-        </div>
-        <div className="font-mono text-[10.5px] text-[#8ea4bc]">
-          {isLive ? 'Replies emergent' : 'Local preview'}
-        </div>
-      </div>
-
-      {/* Live conditions snapshot so Viresh sees what Cappy sees */}
-      <div className="rounded-xl border border-[#94b3d6]/15 bg-[#07121e]/75 p-2.5 space-y-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-[#d7e3f0]">
-          <span>
-            <span className="text-[#8ea4bc]">At:</span> {placeName} · {actionLabel}
-          </span>
-          <span>
-            <span className="text-[#8ea4bc]">Mood:</span> {moodLabel}
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#9fb5cb]">
-          <span>
-            <span className="text-[#8ea4bc]">Friend:</span> {friend?.name || 'Pico'} at {friendPlaceName}
-          </span>
-          <span>
-            <span className="text-[#8ea4bc]">Trinidad:</span> {env?.displayTime || clockStr} ·{' '}
-            {env?.weather || 'sunny'}
-          </span>
-        </div>
-        <div className="grid grid-cols-3 gap-2 pt-1 text-[10.5px] font-mono text-[#b7c7d8]">
-          <span>H {needs.hunger.toFixed(2)}</span>
-          <span>E {needs.energy.toFixed(2)}</span>
-          <span>J {needs.joy.toFixed(2)}</span>
-          <span>Cu {needs.curiosity.toFixed(2)}</span>
-          <span>Ch {needs.chill.toFixed(2)}</span>
-          <span>Lo {needs.loneliness.toFixed(2)}</span>
-        </div>
-      </div>
-
-      {/* Direct chat form */}
-      <form onSubmit={handleMsgSubmit} className="flex items-center gap-2">
-        <input
-          type="text"
-          value={draftMsg}
-          onChange={(e) => setDraftMsg(e.target.value)}
-          maxLength={400}
-          placeholder="Say something to Cappy..."
-          className="flex-1 min-w-0 min-h-[38px] px-3 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-xs"
-        />
-        <button
-          type="submit"
-          disabled={sendingMsg || !draftMsg.trim()}
-          className="min-h-[38px] px-3.5 rounded-lg bg-[#c97f4c] text-[#09131d] text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50"
-        >
-          {sendingMsg ? '...' : 'Send'}
-        </button>
-      </form>
-
-      {/* Chat history */}
-      <div className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5">
-        {messages.length === 0 ? (
-          <div className="text-[#8ea4bc] italic">
-            No messages yet. Cappy reads what you send on his next tick and answers if he wants.
-          </div>
-        ) : (
-          messages.slice(-16).map((m) => (
-            <div
-              key={m.id}
-              className={`rounded-lg px-2.5 py-1.5 text-[11.5px] break-words ${
-                m.from === 'viresh'
-                  ? 'bg-[#c97f4c]/18 border border-[#c97f4c]/35 text-[#eef3f8] ml-4'
-                  : 'bg-[#102236] border border-[#94b3d6]/18 text-[#d7e3f0] mr-4'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#8ea4bc] mb-0.5">
-                <span>{m.from === 'viresh' ? 'Viresh' : 'CAPPYLORD'}</span>
-                <span>{fmtShort(m.t)}</span>
-              </div>
-              <div>{m.text}</div>
+    <div className="flex flex-col h-full min-h-0 gap-2 text-xs">
+      {/* FIXED TOP CONTROLS: Header + Talk input (48px Send) + Note input (48px Save) — NEVER buried at bottom corner */}
+      <div className="shrink-0 space-y-2 pb-2 border-b border-[#94b3d6]/14">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="min-w-0">
+            <div className="font-semibold text-[#eef3f8] text-[13px] leading-tight">
+              Talk to Cappy
             </div>
-          ))
-        )}
-      </div>
-
-      {/* Notes & Reminders */}
-      <div className="pt-2 border-t border-[#94b3d6]/12 space-y-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
-          Notes &amp; Reminders
+            <div className="text-[10.5px] text-[#9fb5cb] truncate">
+              {creatorStatus}
+            </div>
+          </div>
+          <div className="font-mono text-[10.5px] text-[#8ea4bc] shrink-0">
+            {!isLive
+              ? 'Local preview'
+              : isSleeping
+              ? 'Sleeping 02-05 AST'
+              : hasWaitingMessage
+              ? 'Reading next tick...'
+              : 'Replies emergent'}
+          </div>
         </div>
-        <form onSubmit={handleNoteSubmit} className="flex flex-wrap items-center gap-1.5">
+
+        {/* Talk form right at the top — 16px input font on mobile prevents zoom; 48px Send button */}
+        <form onSubmit={handleMsgSubmit} className="flex items-stretch gap-2">
+          <input
+            type="text"
+            value={draftMsg}
+            onChange={(e) => setDraftMsg(e.target.value)}
+            maxLength={400}
+            enterKeyHint="send"
+            placeholder="Talk to Cappy..."
+            aria-label="Message to Cappy"
+            className="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl border border-[#94b3d6]/30 bg-[#07121e] text-[#eef3f8] text-base sm:text-xs"
+          />
+          <button
+            type="submit"
+            disabled={sendingMsg || !draftMsg.trim()}
+            className="min-h-[48px] min-w-[76px] px-4 rounded-xl bg-[#c97f4c] text-[#09131d] text-sm sm:text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 touch-manipulation"
+          >
+            {sendingMsg ? '...' : 'Send'}
+          </button>
+        </form>
+
+        {/* Note / Reminder form right at the top too — always reachable without scrolling */}
+        <form onSubmit={handleNoteSubmit} className="flex items-stretch gap-1.5">
           <select
             value={noteType}
             onChange={(e) => setNoteType(e.target.value === 'reminder' ? 'reminder' : 'note')}
             aria-label="Note type"
-            className="min-h-[34px] px-2 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-xs cursor-pointer"
+            className="min-h-[48px] px-2 rounded-xl border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-sm sm:text-xs cursor-pointer shrink-0"
           >
             <option value="note">Note</option>
             <option value="reminder">Reminder</option>
@@ -472,42 +435,120 @@ export function TalkToCappyPanel({
             value={draftNote}
             onChange={(e) => setDraftNote(e.target.value)}
             maxLength={240}
+            enterKeyHint="done"
             placeholder={
-              noteType === 'reminder' ? 'Remember mango season...' : 'Leave a note for Cappy...'
+              noteType === 'reminder' ? 'Leave reminder...' : 'Leave note...'
             }
-            className="flex-1 min-w-[140px] min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-xs"
+            aria-label="Note or reminder text"
+            className="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-base sm:text-xs"
           />
           <button
             type="submit"
             disabled={sendingNote || !draftNote.trim()}
-            className="min-h-[34px] px-3 rounded-lg border border-[#5fa99c]/50 bg-[#5fa99c]/20 text-[#eef3f8] text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50"
+            className="min-h-[48px] min-w-[68px] px-3.5 rounded-xl border border-[#5fa99c]/60 bg-[#5fa99c]/24 text-[#eef3f8] text-sm sm:text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 touch-manipulation"
           >
-            Save
+            {sendingNote ? '...' : 'Save'}
           </button>
         </form>
+      </div>
 
-        {unreadNotes.length > 0 && (
-          <div className="space-y-1">
-            <div className="text-[10.5px] text-[#c97f4c] font-semibold">Unread notes ({unreadNotes.length})</div>
-            {unreadNotes.map((n) => (
-              <div key={n.id} className="text-[11px] text-[#eef3f8] bg-[#07121e]/70 border border-[#94b3d6]/15 rounded-md px-2 py-1 break-words">
-                <span className="uppercase font-mono text-[9.5px] text-[#c97f4c] mr-1.5">{n.type}</span>
-                {n.text}
+      {/* SCROLLABLE INTERIOR BODY: Chat history, Notes, and live snapshot */}
+      <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        {/* Chat history */}
+        <div className="space-y-1.5">
+          {messages.length === 0 ? (
+            <div className="text-[#8ea4bc] italic">
+              No messages yet. Type above and tap Send — Cappy reads it on his next tick (15-60s) and answers in his `say` if he wants.
+            </div>
+          ) : (
+            messages.slice(-20).map((m) => (
+              <div
+                key={m.id}
+                className={`rounded-lg px-2.5 py-1.5 text-[11.5px] break-words ${
+                  m.from === 'viresh'
+                    ? 'bg-[#c97f4c]/18 border border-[#c97f4c]/35 text-[#eef3f8] ml-4'
+                    : 'bg-[#102236] border border-[#94b3d6]/18 text-[#d7e3f0] mr-4'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#8ea4bc] mb-0.5">
+                  <span>
+                    {m.from === 'viresh' ? 'Viresh' : 'CAPPYLORD'}
+                    {m.from === 'viresh' && m.seenByCappy === false && isLive ? ' · waiting for tick' : ''}
+                  </span>
+                  <span>{fmtShort(m.t)}</span>
+                </div>
+                <div>{m.text}</div>
               </div>
-            ))}
+            ))
+          )}
+        </div>
+
+        {/* Unread & Read Notes */}
+        {(unreadNotes.length > 0 || readNotes.length > 0) && (
+          <div className="pt-2 border-t border-[#94b3d6]/12 space-y-1.5">
+            {unreadNotes.length > 0 && (
+              <div className="space-y-1">
+                <div className="text-[10.5px] text-[#c97f4c] font-semibold">
+                  Unread notes ({unreadNotes.length})
+                </div>
+                {unreadNotes.map((n) => (
+                  <div
+                    key={n.id}
+                    className="text-[11px] text-[#eef3f8] bg-[#07121e]/70 border border-[#94b3d6]/15 rounded-md px-2 py-1 break-words"
+                  >
+                    <span className="uppercase font-mono text-[9.5px] text-[#c97f4c] mr-1.5">
+                      {n.type}
+                    </span>
+                    {n.text}
+                  </div>
+                ))}
+              </div>
+            )}
+            {readNotes.length > 0 && (
+              <div className="space-y-1">
+                <div className="text-[10.5px] text-[#5fa99c] font-semibold">
+                  Read notes ({readNotes.length})
+                </div>
+                {readNotes.slice(-6).map((n) => (
+                  <div key={n.id} className="text-[11px] text-[#8ea4bc] break-words">
+                    <span className="uppercase font-mono text-[9.5px] mr-1.5">{n.type}</span>
+                    {n.text}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
-        {readNotes.length > 0 && (
-          <div className="space-y-1">
-            <div className="text-[10.5px] text-[#5fa99c] font-semibold">Read notes ({readNotes.length})</div>
-            {readNotes.slice(-6).map((n) => (
-              <div key={n.id} className="text-[11px] text-[#8ea4bc] break-words">
-                <span className="uppercase font-mono text-[9.5px] mr-1.5">{n.type}</span>
-                {n.text}
-              </div>
-            ))}
+
+        {/* Live conditions snapshot at bottom of scroll so inputs stay at top */}
+        <div className="rounded-xl border border-[#94b3d6]/15 bg-[#07121e]/75 p-2.5 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-[#d7e3f0]">
+            <span>
+              <span className="text-[#8ea4bc]">At:</span> {placeName} · {actionLabel}
+            </span>
+            <span>
+              <span className="text-[#8ea4bc]">Mood:</span> {moodLabel}
+            </span>
           </div>
-        )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#9fb5cb]">
+            <span>
+              <span className="text-[#8ea4bc]">Friend:</span> {friend?.name || 'Pico'} at{' '}
+              {friendPlaceName}
+            </span>
+            <span>
+              <span className="text-[#8ea4bc]">Trinidad:</span> {env?.displayTime || clockStr} ·{' '}
+              {env?.weather || 'sunny'}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 pt-1 text-[10.5px] font-mono text-[#b7c7d8]">
+            <span>H {needs.hunger.toFixed(2)}</span>
+            <span>E {needs.energy.toFixed(2)}</span>
+            <span>J {needs.joy.toFixed(2)}</span>
+            <span>Cu {needs.curiosity.toFixed(2)}</span>
+            <span>Ch {needs.chill.toFixed(2)}</span>
+            <span>Lo {needs.loneliness.toFixed(2)}</span>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -679,9 +679,28 @@ export default function App() {
           setConnectOpen(true);
           return;
         }
+        if (res.status === 404) {
+          setActionMsg('Backend missing /api/talk — sync & redeploy Render.');
+          return;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = (await res.json()) as {
+          talkMessages?: TalkMessageItem[];
+          creatorStatus?: string;
+        };
+        if (Array.isArray(payload.talkMessages)) {
+          setLiveState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  talkMessages: payload.talkMessages,
+                  creatorStatus: payload.creatorStatus || prev.creatorStatus,
+                }
+              : prev
+          );
+        }
         setActionMsg('Sent to Cappy — he will read it on his next tick.');
-        await fetchBackendState(backendUrl, password, false);
+        void fetchBackendState(backendUrl, password, false);
       } catch {
         setActionMsg('Could not send message.');
       }
@@ -717,9 +736,19 @@ export default function App() {
           setConnectOpen(true);
           return;
         }
+        if (res.status === 404) {
+          setActionMsg('Backend missing /api/note — sync & redeploy Render.');
+          return;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = (await res.json()) as { creatorNotes?: CreatorNoteItem[] };
+        if (Array.isArray(payload.creatorNotes)) {
+          setLiveState((prev) =>
+            prev ? { ...prev, creatorNotes: payload.creatorNotes } : prev
+          );
+        }
         setActionMsg(`${type === 'reminder' ? 'Reminder' : 'Note'} left for Cappy.`);
-        await fetchBackendState(backendUrl, password, false);
+        void fetchBackendState(backendUrl, password, false);
       } catch {
         setActionMsg('Could not save note.');
       }
@@ -1113,21 +1142,25 @@ export default function App() {
         </div>
       )}
 
-      {/* Collapsible Bottom Dock — fits 360px cleanly, never stacks vertically */}
+      {/* Collapsible Bottom Dock — fits 360px cleanly, fixed top controls, safe-area inset */}
       {view === 'world' && !exploreMode && (
-        <section className="fixed left-1/2 -translate-x-1/2 bottom-0 sm:bottom-3 z-20 w-full sm:w-[min(920px,95vw)] bg-[#0b1827]/95 border-t sm:border border-[#94b3d6]/18 sm:rounded-2xl rounded-t-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]">
+        <section
+          className={`fixed left-1/2 -translate-x-1/2 bottom-0 sm:bottom-3 z-30 w-full sm:w-[min(920px,95vw)] bg-[#0b1827]/96 border-t sm:border border-[#94b3d6]/18 sm:rounded-2xl rounded-t-2xl overflow-hidden flex flex-col pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
+            dockOpen ? 'max-h-[78dvh] sm:max-h-[560px]' : ''
+          }`}
+        >
           {/* Grab / tap bar to toggle panel height */}
           <button
             type="button"
             onClick={() => setDockOpen((o) => !o)}
             aria-label={dockOpen ? 'Collapse panel' : 'Expand panel'}
-            className="w-full flex items-center justify-center pt-1.5 pb-1 cursor-pointer"
+            className="w-full flex items-center justify-center pt-1.5 pb-1 cursor-pointer shrink-0"
           >
             <span className="block w-10 h-1 rounded-full bg-[#94b3d6]/30" />
           </button>
 
           {/* Row 1: Full-width status & place readout (never squished!) */}
-          <div className="flex items-start justify-between gap-2 px-3 pb-1.5">
+          <div className="flex items-start justify-between gap-2 px-3 pb-1.5 shrink-0">
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <span className="font-mono text-sm text-[#c97f4c] shrink-0 leading-snug">{mood.face}</span>
               <div className="min-w-0 flex-1">
@@ -1159,7 +1192,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDockOpen((o) => !o)}
-              className="min-h-[32px] px-2 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-[11px] font-medium inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-2.5 rounded-lg border border-[#94b3d6]/20 bg-[#102236] text-[#eef3f8] text-[11px] font-medium inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0 touch-manipulation"
             >
               {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
               {dockOpen ? 'Hide' : 'Panel'}
@@ -1167,7 +1200,7 @@ export default function App() {
           </div>
 
           {/* Row 2: Compact wrapping action bar fitting cleanly inside 360px */}
-          <div className="flex items-center flex-wrap gap-1.5 px-3 pb-2 border-b border-[#94b3d6]/12">
+          <div className="flex items-center flex-wrap gap-1.5 px-3 pb-2 border-b border-[#94b3d6]/12 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -1175,7 +1208,7 @@ export default function App() {
                 setDockTab('talk');
                 pingPresence();
               }}
-              className="min-h-[34px] px-2.5 rounded-lg border border-[#5fa99c]/50 bg-[#5fa99c]/18 text-[#eef3f8] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] px-3 rounded-lg border border-[#5fa99c]/55 bg-[#5fa99c]/22 text-[#eef3f8] text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 touch-manipulation"
             >
               Talk
             </button>
@@ -1259,7 +1292,7 @@ export default function App() {
 
           {dockOpen && (
             <>
-              <div className="flex items-center flex-wrap gap-1 px-2.5 py-1.5 border-b border-[#94b3d6]/12">
+              <div className="flex items-center flex-wrap gap-1 px-2.5 py-1.5 border-b border-[#94b3d6]/12 shrink-0">
                 {(['needs', 'wants', 'learning', 'talk', 'diary', 'places'] as DockTab[]).map((tab) => (
                   <button
                     key={tab}
@@ -1268,7 +1301,7 @@ export default function App() {
                       setDockTab(tab);
                       if (tab === 'talk' || tab === 'learning') pingPresence();
                     }}
-                    className={`flex-1 min-w-[50px] min-h-[32px] px-1.5 rounded-lg text-[11px] font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`flex-1 min-w-[50px] min-h-[36px] px-1.5 rounded-lg text-[11px] font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap touch-manipulation ${
                       dockTab === tab
                         ? 'bg-[#c97f4c]/22 text-[#eef3f8]'
                         : 'text-[#8ea4bc] hover:text-[#eef3f8]'
@@ -1283,9 +1316,15 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="p-3.5 max-h-[36dvh] sm:max-h-56 overflow-y-auto">
+              <div
+                className={
+                  dockTab === 'talk'
+                    ? 'p-3 flex-1 min-h-0 flex flex-col overflow-hidden'
+                    : 'p-3.5 flex-1 min-h-0 overflow-y-auto'
+                }
+              >
                 {actionMsg && (
-                  <div className="text-xs text-[#c97f4c] mb-2">{actionMsg}</div>
+                  <div className="text-xs text-[#c97f4c] mb-2 shrink-0">{actionMsg}</div>
                 )}
 
             {dockTab === 'needs' && (
@@ -1567,6 +1606,7 @@ export default function App() {
             {dockTab === 'talk' && (
               <TalkToCappyPanel
                 isLive={isLive}
+                isSleeping={activeSleeping}
                 creatorStatus={activeCreatorStatus}
                 messages={activeTalkMessages}
                 notes={activeCreatorNotes}

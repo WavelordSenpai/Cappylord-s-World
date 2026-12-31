@@ -577,7 +577,12 @@ export class CappyBrain {
       by: 'viresh',
     });
     await this.flushMemory('talk: creator message');
-    return { ok: true, message: entry, creatorStatus: this.getCreatorStatus() };
+    return {
+      ok: true,
+      message: entry,
+      talkMessages: (this.state.talkMessages || []).slice(-40),
+      creatorStatus: this.getCreatorStatus(),
+    };
   }
 
   async addCreatorNote(rawType, rawText) {
@@ -605,7 +610,7 @@ export class CappyBrain {
       by: 'viresh',
     });
     await this.flushMemory(`note: creator ${type}`);
-    return { ok: true, note };
+    return { ok: true, note, creatorNotes: (this.state.creatorNotes || []).slice(-40) };
   }
 
   async refillHomeBowl() {
@@ -991,9 +996,11 @@ export class CappyBrain {
         allPlaces: allPlacesNow,
       });
 
-      const pendingCreatorMessage = (this.state.talkMessages || []).find(
+      const pendingCreatorMessages = (this.state.talkMessages || []).filter(
         (m) => m && m.from === 'viresh' && !m.seenByCappy
-      ) || null;
+      );
+      const pendingCreatorMessage =
+        pendingCreatorMessages[pendingCreatorMessages.length - 1] || null;
       const unreadCreatorNotes = (this.state.creatorNotes || []).filter(
         (n) => n && n.status === 'unread'
       );
@@ -1004,6 +1011,7 @@ export class CappyBrain {
         awareness,
         creatorStatus: this.getCreatorStatus(),
         pendingCreatorMessage,
+        pendingCreatorMessages,
         unreadCreatorNotes,
         summaryText: this.summaryText,
         trinidadNow: tr,
@@ -1113,12 +1121,15 @@ export class CappyBrain {
     // Record emergent discoveries + creator asks immediately
     const discoveredSomething = this.recordEmergentDiscoveries(decision, tr);
 
-    // If there was an unseen message from Viresh, mark it seen (and record Cappy's reply ONLY if he spoke!)
-    const unseenMsg = (this.state.talkMessages || []).find(
+    // If there were unseen messages from Viresh, mark them seen (and record Cappy's reply ONLY if he spoke!)
+    const unseenMsgs = (this.state.talkMessages || []).filter(
       (m) => m && m.from === 'viresh' && !m.seenByCappy
     );
-    if (unseenMsg && decision.by && decision.by !== 'fallback') {
-      unseenMsg.seenByCappy = true;
+    if (unseenMsgs.length > 0 && decision.by && decision.by !== 'fallback') {
+      for (const m of unseenMsgs) {
+        m.seenByCappy = true;
+      }
+      const lastUnseen = unseenMsgs[unseenMsgs.length - 1];
       if (decision.say && decision.say.trim() && decision.say.trim() !== '...') {
         this.state.talkMessages = [
           ...(this.state.talkMessages || []),
@@ -1127,7 +1138,7 @@ export class CappyBrain {
             from: 'cappy',
             text: decision.say.trim().slice(0, 200),
             t: tr.iso,
-            replyToId: unseenMsg.id,
+            replyToId: lastUnseen.id,
           },
         ].slice(-50);
       }

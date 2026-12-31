@@ -267,7 +267,11 @@ function cleanShort(val, maxLen) {
   return t;
 }
 
-export function validateDecision(raw, state, { allowEmail = false, mustMove = false, world = null } = {}) {
+export function validateDecision(
+  raw,
+  state,
+  { allowEmail = false, mustMove = false, world = null, hasPendingCreatorMessage = false } = {}
+) {
   if (!raw || typeof raw !== 'object') return { ok: false, reason: 'not_object' };
 
   const rawTarget = typeof raw.target === 'string' ? raw.target.trim() : '';
@@ -313,7 +317,7 @@ export function validateDecision(raw, state, { allowEmail = false, mustMove = fa
   }
 
   let sayDeduped = false;
-  if (isNearDuplicateSay(say, state.recentSays || [])) {
+  if (!hasPendingCreatorMessage && isNearDuplicateSay(say, state.recentSays || [])) {
     say = '...';
     sayDeduped = true;
   }
@@ -429,6 +433,7 @@ export async function decideWithGemini({
   awareness = null,
   creatorStatus = 'Viresh is away',
   pendingCreatorMessage = null,
+  pendingCreatorMessages = [],
   unreadCreatorNotes = [],
   summaryText,
   trinidadNow,
@@ -469,6 +474,13 @@ export async function decideWithGemini({
     .slice(-25)
     .map((v) => ({ word: v.word, meaning: v.meaning }));
 
+  const queuedCreatorMsgs = Array.isArray(pendingCreatorMessages) && pendingCreatorMessages.length > 0
+    ? pendingCreatorMessages
+    : pendingCreatorMessage
+    ? [pendingCreatorMessage]
+    : [];
+  const combinedCreatorText = queuedCreatorMsgs.map((m) => `"${m.text}"`).join(' / ');
+
   const userPayload = {
     time_trinidad: trinidadNow.iso,
     trigger: triggerReason,
@@ -481,8 +493,8 @@ export async function decideWithGemini({
     gentle_visit_invite: state.pendingInvite || null,
     // Creator Bond factual status & messages (emergent, never forced)
     creator_status: creatorStatus,
-    creator_just_said: pendingCreatorMessage
-      ? `Creator Viresh just said: "${pendingCreatorMessage.text}" - respond in your next say / action if you want, emergent, not forced.`
+    creator_just_said: combinedCreatorText
+      ? `Creator Viresh just said: ${combinedCreatorText} — you can reply in \`say\` if you want (emergent, not forced).`
       : null,
     creator_notes:
       Array.isArray(unreadCreatorNotes) && unreadCreatorNotes.length > 0
@@ -559,7 +571,12 @@ export async function decideWithGemini({
 
   if (!result.ok) return result;
 
-  const check = validateDecision(result.data, state, { allowEmail, mustMove, world });
+  const check = validateDecision(result.data, state, {
+    allowEmail,
+    mustMove,
+    world,
+    hasPendingCreatorMessage: queuedCreatorMsgs.length > 0,
+  });
   if (!check.ok) {
     console.error(
       `[CAPPYLORD] llm REFUSED | kind=decision | provider=${result.provider} | model=${result.model} | reason=${check.reason} | raw=${JSON.stringify(result.data).slice(0, 240)}`
