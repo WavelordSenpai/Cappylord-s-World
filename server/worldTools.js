@@ -7,7 +7,7 @@
 
 import { WORLD_PLACES, getTrinidadNow, normalizePlaceId } from './needs.js';
 import { createInitialFoods, normalizeFoods } from './worldFood.js';
-import { fetchLinkContent } from './linkViewer.js';
+import { fetchLinkContent, normalizeHttpUrl } from './linkViewer.js';
 
 export const WORLD_TOOL_NAMES = Object.freeze([
   'create_thing',
@@ -694,9 +694,11 @@ export function sanitizeToolCall(rawTool) {
   if (!WORLD_TOOL_NAMES.includes(name)) return { ok: false, reason: `unknown_tool:${name}` };
 
   const args = rawTool.args && typeof rawTool.args === 'object' ? rawTool.args : rawTool;
-  const serializedCheck = JSON.stringify(args).slice(0, 600);
-  if (!isSafeCozyText(serializedCheck)) {
-    return { ok: false, reason: 'unsafe_content_blocked' };
+  if (name !== 'view_link' && name !== 'fetch_url') {
+    const serializedCheck = JSON.stringify(args).slice(0, 600);
+    if (!isSafeCozyText(serializedCheck)) {
+      return { ok: false, reason: 'unsafe_content_blocked' };
+    }
   }
 
   return {
@@ -852,7 +854,15 @@ export function applyExpandMap(world, proposal, tr = getTrinidadNow()) {
  * Executes a single safe tool per tick (with soft cooldowns & approval gates).
  * Never mutates code files, never deletes existing places, never leaves the island.
  */
-export async function executeWorldTool({ world, state, toolCall, tr = getTrinidadNow(), nowMs = Date.now(), cachedLinkPreview = null }) {
+export async function executeWorldTool({
+  world,
+  state,
+  toolCall,
+  tr = getTrinidadNow(),
+  nowMs = Date.now(),
+  cachedLinkPreview = null,
+  allowedUrls = [],
+}) {
   const check = sanitizeToolCall(toolCall);
   if (!check.ok) {
     return { ok: false, skipped: true, reason: check.reason };
@@ -1210,11 +1220,28 @@ export async function executeWorldTool({ world, state, toolCall, tr = getTrinida
   }
 
   if (name === 'view_link' || name === 'fetch_url') {
-    const targetUrl = args.url || args.note || args.name || cachedLinkPreview?.url;
-    if (!targetUrl) return { ok: false, skipped: true, reason: 'empty_url' };
-    let preview = cachedLinkPreview && cachedLinkPreview.url === targetUrl ? cachedLinkPreview : null;
+    const rawTargetUrl = args.url || args.note || args.name || cachedLinkPreview?.url || '';
+    const targetUrl = normalizeHttpUrl(rawTargetUrl);
+    if (!targetUrl) return { ok: false, skipped: true, reason: 'empty_or_invalid_url' };
+
+    const normalizedAllowed = new Set(
+      (Array.isArray(allowedUrls) ? allowedUrls : [])
+        .map((u) => normalizeHttpUrl(u))
+        .filter(Boolean)
+    );
+    const cachedNormalized = cachedLinkPreview?.url ? normalizeHttpUrl(cachedLinkPreview.url) : null;
+    if (cachedNormalized) normalizedAllowed.add(cachedNormalized);
+    if (!normalizedAllowed.has(targetUrl)) {
+      return { ok: false, skipped: true, reason: 'url_not_shared_by_viresh' };
+    }
+
+    let preview =
+      cachedLinkPreview &&
+      (cachedNormalized === targetUrl || normalizeHttpUrl(cachedLinkPreview.requestedUrl) === targetUrl)
+        ? cachedLinkPreview
+        : null;
     if (!preview) {
-      preview = await fetchLinkContent(targetUrl);
+      preview = await fetchLinkContent(targetUrl, { includeImages: false });
     }
     if (!preview.ok) {
       return {

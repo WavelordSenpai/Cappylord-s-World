@@ -50,12 +50,20 @@ import {
   findAnyPlace,
   fixExistingBuildsGrounding,
   getAllPlaces,
+  getExpectedBuildHeight,
+  getServerWalkableSurfaceY,
   getWorldSummary,
   normalizePlaceVisits,
   normalizeWorldState,
   relocateHomeThingsToWalls,
   sanitizeRealLike,
 } from './worldTools.js';
+import {
+  extractUrlsFromText,
+  fetchLinkContent,
+  normalizeHttpUrl,
+} from './linkViewer.js';
+import { ingestMediaPayload } from './mediaPipeline.js';
 import {
   buildSpatialAwareness,
   createInitialFriend,
@@ -110,6 +118,7 @@ export class CappyBrain {
     this.lastCreatorSeenMs = 0;
     this.lastGuestSeen = null;
     this.recentLogs = [];
+    this.linkPreviewCache = new Map();
   }
 
   logEvent(line) {
@@ -179,6 +188,9 @@ export class CappyBrain {
         creatorAsks: Array.isArray(loaded.state.creatorAsks) ? loaded.state.creatorAsks : [],
         talkMessages: Array.isArray(loaded.state.talkMessages) ? loaded.state.talkMessages.slice(-50) : [],
         creatorNotes: Array.isArray(loaded.state.creatorNotes) ? loaded.state.creatorNotes.slice(-40) : [],
+        allowedUrls: Array.isArray(loaded.state.allowedUrls)
+          ? loaded.state.allowedUrls.map((u) => normalizeHttpUrl(u)).filter(Boolean).slice(-20)
+          : [],
         homeDoorOpen: Boolean(loaded.state.homeDoorOpen),
         insideHome: Boolean(loaded.state.insideHome),
         carryingFood: loaded.state.carryingFood && typeof loaded.state.carryingFood === 'object' ? loaded.state.carryingFood : null,
@@ -199,6 +211,17 @@ export class CappyBrain {
         forcedFailStreak: Number(loaded.state.forcedFailStreak) || 0,
         modelStats: normalizeModelStats(loaded.state.modelStats, tr.date),
         providerStats: normalizeProviderStats(loaded.state.providerStats),
+        studioSongs: {
+          cappy: Array.isArray(loaded.state.studioSongs?.cappy)
+            ? loaded.state.studioSongs.cappy.slice(0, 60)
+            : [],
+          visitor: Array.isArray(loaded.state.studioSongs?.visitor)
+            ? loaded.state.studioSongs.visitor.slice(0, 80)
+            : [],
+        },
+        creatorLog: Array.isArray(loaded.state.creatorLog)
+          ? loaded.state.creatorLog.slice(-300)
+          : [],
       };
       // Migrate legacy target place IDs cleanly while preserving Cappy's custom places
       if (this.state.target && !findAnyPlace(this.state.target, this.world)) {
@@ -218,6 +241,9 @@ export class CappyBrain {
       this.state.forcedFailStreak = 0;
       this.state.modelStats = createInitialModelStats(tr.date);
       this.state.providerStats = createInitialProviderStats();
+      this.state.allowedUrls = [];
+      this.state.studioSongs = { cappy: [], visitor: [] };
+      this.state.creatorLog = [];
       this.dirty = true;
     }
 
@@ -629,6 +655,16 @@ export class CappyBrain {
       this.markGuestSeen(guestName);
     }
 
+    const adminUrls = isAdmin ? extractUrlsFromText(clean) : [];
+    if (adminUrls.length > 0) {
+      const existing = Array.isArray(this.state.allowedUrls) ? this.state.allowedUrls : [];
+      const merged = [...existing];
+      for (const u of adminUrls) {
+        if (!merged.includes(u)) merged.push(u);
+      }
+      this.state.allowedUrls = merged.slice(-20);
+    }
+
     const tr = getTrinidadNow();
     const id = `msg_${Date.now().toString(36)}`;
     const entry = isAdmin
@@ -638,6 +674,7 @@ export class CappyBrain {
           speaker: 'creator_Viresh (admin)',
           senderName: 'Viresh',
           text: clean,
+          ...(adminUrls.length > 0 ? { urls: adminUrls } : {}),
           t: tr.iso,
           seenByCappy: false,
         }
@@ -652,6 +689,15 @@ export class CappyBrain {
           seenByCappy: false,
         };
     this.state.talkMessages = [...(this.state.talkMessages || []), entry].slice(-50);
+    this.appendCreatorLog({
+      id,
+      sender: isAdmin ? 'creator_viresh' : 'guest',
+      senderName: isAdmin ? 'Viresh' : guestName,
+      kind: 'message',
+      text: clean,
+      mediaUrl: adminUrls[0] || null,
+      status: 'unread',
+    }, tr);
     const memoryLine = isAdmin
       ? `Creator Viresh said: "${clean}"`.slice(0, 220)
       : `Guest ${guestName} said: "${clean}"`.slice(0, 220);
@@ -706,6 +752,16 @@ export class CappyBrain {
       this.markGuestSeen(guestName);
     }
 
+    const adminNoteUrls = isAdmin ? extractUrlsFromText(clean) : [];
+    if (adminNoteUrls.length > 0) {
+      const existing = Array.isArray(this.state.allowedUrls) ? this.state.allowedUrls : [];
+      const merged = [...existing];
+      for (const u of adminNoteUrls) {
+        if (!merged.includes(u)) merged.push(u);
+      }
+      this.state.allowedUrls = merged.slice(-20);
+    }
+
     const tr = getTrinidadNow();
     const id = `note_${Date.now().toString(36)}`;
     const storedText = isAdmin
@@ -719,11 +775,21 @@ export class CappyBrain {
       from: isAdmin ? 'viresh' : 'guest',
       guestName: guestName || undefined,
       text: storedText,
+      ...(adminNoteUrls.length > 0 ? { urls: adminNoteUrls } : {}),
       t: tr.iso,
       status: 'unread',
       readAt: null,
     };
     this.state.creatorNotes = [...(this.state.creatorNotes || []), note].slice(-40);
+    this.appendCreatorLog({
+      id,
+      sender: isAdmin ? 'creator_viresh' : 'guest',
+      senderName: isAdmin ? 'Viresh' : guestName,
+      kind: type === 'reminder' ? 'reminder' : 'note',
+      text: storedText,
+      mediaUrl: adminNoteUrls[0] || null,
+      status: 'unread',
+    }, tr);
     if (this.world) {
       this.world.memories = [
         ...(this.world.memories || []),
@@ -750,6 +816,179 @@ export class CappyBrain {
     this.logEvent(isAdmin ? `Creator ${type} saved` : `Guest note from ${guestName}`);
     await this.flushMemory(isAdmin ? `note: creator ${type}` : `note: guest ${guestName}`);
     return { ok: true, note, creatorNotes: (this.state.creatorNotes || []).slice(-40) };
+  }
+
+  appendCreatorLog(entry = {}, tr = getTrinidadNow()) {
+    if (!this.state) return null;
+    if (!Array.isArray(this.state.creatorLog)) this.state.creatorLog = [];
+    const rec = {
+      id: String(entry.id || `log_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`),
+      timestamp: new Date().toISOString(),
+      timestampAst: tr.iso,
+      sender: entry.sender || 'creator_viresh',
+      senderName: entry.senderName || 'Viresh',
+      kind: entry.kind || 'note',
+      text: String(entry.text || '').slice(0, 600),
+      mediaDescription: entry.mediaDescription ? String(entry.mediaDescription).slice(0, 1200) : null,
+      mediaUrl: entry.mediaUrl ? String(entry.mediaUrl).slice(0, 500) : null,
+      mediaMeta: entry.mediaMeta || null,
+      status: entry.status === 'read' ? 'read' : 'unread',
+      readAt: entry.readAt || null,
+      repliedAt: entry.repliedAt || null,
+      replyText: entry.replyText ? String(entry.replyText).slice(0, 400) : null,
+      providerUsed: this.state.lastProvider || this.state.providerMode || 'auto',
+    };
+    this.state.creatorLog = [...this.state.creatorLog, rec].slice(-300);
+    this.dirty = true;
+    return rec;
+  }
+
+  getUnreadCreatorLogEntries() {
+    if (!Array.isArray(this.state?.creatorLog)) return [];
+    return this.state.creatorLog.filter((e) => e && e.sender === 'creator_viresh' && e.status === 'unread');
+  }
+
+  getRecentMediaObservations() {
+    if (!Array.isArray(this.state?.creatorLog)) return [];
+    const mediaKinds = new Set(['screenshot', 'image_url', 'video', 'audio', 'link']);
+    return this.state.creatorLog.filter((e) => e && mediaKinds.has(e.kind) && e.mediaDescription).slice(-8);
+  }
+
+  searchCreatorLog({ q = '', kind = 'all', status = 'all', limit = 120 } = {}) {
+    const all = Array.isArray(this.state?.creatorLog) ? [...this.state.creatorLog] : [];
+    const needle = String(q || '').trim().toLowerCase();
+    const kindFilter = String(kind || 'all').trim().toLowerCase();
+    const statusFilter = String(status || 'all').trim().toLowerCase();
+    const mediaKinds = new Set(['screenshot', 'image_url', 'video', 'audio', 'link']);
+
+    return all
+      .filter((e) => {
+        if (!e) return false;
+        if (kindFilter === 'media' && !mediaKinds.has(e.kind)) return false;
+        if (kindFilter === 'notes' && e.kind !== 'note' && e.kind !== 'reminder') return false;
+        if (kindFilter === 'talk' && e.kind !== 'message' && e.kind !== 'reply') return false;
+        if (kindFilter !== 'all' && kindFilter !== 'media' && kindFilter !== 'notes' && kindFilter !== 'talk' && e.kind !== kindFilter) {
+          return false;
+        }
+        if (statusFilter === 'unread' && e.status !== 'unread') return false;
+        if (statusFilter === 'read' && e.status !== 'read') return false;
+        if (needle) {
+          const hay = [
+            e.text,
+            e.mediaDescription,
+            e.mediaUrl,
+            e.replyText,
+            e.senderName,
+            e.kind,
+            e.timestampAst,
+            e.timestamp,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(needle)) return false;
+        }
+        return true;
+      })
+      .reverse()
+      .slice(0, Math.max(1, Math.min(200, Number(limit) || 120)));
+  }
+
+  async ingestMediaForCappy(payload, { role = 'guest', guestName = 'Friend' } = {}) {
+    const isAdmin = role === 'admin';
+    const cleanGuest = isAdmin ? null : this.sanitizeGuestName(guestName);
+    if (isAdmin) this.markCreatorSeen();
+    else this.markGuestSeen(cleanGuest);
+
+    const tr = getTrinidadNow();
+    const res = await ingestMediaPayload(payload, this.state);
+    if (!res.ok) {
+      return res;
+    }
+
+    const mediaUrl = res.url ? normalizeHttpUrl(res.url) : null;
+    if (isAdmin && mediaUrl) {
+      const existing = Array.isArray(this.state.allowedUrls) ? this.state.allowedUrls : [];
+      if (!existing.includes(mediaUrl)) {
+        this.state.allowedUrls = [...existing, mediaUrl].slice(-20);
+      }
+    }
+
+    const logId = `med_${Date.now().toString(36)}`;
+    const caption = res.caption || '';
+    const logEntry = this.appendCreatorLog({
+      id: logId,
+      sender: isAdmin ? 'creator_viresh' : 'guest',
+      senderName: isAdmin ? 'Viresh' : cleanGuest,
+      kind: res.kind,
+      text: caption || `Sent ${res.kind}${res.fileName ? `: ${res.fileName}` : mediaUrl ? `: ${mediaUrl}` : ''}`,
+      mediaDescription: res.description,
+      mediaUrl,
+      mediaMeta: {
+        visionOk: Boolean(res.visionOk),
+        visionModel: res.visionModel || null,
+        provider: res.provider || null,
+        frameCount: res.frameCount || null,
+        durationSec: res.durationSec || null,
+        mimeType: res.mimeType || null,
+        fileName: res.fileName || null,
+      },
+      status: 'unread',
+    }, tr);
+
+    // Queue inside Talk so Cappy sees both the caption AND the Vision->Text Bridge description
+    const talkEntry = {
+      id: logId,
+      from: isAdmin ? 'viresh' : 'guest',
+      speaker: isAdmin ? 'creator_Viresh (admin)' : 'guest',
+      senderName: isAdmin ? 'Viresh' : cleanGuest,
+      guestName: cleanGuest || undefined,
+      text: caption
+        ? `[${res.kind.toUpperCase()}] ${caption}`
+        : `[${res.kind.toUpperCase()}] ${res.fileName || mediaUrl || 'Attached media'}`,
+      mediaKind: res.kind,
+      mediaDescription: res.description,
+      mediaModel: res.visionModel || null,
+      mediaUrl: mediaUrl || undefined,
+      t: tr.iso,
+      seenByCappy: false,
+    };
+    this.state.talkMessages = [...(this.state.talkMessages || []), talkEntry].slice(-50);
+
+    // Permanently save the Vision->Text Bridge description into world memories so text-only models keep it too
+    if (this.world) {
+      this.world.memories = [
+        ...(this.world.memories || []),
+        {
+          t: tr.iso,
+          place: this.state.place,
+          type: `media_${res.kind}`,
+          note: `[${res.kind} from ${isAdmin ? 'Viresh' : cleanGuest}] ${caption ? `${caption} — ` : ''}Saw/Heard: ${res.description}`.slice(0, 260),
+        },
+      ].slice(-200);
+      this.world.updatedAt = tr.iso;
+      this.dirtyWorld = true;
+    }
+
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: `media_${res.kind}`,
+      reason: isAdmin ? `Viresh sent ${res.kind}` : `Guest ${cleanGuest} sent ${res.kind}`,
+      say: `Saw ${res.kind}: ${String(res.description || '').slice(0, 115)}`,
+      by: res.visionModel || 'media',
+    });
+    this.logEvent(`Media ${res.kind} ingested (${res.visionModel || 'fallback'}) — saved to Creator Log.`);
+    await this.flushMemory(`media: ${res.kind} from ${isAdmin ? 'viresh' : cleanGuest}`);
+
+    return {
+      ok: true,
+      logEntry,
+      message: talkEntry,
+      description: res.description,
+      visionOk: Boolean(res.visionOk),
+      visionModel: res.visionModel || null,
+      talkMessages: (this.state.talkMessages || []).slice(-40),
+    };
   }
 
   async adminReset(scope = 'guest_chat') {
@@ -830,6 +1069,13 @@ export class CappyBrain {
       if ((savedMemory && overlapCount >= 1) || (words.length > 0 && overlapCount >= Math.min(2, words.length))) {
         note.status = 'read';
         note.readAt = tr.iso;
+        if (Array.isArray(this.state.creatorLog)) {
+          const logEntry = this.state.creatorLog.find((e) => e && e.id === note.id);
+          if (logEntry) {
+            logEntry.status = 'read';
+            logEntry.readAt = tr.iso;
+          }
+        }
         changed = true;
       }
     }
@@ -1081,6 +1327,20 @@ export class CappyBrain {
     this.state.action = null;
     this.state.target = null;
 
+    // HARDCORE RULE — FIRST STEP ON WAKE-UP: Always read Creator Log (notes, reminders, media) before starting the day
+    const wakeUnreadLog = this.getUnreadCreatorLogEntries();
+    const wakeMediaSeen = this.getRecentMediaObservations();
+    if (wakeUnreadLog.length > 0) {
+      this.logEvent(`Wake-up check: reading ${wakeUnreadLog.length} unread Creator Log item(s) from Viresh.`);
+      this.pushDiary(tr, {
+        place: this.state.place,
+        action: 'wake_log_check',
+        reason: `Checked ${wakeUnreadLog.length} unread Viresh note(s)/media on wake-up`,
+        say: `First thing awake: reading ${wakeUnreadLog.length} note(s) from Viresh`,
+        by: 'system',
+      });
+    }
+
     const gate = this.canCallGemini(nowMs, tr);
     if (gate.ok) {
       this.state.counters.geminiCallsToday += 1;
@@ -1091,11 +1351,22 @@ export class CappyBrain {
         state: this.state,
         summaryText: this.summaryText,
         diaryTail: this.getDiaryList(tr.date),
+        unreadCreatorLog: wakeUnreadLog,
+        mediaObservations: wakeMediaSeen,
         trinidadNow: tr,
         providerMode: this.state.providerMode || 'auto',
         modelStats: this.state.modelStats,
         providerStats: this.state.providerStats,
       });
+
+      if (res.ok && wakeUnreadLog.length > 0) {
+        // Mandatory readability: mark creator log items read now that Cappy took time to read them on wake-up
+        for (const item of wakeUnreadLog) {
+          item.status = 'read';
+          item.readAt = tr.iso;
+        }
+        this.dirty = true;
+      }
 
       if (res.modelStats) this.state.modelStats = res.modelStats;
       if (res.providerStats) this.state.providerStats = res.providerStats;
@@ -1240,6 +1511,88 @@ export class CappyBrain {
         (n) => n && n.status === 'unread'
       );
 
+      // Gather ONLY links explicitly sent by Creator Viresh (never guests)
+      const sharedUrlCandidates = [];
+      const seenUrlSet = new Set();
+      const pushSharedUrl = (rawU) => {
+        const norm = normalizeHttpUrl(rawU);
+        if (norm && !seenUrlSet.has(norm) && sharedUrlCandidates.length < 2) {
+          seenUrlSet.add(norm);
+          sharedUrlCandidates.push(norm);
+        }
+      };
+      for (const m of pendingCreatorMessages) {
+        if (m.from === 'viresh') {
+          const urls = Array.isArray(m.urls) && m.urls.length > 0 ? m.urls : extractUrlsFromText(m.text);
+          for (const u of urls) pushSharedUrl(u);
+        }
+      }
+      for (const n of unreadCreatorNotes) {
+        if (n.from !== 'guest') {
+          const urls = Array.isArray(n.urls) && n.urls.length > 0 ? n.urls : extractUrlsFromText(n.text);
+          for (const u of urls) pushSharedUrl(u);
+        }
+      }
+
+      if (sharedUrlCandidates.length > 0) {
+        const existingAllowed = Array.isArray(this.state.allowedUrls) ? this.state.allowedUrls : [];
+        const mergedAllowed = [...existingAllowed];
+        for (const u of sharedUrlCandidates) {
+          if (!mergedAllowed.includes(u)) mergedAllowed.push(u);
+        }
+        this.state.allowedUrls = mergedAllowed.slice(-20);
+      }
+
+      const sharedLinks = [];
+      const inlineImages = [];
+      const previewByUrl = new Map();
+      const LINK_CACHE_TTL_MS = 10 * 60_000;
+
+      for (const u of sharedUrlCandidates) {
+        const cached = this.linkPreviewCache.get(u);
+        if (cached && nowMs - cached.fetchedAtMs < LINK_CACHE_TTL_MS) {
+          sharedLinks.push({ ...cached, hasInlineImages: false });
+          previewByUrl.set(u, cached);
+          if (cached.url) previewByUrl.set(cached.url, cached);
+          continue;
+        }
+        const fetched = await fetchLinkContent(u, {
+          includeImages: inlineImages.length < 2,
+          maxImages: Math.max(0, 2 - inlineImages.length),
+        });
+        const imgBatch = Array.isArray(fetched.inlineImages) ? fetched.inlineImages : [];
+        for (const img of imgBatch) {
+          if (inlineImages.length < 2) inlineImages.push(img);
+        }
+        const meta = {
+          ok: Boolean(fetched.ok),
+          requestedUrl: u,
+          url: fetched.url || u,
+          title: fetched.title || '',
+          description: fetched.description || '',
+          summary: fetched.summary || '',
+          text: fetched.text || '',
+          images: Array.isArray(fetched.images) ? fetched.images : [],
+          error: fetched.error || null,
+          isImage: Boolean(fetched.isImage),
+          fetchedAtMs: nowMs,
+        };
+        this.linkPreviewCache.set(u, meta);
+        if (this.linkPreviewCache.size > 20) {
+          const oldestKey = this.linkPreviewCache.keys().next().value;
+          if (oldestKey) this.linkPreviewCache.delete(oldestKey);
+        }
+        sharedLinks.push({ ...meta, hasInlineImages: imgBatch.length > 0 });
+        previewByUrl.set(u, meta);
+        if (meta.url) previewByUrl.set(meta.url, meta);
+      }
+
+      this._lastTickLinkPreviews = previewByUrl;
+      this._lastTickFirstSharedLink = sharedLinks[0] || null;
+
+      const unreadCreatorLog = this.getUnreadCreatorLogEntries();
+      const mediaObservations = this.getRecentMediaObservations();
+
       const res = await decideWithGemini({
         state: this.state,
         world: this.world,
@@ -1248,6 +1601,10 @@ export class CappyBrain {
         pendingCreatorMessage,
         pendingCreatorMessages,
         unreadCreatorNotes,
+        unreadCreatorLog,
+        mediaObservations,
+        sharedLinks,
+        inlineImages,
         summaryText: this.summaryText,
         trinidadNow: tr,
         triggerReason,
@@ -1314,27 +1671,45 @@ export class CappyBrain {
     let worldChangedImmediate = false;
     let toolRes = null;
     if (decision.toolCall && this.world) {
-      toolRes = executeWorldTool({
+      const requestedUrl = normalizeHttpUrl(
+        decision.toolCall?.args?.url || decision.toolCall?.url || ''
+      );
+      const cachedPreview =
+        (requestedUrl && this._lastTickLinkPreviews?.get(requestedUrl)) ||
+        (requestedUrl && this.linkPreviewCache.get(requestedUrl)) ||
+        this._lastTickFirstSharedLink ||
+        null;
+      toolRes = await executeWorldTool({
         world: this.world,
         state: this.state,
         toolCall: decision.toolCall,
         tr,
         nowMs,
+        cachedLinkPreview: cachedPreview,
+        allowedUrls: this.state.allowedUrls || [],
       });
       if (toolRes.ok) {
         console.log(`[CAPPYLORD] TOOL OK | ${toolRes.tool} | ${toolRes.log}`);
         if (toolRes.worldChanged) {
           this.dirtyWorld = true;
-          // Big proposals flush right away; small things/plants/memories batch every ~3 min!
-          if (toolRes.proposed || toolRes.tool === 'create_place' || toolRes.tool === 'expand_map') {
+          // Big proposals and visited links flush right away; small things/plants/memories batch every ~3 min!
+          if (
+            toolRes.proposed ||
+            toolRes.tool === 'create_place' ||
+            toolRes.tool === 'expand_map' ||
+            toolRes.tool === 'view_link' ||
+            toolRes.tool === 'fetch_url'
+          ) {
             worldChangedImmediate = true;
-            sendCappyNotification({
-              type: 'proposal',
-              title: toolRes.proposal?.name || toolRes.proposal?.tool || 'Proposal',
-              detail: toolRes.proposal?.question,
-              state: this.state,
-              tr,
-            }).catch(() => {});
+            if (toolRes.proposed || toolRes.tool === 'create_place' || toolRes.tool === 'expand_map') {
+              sendCappyNotification({
+                type: 'proposal',
+                title: toolRes.proposal?.name || toolRes.proposal?.tool || 'Proposal',
+                detail: toolRes.proposal?.question,
+                state: this.state,
+                tr,
+              }).catch(() => {});
+            }
           } else if (toolRes.item) {
             sendCappyNotification({
               type: 'build',
@@ -1371,23 +1746,52 @@ export class CappyBrain {
     // Record emergent discoveries + creator asks immediately
     const discoveredSomething = this.recordEmergentDiscoveries(decision, tr);
 
+    // If a link failed to load and Cappy didn't say anything useful, tell Viresh honestly.
+    if (toolRes && toolRes.linkFailed && (!decision.say || decision.say.trim() === '...')) {
+      decision.say = `Viresh, I tried opening that link but it failed (${toolRes.error || 'could not load'}). Could you try another link?`.slice(0, 140);
+    } else if (
+      toolRes &&
+      (toolRes.tool === 'view_link' || toolRes.tool === 'fetch_url') &&
+      toolRes.linkPreview?.ok &&
+      (!decision.say || decision.say.trim() === '...')
+    ) {
+      const lp = toolRes.linkPreview;
+      decision.say = `I visited ${lp.title || lp.url} and saw: ${lp.description || lp.summary || 'the page'}`.slice(0, 140);
+    }
+
+    this._lastTickLinkPreviews = null;
+    this._lastTickFirstSharedLink = null;
+
     // If there were unseen messages from Viresh or Guests, mark them seen (and record Cappy's reply ONLY if he spoke!)
     const unseenMsgs = (this.state.talkMessages || []).filter(
       (m) => m && (m.from === 'viresh' || m.from === 'guest') && !m.seenByCappy
     );
     if (unseenMsgs.length > 0 && decision.by && decision.by !== 'fallback') {
+      const replyClean = decision.say && decision.say.trim() && decision.say.trim() !== '...' ? decision.say.trim().slice(0, 200) : '';
       for (const m of unseenMsgs) {
         m.seenByCappy = true;
+        // Link seen status & reply straight back into the searchable Creator Log
+        if (Array.isArray(this.state.creatorLog)) {
+          const logItem = this.state.creatorLog.find((e) => e && e.id === m.id);
+          if (logItem) {
+            logItem.status = 'read';
+            logItem.readAt = tr.iso;
+            if (replyClean) {
+              logItem.repliedAt = tr.iso;
+              logItem.replyText = replyClean;
+            }
+          }
+        }
       }
       const lastUnseen = unseenMsgs[unseenMsgs.length - 1];
-      if (decision.say && decision.say.trim() && decision.say.trim() !== '...') {
+      if (replyClean) {
         this.state.talkMessages = [
           ...(this.state.talkMessages || []),
           {
             id: `rep_${Date.now().toString(36)}`,
             from: 'cappy',
             speaker: 'cappy',
-            text: decision.say.trim().slice(0, 200),
+            text: replyClean,
             t: tr.iso,
             replyToId: lastUnseen.id,
             replyToSpeaker: lastUnseen.from === 'viresh' ? 'creator_Viresh (admin)' : 'guest',
@@ -1567,6 +1971,10 @@ export class CappyBrain {
         ? `Proposed: ${toolRes.proposal.question}`
         : toolRes && (toolRes.tool === 'learn_word' || toolRes.tool === 'save_memory')
         ? `Learned: ${toolRes.log}`
+        : toolRes && toolRes.linkFailed
+        ? `Link failed: ${toolRes.error || 'could not open link'}`
+        : toolRes && (toolRes.tool === 'view_link' || toolRes.tool === 'fetch_url') && toolRes.linkPreview?.ok
+        ? `Visited ${toolRes.linkPreview.title || 'link'}: ${decision.say}`.slice(0, 140)
         : toolRes && ['create_thing', 'plant_tree', 'decorate', 'build_path', 'make_food'].includes(toolRes.tool)
         ? `Built: ${toolRes.log}`
         : decision.say;
@@ -1857,6 +2265,120 @@ export class CappyBrain {
     return { ok: true, world: this.world };
   }
 
+  getStudioSongs() {
+    const raw = this.state?.studioSongs || {};
+    return {
+      cappy: Array.isArray(raw.cappy) ? raw.cappy : [],
+      visitor: Array.isArray(raw.visitor) ? raw.visitor : [],
+    };
+  }
+
+  getStudioSongById(id) {
+    const cleanId = String(id || '').trim().slice(0, 64);
+    if (!cleanId) return null;
+    const { cappy, visitor } = this.getStudioSongs();
+    return cappy.find((s) => s && s.id === cleanId) || visitor.find((s) => s && s.id === cleanId) || null;
+  }
+
+  async saveStudioSong(payload, { role = 'guest', guestName = 'Visitor' } = {}) {
+    if (!this.state) return { ok: false, error: 'not_ready' };
+    const isAdmin = role === 'admin';
+    const validInstruments = ['piano', 'steel_pan', 'violin', 'hang_drum', 'guitar'];
+    const rawTitle = typeof payload?.title === 'string' ? payload.title.trim() : '';
+    const title = rawTitle.replace(/[\r\n\t]+/g, ' ').slice(0, 80) || 'Untitled Melody';
+    const rawInst = typeof payload?.primaryInstrument === 'string'
+      ? payload.primaryInstrument.trim()
+      : typeof payload?.instrument === 'string'
+      ? payload.instrument.trim()
+      : 'piano';
+    const primaryInstrument = validInstruments.includes(rawInst) ? rawInst : 'piano';
+    const requestedBucket = payload?.ownerBucket === 'cappy' ? 'cappy' : 'visitor';
+    // Guests can ONLY save into the visitor bucket
+    const ownerBucket = isAdmin ? requestedBucket : 'visitor';
+    const authorName =
+      ownerBucket === 'cappy'
+        ? 'Cappy'
+        : this.sanitizeGuestName(payload?.authorName || payload?.author || guestName || 'Visitor');
+    const bpmNum = Number(payload?.bpm);
+    const bpm = Number.isFinite(bpmNum) ? Math.max(40, Math.min(220, Math.round(bpmNum))) : 100;
+    const rawNotes = Array.isArray(payload?.notes) ? payload.notes : [];
+    if (rawNotes.length === 0) return { ok: false, error: 'No notes to save.' };
+    if (rawNotes.length > 250) return { ok: false, error: 'Too many notes (max 250).' };
+
+    const cleanNotes = [];
+    for (const n of rawNotes) {
+      const midi = Number(n?.midi);
+      const startMs = Number(n?.startMs);
+      const durationMs = Number(n?.durationMs);
+      if (!Number.isFinite(midi) || midi < 21 || midi > 108) continue;
+      if (!Number.isFinite(startMs) || startMs < 0 || startMs > 600_000) continue;
+      if (!Number.isFinite(durationMs) || durationMs <= 0 || durationMs > 30_000) continue;
+      const nInst = validInstruments.includes(n?.instrument) ? n.instrument : primaryInstrument;
+      const velNum = Number(n?.velocity);
+      cleanNotes.push({
+        id: String(n?.id || `${Date.now().toString(36)}_${cleanNotes.length}`).slice(0, 48),
+        midi: Math.round(midi),
+        startMs: Math.round(startMs),
+        durationMs: Math.max(120, Math.round(durationMs)),
+        instrument: nInst,
+        velocity: Number.isFinite(velNum) ? Math.max(0.1, Math.min(1, velNum)) : 0.85,
+      });
+    }
+    if (cleanNotes.length === 0) return { ok: false, error: 'No valid notes to save.' };
+    cleanNotes.sort((a, b) => a.startMs - b.startMs || a.midi - b.midi);
+
+    const rawId = typeof payload?.id === 'string' ? payload.id.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) : '';
+    const songId = rawId || `song_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const song = {
+      id: songId,
+      title,
+      authorName,
+      ownerBucket,
+      primaryInstrument,
+      bpm,
+      timeSignature: '4/4',
+      notes: cleanNotes,
+      createdAt: new Date().toISOString(),
+    };
+
+    if (!this.state.studioSongs || typeof this.state.studioSongs !== 'object') {
+      this.state.studioSongs = { cappy: [], visitor: [] };
+    }
+    const maxCap = ownerBucket === 'cappy' ? 60 : 80;
+    const prev = Array.isArray(this.state.studioSongs[ownerBucket]) ? this.state.studioSongs[ownerBucket] : [];
+    const next = [song, ...prev.filter((s) => s && s.id !== songId)].slice(0, maxCap);
+    this.state.studioSongs[ownerBucket] = next;
+    this.dirty = true;
+    this.logEvent(`Music Studio saved "${title}" (${cleanNotes.length} notes) in ${ownerBucket} bucket.`);
+    await this.flushMemory(`studio: saved ${ownerBucket} song "${title}"`);
+    return { ok: true, song, songs: this.getStudioSongs() };
+  }
+
+  async deleteStudioSong(id, { role = 'guest' } = {}) {
+    if (!this.state?.studioSongs) return { ok: false, error: 'not_found' };
+    const cleanId = String(id || '').trim().slice(0, 64);
+    if (!cleanId) return { ok: false, error: 'missing_id' };
+    const isAdmin = role === 'admin';
+    let removed = false;
+
+    if (isAdmin && Array.isArray(this.state.studioSongs.cappy)) {
+      const before = this.state.studioSongs.cappy.length;
+      this.state.studioSongs.cappy = this.state.studioSongs.cappy.filter((s) => s && s.id !== cleanId);
+      if (this.state.studioSongs.cappy.length < before) removed = true;
+    }
+    if (!removed && Array.isArray(this.state.studioSongs.visitor)) {
+      const before = this.state.studioSongs.visitor.length;
+      this.state.studioSongs.visitor = this.state.studioSongs.visitor.filter((s) => s && s.id !== cleanId);
+      if (this.state.studioSongs.visitor.length < before) removed = true;
+    }
+    if (!removed) {
+      return { ok: false, error: isAdmin ? 'Song not found.' : 'Only admin can delete Cappy saves.' };
+    }
+    this.dirty = true;
+    await this.flushMemory(`studio: deleted song ${cleanId}`);
+    return { ok: true, songs: this.getStudioSongs() };
+  }
+
   getPublicState(role = 'guest') {
     const isAdmin = role === 'admin';
     const tr = getTrinidadNow();
@@ -1970,6 +2492,7 @@ export class CappyBrain {
       fakeBrain: isFakeBrain(),
       lastSavedAt: this.state.lastSavedAt,
       lastSaveOk: this.state.lastSaveOk,
+      studioSongs: this.getStudioSongs(),
     };
 
     if (!isAdmin) {
@@ -2006,6 +2529,8 @@ export class CappyBrain {
       geminiCooldownUntilMs: 0,
       summary: this.summaryText,
       adminLogs: (this.recentLogs || []).slice(-25).reverse(),
+      creatorLog: this.searchCreatorLog({ limit: 80 }),
+      unreadCreatorLogCount: this.getUnreadCreatorLogEntries().length,
     };
   }
 }

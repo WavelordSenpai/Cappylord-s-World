@@ -57,6 +57,10 @@ export interface TalkMessageItem {
   replyToId?: string;
   replyToSpeaker?: string;
   replyToName?: string;
+  mediaKind?: string;
+  mediaDescription?: string;
+  mediaModel?: string | null;
+  mediaUrl?: string;
 }
 
 export interface CreatorNoteItem {
@@ -266,23 +270,23 @@ export function LearningBuildingPanel({
         ) : (
           <div className="divide-y divide-[#94b3d6]/10 rounded-lg border border-[#94b3d6]/12 bg-[#07121e]/55 px-2.5">
             {builtItems.slice(0, 25).map((item) => (
-              <div key={item.id} className="py-1.5 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="text-[#eef3f8] font-medium">{item.name}</span>{' '}
+              <div key={item.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <span className="text-[#eef3f8] font-medium break-words">{item.name}</span>{' '}
                   <span className="text-[10.5px] text-[#8ea4bc]">
                     ({item.kind} at {getPlaceName(item.place)})
                   </span>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono text-[10px] text-[#8ea4bc]">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <span className="font-mono text-[10px] text-[#8ea4bc] whitespace-nowrap">
                     {fmtShort(item.date)}
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {onObserveBuild && (
                       <button
                         type="button"
                         onClick={() => onObserveBuild(item)}
-                        className="min-h-[30px] px-2 rounded-md border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] text-[11px] font-semibold cursor-pointer touch-manipulation"
+                        className="min-h-[30px] px-2.5 rounded-md border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] text-[11px] font-semibold cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         Observe
                       </button>
@@ -291,7 +295,7 @@ export function LearningBuildingPanel({
                       <button
                         type="button"
                         onClick={() => onGoToBuild(item)}
-                        className="min-h-[30px] px-2.5 rounded-md border border-[#5fa99c]/55 bg-[#5fa99c]/20 text-[#eef3f8] text-[11px] font-semibold cursor-pointer touch-manipulation"
+                        className="min-h-[30px] px-2.5 rounded-md border border-[#5fa99c]/55 bg-[#5fa99c]/20 text-[#eef3f8] text-[11px] font-semibold cursor-pointer whitespace-nowrap touch-manipulation"
                       >
                         Go to
                       </button>
@@ -365,6 +369,85 @@ interface TalkPanelProps {
   env: WorldEnvData | null;
   onSendMessage: (message: string) => Promise<void>;
   onAddNote: (type: 'note' | 'reminder' | 'guest_note', text: string) => Promise<void>;
+  onSendMedia?: (payload: Record<string, unknown>) => Promise<{ ok: boolean; error?: string; description?: string }>;
+}
+
+interface ExtractedVideo {
+  frames: string[];
+  durationSec: number;
+  fileName: string;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function extractVideoFrames(file: File, maxFrames = 6, intervalSec = 1.5): Promise<ExtractedVideo> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.src = objectUrl;
+
+    await new Promise<void>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('Video metadata timed out.')), 8000);
+      video.onloadedmetadata = () => {
+        window.clearTimeout(timer);
+        resolve();
+      };
+      video.onerror = () => {
+        window.clearTimeout(timer);
+        reject(new Error('Could not decode this video format.'));
+      };
+    });
+
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1;
+    const timestamps: number[] = [];
+    const step = Math.max(intervalSec, duration / maxFrames);
+    for (let t = 0.2; t < duration && timestamps.length < maxFrames; t += step) {
+      timestamps.push(Math.min(Math.max(0, t), Math.max(0, duration - 0.1)));
+    }
+    if (timestamps.length === 0) timestamps.push(0);
+
+    const vw = video.videoWidth || 640;
+    const vh = video.videoHeight || 360;
+    const scale = Math.min(1, 640 / Math.max(vw, vh));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(160, Math.round(vw * scale));
+    canvas.height = Math.max(90, Math.round(vh * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable.');
+
+    const frames: string[] = [];
+    for (const ts of timestamps) {
+      await new Promise<void>((resolve) => {
+        const timer = window.setTimeout(() => resolve(), 3000);
+        video.onseeked = () => {
+          window.clearTimeout(timer);
+          resolve();
+        };
+        try {
+          video.currentTime = ts;
+        } catch {
+          window.clearTimeout(timer);
+          resolve();
+        }
+      });
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      frames.push(canvas.toDataURL('image/jpeg', 0.72));
+    }
+
+    return { frames, durationSec: Math.round(duration), fileName: file.name || 'video.mp4' };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export function TalkToCappyPanel({
@@ -385,6 +468,7 @@ export function TalkToCappyPanel({
   env,
   onSendMessage,
   onAddNote,
+  onSendMedia,
 }: TalkPanelProps) {
   const [draftMsg, setDraftMsg] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
@@ -392,11 +476,136 @@ export function TalkToCappyPanel({
   const [draftNote, setDraftNote] = useState('');
   const [sendingNote, setSendingNote] = useState(false);
 
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [mediaTab, setMediaTab] = useState<'image' | 'video' | 'audio' | 'url'>('image');
+  const [mediaCaption, setMediaCaption] = useState('');
+  const [mediaUrlInput, setMediaUrlInput] = useState('');
+  const [mediaUrlKind, setMediaUrlKind] = useState<'link' | 'image_url'>('link');
+  const [selectedImage, setSelectedImage] = useState<{ dataUrl: string; mimeType: string; fileName: string; sizeKb: number } | null>(null);
+  const [selectedVideo, setSelectedVideo] = useState<ExtractedVideo | null>(null);
+  const [selectedAudio, setSelectedAudio] = useState<{ dataUrl: string; mimeType: string; fileName: string; sizeKb: number } | null>(null);
+  const [mediaStatus, setMediaStatus] = useState('');
+  const [sendingMedia, setSendingMedia] = useState(false);
+
   const unreadNotes = notes.filter((n) => n.status === 'unread');
   const readNotes = notes.filter((n) => n.status === 'read');
   const hasWaitingMessage =
     isLive &&
     messages.some((m) => (m.from === 'viresh' || m.from === 'guest') && m.seenByCappy === false);
+
+  const handleImagePick = async (file?: File | null) => {
+    if (!file) return;
+    setMediaStatus('');
+    if (file.size > 4 * 1024 * 1024) {
+      setMediaStatus('Image exceeds 4 MB limit.');
+      return;
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setSelectedImage({
+        dataUrl,
+        mimeType: file.type || 'image/jpeg',
+        fileName: file.name || 'screenshot.jpg',
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+      });
+    } catch {
+      setMediaStatus('Could not read image file.');
+    }
+  };
+
+  const handleVideoPick = async (file?: File | null) => {
+    if (!file) return;
+    setMediaStatus('Extracting frames (1 every 1.5s)...');
+    setSelectedVideo(null);
+    try {
+      const extracted = await extractVideoFrames(file, 6, 1.5);
+      setSelectedVideo(extracted);
+      setMediaStatus(`Ready: ${extracted.frames.length} frames from ~${extracted.durationSec}s clip.`);
+    } catch (err) {
+      setMediaStatus(err instanceof Error ? err.message : 'Video frame extraction failed.');
+    }
+  };
+
+  const handleAudioPick = async (file?: File | null) => {
+    if (!file) return;
+    setMediaStatus('');
+    if (file.size > 8 * 1024 * 1024) {
+      setMediaStatus('Audio clip exceeds 8 MB limit.');
+      return;
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setSelectedAudio({
+        dataUrl,
+        mimeType: file.type || 'audio/webm',
+        fileName: file.name || 'audio.webm',
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+      });
+    } catch {
+      setMediaStatus('Could not read audio file.');
+    }
+  };
+
+  const handleSendMediaSubmit = async () => {
+    if (!onSendMedia || sendingMedia) return;
+    let payload: Record<string, unknown> | null = null;
+    if (mediaTab === 'image' && selectedImage) {
+      payload = {
+        kind: 'image',
+        dataUrl: selectedImage.dataUrl,
+        mimeType: selectedImage.mimeType,
+        fileName: selectedImage.fileName,
+        caption: mediaCaption.trim(),
+      };
+    } else if (mediaTab === 'video' && selectedVideo) {
+      payload = {
+        kind: 'video_frames',
+        frames: selectedVideo.frames,
+        durationSec: selectedVideo.durationSec,
+        fileName: selectedVideo.fileName,
+        caption: mediaCaption.trim(),
+      };
+    } else if (mediaTab === 'audio' && selectedAudio) {
+      payload = {
+        kind: 'audio',
+        dataUrl: selectedAudio.dataUrl,
+        mimeType: selectedAudio.mimeType,
+        fileName: selectedAudio.fileName,
+        caption: mediaCaption.trim(),
+      };
+    } else if (mediaTab === 'url' && mediaUrlInput.trim()) {
+      payload = {
+        kind: mediaUrlKind,
+        url: mediaUrlInput.trim(),
+        caption: mediaCaption.trim(),
+      };
+    }
+    if (!payload) {
+      setMediaStatus('Select a file or enter a URL first.');
+      return;
+    }
+    setSendingMedia(true);
+    setMediaStatus(mediaTab === 'audio' ? 'Transcribing audio...' : 'Analyzing with vision & saving to log...');
+    try {
+      const res = await onSendMedia(payload);
+      if (!res.ok) {
+        setMediaStatus(res.error || 'Could not process media.');
+        return;
+      }
+      setMediaCaption('');
+      setMediaUrlInput('');
+      setSelectedImage(null);
+      setSelectedVideo(null);
+      setSelectedAudio(null);
+      setMediaStatus('Saved to Cappy’s searchable log!');
+      window.setTimeout(() => {
+        setMediaOpen(false);
+        setMediaStatus('');
+      }, 900);
+    } finally {
+      setSendingMedia(false);
+    }
+  };
 
   const handleMsgSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -510,6 +719,168 @@ export function TalkToCappyPanel({
             {sendingNote ? '...' : isAdmin ? 'Save' : 'Leave'}
           </button>
         </form>
+
+        {/* Media Ingestion Attach Bar */}
+        {onSendMedia && (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setMediaOpen((o) => !o)}
+                className={`min-h-[32px] px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
+                  mediaOpen
+                    ? 'border-[#c97f4c]/60 bg-[#c97f4c]/20 text-[#fff3e2]'
+                    : 'border-[#94b3d6]/25 bg-[#102236] text-[#b7c7d8] hover:text-[#eef3f8]'
+                }`}
+              >
+                {mediaOpen ? 'Hide Media Attach' : '+ Attach Screenshot / Video / Audio / Link'}
+              </button>
+              <span className="text-[10px] text-[#8ea4bc] truncate">
+                Vision → Text Bridge saves to log
+              </span>
+            </div>
+
+            {mediaOpen && (
+              <div className="rounded-xl border border-[#94b3d6]/20 bg-[#07121e]/90 p-2.5 space-y-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ['image', 'Screenshot'],
+                      ['video', 'Video Frames'],
+                      ['audio', 'Audio'],
+                      ['url', 'URL / Link'],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setMediaTab(id);
+                        setMediaStatus('');
+                      }}
+                      className={`min-h-[28px] px-2.5 rounded-md text-[11px] font-semibold border cursor-pointer ${
+                        mediaTab === id
+                          ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#e2faf5]'
+                          : 'bg-[#102236] border-[#94b3d6]/20 text-[#9fb5cb]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {mediaTab === 'image' && (
+                  <div className="space-y-1.5">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handleImagePick(e.target.files?.[0])}
+                      className="block w-full text-[11px] text-[#b7c7d8] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
+                    />
+                    {selectedImage && (
+                      <div className="flex items-center gap-2 text-[10.5px] text-[#5fa99c]">
+                        <img
+                          src={selectedImage.dataUrl}
+                          alt="Selected preview"
+                          className="w-10 h-10 rounded object-cover border border-[#94b3d6]/25"
+                        />
+                        <span className="truncate">
+                          {selectedImage.fileName} ({selectedImage.sizeKb} KB)
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {mediaTab === 'video' && (
+                  <div className="space-y-1.5">
+                    <input
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => void handleVideoPick(e.target.files?.[0])}
+                      className="block w-full text-[11px] text-[#b7c7d8] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
+                    />
+                    <div className="text-[10px] text-[#8ea4bc]">
+                      Extracts up to 6 still frames (1 every 1.5s) in browser — never sends raw video to a text model.
+                    </div>
+                    {selectedVideo && selectedVideo.frames.length > 0 && (
+                      <div className="flex gap-1 overflow-x-auto pb-0.5">
+                        {selectedVideo.frames.map((frame, i) => (
+                          <img
+                            key={i}
+                            src={frame}
+                            alt={`Frame ${i + 1}`}
+                            className="w-14 h-9 rounded object-cover border border-[#94b3d6]/25 shrink-0"
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {mediaTab === 'audio' && (
+                  <div className="space-y-1">
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      onChange={(e) => void handleAudioPick(e.target.files?.[0])}
+                      className="block w-full text-[11px] text-[#b7c7d8] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
+                    />
+                    {selectedAudio && (
+                      <div className="text-[10.5px] text-[#5fa99c] truncate">
+                        {selectedAudio.fileName} ({selectedAudio.sizeKb} KB) — transcribed separately
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {mediaTab === 'url' && (
+                  <div className="flex flex-col sm:flex-row gap-1.5">
+                    <select
+                      value={mediaUrlKind}
+                      onChange={(e) => setMediaUrlKind(e.target.value === 'image_url' ? 'image_url' : 'link')}
+                      aria-label="URL type"
+                      className="min-h-[34px] px-2 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-[11px] shrink-0"
+                    >
+                      <option value="link">Web Link</option>
+                      <option value="image_url">Image URL</option>
+                    </select>
+                    <input
+                      type="url"
+                      value={mediaUrlInput}
+                      onChange={(e) => setMediaUrlInput(e.target.value)}
+                      placeholder={mediaUrlKind === 'image_url' ? 'https://...image.png' : 'https://...'}
+                      className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-xs"
+                    />
+                  </div>
+                )}
+
+                <div className="flex items-stretch gap-1.5">
+                  <input
+                    type="text"
+                    value={mediaCaption}
+                    onChange={(e) => setMediaCaption(e.target.value)}
+                    maxLength={300}
+                    placeholder="Optional note/question about this media..."
+                    className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={sendingMedia}
+                    onClick={() => void handleSendMediaSubmit()}
+                    className="min-h-[34px] px-3 rounded-lg bg-[#c97f4c] text-[#07111d] text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    {sendingMedia ? 'Sending...' : 'Send Media'}
+                  </button>
+                </div>
+
+                {mediaStatus && (
+                  <div className="text-[10.5px] font-mono text-[#7ee0d1] break-words">{mediaStatus}</div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* SCROLLABLE INTERIOR BODY: Chat history, Notes, and live snapshot */}
@@ -550,6 +921,14 @@ export function TalkToCappyPanel({
                     <span>{fmtShort(m.t)}</span>
                   </div>
                   <div>{m.text}</div>
+                  {m.mediaDescription && (
+                    <div className="mt-1 rounded-md border border-[#5fa99c]/30 bg-[#07121e]/80 px-2 py-1 text-[10.5px] text-[#cfeae5]">
+                      <div className="font-mono text-[9.5px] text-[#7ee0d1] uppercase">
+                        Saved Vision→Text Bridge{m.mediaKind ? ` · ${m.mediaKind}` : ''}{m.mediaModel ? ` · ${m.mediaModel}` : ''}
+                      </div>
+                      <div className="break-words">{m.mediaDescription}</div>
+                    </div>
+                  )}
                 </div>
               );
             })

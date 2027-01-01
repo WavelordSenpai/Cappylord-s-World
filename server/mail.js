@@ -37,6 +37,8 @@ export function canSendNotificationEmail(state, trinidadNow, nowMs = Date.now())
   return { allowed: true, reason: 'ok' };
 }
 
+export const canSendEmail = canSendNotificationEmail;
+
 function cleanPlainLine(str, maxLen) {
   return String(str || '').replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
 }

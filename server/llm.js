@@ -151,18 +151,27 @@ function buildGroqJsonInstruction(kind) {
     'content (string|null), newInterest (string|null), newLike (string|null), ' +
     'newDislike (string|null), askCreator (string|null), ' +
     'inviteReply ("yes"|"no"|"later"|null), ' +
-    'toolCall ({name:string, args:{name,kind,place,connects_to,description,note,meaning,direction,size,terrain,mood,time_of_day,objects}}|null), ' +
+    'toolCall ({name:string, args:{name,kind,place,connects_to,description,note,meaning,direction,size,terrain,mood,time_of_day,url,id,x,z,rotation,scale,objects}}|null), ' +
     'goalUpdate ({op:"add"|"progress"|"drop", id:string|null, text:string|null, importance:number|null}|null).'
   );
 }
 
-async function callSingleGeminiModel({ model, apiKey, systemText, userPayload, schema, kind }) {
+async function callSingleGeminiModel({ model, apiKey, systemText, userPayload, schema, kind, inlineImages = [] }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  const parts = [{ text: JSON.stringify(userPayload) }];
+  if (Array.isArray(inlineImages)) {
+    for (const img of inlineImages.slice(0, 2)) {
+      if (img && typeof img.mimeType === 'string' && typeof img.data === 'string' && img.data.length > 0) {
+        parts.push({ inlineData: { mimeType: img.mimeType, data: img.data } });
+      }
+    }
+  }
 
   // NOTE: Do NOT send temperature, top_p, or top_k per spec.
   const body = {
     system_instruction: { parts: [{ text: systemText }] },
-    contents: [{ role: 'user', parts: [{ text: JSON.stringify(userPayload) }] }],
+    contents: [{ role: 'user', parts }],
     generationConfig: {
       responseMimeType: 'application/json',
       responseSchema: schema,
@@ -311,6 +320,7 @@ export async function callGeminiWithRotation({
   providerStats = null,
   trinidadDate = '',
   trinidadIso = '',
+  inlineImages = [],
 }) {
   const stats = resetDailyModelRetirements(modelStats, trinidadDate);
   const pStats = normalizeProviderStats(providerStats);
@@ -393,6 +403,7 @@ export async function callGeminiWithRotation({
       userPayload,
       schema,
       kind,
+      inlineImages,
     });
 
     if (res.ok) {

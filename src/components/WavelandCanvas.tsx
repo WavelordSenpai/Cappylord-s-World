@@ -5,6 +5,7 @@ import { buildCappy } from '../lib/buildCappy';
 import { rebuildDynamicWorld, type DynamicWorldMaterials } from '../lib/buildDynamicWorld';
 import { buildPicoFriend, buildPolynesianHome } from '../lib/buildHomeAndFriend';
 import { createWorldTextures } from '../lib/proceduralTextures';
+import type { StudioInstrument } from '../lib/studioStorage';
 import {
   HOME_BOUNDS,
   POND_EXIT_RAMPS,
@@ -64,6 +65,7 @@ interface WavelandCanvasProps {
   joystickRef: MutableRefObject<ExploreJoystick>;
   onTelemetry?: (snap: LiveTelemetrySnapshot) => void;
   onSelectThing?: (thingId: string) => void;
+  onOpenStudio?: (instrument: StudioInstrument) => void;
 }
 
 // Module-level reusable math objects (zero GC in animation loop)
@@ -122,6 +124,7 @@ export function WavelandCanvas({
   joystickRef,
   onTelemetry,
   onSelectThing,
+  onOpenStudio,
 }: WavelandCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const dynamicSyncRef = useRef<((data: WorldSnapshotData | null) => void) | null>(null);
@@ -143,6 +146,7 @@ export function WavelandCanvas({
     exploreMode,
     exploreJump,
     onSelectThing,
+    onOpenStudio,
   });
 
   useEffect(() => {
@@ -162,8 +166,9 @@ export function WavelandCanvas({
       exploreMode,
       exploreJump,
       onSelectThing,
+      onOpenStudio,
     };
-  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, env, friend, worldData, focusOverride, exploreMode, exploreJump, onSelectThing]);
+  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, env, friend, worldData, focusOverride, exploreMode, exploreJump, onSelectThing, onOpenStudio]);
 
   useEffect(() => {
     dynamicSyncRef.current?.(worldData || null);
@@ -1121,51 +1126,310 @@ export function WavelandCanvas({
     addBox(bdX, bdZ - 0.9, 1.9, 0.75, 'barrel_den_back');
 
     // =========================================================================
-    // 9. MUSIC CORNER (Thatched island veranda, hand drum, steel pan, speaker)
+    // 9. MUSIC STUDIO (Illuminated pavilion with mic, seating & 5 playable instruments)
     // =========================================================================
     const musX = 12.6;
     const musZ = 12.4;
     const mus = new THREE.Group();
     mus.position.set(musX, getTerrainHeight(musX, musZ), musZ);
     mus.rotation.y = -0.55;
-    const musDeck = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.16, 3.0), woodMat);
+    const studioInteractables: THREE.Object3D[] = [];
+    const registerStudioInst = (obj: THREE.Object3D, inst: StudioInstrument) => {
+      obj.userData.studioInstrument = inst;
+      obj.traverse((child) => {
+        child.userData.studioInstrument = inst;
+      });
+      studioInteractables.push(obj);
+      mus.add(obj);
+    };
+
+    // Elevated teak studio deck (6.2m x 5.0m) + acoustic rug
+    const musDeck = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.16, 5.0), woodMat);
     musDeck.position.y = 0.08;
     musDeck.receiveShadow = true;
     mus.add(musDeck);
-    [[-1.65, -1.25], [1.65, -1.25], [-1.65, 1.25], [1.65, 1.25]].forEach(([px, pz]) => {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 2.35, 7), darkWoodMat);
-      p.position.set(px, 1.22, pz);
+    const musRug = new THREE.Mesh(
+      new THREE.BoxGeometry(4.8, 0.03, 3.6),
+      new THREE.MeshStandardMaterial({ color: 0x3f2b22, roughness: 0.95 })
+    );
+    musRug.position.set(0, 0.175, 0.1);
+    musRug.receiveShadow = true;
+    mus.add(musRug);
+
+    // Tall pavilion corner posts & warm acoustic wood back slat wall
+    [[-2.85, -2.25], [2.85, -2.25], [-2.85, 2.25], [2.85, 2.25]].forEach(([px, pz]) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.115, 2.95, 8), darkWoodMat);
+      p.position.set(px, 1.54, pz);
+      p.castShadow = true;
       mus.add(p);
     });
-    const musRoof = new THREE.Mesh(new THREE.ConeGeometry(2.85, 1.05, 4), thatchMat);
+    const backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 1.45, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x4b3324, roughness: 0.85 })
+    );
+    backWall.position.set(0, 0.9, -2.22);
+    backWall.castShadow = true;
+    backWall.receiveShadow = true;
+    mus.add(backWall);
+
+    // Glowing studio sign bar
+    const signBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.3, 0.06),
+      new THREE.MeshStandardMaterial({ color: 0x182534, roughness: 0.5 })
+    );
+    signBoard.position.set(0, 2.18, -2.14);
+    mus.add(signBoard);
+    const signGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(1.72, 0.08, 0.07),
+      new THREE.MeshStandardMaterial({ color: 0xffd088, emissive: 0xff9b38, emissiveIntensity: 0.95, roughness: 0.3 })
+    );
+    signGlow.position.set(0, 2.18, -2.13);
+    mus.add(signGlow);
+
+    // High thatched roof + overhanging eaves
+    const musRoof = new THREE.Mesh(new THREE.ConeGeometry(4.55, 1.35, 4), thatchMat);
     musRoof.rotation.y = Math.PI / 4;
-    musRoof.scale.set(1.18, 0.9, 0.95);
-    musRoof.position.y = 2.86;
+    musRoof.scale.set(1.18, 0.9, 0.96);
+    musRoof.position.y = 3.55;
     musRoof.castShadow = true;
     mus.add(musRoof);
-    const drum = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.18, 0.72, 12),
-      new THREE.MeshStandardMaterial({ color: 0xa65a34, roughness: 0.7 })
+
+    // Warm overhead studio string lights + real PointLight
+    const studioBulbMat = new THREE.MeshBasicMaterial({ color: 0xffe4a1 });
+    for (let i = -2; i <= 2; i += 1) {
+      const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), studioBulbMat);
+      b1.position.set(i * 1.15, 2.84, -1.9);
+      const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), studioBulbMat);
+      b2.position.set(i * 1.15, 2.84, 1.9);
+      mus.add(b1, b2);
+    }
+    const studioLight = new THREE.PointLight(0xffcb80, 2.4, 12.5);
+    studioLight.position.set(0, 2.55, 0.25);
+    mus.add(studioLight);
+
+    // Cozy seating bench & floor cushions for Cappy & visitors
+    const seatBench = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.36, 0.52), woodMat);
+    seatBench.position.set(0.0, 0.35, 1.72);
+    seatBench.castShadow = true;
+    seatBench.receiveShadow = true;
+    mus.add(seatBench);
+    const benchCushion = new THREE.Mesh(
+      new THREE.BoxGeometry(1.38, 0.1, 0.46),
+      new THREE.MeshStandardMaterial({ color: 0x3b8f84, roughness: 0.9 })
     );
-    drum.position.set(-0.85, 0.52, 0.25);
-    drum.castShadow = true;
-    mus.add(drum);
+    benchCushion.position.set(0.0, 0.56, 1.72);
+    mus.add(benchCushion);
+    const sideCushion1 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.34, 0.14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xc97f4c, roughness: 0.92 })
+    );
+    sideCushion1.position.set(-1.35, 0.26, 1.55);
+    mus.add(sideCushion1);
+    const sideCushion2 = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.3, 0.32, 0.14, 12),
+      new THREE.MeshStandardMaterial({ color: 0x4b749f, roughness: 0.92 })
+    );
+    sideCushion2.position.set(1.45, 0.26, 1.55);
+    mus.add(sideCushion2);
+
+    // Studio monitors (speakers) flanking the back wall
+    [-2.25, 2.25].forEach((sx) => {
+      const spk = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.92, 0.46), darkWoodMat);
+      spk.position.set(sx, 0.62, -1.68);
+      spk.castShadow = true;
+      const woofer = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.05, 14),
+        new THREE.MeshStandardMaterial({ color: 0x1a1f28, roughness: 0.6 })
+      );
+      woofer.rotation.x = Math.PI / 2;
+      woofer.position.set(sx, 0.5, -1.44);
+      const tweeter = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 0.05, 12),
+        new THREE.MeshStandardMaterial({ color: 0xc9a04c, metalness: 0.6, roughness: 0.3 })
+      );
+      tweeter.rotation.x = Math.PI / 2;
+      tweeter.position.set(sx, 0.85, -1.44);
+      mus.add(spk, woofer, tweeter);
+    });
+
+    // 1) Clickable Upright/Grand-inspired PIANO (with visible white & black keys + bench)
+    const pianoGrp = new THREE.Group();
+    pianoGrp.position.set(-1.35, 0.16, -0.82);
+    const pianoBodyMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.28, metalness: 0.2 });
+    const pianoCase = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.05, 0.62), pianoBodyMat);
+    pianoCase.position.set(0, 0.56, -0.14);
+    pianoCase.castShadow = true;
+    const pianoBed = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 0.42), pianoBodyMat);
+    pianoBed.position.set(0, 0.62, 0.24);
+    const pianoKeysWhite = new THREE.Mesh(
+      new THREE.BoxGeometry(1.62, 0.05, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.35 })
+    );
+    pianoKeysWhite.position.set(0, 0.71, 0.28);
+    const pianoKeysBlack = new THREE.Mesh(
+      new THREE.BoxGeometry(1.48, 0.055, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x111419, roughness: 0.4 })
+    );
+    pianoKeysBlack.position.set(0, 0.735, 0.21);
+    const pianoBench = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.4, 0.34), darkWoodMat);
+    pianoBench.position.set(0, 0.2, 0.78);
+    pianoBench.castShadow = true;
+    const musicStand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.65, 0.34, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0xf7efe0, roughness: 0.8 })
+    );
+    musicStand.position.set(0, 1.18, 0.05);
+    musicStand.rotation.x = -0.22;
+    pianoGrp.add(pianoCase, pianoBed, pianoKeysWhite, pianoKeysBlack, pianoBench, musicStand);
+    registerStudioInst(pianoGrp, 'piano');
+
+    // 2) Clickable STEEL PAN on chrome stand
+    const panGrp = new THREE.Group();
+    panGrp.position.set(1.38, 0.16, -0.78);
+    const panStand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.3, 0.86, 10),
+      new THREE.MeshStandardMaterial({ color: 0x9aa6b5, metalness: 0.8, roughness: 0.3 })
+    );
+    panStand.position.set(0, 0.43, 0);
     const pan = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.46, 0.42, 0.22, 16),
-      new THREE.MeshStandardMaterial({ color: 0xbcc7d4, metalness: 0.85, roughness: 0.25 })
+      new THREE.CylinderGeometry(0.52, 0.47, 0.24, 18),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e2, metalness: 0.9, roughness: 0.2 })
     );
-    pan.position.set(0.35, 0.92, -0.1);
+    pan.position.set(0, 0.94, 0);
+    pan.rotation.x = 0.18;
     pan.castShadow = true;
-    mus.add(pan);
-    const panStand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.25, 0.82, 8), darkWoodMat);
-    panStand.position.set(0.35, 0.44, -0.1);
-    mus.add(panStand);
-    const spk = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.9, 0.5), darkWoodMat);
-    spk.position.set(1.25, 0.58, -0.7);
-    spk.castShadow = true;
-    mus.add(spk);
+    const panRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.49, 0.025, 8, 20),
+      new THREE.MeshStandardMaterial({ color: 0x708090, metalness: 0.9, roughness: 0.25 })
+    );
+    panRim.position.set(0, 1.05, 0.02);
+    panRim.rotation.x = Math.PI / 2 + 0.18;
+    panGrp.add(panStand, pan, panRim);
+    registerStudioInst(panGrp, 'steel_pan');
+
+    // 3) Clickable VIOLIN on warm wooden stand
+    const violinGrp = new THREE.Group();
+    violinGrp.position.set(-2.05, 0.16, 0.45);
+    const vStand = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.2, 0.65, 8), darkWoodMat);
+    vStand.position.set(0, 0.32, 0);
+    const vBodyLower = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 12, 10),
+      new THREE.MeshStandardMaterial({ color: 0xa85124, roughness: 0.38 })
+    );
+    vBodyLower.scale.set(1.0, 1.15, 0.36);
+    vBodyLower.position.set(0, 0.72, 0);
+    const vBodyUpper = new THREE.Mesh(
+      new THREE.SphereGeometry(0.135, 12, 10),
+      new THREE.MeshStandardMaterial({ color: 0xb45c2a, roughness: 0.38 })
+    );
+    vBodyUpper.scale.set(1.0, 1.05, 0.36);
+    vBodyUpper.position.set(0, 0.92, 0);
+    const vNeck = new THREE.Mesh(
+      new THREE.BoxGeometry(0.045, 0.48, 0.045),
+      new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.5 })
+    );
+    vNeck.position.set(0, 1.24, 0.02);
+    violinGrp.add(vStand, vBodyLower, vBodyUpper, vNeck);
+    registerStudioInst(violinGrp, 'violin');
+
+    // 4) Clickable HANG DRUM on circular cushion
+    const hangGrp = new THREE.Group();
+    hangGrp.position.set(-0.25, 0.16, 0.52);
+    const hangRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.075, 8, 16),
+      new THREE.MeshStandardMaterial({ color: 0x4b382f, roughness: 0.92 })
+    );
+    hangRing.rotation.x = Math.PI / 2;
+    hangRing.position.set(0, 0.11, 0);
+    const hangMat = new THREE.MeshStandardMaterial({ color: 0x5c4f43, metalness: 0.72, roughness: 0.28 });
+    const hangDome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), hangMat);
+    hangDome.scale.set(1, 0.48, 1);
+    hangDome.position.set(0, 0.22, 0);
+    hangDome.castShadow = true;
+    const hangBottom = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), hangMat);
+    hangBottom.scale.set(1, 0.3, 1);
+    hangBottom.position.set(0, 0.22, 0);
+    const hangDing = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 12, 8),
+      new THREE.MeshStandardMaterial({ color: 0xc9a04c, metalness: 0.85, roughness: 0.22 })
+    );
+    hangDing.scale.set(1, 0.45, 1);
+    hangDing.position.set(0, 0.42, 0);
+    hangGrp.add(hangRing, hangDome, hangBottom, hangDing);
+    registerStudioInst(hangGrp, 'hang_drum');
+
+    // 5) Clickable GUITAR on floor stand
+    const guitarGrp = new THREE.Group();
+    guitarGrp.position.set(1.95, 0.16, 0.45);
+    guitarGrp.rotation.y = -0.35;
+    const gStand = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.34), darkWoodMat);
+    gStand.position.set(0, 0.03, 0);
+    const gLower = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.12, 14),
+      new THREE.MeshStandardMaterial({ color: 0xc28a49, roughness: 0.55 })
+    );
+    gLower.rotation.x = Math.PI / 2;
+    gLower.position.set(0, 0.34, 0);
+    gLower.castShadow = true;
+    const gUpper = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 0.12, 14),
+      new THREE.MeshStandardMaterial({ color: 0xc28a49, roughness: 0.55 })
+    );
+    gUpper.rotation.x = Math.PI / 2;
+    gUpper.position.set(0, 0.62, 0);
+    const gHole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.075, 0.13, 12),
+      new THREE.MeshStandardMaterial({ color: 0x1b1410, roughness: 0.9 })
+    );
+    gHole.rotation.x = Math.PI / 2;
+    gHole.position.set(0, 0.48, 0.01);
+    const gNeck = new THREE.Mesh(
+      new THREE.BoxGeometry(0.07, 0.7, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x452b1a, roughness: 0.7 })
+    );
+    gNeck.position.set(0, 1.02, 0.02);
+    const gHead = new THREE.Mesh(
+      new THREE.BoxGeometry(0.11, 0.18, 0.045),
+      new THREE.MeshStandardMaterial({ color: 0x3a2417, roughness: 0.65 })
+    );
+    gHead.position.set(0, 1.44, 0.02);
+    guitarGrp.add(gStand, gLower, gUpper, gHole, gNeck, gHead);
+    registerStudioInst(guitarGrp, 'guitar');
+
+    // 6) Studio Condenser MIC on boom stand (center front)
+    const micGrp = new THREE.Group();
+    micGrp.position.set(0.75, 0.16, 0.72);
+    const micBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.26, 0.05, 12),
+      new THREE.MeshStandardMaterial({ color: 0x202731, metalness: 0.6, roughness: 0.4 })
+    );
+    micBase.position.set(0, 0.025, 0);
+    const micPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.026, 1.42, 8),
+      new THREE.MeshStandardMaterial({ color: 0x2b3440, metalness: 0.8, roughness: 0.3 })
+    );
+    micPole.position.set(0, 0.72, 0);
+    const micHead = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.06, 0.18, 12),
+      new THREE.MeshStandardMaterial({ color: 0xc2ccd6, metalness: 0.85, roughness: 0.25 })
+    );
+    micHead.position.set(0, 1.46, 0);
+    const micLed = new THREE.Mesh(
+      new THREE.SphereGeometry(0.024, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff5a5a })
+    );
+    micLed.position.set(0, 1.44, 0.062);
+    const popFilter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.09, 0.015, 14),
+      new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.9 })
+    );
+    popFilter.rotation.x = Math.PI / 2;
+    popFilter.position.set(0, 1.45, 0.16);
+    micGrp.add(micBase, micPole, micHead, micLed, popFilter);
+    registerStudioInst(micGrp, 'piano');
+
     scene.add(mus);
-    addBox(musX + 0.3, musZ - 0.1, 1.35, 0.95, 'music_corner');
+    addBox(musX, musZ - 1.75, 2.8, 0.55, 'music_studio_backwall');
 
     // =========================================================================
     // 10. GARDEN (Tropical hibiscus & herb beds framed in teak & volcanic stone)
@@ -1595,7 +1859,7 @@ export function WavelandCanvas({
     const onUp = (e: PointerEvent) => {
       dragging = false;
       const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (dist < 6 && dynamicGroup && stateRef.current.onSelectThing) {
+      if (dist < 6) {
         const rect = renderer.domElement.getBoundingClientRect();
         const pointer = new THREE.Vector2(
           ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -1603,15 +1867,30 @@ export function WavelandCanvas({
         );
         const raycaster = new THREE.Raycaster();
         raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(dynamicGroup.children, true);
-        if (hits.length > 0) {
-          let cur: THREE.Object3D | null = hits[0].object;
-          while (cur && cur !== dynamicGroup) {
-            if (cur.userData?.thingId) {
-              stateRef.current.onSelectThing(cur.userData.thingId);
-              break;
+
+        // Check clickable Music Studio instruments first
+        if (stateRef.current.onOpenStudio && studioInteractables.length > 0) {
+          const studioHits = raycaster.intersectObjects(studioInteractables, true);
+          if (studioHits.length > 0) {
+            const inst = studioHits[0].object.userData?.studioInstrument as StudioInstrument | undefined;
+            if (inst) {
+              stateRef.current.onOpenStudio(inst);
+              return;
             }
-            cur = cur.parent;
+          }
+        }
+
+        if (dynamicGroup && stateRef.current.onSelectThing) {
+          const hits = raycaster.intersectObjects(dynamicGroup.children, true);
+          if (hits.length > 0) {
+            let cur: THREE.Object3D | null = hits[0].object;
+            while (cur && cur !== dynamicGroup) {
+              if (cur.userData?.thingId) {
+                stateRef.current.onSelectThing(cur.userData.thingId);
+                break;
+              }
+              cur = cur.parent;
+            }
           }
         }
       }
@@ -1772,6 +2051,10 @@ export function WavelandCanvas({
         fireFlame.scale.set(0.95 + Math.sin(t * 9.0) * 0.08, flick, 0.95 + Math.cos(t * 8.4) * 0.08);
         gazeboLight.intensity = lightsOn ? (isNight ? 3.8 : 2.6) * flick : 0.0;
       }
+      // Music Studio warm overhead glow (always softly lit in day, bright & cozy at night)
+      studioLight.intensity = isNight ? 3.4 : isGolden ? 2.8 : 1.5;
+      studioBulbMat.color.setHex(lightsOn ? 0xffe4a1 : 0xfff3d4);
+      signGlow.material.emissiveIntensity = lightsOn ? 1.15 : 0.45;
 
       // Rain particles & puddles (no snow — Trinidad only!)
       rainPoints.visible = isRaining;

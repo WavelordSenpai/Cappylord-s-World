@@ -284,13 +284,13 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
   },
   {
     id: 'music_corner',
-    label: 'Music Corner',
-    purpose: 'Tap rhythms on hand drum & steel pan beneath palm thatch',
+    label: 'Music Studio',
+    purpose: 'Play Piano (88 keys), Steel Pan, Violin, Hang Drum, Guitar & Mic under warm studio lights',
     x: 12.5,
     z: 12.2,
     spotX: 10.2,
     spotZ: 10.6,
-    camDist: 10.5,
+    camDist: 11.4,
   },
   {
     id: 'garden',
@@ -428,7 +428,7 @@ export function getGroundTypeAt(x: number, z: number): GroundType {
   if (x >= 0.9 && x <= 4.1 && z >= 3.85 && z <= 5.75) return 'wood_deck';
   if (Math.hypot(x - 9.8, z + 12.6) <= 2.8) return 'wood_deck';
   if (Math.hypot(x + 9.0, z - 12.8) <= 2.6) return 'wood_deck';
-  if (Math.hypot(x - 12.6, z - 12.4) <= 2.2) return 'wood_deck';
+  if (Math.hypot(x - 12.6, z - 12.4) <= 3.5) return 'wood_deck';
   if (Math.abs(x) <= 3.6 && z >= -21.2 && z <= -18.2) return 'stone';
   if (x > 13.8) return 'sand';
   return 'grass';
@@ -519,7 +519,7 @@ export function getTerrainHeight(x: number, z: number): number {
     [-16.4, -4.4, 5.2, 0.45], // outdoor library
     [9.8, -12.6, 4.8, 0.45],  // stained-glass gazebo
     [-9.5, -12.8, 4.4, 0.45], // barrel_den
-    [12.5, 12.2, 4.2, 0.42],  // music_corner
+    [12.5, 12.2, 5.2, 0.42],  // music_studio
     [9.0, 2.8, 4.0, 0.42],    // garden
     [-0.8, -10.4, 6.2, 0.44], // Expanded spacious Home overlooking Pond
   ];
@@ -753,7 +753,7 @@ export function getWalkablePlatformHeight(x: number, z: number): number | null {
     raise(getTerrainHeight(-9.0, 12.8) + 0.18);
   }
 
-  // Music Corner veranda deck (rotated -0.55 rad)
+  // Music Studio veranda deck (rotated -0.55 rad, 6.2m x 5.0m)
   {
     const dx = x - 12.6;
     const dz = z - 12.4;
@@ -761,7 +761,7 @@ export function getWalkablePlatformHeight(x: number, z: number): number | null {
     const s = Math.sin(0.55);
     const lx = dx * c - dz * s;
     const lz = dx * s + dz * c;
-    if (Math.abs(lx) <= 1.92 && Math.abs(lz) <= 1.52) {
+    if (Math.abs(lx) <= 3.12 && Math.abs(lz) <= 2.52) {
       raise(getTerrainHeight(12.6, 12.4) + 0.16);
     }
   }

@@ -41,7 +41,12 @@ const failMap = new Map(); // ip -> { count, resetAt }
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Render sits behind a proxy so req.ip reflects caller IP
-app.use(express.json({ limit: '16kb' }));
+const defaultJsonParser = express.json({ limit: '16kb' });
+app.use((req, res, next) => {
+  if (req.path === '/api/studio/songs' && req.method === 'POST') return next();
+  if (req.path === '/api/media/ingest' && req.method === 'POST') return next();
+  return defaultJsonParser(req, res, next);
+});
 
 // Baseline security headers
 app.use((req, res, next) => {
@@ -57,7 +62,7 @@ app.use((req, res, next) => {
   if (ALLOWED_ORIGIN && origin === ALLOWED_ORIGIN) {
     res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
     res.setHeader(
       'Access-Control-Allow-Headers',
       'Content-Type,Authorization,x-admin-passport,x-app-password,x-guest-name'
@@ -455,6 +460,93 @@ app.post('/api/admin/test-email', requireAdmin, async (_req, res) => {
     return res.status(400).json({ ok: false, error: resEmail.error, notifyEmail: getNotifyEmail() || 'missing' });
   }
   res.json({ ok: true, notifyEmail: getNotifyEmail() });
+});
+
+// ADMIN ONLY: searchable persistent Creator Log (messages, notes, reminders, media & Vision->Text descriptions)
+app.get('/api/admin/log', requireAdmin, (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD still loading memory.' });
+  }
+  const q = String(req.query?.q || '');
+  const kind = String(req.query?.kind || 'all');
+  const status = String(req.query?.status || 'all');
+  const entries = brain.searchCreatorLog({ q, kind, status, limit: 150 });
+  res.json({
+    ok: true,
+    entries,
+    unreadCount: brain.getUnreadCreatorLogEntries().length,
+  });
+});
+
+// Media Ingestion Layer (image file, image URL downloaded as bytes, video frames, audio transcription, web link)
+app.post('/api/media/ingest', express.json({ limit: '12mb' }), async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const isAdmin = isAdminRequest(req);
+  const rawGuestName = String(
+    req.body?.guest_name || req.body?.guestName || req.headers['x-guest-name'] || 'Friend'
+  );
+  const result = await brain.ingestMediaForCappy(req.body || {}, {
+    role: isAdmin ? 'admin' : 'guest',
+    guestName: isAdmin ? null : rawGuestName,
+  });
+  if (!result.ok) {
+    return res.status(400).json(result);
+  }
+  res.json(result);
+});
+
+// Music Studio songs (separate Cappy vs Visitor saves; public read for share links)
+app.get('/api/studio/songs', (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD still loading memory.' });
+  }
+  const songs = brain.getStudioSongs();
+  res.json({ ok: true, cappy: songs.cappy, visitor: songs.visitor });
+});
+
+app.get('/api/studio/songs/:id', (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD still loading memory.' });
+  }
+  const song = brain.getStudioSongById(req.params.id);
+  if (!song) {
+    return res.status(404).json({ ok: false, error: 'Song not found.' });
+  }
+  res.json({ ok: true, song });
+});
+
+app.post('/api/studio/songs', express.json({ limit: '64kb' }), async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const isAdmin = isAdminRequest(req);
+  const rawGuestName = String(
+    req.body?.author || req.body?.guestName || req.headers['x-guest-name'] || 'Visitor'
+  );
+  const result = await brain.saveStudioSong(req.body || {}, {
+    role: isAdmin ? 'admin' : 'guest',
+    guestName: rawGuestName,
+  });
+  if (!result.ok) {
+    return res.status(400).json(result);
+  }
+  res.json(result);
+});
+
+app.delete('/api/studio/songs/:id', async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const isAdmin = isAdminRequest(req);
+  const result = await brain.deleteStudioSong(req.params.id, {
+    role: isAdmin ? 'admin' : 'guest',
+  });
+  if (!result.ok) {
+    return res.status(isAdmin ? 404 : 403).json(result);
+  }
+  res.json(result);
 });
 
 app.use((_req, res) => {

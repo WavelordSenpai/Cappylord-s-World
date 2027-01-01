@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { ChevronDown, ChevronUp, Compass, FastForward, Pause, Play, RefreshCw, Save, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Compass, FastForward, Music2, Pause, Play, RefreshCw, Save, SlidersHorizontal, X } from 'lucide-react';
 import { WavelandCanvas, type ExploreJoystick, type ExploreJumpTarget } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
 import { Minimap } from './components/Minimap';
-import { AdminPanel } from './components/AdminPanel';
+import { AdminPanel, type CreatorLogEntry } from './components/AdminPanel';
 import { ObservePanel } from './components/ObservePanel';
+import { MusicStudioModal } from './components/MusicStudioModal';
+import {
+  decodeSharedSongParam,
+  deleteLocalStudioSong,
+  loadLocalStudioSongs,
+  mergeSongBuckets,
+  saveLocalStudioSong,
+  type SongOwnerBucket,
+  type StudioInstrument,
+  type StudioSong,
+} from './lib/studioStorage';
 import {
   LearningBuildingPanel,
   TalkToCappyPanel,
@@ -133,9 +144,12 @@ interface BackendState {
   viewerRole?: 'admin' | 'guest';
   characterSheet?: string[];
   adminLogs?: string[];
+  creatorLog?: CreatorLogEntry[];
+  unreadCreatorLogCount?: number;
   lastError?: string | null;
   lastSavedAt?: string;
   lastSaveOk?: boolean;
+  studioSongs?: { cappy?: StudioSong[]; visitor?: StudioSong[] };
 }
 
 const GEMINI_MODEL_OPTIONS = [
@@ -161,7 +175,7 @@ const WORLD_PLACE_LABELS: Record<string, string> = {
   library: 'Outdoor Library',
   gazebo: 'Gazebo',
   barrel_den: 'Barrel Den',
-  music_corner: 'Music Corner',
+  music_corner: 'Music Studio',
   garden: 'Garden',
   boat_dock: 'Pier',
   lookout: 'Cliff',
@@ -313,6 +327,15 @@ export default function App() {
   const [localNotes, setLocalNotes] = useState<CreatorNoteItem[]>([]);
   const [drawingImgStage, setDrawingImgStage] = useState<'svg' | 'cappy_png' | 'emoji'>('svg');
   const [highlightedBuildId, setHighlightedBuildId] = useState<string | null>(null);
+  const [previewProviderMode, setPreviewProviderMode] = useState<string>(() => readStorage('cappy_preview_model') || 'auto');
+
+  // Music Studio state (separate Cappy vs Visitor saves + shareable ?song= links)
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [studioInstrument, setStudioInstrument] = useState<StudioInstrument>('piano');
+  const [cappySongs, setCappySongs] = useState<StudioSong[]>(() => loadLocalStudioSongs().cappy);
+  const [visitorSongs, setVisitorSongs] = useState<StudioSong[]>(() => loadLocalStudioSongs().visitor);
+  const [sharedSong, setSharedSong] = useState<StudioSong | null>(null);
+  const sharedSongCheckedRef = useRef(false);
 
   const modeRef = useRef<ConnectionMode>(mode);
   useEffect(() => {
@@ -714,11 +737,187 @@ export default function App() {
     }
   };
 
+  const handleTestEmail = async () => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) {
+      setActionMsg('Connect to your live backend as Admin to send a test email.');
+      return;
+    }
+    setActionMsg('Sending test email...');
+    try {
+      const res = await fetch(`${backendUrl}/api/admin/test-email`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport),
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; notifyEmail?: string };
+      if (!res.ok || !json.ok) {
+        setActionMsg(json.error || `Test email failed (HTTP ${res.status}).`);
+        return;
+      }
+      setActionMsg(`Test email sent to ${json.notifyEmail || 'NOTIFY_EMAIL'}.`);
+    } catch {
+      setActionMsg('Could not reach backend to send test email.');
+    }
+  };
+
+  const handleOpenStudio = useCallback((instrument: StudioInstrument = 'piano') => {
+    setStudioInstrument(instrument);
+    setStudioOpen(true);
+    if (modeRef.current === 'live' && backendUrl) {
+      fetch(`${backendUrl}/api/studio/songs`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { ok?: boolean; cappy?: StudioSong[]; visitor?: StudioSong[] } | null) => {
+          if (!data?.ok) return;
+          const merged = mergeSongBuckets(data, loadLocalStudioSongs());
+          setCappySongs(merged.cappy);
+          setVisitorSongs(merged.visitor);
+        })
+        .catch(() => {});
+    }
+  }, [backendUrl]);
+
+  const handleSaveStudioSong = useCallback(
+    async (song: StudioSong): Promise<{ ok: boolean; error?: string; song?: StudioSong }> => {
+      const bucket: SongOwnerBucket = authRole === 'admin' && song.ownerBucket === 'cappy' ? 'cappy' : 'visitor';
+      const normalizedSong: StudioSong = {
+        ...song,
+        ownerBucket: bucket,
+        authorName: bucket === 'cappy' ? 'Cappy' : song.authorName || guestName || 'Visitor',
+      };
+
+      // Always save locally so the song works offline / in preview
+      saveLocalStudioSong(normalizedSong);
+      const localAfter = loadLocalStudioSongs();
+      setCappySongs(localAfter.cappy);
+      setVisitorSongs(localAfter.visitor);
+
+      if (modeRef.current === 'live' && backendUrl) {
+        try {
+          const res = await fetch(`${backendUrl}/api/studio/songs`, {
+            method: 'POST',
+            headers: buildAuthHeaders(authRole, passport, guestName, { 'Content-Type': 'application/json' }),
+            body: JSON.stringify(normalizedSong),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            error?: string;
+            song?: StudioSong;
+            songs?: { cappy?: StudioSong[]; visitor?: StudioSong[] };
+          };
+          if (res.ok && data.ok) {
+            if (data.songs) {
+              const merged = mergeSongBuckets(data.songs, loadLocalStudioSongs());
+              setCappySongs(merged.cappy);
+              setVisitorSongs(merged.visitor);
+            }
+            return { ok: true, song: data.song || normalizedSong };
+          }
+          return { ok: true, song: normalizedSong, error: data.error };
+        } catch {
+          return { ok: true, song: normalizedSong };
+        }
+      }
+      return { ok: true, song: normalizedSong };
+    },
+    [authRole, backendUrl, buildAuthHeaders, guestName, passport]
+  );
+
+  const handleDeleteStudioSong = useCallback(
+    async (id: string, bucket: SongOwnerBucket): Promise<void> => {
+      if (bucket === 'cappy' && authRole !== 'admin') return;
+      deleteLocalStudioSong(id, bucket);
+      const localAfter = loadLocalStudioSongs();
+      setCappySongs(localAfter.cappy);
+      setVisitorSongs(localAfter.visitor);
+
+      if (modeRef.current === 'live' && backendUrl) {
+        try {
+          const res = await fetch(`${backendUrl}/api/studio/songs/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: buildAuthHeaders(authRole, passport, guestName),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            songs?: { cappy?: StudioSong[]; visitor?: StudioSong[] };
+          };
+          if (res.ok && data.ok && data.songs) {
+            const merged = mergeSongBuckets(data.songs, loadLocalStudioSongs());
+            setCappySongs(merged.cappy);
+            setVisitorSongs(merged.visitor);
+          }
+        } catch {
+          // already removed locally
+        }
+      }
+    },
+    [authRole, backendUrl, buildAuthHeaders, guestName, passport]
+  );
+
+  // Sync studio songs whenever liveState refreshes
+  useEffect(() => {
+    if (!liveState?.studioSongs) return;
+    const merged = mergeSongBuckets(liveState.studioSongs, loadLocalStudioSongs());
+    setCappySongs(merged.cappy);
+    setVisitorSongs(merged.visitor);
+  }, [liveState?.studioSongs]);
+
+  // Auto-open Music Studio when someone opens a shared ?song=... link
+  useEffect(() => {
+    if (sharedSongCheckedRef.current) return;
+    sharedSongCheckedRef.current = true;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawParam = params.get('song');
+      if (!rawParam) return;
+      const decoded = decodeSharedSongParam(rawParam);
+      if (decoded) {
+        setSharedSong(decoded);
+        setStudioInstrument(decoded.primaryInstrument);
+        setStudioOpen(true);
+        setConnectOpen(false);
+        return;
+      }
+      // Fallback: look up song ID on backend or local storage
+      const localBuckets = loadLocalStudioSongs();
+      const localFound =
+        localBuckets.cappy.find((s) => s.id === rawParam) ||
+        localBuckets.visitor.find((s) => s.id === rawParam);
+      if (localFound) {
+        setSharedSong(localFound);
+        setStudioInstrument(localFound.primaryInstrument);
+        setStudioOpen(true);
+        setConnectOpen(false);
+        return;
+      }
+      const apiBase = getInitialBackendUrl();
+      if (apiBase) {
+        fetch(`${apiBase}/api/studio/songs/${encodeURIComponent(rawParam)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data: { ok?: boolean; song?: StudioSong } | null) => {
+            if (data?.ok && data.song) {
+              setSharedSong(data.song);
+              setStudioInstrument(data.song.primaryInstrument);
+              setStudioOpen(true);
+              setConnectOpen(false);
+            }
+          })
+          .catch(() => {});
+      }
+    } catch {
+      // ignore malformed URL params
+    }
+  }, []);
+
   const handleSwitchProvider = async (payload: { provider?: string; model?: string }) => {
-    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return;
+    if (authRole !== 'admin') return;
     const target = payload.provider ?? payload.model ?? 'auto';
     const groqModels = liveState?.availableGroqModels?.length ? liveState.availableGroqModels : GROQ_MODEL_OPTIONS;
     const wantsGroq = target === 'groq' || groqModels.includes(target);
+    if (mode !== 'live' || !backendUrl) {
+      setPreviewProviderMode(target);
+      writeStorage('cappy_preview_model', target);
+      setActionMsg(`Preview selection set to ${target} (connect live backend to apply on server).`);
+      return;
+    }
     if (wantsGroq && liveState?.hasGroqKey === false) {
       setActionMsg('No GROQ_API_KEY in Render');
       return;
@@ -747,6 +946,8 @@ export default function App() {
         setActionMsg(serverErr);
         return;
       }
+      setPreviewProviderMode(target);
+      writeStorage('cappy_preview_model', target);
       setActionMsg(`Switched to ${target}.`);
       await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
@@ -920,6 +1121,94 @@ export default function App() {
         : { id: `lm_${Date.now()}`, from: 'guest', guestName: activeGuest, text: message, t: nowIso },
     ]);
     setActionMsg('Saved in local preview (connect LIVE to talk to Cappy).');
+  };
+
+  const handleSendMedia = async (
+    payload: Record<string, unknown>
+  ): Promise<{ ok: boolean; error?: string; description?: string }> => {
+    const sendingAsAdmin = authRole === 'admin';
+    const activeGuest = sendingAsAdmin ? undefined : guestName || 'Friend';
+
+    if (mode === 'live' && backendUrl) {
+      try {
+        const res = await fetch(`${backendUrl}/api/media/ingest`, {
+          method: 'POST',
+          headers: buildAuthHeaders(authRole, passport, activeGuest, { 'Content-Type': 'application/json' }),
+          body: JSON.stringify(
+            sendingAsAdmin
+              ? { ...payload, speaker: 'creator_Viresh' }
+              : { ...payload, speaker: 'guest', guest_name: activeGuest }
+          ),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          error?: string;
+          description?: string;
+          talkMessages?: TalkMessageItem[];
+        };
+        if (!res.ok || !data.ok) {
+          return { ok: false, error: data.error || `HTTP ${res.status}` };
+        }
+        if (Array.isArray(data.talkMessages)) {
+          setLiveState((prev) =>
+            prev ? { ...prev, talkMessages: data.talkMessages } : prev
+          );
+        }
+        setActionMsg('Media saved to Cappy’s searchable Creator Log.');
+        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        return { ok: true, description: data.description };
+      } catch {
+        return { ok: false, error: 'Could not reach backend media pipeline.' };
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const kind = String(payload.kind || 'media');
+    const caption = typeof payload.caption === 'string' && payload.caption.trim() ? payload.caption.trim() : `Attached ${kind}`;
+    const previewDesc =
+      kind === 'video_frames'
+        ? `Extracted ${Array.isArray(payload.frames) ? payload.frames.length : 0} video frames (connect LIVE for Gemini Vision analysis).`
+        : kind === 'audio'
+        ? 'Audio clip queued locally (connect LIVE for separate transcription).'
+        : 'Media queued locally (connect LIVE for Vision→Text Bridge & persistent Creator Log).';
+    setLocalTalk((prev) => [
+      ...prev,
+      {
+        id: `lmed_${Date.now()}`,
+        from: sendingAsAdmin ? 'viresh' : 'guest',
+        guestName: activeGuest,
+        text: `[${kind.toUpperCase()}] ${caption}`,
+        mediaKind: kind,
+        mediaDescription: previewDesc,
+        t: nowIso,
+      },
+    ]);
+    return { ok: true, description: previewDesc };
+  };
+
+  const handleSearchCreatorLog = async (params: {
+    q: string;
+    kind: string;
+    status: string;
+  }): Promise<CreatorLogEntry[]> => {
+    if (mode !== 'live' || !backendUrl || authRole !== 'admin') {
+      return [];
+    }
+    try {
+      const qs = new URLSearchParams({
+        q: params.q || '',
+        kind: params.kind || 'all',
+        status: params.status || 'all',
+      });
+      const res = await fetch(`${backendUrl}/api/admin/log?${qs.toString()}`, {
+        headers: buildAuthHeaders(authRole, passport, undefined),
+      });
+      if (!res.ok) return [];
+      const data = (await res.json()) as { entries?: CreatorLogEntry[] };
+      return Array.isArray(data.entries) ? data.entries : [];
+    } catch {
+      return [];
+    }
   };
 
   const handleAddCreatorNote = async (type: 'note' | 'reminder' | 'guest_note', text: string) => {
@@ -1197,6 +1486,7 @@ export default function App() {
       };
   const activeTalkMessages: TalkMessageItem[] = isLive ? liveState.talkMessages || [] : localTalk;
   const activeCreatorNotes: CreatorNoteItem[] = isLive ? liveState.creatorNotes || [] : localNotes;
+  const activeUnreadLogCount = isLive ? liveState.unreadCreatorLogCount ?? 0 : 0;
   const activeCreatorStatus = exploreMode
     ? `${isGuest ? `Guest ${guestName || 'Friend'}` : 'Viresh'} is here with me (watching in Explore)`
     : isLive
@@ -1252,7 +1542,7 @@ export default function App() {
   const geminiModelsList = liveState?.availableModels?.length
     ? liveState.availableModels
     : GEMINI_MODEL_OPTIONS;
-  const rawProviderMode = liveState?.providerMode || 'auto';
+  const rawProviderMode = isLive ? (liveState?.providerMode || 'auto') : previewProviderMode;
   const activeProviderKey =
     rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
       ? 'groq'
@@ -1260,10 +1550,13 @@ export default function App() {
       ? 'gemini'
       : liveState?.lastProvider || liveState?.currentProvider || 'gemini';
   const activeProviderName = activeProviderKey === 'groq' ? 'Groq' : 'Gemini';
-  const activeModelName =
-    liveState?.currentModel ||
-    liveState?.lastModel ||
-    (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]);
+  const activeModelName = isLive
+    ? (liveState?.currentModel ||
+       liveState?.lastModel ||
+       (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]))
+    : (geminiModelsList.includes(rawProviderMode) || groqModelsList.includes(rawProviderMode)
+       ? rawProviderMode
+       : (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]));
   const statusLine1 = isLive
     ? offlineSince
       ? `FALLBACK (offline ${offlineSince})`
@@ -1352,6 +1645,7 @@ export default function App() {
             joystickRef={joystickRef}
             onTelemetry={handleTelemetry}
             onSelectThing={handleSelectThingFromWorld}
+            onOpenStudio={handleOpenStudio}
           />
           <Minimap
             telemetry={telemetry}
@@ -1377,7 +1671,7 @@ export default function App() {
           CAPPYLORD
         </button>
 
-        <nav className="flex items-center gap-4 sm:gap-5 text-sm font-medium">
+        <nav className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-medium overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setView('world')}
@@ -1411,6 +1705,18 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => handleOpenStudio('piano')}
+            className={`whitespace-nowrap shrink-0 pb-0.5 cursor-pointer transition-colors flex items-center gap-1 ${
+              studioOpen
+                ? 'text-[#f3c98b] border-b border-[#f3c98b]'
+                : 'text-[#b8d3ce] hover:text-[#eef3f8]'
+            }`}
+          >
+            <Music2 className="w-3.5 h-3.5" />
+            <span>Studio</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setView('files')}
             className={`whitespace-nowrap shrink-0 pb-0.5 cursor-pointer transition-colors ${
               view === 'files'
@@ -1423,6 +1729,26 @@ export default function App() {
         </nav>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setView('world');
+                setDockTab('admin');
+                setDockOpen(true);
+              }}
+              className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 border flex items-center gap-1.5 transition-colors ${
+                dockOpen && dockTab === 'admin'
+                  ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#e2faf5]'
+                  : 'bg-[#102236] border-[#94b3d6]/25 text-[#b7c7d8] hover:text-[#eef3f8]'
+              }`}
+              title={`Active AI Model: ${activeProviderName} · ${activeModelName}`}
+            >
+              <SlidersHorizontal className="w-3 h-3 text-[#7ee0d1]" />
+              <span className="sm:hidden">Model</span>
+              <span className="hidden sm:inline">AI Model</span>
+            </button>
+          )}
           {authRole !== 'none' ? (
             <>
               <button
@@ -1440,7 +1766,7 @@ export default function App() {
                 }`}
                 title="Current mode"
               >
-                {isAdmin ? '👑 Admin: Viresh' : `👋 Guest: ${guestName || 'Friend'}`}
+                {isAdmin ? '👑 Viresh' : `👋 ${guestName || 'Guest'}`}
               </button>
               <button
                 type="button"
@@ -1530,17 +1856,17 @@ export default function App() {
             <span className="block w-10 h-1 rounded-full bg-[#94b3d6]/30" />
           </button>
 
-          {/* Row 1: Full-width status & place readout (never squished!) */}
-          <div className="flex items-start justify-between gap-2 px-3 pb-1.5 shrink-0">
-            <div className="flex items-start gap-2 min-w-0 flex-1">
+          {/* Row 1: Full-width status & place readout — truncates cleanly before Hide on 360px */}
+          <div className="flex items-center justify-between gap-2 px-3 pb-1.5 shrink-0 min-w-0">
+            <div className="flex items-start gap-2 min-w-0 flex-1 overflow-hidden">
               <span className="font-mono text-sm text-[#c97f4c] shrink-0 leading-snug">{mood.face}</span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 overflow-hidden">
                 <div className="text-[13px] font-semibold text-[#eef3f8] leading-tight truncate">
                   {activePlaceName} · {activeActionLabel}
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight">
                   <span className="font-semibold text-[#eef3f8] whitespace-nowrap">{statusLine1}</span>
-                  <span className="font-mono text-[10.5px] text-[#8ea4bc] break-words min-w-0">
+                  <span className="font-mono text-[10.5px] text-[#8ea4bc] truncate max-w-full">
                     {statusLine2}
                   </span>
                 </div>
@@ -1667,18 +1993,10 @@ export default function App() {
 
           {dockOpen && (
             <>
-              <div className="flex items-center flex-wrap gap-1 px-2.5 py-1.5 border-b border-[#94b3d6]/12 shrink-0">
+              {/* Row A: Single-line horizontally scrollable primary tabs (no overlap on 360px) */}
+              <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 px-2.5 py-2 whitespace-nowrap shrink-0">
                 {(
-                  [
-                    'needs',
-                    'wants',
-                    'observe',
-                    'learning',
-                    'talk',
-                    'diary',
-                    'places',
-                    ...(isAdmin ? (['admin'] as DockTab[]) : []),
-                  ] as DockTab[]
+                  ['needs', 'wants', 'observe', 'learning', 'talk', 'diary'] as DockTab[]
                 ).map((tab) => (
                   <button
                     key={tab}
@@ -1688,10 +2006,10 @@ export default function App() {
                       if (tab === 'talk' || tab === 'learning') pingPresence();
                       if (tab === 'talk') void fetchTalkHistory();
                     }}
-                    className={`flex-1 min-w-[50px] min-h-[36px] px-1.5 rounded-lg text-[11px] font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap touch-manipulation ${
+                    className={`flex-none min-h-[36px] min-w-fit px-3 py-2 rounded-lg text-[11px] font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap touch-manipulation inline-flex items-center justify-center gap-1 ${
                       dockTab === tab
-                        ? 'bg-[#c97f4c]/22 text-[#eef3f8]'
-                        : 'text-[#8ea4bc] hover:text-[#eef3f8]'
+                        ? 'bg-[#c97f4c]/22 text-[#eef3f8] border border-[#c97f4c]/40'
+                        : 'text-[#8ea4bc] hover:text-[#eef3f8] border border-[#94b3d6]/12 bg-[#0f1f31]/55'
                     }`}
                   >
                     {tab === 'learning' && activeProposalsCount > 0
@@ -1699,12 +2017,42 @@ export default function App() {
                       : tab === 'learning'
                       ? 'Learn'
                       : tab === 'observe'
-                      ? `🔭 Observe${activeBuiltItems.length > 0 ? ` (${activeBuiltItems.length})` : ''}`
-                      : tab === 'admin'
-                      ? '👑 Admin'
+                      ? `Observe${activeBuiltItems.length > 0 ? ` (${activeBuiltItems.length})` : ''}`
                       : tab}
                   </button>
                 ))}
+              </div>
+              {/* Row B: Separate row underneath for Places & Admin / Model */}
+              <div className="flex items-center flex-wrap gap-2 px-2.5 pb-2 border-b border-[#94b3d6]/12 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDockTab('places')}
+                  className={`flex-none min-h-[34px] px-3 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap touch-manipulation inline-flex items-center justify-center gap-1 ${
+                    dockTab === 'places'
+                      ? 'bg-[#c97f4c]/22 text-[#eef3f8] border border-[#c97f4c]/40'
+                      : 'text-[#9fb5cb] hover:text-[#eef3f8] border border-[#94b3d6]/20 bg-[#102236]/80'
+                  }`}
+                >
+                  Places
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setDockTab('admin')}
+                    className={`flex-none min-h-[34px] px-3 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap touch-manipulation inline-flex items-center justify-center gap-1.5 ${
+                      dockTab === 'admin'
+                        ? 'bg-[#5fa99c]/25 text-[#e2faf5] border border-[#5fa99c]/55'
+                        : 'text-[#9fb5cb] hover:text-[#eef3f8] border border-[#5fa99c]/30 bg-[#102236]/80'
+                    }`}
+                  >
+                    <span>Admin / Model</span>
+                    {activeUnreadLogCount > 0 && (
+                      <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-[#c97f4c]/30 text-[#fff3e2]">
+                        {activeUnreadLogCount}
+                      </span>
+                    )}
+                  </button>
+                )}
               </div>
 
               <div
@@ -2026,6 +2374,7 @@ export default function App() {
                 env={activeEnv}
                 onSendMessage={handleSendTalkMessage}
                 onAddNote={handleAddCreatorNote}
+                onSendMedia={handleSendMedia}
               />
             )}
 
@@ -2134,6 +2483,9 @@ export default function App() {
                 isLive={isLive}
                 providerDropdownValue={providerDropdownValue}
                 modelDropdownValue={modelDropdownValue}
+                activeModelName={activeModelName}
+                activeProviderName={activeProviderName}
+                hasGroqKey={liveState?.hasGroqKey}
                 geminiModelsList={geminiModelsList}
                 groqModelsList={groqModelsList}
                 callsToday={liveState?.callsToday}
@@ -2144,10 +2496,14 @@ export default function App() {
                 lastError={liveState?.lastError}
                 characterSheet={liveState?.characterSheet || []}
                 adminLogs={liveState?.adminLogs || []}
+                creatorLog={liveState?.creatorLog || []}
+                unreadCreatorLogCount={liveState?.unreadCreatorLogCount ?? 0}
                 pendingProposal={activeWorld?.pendingProposal || null}
                 onSwitchProvider={handleSwitchProvider}
                 onRefillBowl={handleRefillBowl}
                 onSaveNow={handleSaveNow}
+                onTestEmail={handleTestEmail}
+                onSearchCreatorLog={handleSearchCreatorLog}
                 onProposalAction={(d) => void handleProposalAction(d)}
                 onAdminReset={handleAdminReset}
               />
@@ -2393,6 +2749,20 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Interactive Music Studio Modal (5 playable instruments + Grand Staff + Saves + Share) */}
+      <MusicStudioModal
+        open={studioOpen}
+        initialInstrument={studioInstrument}
+        isAdmin={isAdmin}
+        authorName={isAdmin ? 'Cappy' : guestName || 'Visitor'}
+        cappySongs={cappySongs}
+        visitorSongs={visitorSongs}
+        loadedSharedSong={sharedSong}
+        onSaveSong={handleSaveStudioSong}
+        onDeleteSong={handleDeleteStudioSong}
+        onClose={() => setStudioOpen(false)}
+      />
     </div>
   );
 }

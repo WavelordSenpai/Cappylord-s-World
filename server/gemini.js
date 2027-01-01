@@ -451,6 +451,10 @@ export async function decideWithGemini({
   pendingCreatorMessage = null,
   pendingCreatorMessages = [],
   unreadCreatorNotes = [],
+  unreadCreatorLog = [],
+  mediaObservations = [],
+  sharedLinks = [],
+  inlineImages = [],
   summaryText,
   trinidadNow,
   triggerReason,
@@ -537,6 +541,50 @@ export async function decideWithGemini({
             t: n.t,
           }))
         : [],
+    // Persistent Creator Log (Hardcore Rule: survives API rotation Gemini <-> Groq and timezone differences)
+    creator_log_unread:
+      Array.isArray(unreadCreatorLog) && unreadCreatorLog.length > 0
+        ? unreadCreatorLog.slice(-10).map((e) => ({
+            id: e.id,
+            kind: e.kind,
+            sender: e.sender,
+            sent_trinidad: e.timestampAst || e.timestamp,
+            text: e.text || '',
+            vision_or_transcript: e.mediaDescription || null,
+            url: e.mediaUrl || null,
+          }))
+        : [],
+    // Vision -> Text Bridge archive so even text-only providers remember what Cappy saw/heard
+    recent_media_seen:
+      Array.isArray(mediaObservations) && mediaObservations.length > 0
+        ? mediaObservations.slice(-6).map((e) => ({
+            kind: e.kind,
+            sent_trinidad: e.timestampAst || e.timestamp,
+            viresh_caption: e.text || '',
+            what_cappy_saw: e.mediaDescription || '',
+            model_used: e.mediaMeta?.visionModel || null,
+          }))
+        : [],
+    shared_links:
+      Array.isArray(sharedLinks) && sharedLinks.length > 0
+        ? sharedLinks.slice(0, 2).map((l) =>
+            l.ok
+              ? {
+                  url: l.url,
+                  ok: true,
+                  title: l.title || '',
+                  description: l.description || '',
+                  text_snippet: String(l.text || '').slice(0, 1200),
+                  images: Array.isArray(l.images) ? l.images.slice(0, 3) : [],
+                  images_attached_to_prompt: Boolean(inlineImages.length > 0 && l.hasInlineImages),
+                }
+              : {
+                  url: l.url,
+                  ok: false,
+                  error: l.error || 'Could not load link',
+                }
+          )
+        : [],
     needs: state.needs,
     door_state: state.homeDoorOpen ? 'open' : 'closed',
     carrying_food: state.carryingFood || null,
@@ -604,6 +652,7 @@ export async function decideWithGemini({
     providerStats,
     trinidadDate: trinidadNow.date,
     trinidadIso: trinidadNow.iso,
+    inlineImages,
   });
 
   if (!result.ok) return result;
@@ -661,6 +710,8 @@ export async function dreamWithGemini({
   state,
   summaryText,
   diaryTail,
+  unreadCreatorLog = [],
+  mediaObservations = [],
   trinidadNow,
   providerMode = 'auto',
   modelStats = null,
@@ -669,6 +720,7 @@ export async function dreamWithGemini({
   const systemText = [
     'You are CAPPYLORD waking from 02:00-05:00 night sleep in Tunapuna, Trinidad.',
     'Only Viresh Singh (The.Wavelord / thewavelord) is your creator. Pico is a local yellow keskidee bird on the island.',
+    'HARDCORE RULE — FIRST STEP ON WAKE-UP: Before starting your day, read EVERY unread note, reminder, message, and media description Viresh left in `unread_creator_log` and `recent_media_seen` (even if sent at a different hour/timezone). You do not have to reply right away if you feel quiet, but you MUST take time to read them.',
     'Synthesize what YOU discovered yourself from real experiences — do not invent preset hobbies you never tried.',
     'Return strict JSON with:',
     '- dream: short dream drawn from your real experiences (max 280 chars)',
@@ -681,6 +733,22 @@ export async function dreamWithGemini({
     time_trinidad: trinidadNow.iso,
     character_sheet: ensureLockedSheet(state.sheet),
     previous_summary: String(summaryText || '').slice(0, 900),
+    unread_creator_log: Array.isArray(unreadCreatorLog)
+      ? unreadCreatorLog.slice(-15).map((e) => ({
+          kind: e.kind,
+          sent_trinidad: e.timestampAst || e.timestamp,
+          text: e.text || '',
+          vision_or_transcript: e.mediaDescription || null,
+        }))
+      : [],
+    recent_media_seen: Array.isArray(mediaObservations)
+      ? mediaObservations.slice(-8).map((e) => ({
+          kind: e.kind,
+          sent_trinidad: e.timestampAst || e.timestamp,
+          caption: e.text || '',
+          what_cappy_saw: e.mediaDescription || '',
+        }))
+      : [],
     interests: state.interests || [],
     likes: state.likes || [],
     dislikes: state.dislikes || [],
