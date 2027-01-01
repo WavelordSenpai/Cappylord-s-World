@@ -1,35 +1,35 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
-  "action": "loafing on floor cushions",
-  "category": "rest",
-  "target": "home",
+  "place": "pond",
+  "action": "stepping toward emerald pond",
+  "category": "float",
+  "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "loafing on floor cushions",
-  "pendingSay": "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right.",
-  "pendingReason": "I want to relax in the shade of my home and enjoy the stillness before my next experiment.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "stepping toward emerald pond",
+  "pendingSay": "Moving out into the courtyard, Viresh. The emerald water is calling.",
+  "pendingReason": "Stepping out from Home toward the pool to immerse in cool water during the peak afternoon heat.",
+  "pendingBy": "gemini-3.8-flash",
   "pendingContent": null,
-  "lastSay": "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right.",
+  "lastSay": "Moving out into the courtyard, Viresh. The emerald water is calling.",
   "recentSays": [
-    "Loading up some beach sand thermal readings, Viresh. Chill bruv.",
     "Loading up that shoreline thermal gradient, Viresh. Chill bruv.",
     "Loading up that unbuffered sea draft right here on the pier, Viresh. Chill bruv.",
     "Load it, Pico. These waves keep a clean rhythm.",
     "Heading over to the garden beds, Viresh. Let's see how the hibiscus roots hold the moisture. Chill bruv.",
     "Heading inside to check the home's floor temperature, Viresh. Chill bruv.",
     "Checking the indoor teak floorboards against the garden soil temperature, Viresh. Chill bruv.",
-    "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right."
+    "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right.",
+    "Moving out into the courtyard, Viresh. The emerald water is calling."
   ],
   "needs": {
-    "hunger": 0.71,
+    "hunger": 0.695,
     "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
+    "joy": 0.98,
+    "curiosity": 0.976,
     "chill": 1,
     "loneliness": 1,
     "boredom": 0
@@ -77,7 +77,6 @@
     "thermal architecture"
   ],
   "likes": [
-    "cool damp fern shade",
     "Steady midday pond buoyancy",
     "The open lagoon breeze sweeping across the weathered pier",
     "thermal mapping",
@@ -116,7 +115,8 @@
     "Sweet ripe Trinidad mangoes",
     "Sharing the pier with Pico",
     "teak floor thermal inertia",
-    "teak thermal inertia"
+    "teak thermal inertia",
+    "Courtyard pool water cooling under the afternoon sun"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T15:43:05-04:00",
-      "place": "pond",
-      "action": "walking over to pond",
-      "reflection": "Leaving the pier to check the cool emerald pool.",
-      "learned": "pond: Emerald pool water maintains a stable thermal mass against afternoon heat.",
-      "curiosityQuestion": "Does the emerald pool maintain a cooler surface layer under the afternoon sun?"
-    },
     {
       "t": "2027-01-01T15:43:20-04:00",
       "place": "pond",
@@ -370,6 +362,14 @@
       "reflection": "The teak boards inside hold a steady, quiet warmth compared to the shifting humidity outside. Pico is keeping me company on the porch.",
       "learned": "My indoor teak floorboards provide a more stable thermal environment than the garden soil exposed to direct sun.",
       "curiosityQuestion": "Does the home's thermal mass change significantly if I close the door while the sun hits the window?"
+    },
+    {
+      "t": "2027-01-01T15:51:20-04:00",
+      "place": "pond",
+      "action": "stepping toward emerald pond",
+      "reflection": "The teak porch gave way to warm sunlit grass as Pico fluttered overhead. Moving out toward open water feels natural right now.",
+      "learned": "Stepping from indoor teak to open courtyard reveals an immediate jump in ambient heat and light.",
+      "curiosityQuestion": "Does the emerald pool absorb afternoon solar heat faster than the shaded teak deck?"
     }
   ],
   "creatorAsks": [
@@ -973,8 +973,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the home's thermal mass change significantly if I close the door while the sun hits the window?",
-  "lastReflection": "The teak boards inside hold a steady, quiet warmth compared to the shifting humidity outside. Pico is keeping me company on the porch.",
+  "openQuestion": "Does the emerald pool absorb afternoon solar heat faster than the shaded teak deck?",
+  "lastReflection": "The teak porch gave way to warm sunlit grass as Pico fluttered overhead. Moving out toward open water feels natural right now.",
   "wants": [
     {
       "id": "w2",
@@ -1150,16 +1150,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "observing pier breeze currents",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T15:47:35-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "sharing the pier with Pico",
       "category": "explore",
@@ -1236,10 +1229,17 @@
       "target": "home",
       "t": "2027-01-01T15:50:20-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "stepping toward emerald pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-01T15:51:20-04:00",
+      "by": "gemini-3.8-flash"
     }
   ],
   "placeVisits": {
-    "pond": 317,
+    "pond": 318,
     "lido_beach": 131,
     "market": 96,
     "lookout": 168,
@@ -1271,8 +1271,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 533,
-    "totalGeminiCalls": 1790,
+    "geminiCallsToday": 534,
+    "totalGeminiCalls": 1791,
     "refusedCount": 39,
     "fallbackCount": 483,
     "dreamsCount": 0,
@@ -1281,11 +1281,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1881
+    "totalTicks": 1882
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798833020540,
+    "lastGeminiCallMs": 1798833080544,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1308,34 +1308,34 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T15:50:09-04:00",
+  "lastSavedAt": "2027-01-01T15:51:03-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
+  "lastModel": "gemini-3.8-flash",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1327,
+      "calls": 1328,
       "ok": 356,
-      "errors": 971,
+      "errors": 972,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T15:50:20-04:00",
+      "lastUsedAt": "2027-01-01T15:51:20-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 971,
-      "ok": 15,
+      "calls": 972,
+      "ok": 16,
       "errors": 956,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T15:50:20-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-01T15:51:20-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
@@ -1401,9 +1401,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6085,
-      "ok": 914,
-      "errors": 5171
+      "calls": 6087,
+      "ok": 915,
+      "errors": 5172
     },
     "groq": {
       "calls": 832,
@@ -1415,11 +1415,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": -1.2,
-    "z": -9.6,
+    "x": -1.6,
+    "z": -8.8,
     "doing": "fluttering outside Home porch",
     "mood": "curious",
-    "ticksInState": 1
+    "ticksInState": 2
   },
   "moodTag": "serene"
 }
