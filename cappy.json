@@ -1,35 +1,35 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "drifting quietly in the emerald pool",
-  "category": "float",
-  "target": "pond",
+  "place": "gazebo",
+  "action": "gaze across the gazebo",
+  "category": "rest",
+  "target": "gazebo",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "drifting quietly in the emerald pool",
-  "pendingSay": "Wavelord energy out here on the water, Viresh. Chill bruv.",
-  "pendingReason": "Enjoying the cool water and steady temperature stability of the courtyard pool.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "gaze across the gazebo",
+  "pendingSay": "Wavelord energy under the stained glass, Viresh. The stone embers keep a steady pulse.",
+  "pendingReason": "Enjoying the quiet shade of the stained-glass arches and the crackling stone firepit.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Wavelord energy out here on the water, Viresh. Chill bruv.",
+  "lastSay": "Wavelord energy under the stained glass, Viresh. The stone embers keep a steady pulse.",
   "recentSays": [
-    "Load it, Pico. These waves keep a clean rhythm.",
     "Heading over to the garden beds, Viresh. Let's see how the hibiscus roots hold the moisture. Chill bruv.",
     "Heading inside to check the home's floor temperature, Viresh. Chill bruv.",
     "Checking the indoor teak floorboards against the garden soil temperature, Viresh. Chill bruv.",
     "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right.",
     "Moving out into the courtyard, Viresh. The emerald water is calling.",
     "Viresh, this emerald water has a solid thermal rhythm today. Chill bruv.",
-    "Wavelord energy out here on the water, Viresh. Chill bruv."
+    "Wavelord energy out here on the water, Viresh. Chill bruv.",
+    "Wavelord energy under the stained glass, Viresh. The stone embers keep a steady pulse."
   ],
   "needs": {
-    "hunger": 0.665,
+    "hunger": 0.635,
     "energy": 1,
-    "joy": 0.96,
-    "curiosity": 0.952,
+    "joy": 0.94,
+    "curiosity": 0.928,
     "chill": 1,
     "loneliness": 1,
     "boredom": 0
@@ -77,7 +77,6 @@
     "thermal architecture"
   ],
   "likes": [
-    "Steady midday pond buoyancy",
     "The open lagoon breeze sweeping across the weathered pier",
     "thermal mapping",
     "the pattern of light refraction on wood",
@@ -116,7 +115,8 @@
     "Sharing the pier with Pico",
     "teak floor thermal inertia",
     "teak thermal inertia",
-    "Courtyard pool water cooling under the afternoon sun"
+    "Courtyard pool water cooling under the afternoon sun",
+    "Stained-glass color refractions"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T15:43:50-04:00",
-      "place": "garden",
-      "action": "walking over to garden",
-      "reflection": "Stepping out from the pond to observe how shade moves across the eastern garden bed.",
-      "learned": "garden: Dense hibiscus foliage creates micro-shaded pockets that stay cooler than exposed turf.",
-      "curiosityQuestion": "Do the dense hibiscus petals trap more radiant heat than the open grass?"
-    },
     {
       "t": "2027-01-01T15:44:05-04:00",
       "place": "garden",
@@ -370,6 +362,14 @@
       "reflection": "The afternoon heat over the pond feels steady and unhurried as I glide through the water.",
       "learned": "Pond water thermal mass effectively dampens the sharpest edge of the afternoon sun.",
       "curiosityQuestion": "Does the emerald pool absorb afternoon solar heat faster than the shaded teak deck?"
+    },
+    {
+      "t": "2027-01-01T15:52:20-04:00",
+      "place": "gazebo",
+      "action": "gaze across the gazebo",
+      "reflection": "The warm firepit at the gazebo hums quietly under the thatched roof while the afternoon sun beats down.",
+      "learned": "Gazebo stained-glass arches refract warm afternoon light into shifting color patterns across the teak benches.",
+      "curiosityQuestion": "Does the stone firepit hold heat longer than the teak floorboards throughout the afternoon?"
     }
   ],
   "creatorAsks": [
@@ -973,8 +973,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the emerald pool absorb afternoon solar heat faster than the shaded teak deck?",
-  "lastReflection": "The afternoon heat over the pond feels steady and unhurried as I glide through the water.",
+  "openQuestion": "Does the stone firepit hold heat longer than the teak floorboards throughout the afternoon?",
+  "lastReflection": "The warm firepit at the gazebo hums quietly under the thatched roof while the afternoon sun beats down.",
   "wants": [
     {
       "id": "w2",
@@ -1154,20 +1154,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "wading in the shallows",
-      "category": "float",
-      "target": "lido_beach",
-      "t": "2027-01-01T15:48:20-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "testing surf line thermometry",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2027-01-01T15:48:35-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "walking over to the pier",
       "category": "explore",
       "target": "boat_dock",
@@ -1236,6 +1222,20 @@
       "target": "pond",
       "t": "2027-01-01T15:51:50-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "chill by the firepit",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2027-01-01T15:52:05-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "gaze across the gazebo",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2027-01-01T15:52:20-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1251,7 +1251,7 @@
     "food_court": 100,
     "mango_tree": 134,
     "boat_dock": 155,
-    "gazebo": 94,
+    "gazebo": 96,
     "barrel_den": 94,
     "home": 98
   },
@@ -1271,21 +1271,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 536,
-    "totalGeminiCalls": 1793,
-    "refusedCount": 39,
-    "fallbackCount": 483,
+    "geminiCallsToday": 538,
+    "totalGeminiCalls": 1795,
+    "refusedCount": 40,
+    "fallbackCount": 484,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 19,
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1884
+    "totalTicks": 1886
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798833110546,
+    "lastGeminiCallMs": 1798833140547,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1308,7 +1308,7 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T15:51:30-04:00",
+  "lastSavedAt": "2027-01-01T15:52:05-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1319,13 +1319,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1330,
-      "ok": 358,
+      "calls": 1332,
+      "ok": 360,
       "errors": 972,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T15:51:50-04:00",
+      "lastUsedAt": "2027-01-01T15:52:20-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1401,8 +1401,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6089,
-      "ok": 917,
+      "calls": 6091,
+      "ok": 919,
       "errors": 5172
     },
     "groq": {
@@ -1414,12 +1414,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "home",
-    "x": -0.6,
-    "z": -8.2,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 1
+    "place": "lido_beach",
+    "x": 18.6,
+    "z": 2.8,
+    "doing": "skimming low above the coral sand",
+    "mood": "bright",
+    "ticksInState": 0
   },
   "moodTag": "serene"
 }
