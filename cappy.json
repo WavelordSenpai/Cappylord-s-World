@@ -1,15 +1,15 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "barrel_den",
-  "action": "curl up on cushions",
-  "category": "sleep",
-  "target": "barrel_den",
+  "place": "mango_tree",
+  "action": "rest under leaning palms",
+  "category": "rest",
+  "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "curl up on cushions",
+  "lastAction": "rest under leaning palms",
   "pendingSay": "...",
   "pendingReason": "gemini_error(groq/llama-3.1-8b-instant: network/timeout: TypeError: Canno): exploring",
   "pendingBy": "fallback",
@@ -26,12 +26,12 @@
     "Heading over to the pond. The night water is always the calmest spot on the island."
   ],
   "needs": {
-    "hunger": 0.745,
+    "hunger": 0.715,
     "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.94,
+    "joy": 0.97,
+    "curiosity": 0.916,
     "chill": 1,
-    "loneliness": 0.284,
+    "loneliness": 0.3,
     "boredom": 0
   },
   "interests": [
@@ -1018,20 +1018,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "rest inside Home",
-      "category": "rest",
-      "target": "home",
-      "t": "2027-01-01T00:48:15-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "chill by the firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-01T00:48:30-04:00",
-      "by": "fallback"
-    },
-    {
       "action": "curl up on cushions",
       "category": "sleep",
       "target": "barrel_den",
@@ -1100,6 +1086,20 @@
       "target": "barrel_den",
       "t": "2027-01-01T00:51:00-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "loaf on a beanbag",
+      "category": "rest",
+      "target": "library",
+      "t": "2027-01-01T00:51:15-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "rest under leaning palms",
+      "category": "rest",
+      "target": "mango_tree",
+      "t": "2027-01-01T00:51:30-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -1107,13 +1107,13 @@
     "lido_beach": 75,
     "market": 75,
     "lookout": 168,
-    "library": 75,
+    "library": 76,
     "garden": 76,
     "arcade": 23,
     "gym": 25,
     "music_corner": 75,
     "food_court": 76,
-    "mango_tree": 75,
+    "mango_tree": 76,
     "boat_dock": 86,
     "gazebo": 76,
     "barrel_den": 76,
@@ -1135,22 +1135,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 67,
-    "totalGeminiCalls": 1324,
+    "geminiCallsToday": 69,
+    "totalGeminiCalls": 1326,
     "refusedCount": 37,
-    "fallbackCount": 345,
+    "fallbackCount": 347,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2027-01-01",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1415
+    "totalTicks": 1417
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798779060965,
-    "consecutiveGeminiErrors": 38
+    "lastGeminiCallMs": 1798779090966,
+    "consecutiveGeminiErrors": 40
   },
   "sleep": {
     "isSleeping": false,
@@ -1172,7 +1172,7 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2027-01-01T00:45:47-04:00",
+  "lastSavedAt": "2027-01-01T00:51:05-04:00",
   "lastSaveOk": true,
   "lastError": "groq/llama-3.1-8b-instant: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1183,107 +1183,107 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 869,
+      "calls": 871,
       "ok": 56,
-      "errors": 813,
+      "errors": 815,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 813,
+      "calls": 815,
       "ok": 12,
-      "errors": 801,
+      "errors": 803,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 801,
+      "calls": 803,
       "ok": 4,
-      "errors": 797,
+      "errors": 799,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 797,
+      "calls": 799,
       "ok": 11,
-      "errors": 786,
+      "errors": 788,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 786,
+      "calls": 788,
       "ok": 1,
-      "errors": 785,
+      "errors": 787,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 785,
+      "calls": 787,
       "ok": 502,
-      "errors": 283,
+      "errors": 285,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 286,
+      "calls": 288,
       "ok": 0,
-      "errors": 286,
+      "errors": 288,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.1-8b-instant": {
-      "calls": 286,
+      "calls": 288,
       "ok": 0,
-      "errors": 286,
+      "errors": 288,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T00:51:00-04:00",
+      "lastUsedAt": "2027-01-01T00:51:30-04:00",
       "statsDate": "2027-01-01"
     }
   },
   "providerStats": {
     "gemini": {
-      "calls": 4851,
+      "calls": 4863,
       "ok": 586,
-      "errors": 4265
+      "errors": 4277
     },
     "groq": {
-      "calls": 572,
+      "calls": 576,
       "ok": 0,
-      "errors": 572
+      "errors": 576
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "mango_tree",
-    "x": -11.5,
-    "z": 4.2,
+    "place": "home",
+    "x": 0.1,
+    "z": -9,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 451
+    "ticksInState": 453
   },
   "moodTag": "serene"
 }
