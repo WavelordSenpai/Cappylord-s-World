@@ -185,7 +185,9 @@ export class CappyBrain {
         likesResetToRealV1: true,
         dislikes: Array.isArray(loaded.state.dislikes) ? loaded.state.dislikes : [],
         discoveries: Array.isArray(loaded.state.discoveries) ? loaded.state.discoveries : [],
-        creatorAsks: Array.isArray(loaded.state.creatorAsks) ? loaded.state.creatorAsks : [],
+        creatorAsks: Array.isArray(loaded.state.creatorAsks)
+          ? loaded.state.creatorAsks.map((a) => this.normalizeCreatorAskEntry(a)).filter(Boolean)
+          : [],
         talkMessages: Array.isArray(loaded.state.talkMessages) ? loaded.state.talkMessages.slice(-50) : [],
         creatorNotes: Array.isArray(loaded.state.creatorNotes) ? loaded.state.creatorNotes.slice(-40) : [],
         allowedUrls: Array.isArray(loaded.state.allowedUrls)
@@ -220,7 +222,10 @@ export class CappyBrain {
             : [],
         },
         creatorLog: Array.isArray(loaded.state.creatorLog)
-          ? loaded.state.creatorLog.slice(-300)
+          ? [
+              ...loaded.state.creatorLog.filter((e) => e && e.kind === 'question'),
+              ...loaded.state.creatorLog.filter((e) => e && e.kind !== 'question').slice(-1000),
+            ].sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')))
           : [],
       };
       // Migrate legacy target place IDs cleanly while preserving Cappy's custom places
@@ -571,8 +576,38 @@ export class CappyBrain {
     this.state.wants = keep;
   }
 
+  normalizeAskStatus(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (s === 'done' || s === 'answered') return 'done';
+    if (s === 'skipped' || s === 'skip') return 'skipped';
+    return 'pending';
+  }
+
+  normalizeCreatorAskEntry(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const id = String(raw.id || '').trim();
+    const text = String(raw.text || '').trim();
+    if (!id || !text) return null;
+    const status = this.normalizeAskStatus(raw.status);
+    return {
+      ...raw,
+      id,
+      text,
+      place: raw.place || 'home',
+      t: raw.t || new Date().toISOString(),
+      status,
+      answerText: typeof raw.answerText === 'string' ? raw.answerText : '',
+      draftAnswer: typeof raw.draftAnswer === 'string' ? raw.draftAnswer : '',
+      answeredBy: typeof raw.answeredBy === 'string' ? raw.answeredBy : raw.completedBy || null,
+      answeredAt: raw.answeredAt || null,
+      skippedAt: raw.skippedAt || null,
+      completedAt: raw.completedAt || null,
+      updatedAt: raw.updatedAt || raw.t || null,
+    };
+  }
+
   recordCreatorAsk(text, tr) {
-    const clean = typeof text === 'string' ? text.trim().slice(0, 90) : '';
+    const clean = typeof text === 'string' ? text.trim().slice(0, 200) : '';
     if (!clean) return false;
     const lower = clean.toLowerCase();
     const existsInAsks = (this.state.creatorAsks || []).some(
@@ -584,7 +619,13 @@ export class CappyBrain {
     if (existsInAsks || existsInWants) return false;
 
     const id = `ask_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    const askEntry = { id, text: clean, place: this.state.place, t: tr.iso, status: 'open' };
+    const askEntry = this.normalizeCreatorAskEntry({
+      id,
+      text: clean,
+      place: this.state.place,
+      t: tr.iso,
+      status: 'pending',
+    });
     this.state.creatorAsks = [...(this.state.creatorAsks || []), askEntry];
 
     // Also store in searchable Creator Log forever (never deleted)
@@ -1217,6 +1258,7 @@ export class CappyBrain {
   syncCreatorAskToLog(ask, tr = getTrinidadNow()) {
     if (!ask || !this.state) return;
     if (!Array.isArray(this.state.creatorLog)) this.state.creatorLog = [];
+    const normStatus = this.normalizeAskStatus(ask.status);
     let entry = this.state.creatorLog.find((e) => e && e.id === ask.id);
     if (!entry) {
       entry = this.appendCreatorLog(
@@ -1226,8 +1268,8 @@ export class CappyBrain {
           senderName: 'CAPPYLORD',
           kind: 'question',
           text: ask.text,
-          status: ask.status === 'done' || ask.status === 'skipped' ? 'read' : 'unread',
-          readAt: ask.completedAt || null,
+          status: normStatus === 'done' || normStatus === 'skipped' ? 'read' : 'unread',
+          readAt: normStatus === 'pending' ? null : ask.completedAt || ask.skippedAt || tr.iso,
           replyText: ask.answerText || null,
           repliedAt: ask.answeredAt || null,
         },
@@ -1235,26 +1277,34 @@ export class CappyBrain {
       );
       return;
     }
-    entry.status = ask.status === 'done' || ask.status === 'skipped' ? 'read' : 'unread';
-    entry.readAt = ask.status === 'open' ? null : ask.completedAt || tr.iso;
+    entry.status = normStatus === 'done' || normStatus === 'skipped' ? 'read' : 'unread';
+    entry.readAt = normStatus === 'pending' ? null : ask.completedAt || ask.skippedAt || tr.iso;
     if (ask.answerText) {
-      entry.replyText = String(ask.answerText).slice(0, 400);
+      entry.replyText = String(ask.answerText).slice(0, 600);
       entry.repliedAt = ask.answeredAt || tr.iso;
     }
   }
 
-  completeWantById(id, tr = getTrinidadNow(), completedBy = 'viresh') {
+  completeWantById(id, tr = getTrinidadNow(), completedBy = 'Viresh', rawAnswerText = '') {
     const wants = this.state.wants || [];
     const idx = wants.findIndex((w) => w.id === id);
     const ask = (this.state.creatorAsks || []).find((a) => a && a.id === id);
+    const cleanAnswer = typeof rawAnswerText === 'string' ? rawAnswerText.trim().slice(0, 600) : '';
 
-    // If not in wants, still allow completing directly from creatorAsks (fixes broken Done button on asks #13+!)
+    // If not in wants, still allow completing directly from creatorAsks (works for Pending OR Skipped asks!)
     if (idx === -1) {
       if (!ask) return { ok: false, error: 'want_not_found' };
+      const finalAnswer = cleanAnswer || String(ask.draftAnswer || ask.answerText || '').trim().slice(0, 600);
       ask.status = 'done';
       ask.completedAt = tr.iso;
       ask.completedBy = completedBy;
+      ask.answeredBy = completedBy;
       ask.updatedAt = tr.iso;
+      if (finalAnswer) {
+        ask.answerText = finalAnswer;
+        ask.answeredAt = tr.iso;
+      }
+      ask.draftAnswer = '';
       this.syncCreatorAskToLog(ask, tr);
 
       const doneRecord = {
@@ -1289,10 +1339,17 @@ export class CappyBrain {
 
     // Also mark matching creatorAsk fulfilled & sync log
     if (ask) {
+      const finalAnswer = cleanAnswer || String(ask.draftAnswer || ask.answerText || '').trim().slice(0, 600);
       ask.status = 'done';
       ask.completedAt = tr.iso;
       ask.completedBy = completedBy;
+      ask.answeredBy = completedBy;
       ask.updatedAt = tr.iso;
+      if (finalAnswer) {
+        ask.answerText = finalAnswer;
+        ask.answeredAt = tr.iso;
+      }
+      ask.draftAnswer = '';
       this.syncCreatorAskToLog(ask, tr);
     }
 
@@ -1300,35 +1357,62 @@ export class CappyBrain {
     return { ok: true, want: done, ask: ask || null };
   }
 
-  async updateCreatorAskStatus(id, { status, answerText } = {}) {
-    const allowed = new Set(['open', 'done', 'skipped']);
-    const nextStatus = allowed.has(status) ? status : 'done';
+  async saveCreatorAskDraft(id, draftAnswer = '') {
     const tr = getTrinidadNow();
-    const cleanAnswer = typeof answerText === 'string' ? answerText.trim().slice(0, 400) : '';
+    const ask = (this.state.creatorAsks || []).find((a) => a && a.id === id);
+    if (!ask) return { ok: false, error: 'ask_not_found' };
+    const cleanDraft = typeof draftAnswer === 'string' ? draftAnswer.slice(0, 600) : '';
+    ask.draftAnswer = cleanDraft;
+    ask.updatedAt = tr.iso;
+    this.dirty = true;
+    const saveRes = await this.flushMemory(`ask-draft: ${ask.id}`);
+    return {
+      ok: true,
+      saved: Boolean(saveRes?.ok),
+      saveError: saveRes?.error || null,
+      ask: this.normalizeCreatorAskEntry(ask),
+    };
+  }
+
+  async updateCreatorAskStatus(id, { status, answerText, adminName = 'Viresh' } = {}) {
+    const nextStatus = this.normalizeAskStatus(status);
+    const tr = getTrinidadNow();
+    const cleanAnswer = typeof answerText === 'string' ? answerText.trim().slice(0, 600) : '';
     const ask = (this.state.creatorAsks || []).find((a) => a && a.id === id);
 
     if (!ask) {
-      if (nextStatus === 'done') return this.markWantDoneByViresh(id);
-      if (nextStatus === 'open') return this.undoWantDoneByViresh(id);
+      if (nextStatus === 'done') return this.markWantDoneByViresh(id, cleanAnswer, adminName);
+      if (nextStatus === 'pending') return this.undoWantDoneByViresh(id);
       return { ok: false, error: 'ask_not_found' };
     }
 
     ask.status = nextStatus;
     ask.updatedAt = tr.iso;
-    if (nextStatus === 'open') {
+    if (nextStatus === 'pending') {
       ask.completedAt = null;
+      ask.skippedAt = null;
       ask.completedBy = null;
+    } else if (nextStatus === 'skipped') {
+      ask.skippedAt = tr.iso;
+      ask.completedAt = null;
+      ask.completedBy = adminName;
+      if (cleanAnswer) {
+        ask.draftAnswer = cleanAnswer;
+      }
     } else {
+      const finalAnswer = cleanAnswer || String(ask.draftAnswer || ask.answerText || '').trim().slice(0, 600);
       ask.completedAt = tr.iso;
-      ask.completedBy = 'viresh';
-    }
-    if (cleanAnswer) {
-      ask.answerText = cleanAnswer;
-      ask.answeredAt = tr.iso;
+      ask.completedBy = adminName;
+      ask.answeredBy = adminName;
+      if (finalAnswer) {
+        ask.answerText = finalAnswer;
+        ask.answeredAt = tr.iso;
+      }
+      ask.draftAnswer = '';
     }
     this.syncCreatorAskToLog(ask, tr);
 
-    // Keep mirrored wants / doneWants in sync
+    // Keep mirrored wants / doneWants in sync (never delete from creatorAsks!)
     const wants = this.state.wants || [];
     const doneWants = this.state.doneWants || [];
     if (nextStatus === 'done' || nextStatus === 'skipped') {
@@ -1346,31 +1430,36 @@ export class CappyBrain {
           core: false,
           createdAt: ask.t || tr.iso,
           completedAt: tr.iso,
-          completedBy: 'viresh',
+          completedBy: adminName,
         };
         this.state.doneWants = [...doneWants.filter((d) => d && d.id !== id), doneRec].slice(-500);
       } else {
         this.state.doneWants = doneWants.filter((d) => d && d.id !== id);
       }
     } else {
-      // Restored / Undo to pending
+      // Restored / moved back to pending
       this.state.doneWants = doneWants.filter((d) => d && d.id !== id);
     }
 
-    // If Viresh wrote an answer, queue it in Talk so Cappy reads it on his next tick
-    if (cleanAnswer && nextStatus === 'done') {
-      this.state.talkMessages = [
-        ...(this.state.talkMessages || []),
-        {
-          id: `ans_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
-          from: 'viresh',
-          speaker: 'creator_Viresh (admin)',
-          senderName: 'Viresh',
-          text: `Re: "${ask.text}" — ${cleanAnswer}`,
-          t: tr.iso,
-          seenByCappy: false,
-        },
-      ].slice(-50);
+    // If Viresh saved an answer when marking Done, queue it in Talk so Cappy reads it on his next tick
+    if (ask.answerText && nextStatus === 'done') {
+      const alreadyQueued = (this.state.talkMessages || []).some(
+        (m) => m && m.id === `ans_${ask.id}`
+      );
+      if (!alreadyQueued) {
+        this.state.talkMessages = [
+          ...(this.state.talkMessages || []),
+          {
+            id: `ans_${ask.id}`,
+            from: 'viresh',
+            speaker: 'creator_Viresh (admin)',
+            senderName: adminName,
+            text: `Re: "${ask.text}" — ${ask.answerText}`,
+            t: tr.iso,
+            seenByCappy: false,
+          },
+        ].slice(-50);
+      }
     }
 
     this.dirty = true;
@@ -1379,19 +1468,24 @@ export class CappyBrain {
     this.pushDiary(tr, {
       place: this.state.place,
       action: actionLabel,
-      reason: `Viresh set question "${ask.text}" to ${nextStatus}${cleanAnswer ? ` (answered: ${cleanAnswer.slice(0, 80)})` : ''}`,
-      say: cleanAnswer ? cleanAnswer.slice(0, 90) : '...',
+      reason: `${adminName} set question "${ask.text}" to ${nextStatus}${ask.answerText && nextStatus === 'done' ? ` (answered: ${ask.answerText.slice(0, 80)})` : ''}`,
+      say: ask.answerText && nextStatus === 'done' ? ask.answerText.slice(0, 90) : '...',
       by: 'viresh',
     });
-    await this.flushMemory(`ask-${nextStatus}: ${ask.id}`);
-    return { ok: true, ask };
+    const saveRes = await this.flushMemory(`ask-${nextStatus}: ${ask.id}`);
+    return {
+      ok: true,
+      saved: Boolean(saveRes?.ok),
+      saveError: saveRes?.error || null,
+      ask: this.normalizeCreatorAskEntry(ask),
+    };
   }
 
   async undoWantDoneByViresh(id) {
     const tr = getTrinidadNow();
     const ask = (this.state.creatorAsks || []).find((a) => a && a.id === id);
     if (ask) {
-      return this.updateCreatorAskStatus(id, { status: 'open' });
+      return this.updateCreatorAskStatus(id, { status: 'pending' });
     }
     const doneList = this.state.doneWants || [];
     const idx = doneList.findIndex((d) => d && d.id === id);
@@ -1410,22 +1504,32 @@ export class CappyBrain {
       say: '...',
       by: 'viresh',
     });
-    await this.flushMemory(`want-undo: ${restored.id}`);
-    return { ok: true, want: restored };
+    const saveRes = await this.flushMemory(`want-undo: ${restored.id}`);
+    return {
+      ok: true,
+      saved: Boolean(saveRes?.ok),
+      saveError: saveRes?.error || null,
+      want: restored,
+    };
   }
 
-  async markWantDoneByViresh(id) {
+  async markWantDoneByViresh(id, answerText = '', adminName = 'Viresh') {
     const tr = getTrinidadNow();
-    const res = this.completeWantById(id, tr, 'viresh');
+    const res = this.completeWantById(id, tr, adminName, answerText);
     if (res.ok) {
       this.pushDiary(tr, {
         place: this.state.place,
         action: 'want_done',
-        reason: `Viresh marked done: ${res.want.text}`,
+        reason: `${adminName} marked done: ${res.want.text}`,
         say: '...',
         by: 'viresh',
       });
-      await this.flushMemory(`want-done: ${res.want.id}`);
+      const saveRes = await this.flushMemory(`want-done: ${res.want.id}`);
+      return {
+        ...res,
+        saved: Boolean(saveRes?.ok),
+        saveError: saveRes?.error || null,
+      };
     }
     return res;
   }
@@ -2302,48 +2406,74 @@ export class CappyBrain {
   }
 
   async flushMemory(commitMessage = 'memory: save cappy state') {
-    if (!this.state || this.flushInFlight) return { ok: false, skipped: true };
-    this.flushInFlight = true;
-    try {
-      const tr = getTrinidadNow();
-      const files = [
-        { path: 'cappy.json', content: JSON.stringify(this.state, null, 2) },
-        {
-          path: `diary/${tr.date}.jsonl`,
-          content: this.getDiaryList(tr.date).map((d) => JSON.stringify(d)).join('\n') + '\n',
-        },
-      ];
-      if (this.dirtySummary) {
-        files.push({ path: 'summary.txt', content: this.summaryText + '\n' });
-      }
-      if (this.dirtyWorld && this.world) {
-        files.push({ path: 'world.json', content: JSON.stringify(this.world, null, 2) });
-      }
-      const queued = [...this.pendingCreations];
-      for (const item of queued) files.push(item);
-
-      const savedWorld = this.dirtyWorld;
-      await commitMemoryBatch(files, commitMessage);
-
-      this.state.lastSavedAt = tr.iso;
-      this.state.lastSaveOk = true;
-      this.dirty = false;
-      if (savedWorld) {
-        this.dirtyWorld = false;
-        this.lastWorldFlushMs = Date.now();
-      }
-      this.dirtySummary = false;
-      this.pendingCreations = this.pendingCreations.slice(queued.length);
-      console.log(`[CAPPYLORD] memory saved | files=${files.length} | reason="${commitMessage}" | savedAt=${tr.iso}`);
-      return { ok: true, savedAt: tr.iso };
-    } catch (err) {
-      this.state.lastSaveOk = false;
-      this.state.lastError = `save: ${err?.message || 'failed'}`;
-      console.error('[CAPPYLORD] save error:', err?.message || err);
-      return { ok: false, error: err?.message };
-    } finally {
-      this.flushInFlight = false;
+    if (!this.state) return { ok: false, skipped: true };
+    if (this.flushInFlight && this.flushPromise) {
+      // Queue a follow-up commit instead of dropping this write!
+      this.flushQueued = true;
+      this.queuedCommitMessage = commitMessage;
+      return this.flushPromise;
     }
+    this.flushInFlight = true;
+    this.flushPromise = (async () => {
+      let lastResult = { ok: false };
+      let currentMsg = commitMessage;
+      try {
+        do {
+          this.flushQueued = false;
+          const tr = getTrinidadNow();
+          const files = [
+            { path: 'cappy.json', content: JSON.stringify(this.state, null, 2) },
+            {
+              path: `diary/${tr.date}.jsonl`,
+              content: this.getDiaryList(tr.date).map((d) => JSON.stringify(d)).join('\n') + '\n',
+            },
+          ];
+          if (this.dirtySummary) {
+            files.push({ path: 'summary.txt', content: this.summaryText + '\n' });
+          }
+          if (this.dirtyWorld && this.world) {
+            files.push({ path: 'world.json', content: JSON.stringify(this.world, null, 2) });
+          }
+          const queued = [...this.pendingCreations];
+          for (const item of queued) files.push(item);
+
+          const savedWorld = this.dirtyWorld;
+          try {
+            await commitMemoryBatch(files, currentMsg);
+            this.state.lastSavedAt = tr.iso;
+            this.state.lastSaveOk = true;
+            if (!this.flushQueued) {
+              this.dirty = false;
+            }
+            if (savedWorld) {
+              this.dirtyWorld = false;
+              this.lastWorldFlushMs = Date.now();
+            }
+            this.dirtySummary = false;
+            this.pendingCreations = this.pendingCreations.slice(queued.length);
+            console.log(`[CAPPYLORD] memory saved | files=${files.length} | reason="${currentMsg}" | savedAt=${tr.iso}`);
+            lastResult = { ok: true, savedAt: tr.iso };
+          } catch (err) {
+            this.state.lastSaveOk = false;
+            this.dirty = true;
+            this.state.lastError = `save: ${err?.message || 'failed'}`;
+            console.error('[CAPPYLORD] save error:', err?.message || err);
+            lastResult = { ok: false, error: err?.message || 'save_failed' };
+            // Don't spin endlessly on a hard network/auth error
+            this.flushQueued = false;
+          }
+          if (this.flushQueued && this.queuedCommitMessage) {
+            currentMsg = this.queuedCommitMessage;
+            this.queuedCommitMessage = '';
+          }
+        } while (this.flushQueued);
+      } finally {
+        this.flushInFlight = false;
+        this.flushPromise = null;
+      }
+      return lastResult;
+    })();
+    return this.flushPromise;
   }
 
   recordTelemetry(payload = {}) {
@@ -2593,7 +2723,12 @@ export class CappyBrain {
       (pid) => validPlaceIds.has(pid) && (this.state.placeVisits[pid] || 0) > 0
     );
     const pendingBigProposal = this.world?.pendingProposal || null;
-    const openAskItems = (this.state.creatorAsks || []).filter((a) => a && (!a.status || a.status === 'open'));
+    const normalizedAsks = (this.state.creatorAsks || [])
+      .map((a) => this.normalizeCreatorAskEntry(a))
+      .filter(Boolean);
+    const openAskItems = normalizedAsks.filter((a) => a.status === 'pending');
+    const skippedAskItems = normalizedAsks.filter((a) => a.status === 'skipped');
+    const doneAskItems = normalizedAsks.filter((a) => a.status === 'done');
     const builtPlaces = (this.world?.places || []).map((p) => ({
       id: p.id,
       kind: 'place',
@@ -2659,11 +2794,12 @@ export class CappyBrain {
       likes: this.state.likes || [],
       dislikes: this.state.dislikes || [],
       discoveries: (this.state.discoveries || []).slice(-10).reverse(),
-      creatorAsks: [...(this.state.creatorAsks || [])].reverse(),
-      allAsksCount: (this.state.creatorAsks || []).length,
+      creatorAsks: [...normalizedAsks].reverse(),
+      allAsksCount: normalizedAsks.length,
       openAsksCount: openAskItems.length,
-      doneAsksCount: (this.state.creatorAsks || []).filter((a) => a && a.status === 'done').length,
-      skippedAsksCount: (this.state.creatorAsks || []).filter((a) => a && a.status === 'skipped').length,
+      pendingAsksCount: openAskItems.length,
+      doneAsksCount: doneAskItems.length,
+      skippedAsksCount: skippedAskItems.length,
       openQuestion: this.state.openQuestion || null,
       lastReflection: this.state.lastReflection || null,
       placeVisits: this.state.placeVisits || {},

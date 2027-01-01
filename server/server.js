@@ -239,10 +239,11 @@ app.post('/api/want-done', requireAdmin, async (req, res) => {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
   const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 64) : '';
+  const answerText = typeof req.body?.answerText === 'string' ? req.body.answerText : '';
   if (!id) {
     return res.status(400).json({ error: 'Missing want id.' });
   }
-  const result = await brain.markWantDoneByViresh(id);
+  const result = await brain.markWantDoneByViresh(id, answerText, 'Viresh');
   if (!result.ok) {
     const status = result.error === 'not_built_in_world_yet' ? 400 : 404;
     return res.status(status).json({ error: result.error });
@@ -250,9 +251,15 @@ app.post('/api/want-done', requireAdmin, async (req, res) => {
   const pub = brain.getPublicState('admin');
   res.json({
     ok: true,
+    saved: result.saved !== false,
+    saveError: result.saveError || null,
     want: result.want,
     ask: result.ask || null,
     creatorAsks: pub.creatorAsks,
+    pendingAsksCount: pub.pendingAsksCount,
+    skippedAsksCount: pub.skippedAsksCount,
+    doneAsksCount: pub.doneAsksCount,
+    allAsksCount: pub.allAsksCount,
     wants: pub.wants,
     doneWants: pub.doneWants,
     proposalsCount: pub.proposalsCount,
@@ -260,26 +267,55 @@ app.post('/api/want-done', requireAdmin, async (req, res) => {
   });
 });
 
-// ADMIN ONLY: update a question status (open / done / skipped) with optional answer text
+// ADMIN ONLY: auto-save a question's draft answer so typing is never lost on refresh
+app.post('/api/ask-draft', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 64) : '';
+  const draftAnswer = typeof req.body?.draftAnswer === 'string' ? req.body.draftAnswer : '';
+  if (!id) {
+    return res.status(400).json({ error: 'Missing ask id.' });
+  }
+  const result = await brain.saveCreatorAskDraft(id, draftAnswer);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.error || 'ask_not_found' });
+  }
+  res.json({
+    ok: true,
+    saved: result.saved !== false,
+    saveError: result.saveError || null,
+    ask: result.ask,
+  });
+});
+
+// ADMIN ONLY: update a question status (pending / skipped / done) with optional answer text
 app.post('/api/ask-status', requireAdmin, async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
   const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 64) : '';
-  const status = typeof req.body?.status === 'string' ? req.body.status.trim().toLowerCase() : '';
+  const rawStatus = typeof req.body?.status === 'string' ? req.body.status.trim().toLowerCase() : '';
+  const status = rawStatus === 'open' ? 'pending' : rawStatus;
   const answerText = typeof req.body?.answerText === 'string' ? req.body.answerText : '';
-  if (!id || !['open', 'done', 'skipped'].includes(status)) {
+  if (!id || !['pending', 'skipped', 'done'].includes(status)) {
     return res.status(400).json({ error: 'Invalid id or status.' });
   }
-  const result = await brain.updateCreatorAskStatus(id, { status, answerText });
+  const result = await brain.updateCreatorAskStatus(id, { status, answerText, adminName: 'Viresh' });
   if (!result.ok) {
     return res.status(404).json({ error: result.error || 'ask_not_found' });
   }
   const pub = brain.getPublicState('admin');
   res.json({
     ok: true,
+    saved: result.saved !== false,
+    saveError: result.saveError || null,
     ask: result.ask || null,
     creatorAsks: pub.creatorAsks,
+    pendingAsksCount: pub.pendingAsksCount,
+    skippedAsksCount: pub.skippedAsksCount,
+    doneAsksCount: pub.doneAsksCount,
+    allAsksCount: pub.allAsksCount,
     wants: pub.wants,
     doneWants: pub.doneWants,
     proposalsCount: pub.proposalsCount,
@@ -304,9 +340,15 @@ app.post('/api/want-undo', requireAdmin, async (req, res) => {
   const pub = brain.getPublicState('admin');
   res.json({
     ok: true,
+    saved: result.saved !== false,
+    saveError: result.saveError || null,
     want: result.want || null,
     ask: result.ask || null,
     creatorAsks: pub.creatorAsks,
+    pendingAsksCount: pub.pendingAsksCount,
+    skippedAsksCount: pub.skippedAsksCount,
+    doneAsksCount: pub.doneAsksCount,
+    allAsksCount: pub.allAsksCount,
     wants: pub.wants,
     doneWants: pub.doneWants,
     proposalsCount: pub.proposalsCount,

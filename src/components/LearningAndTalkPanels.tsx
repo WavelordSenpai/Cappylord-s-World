@@ -1,17 +1,28 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import type { Needs } from '../lib/cappySim';
 import type { FriendStateData, WorldEnvData } from '../lib/worldData';
+
+export interface AskActionResult {
+  ok: boolean;
+  saved?: boolean;
+  error?: string;
+  saveError?: string | null;
+}
 
 export interface CreatorAskItem {
   id: string;
   text: string;
   place?: string;
   t?: string;
-  status?: 'open' | 'done' | 'skipped' | string;
+  status?: 'pending' | 'open' | 'done' | 'skipped' | string;
   answerText?: string;
-  answeredAt?: string;
-  completedAt?: string;
-  updatedAt?: string;
+  draftAnswer?: string;
+  answeredBy?: string | null;
+  answeredAt?: string | null;
+  skippedAt?: string | null;
+  completedAt?: string | null;
+  updatedAt?: string | null;
 }
 
 export interface BuiltItem {
@@ -110,14 +121,51 @@ interface LearningPanelProps {
   dislikes: string[];
   getPlaceName: (id?: string) => string;
   onProposalAction: (decision: 'yes' | 'no') => void;
-  onMarkAskDone: (id: string) => void;
-  onUpdateAskStatus?: (id: string, status: 'open' | 'done' | 'skipped', answerText?: string) => Promise<void>;
-  onUndoDone?: (id: string) => Promise<void>;
+  onMarkAskDone: (id: string, answerText?: string) => Promise<AskActionResult> | void;
+  onUpdateAskStatus?: (
+    id: string,
+    status: 'pending' | 'skipped' | 'done',
+    answerText?: string
+  ) => Promise<AskActionResult>;
+  onSaveAskDraft?: (id: string, draftAnswer: string) => Promise<AskActionResult>;
+  onUndoDone?: (id: string) => Promise<AskActionResult>;
   onGoToBuild?: (item: BuiltItem) => void;
   onObserveBuild?: (item: BuiltItem) => void;
 }
 
 const QUESTIONS_PAGE_SIZE = 25;
+const ASK_DRAFTS_STORAGE_KEY = 'cappy_ask_drafts_v1';
+
+function normalizeAskStatus(raw?: string): 'pending' | 'skipped' | 'done' {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === 'done' || s === 'answered') return 'done';
+  if (s === 'skipped' || s === 'skip') return 'skipped';
+  return 'pending';
+}
+
+function readLocalAskDrafts(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(ASK_DRAFTS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === 'string' && v.length > 0) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalAskDrafts(map: Record<string, string>): void {
+  try {
+    window.localStorage.setItem(ASK_DRAFTS_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 export function LearningBuildingPanel({
   isLive,
@@ -134,27 +182,127 @@ export function LearningBuildingPanel({
   onProposalAction,
   onMarkAskDone,
   onUpdateAskStatus,
+  onSaveAskDraft,
   onUndoDone,
   onGoToBuild,
   onObserveBuild,
 }: LearningPanelProps) {
-  const [askTab, setAskTab] = useState<'open' | 'skipped' | 'done' | 'all'>('open');
+  const [askTab, setAskTab] = useState<'pending' | 'skipped' | 'done' | 'all'>('pending');
   const [askSearch, setAskSearch] = useState('');
   const [askPage, setAskPage] = useState(1);
   const [busyAskId, setBusyAskId] = useState<string | null>(null);
   const [answeringId, setAnsweringId] = useState<string | null>(null);
-  const [answerDraft, setAnswerDraft] = useState('');
-  const [lastUndo, setLastUndo] = useState<{ id: string; text: string; label: string } | null>(null);
+  const [draftsMap, setDraftsMap] = useState<Record<string, string>>(() => readLocalAskDrafts());
+  const [draftStatusMap, setDraftStatusMap] = useState<Record<string, 'saving' | 'saved' | 'local' | 'error'>>({});
+  const [feedback, setFeedback] = useState<{
+    kind: 'ok' | 'warn' | 'err';
+    text: string;
+    undoId?: string;
+    undoText?: string;
+  } | null>(null);
 
-  const openAsks = creatorAsks.filter((a) => a && (!a.status || a.status === 'open'));
-  const skippedAsks = creatorAsks.filter((a) => a && a.status === 'skipped');
-  const doneAsks = creatorAsks.filter((a) => a && a.status === 'done');
-  const proposalsCount = (pendingProposal ? 1 : 0) + openAsks.length;
+  const dirtyDraftIdsRef = useRef<Set<string>>(new Set());
+  const draftTimersRef = useRef<Record<string, number>>({});
+  const latestDraftsRef = useRef<Record<string, string>>(draftsMap);
+  useEffect(() => {
+    latestDraftsRef.current = draftsMap;
+  }, [draftsMap]);
+
+  // Clear pending debounce timers on unmount
+  useEffect(() => {
+    const timers = draftTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
+  // Merge server-saved draftAnswer values without clobbering active typing or unsent local edits
+  useEffect(() => {
+    setDraftsMap((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const ask of creatorAsks) {
+        if (!ask?.id) continue;
+        const status = normalizeAskStatus(ask.status);
+        if (dirtyDraftIdsRef.current.has(ask.id)) continue;
+        if (status === 'done') {
+          if (ask.id in next && !ask.draftAnswer) {
+            delete next[ask.id];
+            changed = true;
+          }
+          continue;
+        }
+        const serverDraft = typeof ask.draftAnswer === 'string' ? ask.draftAnswer : '';
+        if (serverDraft && next[ask.id] !== serverDraft) {
+          next[ask.id] = serverDraft;
+          changed = true;
+        }
+      }
+      if (changed) writeLocalAskDrafts(next);
+      return changed ? next : prev;
+    });
+  }, [creatorAsks]);
+
+  const flushDraftNow = async (askId: string, valueOverride?: string) => {
+    const existingTimer = draftTimersRef.current[askId];
+    if (existingTimer) {
+      window.clearTimeout(existingTimer);
+      delete draftTimersRef.current[askId];
+    }
+    const text = valueOverride !== undefined ? valueOverride : latestDraftsRef.current[askId] ?? '';
+    if (!onSaveAskDraft || !isAdmin || !isLive) {
+      setDraftStatusMap((prev) => ({ ...prev, [askId]: 'local' }));
+      return;
+    }
+    setDraftStatusMap((prev) => ({ ...prev, [askId]: 'saving' }));
+    try {
+      const res = await onSaveAskDraft(askId, text);
+      if (res.ok && res.saved !== false) {
+        if ((latestDraftsRef.current[askId] ?? '') === text) {
+          dirtyDraftIdsRef.current.delete(askId);
+        }
+        setDraftStatusMap((prev) => ({ ...prev, [askId]: 'saved' }));
+      } else if (res.ok) {
+        setDraftStatusMap((prev) => ({ ...prev, [askId]: 'local' }));
+      } else {
+        setDraftStatusMap((prev) => ({ ...prev, [askId]: 'error' }));
+      }
+    } catch {
+      setDraftStatusMap((prev) => ({ ...prev, [askId]: 'error' }));
+    }
+  };
+
+  const handleDraftChange = (askId: string, value: string) => {
+    dirtyDraftIdsRef.current.add(askId);
+    setDraftsMap((prev) => {
+      const next = { ...prev };
+      if (value.length > 0) next[askId] = value;
+      else delete next[askId];
+      writeLocalAskDrafts(next);
+      return next;
+    });
+    const prevTimer = draftTimersRef.current[askId];
+    if (prevTimer) window.clearTimeout(prevTimer);
+    if (!onSaveAskDraft || !isAdmin || !isLive) {
+      setDraftStatusMap((prev) => ({ ...prev, [askId]: 'local' }));
+      return;
+    }
+    setDraftStatusMap((prev) => ({ ...prev, [askId]: 'saving' }));
+    draftTimersRef.current[askId] = window.setTimeout(() => {
+      delete draftTimersRef.current[askId];
+      void flushDraftNow(askId, value);
+    }, 650);
+  };
+
+  const pendingAsks = creatorAsks.filter((a) => a && normalizeAskStatus(a.status) === 'pending');
+  const skippedAsks = creatorAsks.filter((a) => a && normalizeAskStatus(a.status) === 'skipped');
+  const doneAsks = creatorAsks.filter((a) => a && normalizeAskStatus(a.status) === 'done');
+  const proposalsCount = (pendingProposal ? 1 : 0) + pendingAsks.length;
 
   const filteredAsks = (() => {
     const base =
-      askTab === 'open'
-        ? openAsks
+      askTab === 'pending'
+        ? pendingAsks
         : askTab === 'skipped'
         ? skippedAsks
         : askTab === 'done'
@@ -163,7 +311,7 @@ export function LearningBuildingPanel({
     const q = askSearch.trim().toLowerCase();
     if (!q) return base;
     return base.filter((a) =>
-      [a.text, a.place ? getPlaceName(a.place) : '', a.answerText || '']
+      [a.text, a.place ? getPlaceName(a.place) : '', a.answerText || '', draftsMap[a.id] || a.draftAnswer || '']
         .join(' ')
         .toLowerCase()
         .includes(q)
@@ -179,28 +327,92 @@ export function LearningBuildingPanel({
 
   const handleSetAskStatus = async (
     ask: CreatorAskItem,
-    status: 'open' | 'done' | 'skipped',
-    answerText?: string
+    status: 'pending' | 'done' | 'skipped',
+    explicitAnswerText?: string
   ) => {
     if (busyAskId) return;
+    const existingTimer = draftTimersRef.current[ask.id];
+    if (existingTimer) {
+      window.clearTimeout(existingTimer);
+      delete draftTimersRef.current[ask.id];
+    }
+
+    const currentDraft = (latestDraftsRef.current[ask.id] ?? ask.draftAnswer ?? '').trim();
+    const effectiveAnswer =
+      explicitAnswerText !== undefined
+        ? explicitAnswerText.trim()
+        : status === 'done'
+        ? currentDraft || (ask.answerText || '').trim()
+        : undefined;
+
     setBusyAskId(ask.id);
+    setFeedback(null);
     try {
+      let res: AskActionResult = { ok: false, error: 'Action unavailable' };
       if (onUpdateAskStatus) {
-        await onUpdateAskStatus(ask.id, status, answerText);
+        res = await onUpdateAskStatus(ask.id, status, effectiveAnswer);
       } else if (status === 'done') {
-        onMarkAskDone(ask.id);
-      } else if (status === 'open' && onUndoDone) {
-        await onUndoDone(ask.id);
+        const maybeRes = await onMarkAskDone(ask.id, effectiveAnswer);
+        res = maybeRes || { ok: true, saved: true };
+      } else if (status === 'pending' && onUndoDone) {
+        res = await onUndoDone(ask.id);
       }
+
+      if (!res || !res.ok) {
+        setFeedback({
+          kind: 'err',
+          text: `Not saved: ${res?.error || 'Could not reach server. Please try again.'}`,
+        });
+        return;
+      }
+
       if (status === 'done') {
-        setLastUndo({ id: ask.id, text: ask.text, label: answerText ? 'Answered & archived' : 'Marked done' });
+        dirtyDraftIdsRef.current.delete(ask.id);
+        setDraftsMap((prev) => {
+          if (!(ask.id in prev)) return prev;
+          const next = { ...prev };
+          delete next[ask.id];
+          writeLocalAskDrafts(next);
+          return next;
+        });
+        setDraftStatusMap((prev) => {
+          if (!(ask.id in prev)) return prev;
+          const next = { ...prev };
+          delete next[ask.id];
+          return next;
+        });
+        if (answeringId === ask.id) setAnsweringId(null);
+        setFeedback({
+          kind: res.saved === false ? 'warn' : 'ok',
+          text:
+            res.saved === false
+              ? `Moved to Done, but backup save failed (${res.saveError || 'retry shortly'}).`
+              : effectiveAnswer
+              ? 'Answer saved & moved to Done.'
+              : 'Question moved to Done & saved.',
+          undoId: ask.id,
+          undoText: ask.text,
+        });
       } else if (status === 'skipped') {
-        setLastUndo({ id: ask.id, text: ask.text, label: 'Moved to Skipped' });
+        if (answeringId === ask.id) setAnsweringId(null);
+        setFeedback({
+          kind: res.saved === false ? 'warn' : 'ok',
+          text:
+            res.saved === false
+              ? `Moved to Skipped, but backup save failed (${res.saveError || 'retry shortly'}).`
+              : 'Moved to Skipped & saved.',
+          undoId: ask.id,
+          undoText: ask.text,
+        });
       } else {
-        setLastUndo(null);
+        setFeedback({
+          kind: res.saved === false ? 'warn' : 'ok',
+          text:
+            res.saved === false
+              ? `Moved back to Pending, but backup save failed (${res.saveError || 'retry shortly'}).`
+              : 'Moved back to Pending & saved.',
+        });
       }
-      setAnsweringId(null);
-      setAnswerDraft('');
     } finally {
       setBusyAskId(null);
     }
@@ -267,21 +479,39 @@ export function LearningBuildingPanel({
           <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
             Cappy&apos;s Questions &amp; Proposals ({creatorAsks.length + (pendingProposal ? 1 : 0)} total · no cap)
           </div>
-          {isAdmin && lastUndo && (
-            <div className="flex items-center gap-2 rounded-md border border-[#5fa99c]/40 bg-[#5fa99c]/15 px-2 py-1 text-[10.5px] text-[#e2faf5]">
-              <span className="truncate max-w-[160px]">{lastUndo.label}</span>
+          {isAdmin && feedback && (
+            <div
+              className={`flex items-center gap-2 rounded-md border px-2 py-1 text-[10.5px] ${
+                feedback.kind === 'err'
+                  ? 'border-[#e07b7b]/50 bg-[#c46a6a]/20 text-[#ffdcdc]'
+                  : feedback.kind === 'warn'
+                  ? 'border-[#c97f4c]/55 bg-[#c97f4c]/20 text-[#ffebd1]'
+                  : 'border-[#5fa99c]/40 bg-[#5fa99c]/15 text-[#e2faf5]'
+              }`}
+            >
+              <span className="max-w-[240px] leading-snug">{feedback.text}</span>
+              {feedback.undoId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = creatorAsks.find((a) => a.id === feedback.undoId) || {
+                      id: feedback.undoId!,
+                      text: feedback.undoText || '',
+                    };
+                    void handleSetAskStatus(target, 'pending');
+                  }}
+                  className="font-bold text-[#7ee0d1] underline cursor-pointer shrink-0"
+                >
+                  Undo
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  const target = creatorAsks.find((a) => a.id === lastUndo.id) || {
-                    id: lastUndo.id,
-                    text: lastUndo.text,
-                  };
-                  void handleSetAskStatus(target, 'open');
-                }}
-                className="font-bold text-[#7ee0d1] underline cursor-pointer shrink-0"
+                onClick={() => setFeedback(null)}
+                aria-label="Dismiss status"
+                className="opacity-70 hover:opacity-100 cursor-pointer shrink-0 px-0.5"
               >
-                Undo
+                ×
               </button>
             </div>
           )}
@@ -291,9 +521,9 @@ export function LearningBuildingPanel({
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              ['open', `Pending (${openAsks.length})`],
+              ['pending', `Pending (${pendingAsks.length})`],
               ['skipped', `Skipped (${skippedAsks.length})`],
-              ['done', `Done / Archived (${doneAsks.length})`],
+              ['done', `Done (${doneAsks.length})`],
               ['all', `All (${creatorAsks.length})`],
             ] as const
           ).map(([id, label]) => (
@@ -330,7 +560,7 @@ export function LearningBuildingPanel({
         )}
 
         {/* Pending big world proposal */}
-        {pendingProposal && (askTab === 'open' || askTab === 'all') && (
+        {pendingProposal && (askTab === 'pending' || askTab === 'all') && (
           <div className="p-2.5 rounded-xl border border-[#c97f4c]/55 bg-[#c97f4c]/12 space-y-1.5">
             <div className="text-[#eef3f8] font-semibold leading-snug">
               {pendingProposal.question || `Proposal: ${pendingProposal.tool}`}
@@ -372,20 +602,24 @@ export function LearningBuildingPanel({
           <div className="text-[#8ea4bc] italic py-1">
             {askSearch.trim()
               ? 'No questions match your search.'
-              : askTab === 'open'
+              : askTab === 'pending'
               ? 'No pending questions — he is just living for now.'
               : askTab === 'skipped'
               ? 'No skipped questions.'
               : askTab === 'done'
-              ? 'No archived / done questions yet.'
+              ? 'No done questions yet.'
               : 'No questions yet.'}
           </div>
         ) : (
-          <div className="space-y-2 max-h-[380px] overflow-y-auto pr-0.5">
+          <div className="space-y-2 max-h-[420px] overflow-y-auto pr-0.5">
             {pagedAsks.map((ask) => {
-              const status = ask.status === 'done' ? 'done' : ask.status === 'skipped' ? 'skipped' : 'open';
+              const status = normalizeAskStatus(ask.status);
               const isBusy = busyAskId === ask.id;
               const isAnswering = answeringId === ask.id;
+              const draftText = draftsMap[ask.id] ?? '';
+              const draftSaveState = draftStatusMap[ask.id];
+              const doneStamp = fmtShort(ask.completedAt || ask.answeredAt || ask.updatedAt || undefined);
+              const skippedStamp = fmtShort(ask.skippedAt || ask.updatedAt || undefined);
               return (
                 <div
                   key={ask.id}
@@ -397,8 +631,8 @@ export function LearningBuildingPanel({
                       : 'border-[#94b3d6]/22 bg-[#07121e]/80'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 basis-[180px]">
                       <div className="text-[#eef3f8] break-words leading-snug">{ask.text}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[#8ea4bc]">
                         <span>
@@ -413,12 +647,18 @@ export function LearningBuildingPanel({
                               : 'bg-[#c97f4c]/22 text-[#ffd9a8]'
                           }`}
                         >
-                          {status === 'open' ? 'pending' : status}
+                          {status}
                         </span>
+                        {status === 'skipped' && skippedStamp && (
+                          <span className="text-[#8ea4bc]">· skipped {skippedStamp}</span>
+                        )}
+                        {status === 'done' && doneStamp && (
+                          <span className="text-[#8ea4bc]">· done {doneStamp}</span>
+                        )}
                       </div>
                     </div>
 
-                    {isAdmin && status === 'open' && (
+                    {isAdmin && status === 'pending' && (
                       <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                         <button
                           type="button"
@@ -426,15 +666,13 @@ export function LearningBuildingPanel({
                           onClick={() => {
                             if (isAnswering) {
                               setAnsweringId(null);
-                              setAnswerDraft('');
                             } else {
                               setAnsweringId(ask.id);
-                              setAnswerDraft(ask.answerText || '');
                             }
                           }}
                           className="min-h-[32px] px-2.5 rounded-md border border-[#5fa99c]/50 bg-[#5fa99c]/18 text-[#e2faf5] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
                         >
-                          Answer
+                          {isAnswering ? 'Hide' : draftText.trim() ? 'Edit Answer' : 'Answer'}
                         </button>
                         <button
                           type="button"
@@ -442,7 +680,7 @@ export function LearningBuildingPanel({
                           onClick={() => void handleSetAskStatus(ask, 'skipped')}
                           className="min-h-[32px] px-2.5 rounded-md border border-[#94b3d6]/30 bg-[#102236] text-[#cbd7e3] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
                         >
-                          Skip
+                          {isBusy ? '...' : 'Skip'}
                         </button>
                         <button
                           type="button"
@@ -455,52 +693,120 @@ export function LearningBuildingPanel({
                       </div>
                     )}
 
-                    {isAdmin && status !== 'open' && (
+                    {isAdmin && status === 'skipped' && (
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setAnsweringId(isAnswering ? null : ask.id)}
+                          className="min-h-[32px] px-2.5 rounded-md border border-[#5fa99c]/50 bg-[#5fa99c]/18 text-[#e2faf5] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          {isAnswering ? 'Hide' : 'Answer'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleSetAskStatus(ask, 'done')}
+                          className="min-h-[32px] px-2.5 rounded-md border border-[#c97f4c]/55 bg-[#c97f4c]/22 text-[#fff3e2] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          {isBusy ? '...' : 'Done'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleSetAskStatus(ask, 'pending')}
+                          className="min-h-[32px] px-2.5 rounded-md border border-[#94b3d6]/35 bg-[#102236] text-[#eef3f8] text-[10.5px] font-semibold shrink-0 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          {isBusy ? '...' : 'Move to Pending'}
+                        </button>
+                      </div>
+                    )}
+
+                    {isAdmin && status === 'done' && (
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() => void handleSetAskStatus(ask, 'open')}
+                        onClick={() => void handleSetAskStatus(ask, 'pending')}
                         className="min-h-[32px] px-2.5 rounded-md border border-[#94b3d6]/35 bg-[#102236] text-[#eef3f8] text-[10.5px] font-semibold shrink-0 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
-                        {isBusy ? '...' : 'Undo / Restore'}
+                        {isBusy ? '...' : 'Move to Pending'}
                       </button>
                     )}
                   </div>
 
-                  {ask.answerText && (
+                  {status === 'done' && ask.answerText && (
                     <div className="rounded border border-[#5fa99c]/25 bg-[#091522] px-2 py-1 text-[10.5px] text-[#cfeae5] break-words">
                       <span className="font-mono text-[9.5px] text-[#7ee0d1] uppercase mr-1">
-                        Viresh answered:
+                        {ask.answeredBy || 'Viresh'} answered:
                       </span>
                       {ask.answerText}
                     </div>
                   )}
 
-                  {isAdmin && isAnswering && (
+                  {status !== 'done' && !isAnswering && draftText.trim() && (
+                    <div className="rounded border border-[#c97f4c]/30 bg-[#142234] px-2 py-1 text-[10.5px] text-[#ffe9c8] break-words">
+                      <span className="font-mono text-[9.5px] text-[#e0a86d] uppercase mr-1">
+                        Draft saved:
+                      </span>
+                      {draftText}
+                    </div>
+                  )}
+
+                  {status !== 'done' && !draftText.trim() && ask.answerText && (
+                    <div className="rounded border border-[#5fa99c]/25 bg-[#091522] px-2 py-1 text-[10.5px] text-[#cfeae5] break-words">
+                      <span className="font-mono text-[9.5px] text-[#7ee0d1] uppercase mr-1">
+                        Previous answer:
+                      </span>
+                      {ask.answerText}
+                    </div>
+                  )}
+
+                  {isAdmin && status !== 'done' && isAnswering && (
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        const clean = answerDraft.trim();
-                        if (!clean) return;
-                        void handleSetAskStatus(ask, 'done', clean);
+                        void handleSetAskStatus(ask, 'done', draftText);
                       }}
-                      className="flex items-stretch gap-1.5 pt-1"
+                      className="space-y-1.5 pt-1"
                     >
-                      <input
-                        type="text"
-                        value={answerDraft}
-                        onChange={(e) => setAnswerDraft(e.target.value)}
-                        maxLength={400}
-                        placeholder="Write your answer for Cappy..."
-                        className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-md border border-[#5fa99c]/45 bg-[#0b1827] text-[#eef3f8] text-xs"
+                      <textarea
+                        rows={2}
+                        value={draftText}
+                        onChange={(e) => handleDraftChange(ask.id, e.target.value)}
+                        maxLength={600}
+                        placeholder="Write your answer for Cappy (auto-saves as draft)..."
+                        className="w-full px-2.5 py-2 rounded-md border border-[#5fa99c]/45 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs resize-y"
                       />
-                      <button
-                        type="submit"
-                        disabled={isBusy || !answerDraft.trim()}
-                        className="min-h-[34px] px-3 rounded-md bg-[#5fa99c] text-[#07111d] text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
-                      >
-                        Save &amp; Done
-                      </button>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] text-[#8ea4bc]">
+                          {draftSaveState === 'saving'
+                            ? 'Saving draft...'
+                            : draftSaveState === 'saved'
+                            ? 'Draft saved'
+                            : draftSaveState === 'error'
+                            ? 'Saved on this device (server sync pending)'
+                            : draftText.trim()
+                            ? 'Draft saved locally'
+                            : 'Auto-saves while you type'}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void flushDraftNow(ask.id, draftText)}
+                            className="min-h-[32px] px-2.5 rounded-md border border-[#94b3d6]/30 bg-[#102236] text-[#cbd7e3] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            Save Draft
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={isBusy}
+                            className="min-h-[32px] px-3 rounded-md bg-[#5fa99c] text-[#07111d] text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
+                          >
+                            {isBusy ? 'Saving...' : 'Save & Done'}
+                          </button>
+                        </div>
+                      </div>
                     </form>
                   )}
                 </div>
@@ -761,6 +1067,41 @@ export function TalkToCappyPanel({
   const [selectedAudio, setSelectedAudio] = useState<{ dataUrl: string; mimeType: string; fileName: string; sizeKb: number } | null>(null);
   const [mediaStatus, setMediaStatus] = useState('');
   const [sendingMedia, setSendingMedia] = useState(false);
+  const [isMobileVp, setIsMobileVp] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+  const [vvInset, setVvInset] = useState(0);
+  const [vvHeight, setVvHeight] = useState<number | null>(null);
+
+  useEffect(() => {
+    const syncViewport = () => {
+      const mobile = window.innerWidth < 640;
+      setIsMobileVp(mobile);
+      const vv = window.visualViewport;
+      if (vv && mobile) {
+        const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        setVvInset(inset);
+        setVvHeight(Math.round(vv.height));
+      } else {
+        setVvInset(0);
+        setVvHeight(null);
+      }
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    const vv = window.visualViewport;
+    if (vv) {
+      vv.addEventListener('resize', syncViewport);
+      vv.addEventListener('scroll', syncViewport);
+    }
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      if (vv) {
+        vv.removeEventListener('resize', syncViewport);
+        vv.removeEventListener('scroll', syncViewport);
+      }
+    };
+  }, [mediaOpen]);
 
   const unreadNotes = notes.filter((n) => n.status === 'unread');
   const readNotes = notes.filter((n) => n.status === 'read');
@@ -953,8 +1294,8 @@ export function TalkToCappyPanel({
           </button>
         </form>
 
-        {/* Note / Guest greeting form */}
-        <form onSubmit={handleNoteSubmit} className="flex items-stretch gap-1.5">
+        {/* Note / Guest greeting form — collapsed on narrow mobile while Media Attach is open so Send stays above keyboard */}
+        <form onSubmit={handleNoteSubmit} className={`${mediaOpen ? 'hidden sm:flex' : 'flex'} items-stretch gap-1.5`}>
           {isAdmin ? (
             <select
               value={noteType}
@@ -995,168 +1336,255 @@ export function TalkToCappyPanel({
           </button>
         </form>
 
-        {/* Media Ingestion Attach Bar */}
+        {/* Media Attach Toggle */}
         {onSendMedia && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setMediaOpen((o) => !o)}
-                className={`min-h-[32px] px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors ${
-                  mediaOpen
-                    ? 'border-[#c97f4c]/60 bg-[#c97f4c]/20 text-[#fff3e2]'
-                    : 'border-[#94b3d6]/25 bg-[#102236] text-[#b7c7d8] hover:text-[#eef3f8]'
-                }`}
-              >
-                {mediaOpen ? 'Hide Media Attach' : '+ Attach Screenshot / Video / Audio / Link'}
-              </button>
-              <span className="text-[10px] text-[#8ea4bc] truncate">
-                Vision → Text Bridge saves to log
-              </span>
-            </div>
-
-            {mediaOpen && (
-              <div className="rounded-xl border border-[#94b3d6]/20 bg-[#07121e]/90 p-2.5 space-y-2">
-                <div className="flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      ['image', 'Screenshot'],
-                      ['video', 'Video Frames'],
-                      ['audio', 'Audio'],
-                      ['url', 'URL / Link'],
-                    ] as const
-                  ).map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => {
-                        setMediaTab(id);
-                        setMediaStatus('');
-                      }}
-                      className={`min-h-[28px] px-2.5 rounded-md text-[11px] font-semibold border cursor-pointer ${
-                        mediaTab === id
-                          ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#e2faf5]'
-                          : 'bg-[#102236] border-[#94b3d6]/20 text-[#9fb5cb]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {mediaTab === 'image' && (
-                  <div className="space-y-1.5">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => void handleImagePick(e.target.files?.[0])}
-                      className="block w-full text-[11px] text-[#b7c7d8] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
-                    />
-                    {selectedImage && (
-                      <div className="flex items-center gap-2 text-[10.5px] text-[#5fa99c]">
-                        <img
-                          src={selectedImage.dataUrl}
-                          alt="Selected preview"
-                          className="w-10 h-10 rounded object-cover border border-[#94b3d6]/25"
-                        />
-                        <span className="truncate">
-                          {selectedImage.fileName} ({selectedImage.sizeKb} KB)
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {mediaTab === 'video' && (
-                  <div className="space-y-1.5">
-                    <input
-                      type="file"
-                      accept="video/*"
-                      onChange={(e) => void handleVideoPick(e.target.files?.[0])}
-                      className="block w-full text-[11px] text-[#b7c7d8] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
-                    />
-                    <div className="text-[10px] text-[#8ea4bc]">
-                      Extracts up to 6 still frames (1 every 1.5s) in browser — never sends raw video to a text model.
-                    </div>
-                    {selectedVideo && selectedVideo.frames.length > 0 && (
-                      <div className="flex gap-1 overflow-x-auto pb-0.5">
-                        {selectedVideo.frames.map((frame, i) => (
-                          <img
-                            key={i}
-                            src={frame}
-                            alt={`Frame ${i + 1}`}
-                            className="w-14 h-9 rounded object-cover border border-[#94b3d6]/25 shrink-0"
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {mediaTab === 'audio' && (
-                  <div className="space-y-1">
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={(e) => void handleAudioPick(e.target.files?.[0])}
-                      className="block w-full text-[11px] text-[#b7c7d8] file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
-                    />
-                    {selectedAudio && (
-                      <div className="text-[10.5px] text-[#5fa99c] truncate">
-                        {selectedAudio.fileName} ({selectedAudio.sizeKb} KB) — transcribed separately
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {mediaTab === 'url' && (
-                  <div className="flex flex-col sm:flex-row gap-1.5">
-                    <select
-                      value={mediaUrlKind}
-                      onChange={(e) => setMediaUrlKind(e.target.value === 'image_url' ? 'image_url' : 'link')}
-                      aria-label="URL type"
-                      className="min-h-[34px] px-2 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-[11px] shrink-0"
-                    >
-                      <option value="link">Web Link</option>
-                      <option value="image_url">Image URL</option>
-                    </select>
-                    <input
-                      type="url"
-                      value={mediaUrlInput}
-                      onChange={(e) => setMediaUrlInput(e.target.value)}
-                      placeholder={mediaUrlKind === 'image_url' ? 'https://...image.png' : 'https://...'}
-                      className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-xs"
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-stretch gap-1.5">
-                  <input
-                    type="text"
-                    value={mediaCaption}
-                    onChange={(e) => setMediaCaption(e.target.value)}
-                    maxLength={300}
-                    placeholder="Optional note/question about this media..."
-                    className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-xs"
-                  />
-                  <button
-                    type="button"
-                    disabled={sendingMedia}
-                    onClick={() => void handleSendMediaSubmit()}
-                    className="min-h-[34px] px-3 rounded-lg bg-[#c97f4c] text-[#07111d] text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
-                  >
-                    {sendingMedia ? 'Sending...' : 'Send Media'}
-                  </button>
-                </div>
-
-                {mediaStatus && (
-                  <div className="text-[10.5px] font-mono text-[#7ee0d1] break-words">{mediaStatus}</div>
-                )}
-              </div>
-            )}
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMediaOpen((o) => !o)}
+              className={`min-h-[34px] px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                mediaOpen
+                  ? 'border-[#c97f4c]/60 bg-[#c97f4c]/20 text-[#fff3e2]'
+                  : 'border-[#94b3d6]/25 bg-[#102236] text-[#b7c7d8] hover:text-[#eef3f8]'
+              }`}
+            >
+              {mediaOpen ? 'Hide Media Attach' : '+ Attach Screenshot / Video / Audio / Link'}
+            </button>
+            <span className="text-[10px] text-[#8ea4bc] truncate">
+              Vision → Text Bridge
+            </span>
           </div>
         )}
       </div>
+
+      {/* MEDIA ATTACH COMPOSER: Portal bottom sheet on mobile (always above keyboard via visualViewport), inline on sm+ */}
+      {onSendMedia && mediaOpen && (() => {
+        const hasReadyMedia =
+          (mediaTab === 'image' && Boolean(selectedImage)) ||
+          (mediaTab === 'video' && Boolean(selectedVideo && selectedVideo.frames.length > 0)) ||
+          (mediaTab === 'audio' && Boolean(selectedAudio)) ||
+          (mediaTab === 'url' && Boolean(mediaUrlInput.trim()));
+        const sendLabel =
+          mediaTab === 'image'
+            ? 'Send Screenshot'
+            : mediaTab === 'video'
+            ? 'Send Video'
+            : mediaTab === 'audio'
+            ? 'Send Audio'
+            : 'Send Link';
+        const mobileMaxHeight = vvHeight ? `${Math.max(220, vvHeight - 16)}px` : '86dvh';
+        const composerContent = (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleSendMediaSubmit();
+            }}
+            style={
+              isMobileVp
+                ? { bottom: `${vvInset}px`, maxHeight: mobileMaxHeight }
+                : undefined
+            }
+            className={
+              isMobileVp
+                ? 'fixed inset-x-0 z-50 flex flex-col rounded-t-2xl border-t border-[#c97f4c]/55 bg-[#07121e] text-xs shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]'
+                : 'flex flex-col flex-1 min-h-0 rounded-xl border border-[#c97f4c]/40 bg-[#07121e]/95 overflow-hidden'
+            }
+          >
+            {/* Compact header on mobile */}
+            {isMobileVp && (
+              <div className="shrink-0 flex items-center justify-between gap-2 px-3 pt-2.5 pb-1.5 border-b border-[#94b3d6]/15">
+                <span className="font-semibold text-[#eef3f8] text-xs">Attach to Cappy</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMediaOpen(false);
+                    setMediaStatus('');
+                  }}
+                  className="min-h-[30px] px-2.5 rounded-md border border-[#94b3d6]/25 bg-[#102236] text-[#cbd7e3] text-[11px] font-semibold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            )}
+
+            {/* Scrollable attachment fields */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2">
+              <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
+                {(
+                  [
+                    ['image', 'Screenshot'],
+                    ['video', 'Video'],
+                    ['audio', 'Audio'],
+                    ['url', 'URL / Link'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setMediaTab(id);
+                      setMediaStatus('');
+                    }}
+                    className={`flex-none min-h-[32px] px-2.5 rounded-md text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
+                      mediaTab === id
+                        ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#e2faf5]'
+                        : 'bg-[#102236] border-[#94b3d6]/20 text-[#9fb5cb]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {mediaTab === 'image' && (
+                <div className="space-y-1.5 min-w-0">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => void handleImagePick(e.target.files?.[0])}
+                    className="block w-full min-w-0 text-[11px] text-[#b7c7d8] file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
+                  />
+                  {selectedImage && (
+                    <div className="flex items-center gap-2 text-[11px] text-[#5fa99c] min-w-0 rounded-lg border border-[#5fa99c]/25 bg-[#0b1827] p-1.5">
+                      <img
+                        src={selectedImage.dataUrl}
+                        alt="Selected preview"
+                        className="w-9 h-9 rounded object-cover border border-[#94b3d6]/25 shrink-0"
+                      />
+                      <span className="truncate min-w-0 flex-1">
+                        {selectedImage.fileName} ({selectedImage.sizeKb} KB)
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mediaTab === 'video' && (
+                <div className="space-y-1.5 min-w-0">
+                  <input
+                    type="file"
+                    accept="video/*"
+                    onChange={(e) => void handleVideoPick(e.target.files?.[0])}
+                    className="block w-full min-w-0 text-[11px] text-[#b7c7d8] file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
+                  />
+                  <div className="text-[10px] text-[#8ea4bc]">
+                    Extracts up to 6 still frames (1 every 1.5s) in browser — never sends raw video to a text model.
+                  </div>
+                  {selectedVideo && selectedVideo.frames.length > 0 && (
+                    <div className="flex gap-1 overflow-x-auto pb-0.5">
+                      {selectedVideo.frames.map((frame, i) => (
+                        <img
+                          key={i}
+                          src={frame}
+                          alt={`Frame ${i + 1}`}
+                          className="w-14 h-9 rounded object-cover border border-[#94b3d6]/25 shrink-0"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mediaTab === 'audio' && (
+                <div className="space-y-1.5 min-w-0">
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    onChange={(e) => void handleAudioPick(e.target.files?.[0])}
+                    className="block w-full min-w-0 text-[11px] text-[#b7c7d8] file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
+                  />
+                  {selectedAudio && (
+                    <div className="text-[11px] text-[#5fa99c] truncate rounded-lg border border-[#5fa99c]/25 bg-[#0b1827] px-2 py-1.5">
+                      {selectedAudio.fileName} ({selectedAudio.sizeKb} KB) — transcribed separately
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mediaTab === 'url' && (
+                <div className="flex flex-col sm:flex-row gap-1.5 min-w-0">
+                  <select
+                    value={mediaUrlKind}
+                    onChange={(e) => setMediaUrlKind(e.target.value === 'image_url' ? 'image_url' : 'link')}
+                    aria-label="URL type"
+                    className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-sm sm:text-xs shrink-0"
+                  >
+                    <option value="link">Web Link</option>
+                    <option value="image_url">Image URL</option>
+                  </select>
+                  <input
+                    type="url"
+                    value={mediaUrlInput}
+                    onChange={(e) => setMediaUrlInput(e.target.value)}
+                    placeholder={mediaUrlKind === 'image_url' ? 'https://...image.png' : 'https://...'}
+                    className="flex-1 min-w-0 min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-1 min-w-0">
+                <label htmlFor="media-caption-input" className="block text-[10.5px] text-[#9fb5cb]">
+                  Optional note / question
+                </label>
+                <input
+                  id="media-caption-input"
+                  type="text"
+                  value={mediaCaption}
+                  onChange={(e) => setMediaCaption(e.target.value)}
+                  maxLength={300}
+                  enterKeyHint="send"
+                  placeholder="Ask Cappy about this..."
+                  className="w-full min-w-0 min-h-[40px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs"
+                />
+              </div>
+
+              {mediaStatus && (
+                <div className="text-[10.5px] font-mono text-[#7ee0d1] break-words">{mediaStatus}</div>
+              )}
+            </div>
+
+            {/* Sticky bottom action bar — ALWAYS visible above mobile keyboard */}
+            <div className="sticky bottom-0 shrink-0 z-10 flex items-center gap-2 px-2.5 py-2 border-t border-[#94b3d6]/25 bg-[#07121e]">
+              {!isMobileVp && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMediaOpen(false);
+                    setMediaStatus('');
+                  }}
+                  className="min-h-[40px] px-3 rounded-xl border border-[#94b3d6]/25 bg-[#102236] text-[#cbd7e3] text-xs font-semibold shrink-0 cursor-pointer touch-manipulation"
+                >
+                  Close
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={sendingMedia || !hasReadyMedia}
+                className="flex-1 min-w-0 min-h-[46px] sm:min-h-[40px] px-4 rounded-xl bg-[#c97f4c] text-[#07111d] text-sm font-bold cursor-pointer disabled:opacity-45 whitespace-nowrap truncate touch-manipulation"
+              >
+                {sendingMedia ? 'Sending...' : hasReadyMedia ? sendLabel : `Choose ${mediaTab === 'url' ? 'URL' : 'file'} to send`}
+              </button>
+            </div>
+          </form>
+        );
+        if (isMobileVp && typeof document !== 'undefined') {
+          return createPortal(
+            <>
+              <div
+                aria-hidden="true"
+                onClick={() => {
+                  setMediaOpen(false);
+                  setMediaStatus('');
+                }}
+                className="fixed inset-0 z-40 bg-[#050b13]/70"
+              />
+              {composerContent}
+            </>,
+            document.body
+          );
+        }
+        return composerContent;
+      })()}
 
       {/* SCROLLABLE INTERIOR BODY: Chat history, Notes, and live snapshot */}
       <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">

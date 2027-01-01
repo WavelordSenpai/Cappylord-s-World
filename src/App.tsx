@@ -19,6 +19,7 @@ import {
 import {
   LearningBuildingPanel,
   TalkToCappyPanel,
+  type AskActionResult,
   type BuiltItem,
   type CreatorAskItem,
   type CreatorNoteItem,
@@ -110,6 +111,11 @@ interface BackendState {
   creatorAsks?: CreatorAskItem[];
   growth?: GrowthSummary;
   proposalsCount?: number;
+  pendingAsksCount?: number;
+  openAsksCount?: number;
+  skippedAsksCount?: number;
+  doneAsksCount?: number;
+  allAsksCount?: number;
   builtItems?: BuiltItem[];
   learnedWords?: LearnedWordItem[];
   recentMemories?: SavedMemoryItem[];
@@ -341,6 +347,7 @@ export default function App() {
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
+  const askMutationEpochRef = useRef(0);
 
   const buildAuthHeaders = useCallback(
     (
@@ -447,6 +454,7 @@ export default function App() {
           }
         }
 
+        const startAskEpoch = askMutationEpochRef.current;
         const res = await fetch(`${cleanUrl}/api/state`, {
           method: 'GET',
           headers: buildAuthHeaders(role, activePassport, activeGuest),
@@ -480,13 +488,31 @@ export default function App() {
           setAuthRole('guest');
         }
 
-        setLiveState(data);
+        setLiveState((prev) => {
+          if (prev && askMutationEpochRef.current !== startAskEpoch) {
+            return {
+              ...data,
+              creatorAsks: prev.creatorAsks,
+              wants: prev.wants,
+              doneWants: prev.doneWants,
+              proposalsCount: prev.proposalsCount,
+              pendingAsksCount: prev.pendingAsksCount,
+              openAsksCount: prev.openAsksCount,
+              skippedAsksCount: prev.skippedAsksCount,
+              doneAsksCount: prev.doneAsksCount,
+              allAsksCount: prev.allAsksCount,
+            };
+          }
+          return data;
+        });
         setMode('live');
         setRunning(false);
         setOfflineSince(null);
         setConnectError('');
-        setActionMsg('');
-        if (fromModal) setConnectOpen(false);
+        if (fromModal) {
+          setActionMsg('');
+          setConnectOpen(false);
+        }
         return true;
       } catch {
         if (fromModal) {
@@ -601,27 +627,29 @@ export default function App() {
     });
   };
 
-  const handleMarkDone = async (id: string) => {
+  const handleMarkDone = async (id: string, answerText?: string): Promise<AskActionResult> => {
     if (authRole !== 'admin') {
-      setActionMsg('Only Creator Viresh (Admin) can mark goals done.');
-      return;
+      const msg = 'Only Creator Viresh (Admin) can mark goals done.';
+      setActionMsg(msg);
+      return { ok: false, error: msg };
     }
     if (mode === 'live' && backendUrl) {
+      askMutationEpochRef.current += 1;
       try {
         const res = await fetch(`${backendUrl}/api/want-done`, {
           method: 'POST',
           headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ id }),
+          body: JSON.stringify({ id, answerText: answerText || '' }),
         });
         if (res.status === 401) {
           setConnectError('Admin passport required');
           setConnectOpen(true);
-          return;
+          return { ok: false, error: 'Admin passport required' };
         }
         if (res.status === 429) {
           setConnectError('Too many attempts');
           setConnectOpen(true);
-          return;
+          return { ok: false, error: 'Too many attempts' };
         }
         if (!res.ok) {
           let errCode = `HTTP ${res.status}`;
@@ -632,16 +660,24 @@ export default function App() {
             // ignore non-JSON body
           }
           if (errCode === 'not_built_in_world_yet') {
-            setActionMsg('Not built in world yet — wait until Cappy creates the place.');
-            return;
+            const msg = 'Not built in world yet — wait until Cappy creates the place.';
+            setActionMsg(msg);
+            return { ok: false, error: msg };
           }
           throw new Error(errCode);
         }
         const payload = (await res.json().catch(() => ({}))) as {
+          saved?: boolean;
+          saveError?: string | null;
           creatorAsks?: CreatorAskItem[];
           wants?: BackendWant[];
           doneWants?: BackendWant[];
           proposalsCount?: number;
+          pendingAsksCount?: number;
+          openAsksCount?: number;
+          skippedAsksCount?: number;
+          doneAsksCount?: number;
+          allAsksCount?: number;
           creatorLog?: CreatorLogEntry[];
         };
         setLiveState((prev) =>
@@ -652,16 +688,26 @@ export default function App() {
                 wants: Array.isArray(payload.wants) ? payload.wants : prev.wants,
                 doneWants: Array.isArray(payload.doneWants) ? payload.doneWants : prev.doneWants,
                 proposalsCount: typeof payload.proposalsCount === 'number' ? payload.proposalsCount : prev.proposalsCount,
+                pendingAsksCount: typeof payload.pendingAsksCount === 'number' ? payload.pendingAsksCount : prev.pendingAsksCount,
+                openAsksCount: typeof payload.openAsksCount === 'number' ? payload.openAsksCount : prev.openAsksCount,
+                skippedAsksCount: typeof payload.skippedAsksCount === 'number' ? payload.skippedAsksCount : prev.skippedAsksCount,
+                doneAsksCount: typeof payload.doneAsksCount === 'number' ? payload.doneAsksCount : prev.doneAsksCount,
+                allAsksCount: typeof payload.allAsksCount === 'number' ? payload.allAsksCount : prev.allAsksCount,
                 creatorLog: Array.isArray(payload.creatorLog) ? payload.creatorLog : prev.creatorLog,
               }
             : prev
         );
-        setActionMsg('Marked done & saved.');
-        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        setActionMsg(
+          payload.saved === false
+            ? `Marked done in memory, backup save failed${payload.saveError ? `: ${payload.saveError}` : '.'}`
+            : 'Marked done & saved.'
+        );
+        return { ok: true, saved: payload.saved !== false, saveError: payload.saveError ?? null };
       } catch (err) {
-        setActionMsg(`Failed to mark done${err instanceof Error ? `: ${err.message}` : '.'}`);
+        const msg = err instanceof Error ? err.message : 'Request failed';
+        setActionMsg(`Failed to mark done: ${msg}`);
+        return { ok: false, error: msg };
       }
-      return;
     }
 
     const clockStr = formatClock(sim.trinidadHour, sim.trinidadMinute);
@@ -690,38 +736,87 @@ export default function App() {
         ].slice(0, 10),
       };
     });
+    return { ok: true, saved: true };
+  };
+
+  const handleSaveAskDraft = async (id: string, draftAnswer: string): Promise<AskActionResult> => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) {
+      return { ok: false, error: 'Not connected as Admin' };
+    }
+    askMutationEpochRef.current += 1;
+    try {
+      const res = await fetch(`${backendUrl}/api/ask-draft`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ id, draftAnswer }),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        return { ok: false, error: errJson.error || `HTTP ${res.status}` };
+      }
+      const payload = (await res.json().catch(() => ({}))) as {
+        saved?: boolean;
+        saveError?: string | null;
+        creatorAsks?: CreatorAskItem[];
+      };
+      setLiveState((prev) => {
+        if (!prev) return prev;
+        if (Array.isArray(payload.creatorAsks)) {
+          return { ...prev, creatorAsks: payload.creatorAsks };
+        }
+        if (Array.isArray(prev.creatorAsks)) {
+          return {
+            ...prev,
+            creatorAsks: prev.creatorAsks.map((a) => (a.id === id ? { ...a, draftAnswer } : a)),
+          };
+        }
+        return prev;
+      });
+      return { ok: true, saved: payload.saved !== false, saveError: payload.saveError ?? null };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Request failed' };
+    }
   };
 
   const handleUpdateAskStatus = async (
     id: string,
-    status: 'open' | 'done' | 'skipped',
+    status: 'pending' | 'done' | 'skipped',
     answerText?: string
-  ) => {
+  ): Promise<AskActionResult> => {
     if (authRole !== 'admin') {
-      setActionMsg('Only Creator Viresh (Admin) can update questions.');
-      return;
+      const msg = 'Only Creator Viresh (Admin) can update questions.';
+      setActionMsg(msg);
+      return { ok: false, error: msg };
     }
     if (mode === 'live' && backendUrl) {
+      askMutationEpochRef.current += 1;
       try {
         const res = await fetch(`${backendUrl}/api/ask-status`, {
           method: 'POST',
           headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ id, status, answerText: answerText || '' }),
+          body: JSON.stringify({ id, status, answerText: answerText ?? '' }),
         });
         if (res.status === 401) {
           setConnectError('Admin passport required');
           setConnectOpen(true);
-          return;
+          return { ok: false, error: 'Admin passport required' };
         }
         if (!res.ok) {
           const errJson = (await res.json().catch(() => ({}))) as { error?: string };
           throw new Error(errJson.error || `HTTP ${res.status}`);
         }
         const payload = (await res.json().catch(() => ({}))) as {
+          saved?: boolean;
+          saveError?: string | null;
           creatorAsks?: CreatorAskItem[];
           wants?: BackendWant[];
           doneWants?: BackendWant[];
           proposalsCount?: number;
+          pendingAsksCount?: number;
+          openAsksCount?: number;
+          skippedAsksCount?: number;
+          doneAsksCount?: number;
+          allAsksCount?: number;
           creatorLog?: CreatorLogEntry[];
           talkMessages?: TalkMessageItem[];
         };
@@ -733,35 +828,51 @@ export default function App() {
                 wants: Array.isArray(payload.wants) ? payload.wants : prev.wants,
                 doneWants: Array.isArray(payload.doneWants) ? payload.doneWants : prev.doneWants,
                 proposalsCount: typeof payload.proposalsCount === 'number' ? payload.proposalsCount : prev.proposalsCount,
+                pendingAsksCount: typeof payload.pendingAsksCount === 'number' ? payload.pendingAsksCount : prev.pendingAsksCount,
+                openAsksCount: typeof payload.openAsksCount === 'number' ? payload.openAsksCount : prev.openAsksCount,
+                skippedAsksCount: typeof payload.skippedAsksCount === 'number' ? payload.skippedAsksCount : prev.skippedAsksCount,
+                doneAsksCount: typeof payload.doneAsksCount === 'number' ? payload.doneAsksCount : prev.doneAsksCount,
+                allAsksCount: typeof payload.allAsksCount === 'number' ? payload.allAsksCount : prev.allAsksCount,
                 creatorLog: Array.isArray(payload.creatorLog) ? payload.creatorLog : prev.creatorLog,
                 talkMessages: Array.isArray(payload.talkMessages) ? payload.talkMessages : prev.talkMessages,
               }
             : prev
         );
-        setActionMsg(
-          status === 'done'
-            ? answerText
-              ? 'Answer saved & sent to Cappy!'
-              : 'Question archived as Done.'
-            : status === 'skipped'
-            ? 'Question moved to Skipped.'
-            : 'Question restored to Pending.'
-        );
-        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        if (payload.saved === false) {
+          setActionMsg(
+            `Updated in memory, but backup save failed${payload.saveError ? `: ${payload.saveError}` : '.'}`
+          );
+        } else {
+          setActionMsg(
+            status === 'done'
+              ? answerText
+                ? 'Answer saved & moved to Done.'
+                : 'Question moved to Done & saved.'
+              : status === 'skipped'
+              ? 'Question moved to Skipped & saved.'
+              : 'Question moved back to Pending & saved.'
+          );
+        }
+        return { ok: true, saved: payload.saved !== false, saveError: payload.saveError ?? null };
       } catch (err) {
-        setActionMsg(`Could not update question${err instanceof Error ? `: ${err.message}` : '.'}`);
+        const msg = err instanceof Error ? err.message : 'Request failed';
+        setActionMsg(`Could not update question: ${msg}`);
+        return { ok: false, error: msg };
       }
-      return;
     }
-    setActionMsg('Connect LIVE to persist question changes.');
+    const msg = 'Connect LIVE to persist question changes.';
+    setActionMsg(msg);
+    return { ok: false, error: msg };
   };
 
-  const handleUndoDone = async (id: string) => {
+  const handleUndoDone = async (id: string): Promise<AskActionResult> => {
     if (authRole !== 'admin') {
-      setActionMsg('Only Creator Viresh (Admin) can undo done items.');
-      return;
+      const msg = 'Only Creator Viresh (Admin) can undo done items.';
+      setActionMsg(msg);
+      return { ok: false, error: msg };
     }
     if (mode === 'live' && backendUrl) {
+      askMutationEpochRef.current += 1;
       try {
         const res = await fetch(`${backendUrl}/api/want-undo`, {
           method: 'POST',
@@ -773,10 +884,17 @@ export default function App() {
           throw new Error(errJson.error || `HTTP ${res.status}`);
         }
         const payload = (await res.json().catch(() => ({}))) as {
+          saved?: boolean;
+          saveError?: string | null;
           creatorAsks?: CreatorAskItem[];
           wants?: BackendWant[];
           doneWants?: BackendWant[];
           proposalsCount?: number;
+          pendingAsksCount?: number;
+          openAsksCount?: number;
+          skippedAsksCount?: number;
+          doneAsksCount?: number;
+          allAsksCount?: number;
           creatorLog?: CreatorLogEntry[];
         };
         setLiveState((prev) =>
@@ -787,16 +905,26 @@ export default function App() {
                 wants: Array.isArray(payload.wants) ? payload.wants : prev.wants,
                 doneWants: Array.isArray(payload.doneWants) ? payload.doneWants : prev.doneWants,
                 proposalsCount: typeof payload.proposalsCount === 'number' ? payload.proposalsCount : prev.proposalsCount,
+                pendingAsksCount: typeof payload.pendingAsksCount === 'number' ? payload.pendingAsksCount : prev.pendingAsksCount,
+                openAsksCount: typeof payload.openAsksCount === 'number' ? payload.openAsksCount : prev.openAsksCount,
+                skippedAsksCount: typeof payload.skippedAsksCount === 'number' ? payload.skippedAsksCount : prev.skippedAsksCount,
+                doneAsksCount: typeof payload.doneAsksCount === 'number' ? payload.doneAsksCount : prev.doneAsksCount,
+                allAsksCount: typeof payload.allAsksCount === 'number' ? payload.allAsksCount : prev.allAsksCount,
                 creatorLog: Array.isArray(payload.creatorLog) ? payload.creatorLog : prev.creatorLog,
               }
             : prev
         );
-        setActionMsg('Restored back to pending.');
-        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        setActionMsg(
+          payload.saved === false
+            ? `Moved back to Pending in memory, backup save failed${payload.saveError ? `: ${payload.saveError}` : '.'}`
+            : 'Moved back to Pending & saved.'
+        );
+        return { ok: true, saved: payload.saved !== false, saveError: payload.saveError ?? null };
       } catch (err) {
-        setActionMsg(`Could not undo${err instanceof Error ? `: ${err.message}` : '.'}`);
+        const msg = err instanceof Error ? err.message : 'Request failed';
+        setActionMsg(`Could not undo: ${msg}`);
+        return { ok: false, error: msg };
       }
-      return;
     }
     setSim((prev) => {
       const idx = prev.doneWants.findIndex((d) => d.id === id);
@@ -809,6 +937,7 @@ export default function App() {
         wants: [...prev.wants, { ...restored, progress: Math.max(0, restored.goal - 1) }],
       };
     });
+    return { ok: true, saved: true };
   };
 
   const handleSaveNow = async () => {
@@ -1594,7 +1723,10 @@ export default function App() {
   const activeDoneWants: BackendWant[] = isLive ? liveState.doneWants || [] : sim.doneWants;
   const activeDiary: BackendDiaryEntry[] = isLive ? liveState.last10Diary || [] : sim.diary;
   const activeCreatorAsks: CreatorAskItem[] = isLive ? liveState.creatorAsks || [] : [];
-  const activeOpenAsksCount = activeCreatorAsks.filter((a) => a && (!a.status || a.status === 'open')).length;
+  const activeOpenAsksCount = activeCreatorAsks.filter((a) => {
+    const s = String(a?.status || '').trim().toLowerCase();
+    return !s || s === 'pending' || s === 'open';
+  }).length;
   const activeProposalsCount = isLive
     ? (activeWorld?.pendingProposal ? 1 : 0) + activeOpenAsksCount
     : 0;
@@ -2501,8 +2633,9 @@ export default function App() {
                   customPlaces.find((p) => p.id === id)?.name || getPlaceDisplayName(id)
                 }
                 onProposalAction={(d) => void handleProposalAction(d)}
-                onMarkAskDone={(id) => void handleMarkDone(id)}
+                onMarkAskDone={handleMarkDone}
                 onUpdateAskStatus={handleUpdateAskStatus}
+                onSaveAskDraft={handleSaveAskDraft}
                 onUndoDone={handleUndoDone}
                 onGoToBuild={handleGoToBuild}
                 onObserveBuild={(item) => {
