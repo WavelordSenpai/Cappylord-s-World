@@ -2,14 +2,14 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "home",
-  "action": "look out window at Pond",
-  "category": "explore",
+  "action": "rest inside Home",
+  "category": "rest",
   "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "look out window at Pond",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "rest inside Home",
   "pendingSay": "...",
   "pendingReason": "gemini_error(gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\":): exploring",
   "pendingBy": "fallback",
@@ -27,12 +27,12 @@
   ],
   "needs": {
     "hunger": 0.91,
-    "energy": 0.984,
+    "energy": 1,
     "joy": 0.99,
     "curiosity": 0.988,
-    "chill": 0.9875,
+    "chill": 1,
     "loneliness": 0.416,
-    "boredom": 0
+    "boredom": 0.22
   },
   "interests": [
     "thermal dynamics of pond water",
@@ -1087,6 +1087,18 @@
       "replyToId": "msg_myd494la",
       "replyToSpeaker": "guest",
       "replyToName": "Velumiratio"
+    },
+    {
+      "id": "med_mydfs0si",
+      "from": "viresh",
+      "speaker": "creator_Viresh (admin)",
+      "senderName": "Viresh",
+      "text": "[SCREENSHOT] Cappy, I just sent you a picture. Quick test:  1. Do you see it? Yes or No 2. Do you like it? 3. Describe what you see - what is it, and what color is it? 4. What do you think it is?  Don't guess from my words, only tell me what you can actually see in the picture.",
+      "mediaKind": "screenshot",
+      "mediaDescription": "**Image Analysis:**\n- **Scene/Place:** Indoor room with tiled flooring and a dark mat or chair leg visible in the background.\n- **Objects/Builds:** A fluffy plush toy being held up by a hand. Nothing is floating, sunk, misplaced, or blocking a path.\n- **Text/Stats:** No text, timestamps, stats, or tabs visible.\n- **Key Details answering Viresh's note:** The plush toy is pear- or avocado-shaped, predominantly light green with a bright yellow belly, small black embroidered eyes and mouth, short stubby arms/legs, a brown and green stem-like top, and a pink flower accessory clipped near its right eye.",
+      "mediaModel": "gemini-3.5-flash-lite",
+      "t": "2027-01-01T16:18:59-04:00",
+      "seenByCappy": false
     }
   ],
   "creatorNotes": [
@@ -1290,13 +1302,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "watch pico tilt head",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-01T16:15:19-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "walk toward the garden",
       "category": "explore",
       "target": "garden",
@@ -1372,6 +1377,13 @@
       "target": "home",
       "t": "2027-01-01T16:19:03-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-01T16:19:18-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -1387,7 +1399,7 @@
     "food_court": 108,
     "mango_tree": 137,
     "boat_dock": 162,
-    "home": 103
+    "home": 104
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -1408,7 +1420,7 @@
     "geminiCallsToday": 629,
     "totalGeminiCalls": 1886,
     "refusedCount": 42,
-    "fallbackCount": 488,
+    "fallbackCount": 489,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 19,
@@ -1442,7 +1454,7 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:18:27-04:00",
+  "lastSavedAt": "2027-01-01T16:19:19-04:00",
   "lastSaveOk": true,
   "lastError": "gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1562,5 +1574,31 @@
     "cappy": [],
     "visitor": []
   },
-  "creatorLog": []
+  "creatorLog": [
+    {
+      "id": "med_mydfs0si",
+      "timestamp": "2027-01-01T20:19:31.458Z",
+      "timestampAst": "2027-01-01T16:18:59-04:00",
+      "sender": "creator_viresh",
+      "senderName": "Viresh",
+      "kind": "screenshot",
+      "text": "Cappy, I just sent you a picture. Quick test:  1. Do you see it? Yes or No 2. Do you like it? 3. Describe what you see - what is it, and what color is it? 4. What do you think it is?  Don't guess from my words, only tell me what you can actually see in the picture.",
+      "mediaDescription": "**Image Analysis:**\n- **Scene/Place:** Indoor room with tiled flooring and a dark mat or chair leg visible in the background.\n- **Objects/Builds:** A fluffy plush toy being held up by a hand. Nothing is floating, sunk, misplaced, or blocking a path.\n- **Text/Stats:** No text, timestamps, stats, or tabs visible.\n- **Key Details answering Viresh's note:** The plush toy is pear- or avocado-shaped, predominantly light green with a bright yellow belly, small black embroidered eyes and mouth, short stubby arms/legs, a brown and green stem-like top, and a pink flower accessory clipped near its right eye.",
+      "mediaUrl": null,
+      "mediaMeta": {
+        "visionOk": true,
+        "visionModel": "gemini-3.5-flash-lite",
+        "provider": "gemini-vision",
+        "frameCount": null,
+        "durationSec": null,
+        "mimeType": "image/jpeg",
+        "fileName": "17988347250718695032729642530713.jpg"
+      },
+      "status": "unread",
+      "readAt": null,
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "gemini"
+    }
+  ]
 }
