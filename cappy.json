@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "barrel_den",
-  "action": "curl up on cushions",
-  "category": "sleep",
-  "target": "barrel_den",
+  "place": "pond",
+  "action": "float and test surface warmth",
+  "category": "float",
+  "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "curl up on cushions",
-  "pendingSay": "...",
-  "pendingReason": "gemini_error(refused:must_move_away_from:pond): time to move",
-  "pendingBy": "fallback",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "float and test surface warmth",
+  "pendingSay": "Viresh, testing how the top layer absorbs this afternoon heat before the evening breeze.",
+  "pendingReason": "Checking if the peak sun has warmed the top water layer compared to the deeper pool.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "...",
+  "lastSay": "Viresh, testing how the top layer absorbs this afternoon heat before the evening breeze.",
   "recentSays": [
-    "Viresh, these market stalls hold a steady citrus draft in the afternoon heat. Chill bruv.",
-    "Viresh, these market thatch eaves create a clean aerodynamic pocket. Chill bruv.",
-    "Heading over to the garden, Viresh. Let's see how those fern beds are keeping cool. Chill bruv.",
     "Viresh, these fern roots keep a remarkably steady micro-climate under the afternoon sun. Chill bruv.",
     "Viresh, these fern fronds keep the soil surprisingly damp and cool. Chill bruv.",
     "Viresh, heading back to the emerald pool to check the afternoon water temp. Chill bruv.",
     "Viresh, this emerald water balances the afternoon sun nicely. Chill bruv.",
-    "Checking the mid-depth water temperature against the surface glare, Viresh."
+    "Checking the mid-depth water temperature against the surface glare, Viresh.",
+    "Viresh, these barrel hoops keep the afternoon air wonderfully calm. Chill bruv.",
+    "Heading out to check the courtyard pool surface under the afternoon sun, Viresh. Chill bruv.",
+    "Viresh, testing how the top layer absorbs this afternoon heat before the evening breeze."
   ],
   "needs": {
-    "hunger": 0.44,
+    "hunger": 0.395,
     "energy": 1,
-    "joy": 0.97,
-    "curiosity": 0.964,
+    "joy": 0.99,
+    "curiosity": 0.988,
     "chill": 1,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "island arrangement",
     "midnight water floating",
     "botanical sun-tracking",
     "Lagoon tide tracking",
@@ -74,7 +73,8 @@
     "Garden micro-climate tracking",
     "Avian wave response tracking",
     "indoor-outdoor thermal gradients",
-    "thermal architecture"
+    "thermal architecture",
+    "surface thermometry"
   ],
   "likes": [
     "The open lagoon breeze sweeping across the weathered pier",
@@ -131,30 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T15:47:05-04:00",
-      "place": "garden",
-      "action": "testing fern soil moisture retention",
-      "reflection": "Noticing how the cool damp earth under the ferns contrasts with the warm open air.",
-      "learned": "garden: Dense fern roots create a cool subsurface moisture pocket protected from open air evaporation.",
-      "curiosityQuestion": "Do the fern roots hold moisture longer than the hibiscus beds?"
-    },
-    {
-      "t": "2027-01-01T15:47:20-04:00",
-      "place": "boat_dock",
-      "action": "walking over to the pier",
-      "reflection": "Moving over to the Pier to catch the sea breeze off the turquoise lagoon.",
-      "learned": "boat_dock: Open coastal air currents maintain a steady cooling draft across the teak deck planks.",
-      "curiosityQuestion": "Does the open lagoon breeze register cooler than the garden ferns?"
-    },
-    {
-      "t": "2027-01-01T15:47:35-04:00",
-      "place": "boat_dock",
-      "action": "observing pier breeze currents",
-      "reflection": "Observing how the thatched pavilion roof channels the sea breeze across the timber planks.",
-      "learned": "boat_dock: Thatch roof geometry creates a gentle downward stagnation current beneath the pavilion peak.",
-      "curiosityQuestion": "Does the thatch roof apex create a steady downward pressure under afternoon gusts?"
-    },
     {
       "t": "2027-01-01T15:47:50-04:00",
       "place": "boat_dock",
@@ -370,6 +346,30 @@
       "reflection": "Water column thermal layering holds steady under the afternoon sun. Chill bruv.",
       "learned": "pond: Mid-depth water column maintains a stable thermal buffer against surface radiation.",
       "curiosityQuestion": "Does the temperature gradient in the pond tighten as the afternoon wanes?"
+    },
+    {
+      "t": "2027-01-01T15:55:50-04:00",
+      "place": "barrel_den",
+      "action": "loaf inside the barrel den",
+      "reflection": "Stave barrel microclimates keep the afternoon heat neatly balanced. Chill bruv.",
+      "learned": "barrel_den: Curved wooden staves insulate the interior from sudden afternoon breezes.",
+      "curiosityQuestion": "Do the curved wooden staves dampen the ambient sound from the surrounding lagoon?"
+    },
+    {
+      "t": "2027-01-01T15:56:05-04:00",
+      "place": "pond",
+      "action": "slide out toward the pond",
+      "reflection": "Barrel staves keep the afternoon draft at bay while the sun hangs high over the lagoon.",
+      "learned": "barrel_den: Enclosed wooden staves create a stable acoustic dead zone compared to open shoreline areas.",
+      "curiosityQuestion": "Does the surface water temperature peak right around now before the evening breeze kicks in?"
+    },
+    {
+      "t": "2027-01-01T15:56:20-04:00",
+      "place": "pond",
+      "action": "float and test surface warmth",
+      "reflection": "The afternoon sun beats down on the emerald water, creating a pleasant thermal split right at the surface.",
+      "learned": "pond: Surface water absorbs direct afternoon solar radiation faster than the deeper column.",
+      "curiosityQuestion": "Does the top water layer cool down instantly when a cloud passes overhead?"
     }
   ],
   "creatorAsks": [
@@ -973,8 +973,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the temperature gradient in the pond tighten as the afternoon wanes?",
-  "lastReflection": "Water column thermal layering holds steady under the afternoon sun. Chill bruv.",
+  "openQuestion": "Does the top water layer cool down instantly when a cloud passes overhead?",
+  "lastReflection": "The afternoon sun beats down on the emerald water, creating a pleasant thermal split right at the surface.",
   "wants": [
     {
       "id": "w2",
@@ -1154,27 +1154,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "floating in the emerald pool",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-01T15:52:50-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "drifting calmly in the pool",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-01T15:53:05-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "wandering toward market stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-01T15:53:20-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "inspect market fruit scents",
       "category": "explore",
       "target": "market",
@@ -1236,10 +1215,31 @@
       "target": "barrel_den",
       "t": "2027-01-01T15:55:35-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "loaf inside the barrel den",
+      "category": "rest",
+      "target": "barrel_den",
+      "t": "2027-01-01T15:55:50-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "slide out toward the pond",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-01T15:56:05-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "float and test surface warmth",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-01T15:56:20-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 326,
+    "pond": 328,
     "lido_beach": 131,
     "market": 99,
     "lookout": 168,
@@ -1252,7 +1252,7 @@
     "mango_tree": 134,
     "boat_dock": 155,
     "gazebo": 96,
-    "barrel_den": 95,
+    "barrel_den": 96,
     "home": 98
   },
   "seenPairs": {
@@ -1271,8 +1271,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 551,
-    "totalGeminiCalls": 1808,
+    "geminiCallsToday": 554,
+    "totalGeminiCalls": 1811,
     "refusedCount": 41,
     "fallbackCount": 485,
     "dreamsCount": 0,
@@ -1281,11 +1281,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1899
+    "totalTicks": 1902
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798833335564,
+    "lastGeminiCallMs": 1798833380567,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1308,9 +1308,9 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T15:52:29-04:00",
+  "lastSavedAt": "2027-01-01T15:55:38-04:00",
   "lastSaveOk": true,
-  "lastError": "refused:must_move_away_from:pond",
+  "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
@@ -1319,13 +1319,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1345,
-      "ok": 373,
+      "calls": 1348,
+      "ok": 376,
       "errors": 972,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T15:55:35-04:00",
+      "lastUsedAt": "2027-01-01T15:56:20-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1401,8 +1401,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6104,
-      "ok": 932,
+      "calls": 6107,
+      "ok": 935,
       "errors": 5172
     },
     "groq": {
@@ -1414,11 +1414,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "pond",
-    "x": 0.3,
-    "z": -1.1,
-    "doing": "hopping along the pond bank watching ripples",
-    "mood": "curious",
+    "place": "market",
+    "x": 2.4,
+    "z": 15.6,
+    "doing": "fluttering and singing soft notes",
+    "mood": "bright",
     "ticksInState": 1
   },
   "moodTag": "serene"
