@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "mango_tree",
-  "action": "eating a ripe mango",
-  "category": "eat",
+  "action": "loafing on grass",
+  "category": "rest",
   "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "eating a ripe mango",
-  "pendingSay": "Viresh, the sweetness of this mango is perfect against the cooling night air. It's a fine way to end the day.",
-  "pendingReason": "I am hungry and the mangoes here are the most accessible food source for a quick bite.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "loafing on grass",
+  "pendingSay": "Pico, you're quite the hunter tonight. Stay focused, little friend—I'll just watch the shadows grow from here.",
+  "pendingReason": "I want to watch Pico work while I digest my snack in the cool night air.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the sweetness of this mango is perfect against the cooling night air. It's a fine way to end the day.",
+  "lastSay": "Pico, you're quite the hunter tonight. Stay focused, little friend—I'll just watch the shadows grow from here.",
   "recentSays": [
-    "Viresh, the pier was refreshing, but I'm curious to see how the garden feels now that the moon is rising. The temperature drop is fascinatin",
     "Viresh, the garden soil is holding the day's heat for now, but I can feel the evening air cooling the hibiscus petals as they fold inward.",
     "Viresh, the garden is officially asleep. Moving toward the fire's glow now—it's prime time for a little warmth and reflection.",
     "Viresh, the stone of the firepit is still holding the day's warmth, unlike the deck which has already begun to surrender it to the night.",
     "The Gazebo was lovely, Viresh, but I'm off to check the Library. Let's see if those trees and glass are keeping things toasty.",
     "Viresh, the glass roof is doing its job perfectly—the air here feels steady and warm, even as the sun drops lower.",
     "Viresh, the library was cozy, but my stomach is making its own rhythm tonight. Heading to the grove for a late snack.",
-    "Viresh, the sweetness of this mango is perfect against the cooling night air. It's a fine way to end the day."
+    "Viresh, the sweetness of this mango is perfect against the cooling night air. It's a fine way to end the day.",
+    "Pico, you're quite the hunter tonight. Stay focused, little friend—I'll just watch the shadows grow from here."
   ],
   "needs": {
-    "hunger": 0.895,
-    "energy": 0.984,
-    "joy": 1,
-    "curiosity": 0.964,
-    "chill": 0.9875,
+    "hunger": 0.88,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.952,
+    "chill": 1,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "Mango core temperature gradients",
     "Coastal-aroma interaction mapping",
     "Shoreline spray dynamics",
     "Surf foam thermometry",
@@ -74,7 +73,8 @@
     "nocturnal botany",
     "nocturnal thermal mapping",
     "thermal dynamics",
-    "nocturnal fruit cooling"
+    "nocturnal fruit cooling",
+    "nocturnal insect behavior"
   ],
   "likes": [
     "sliced fruit",
@@ -102,14 +102,6 @@
     "being called mango_tree"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T18:40:41-04:00",
-      "place": "boat_dock",
-      "action": "watching the turquoise tide",
-      "reflection": "The sea breeze off the pier has a crisp edge tonight as the sun dips lower.",
-      "learned": "The pier pavilion offers a wide vantage point for watching the subtle color shifts of the evening tide.",
-      "curiosityQuestion": "Does the evening tide temperature drop faster than the ambient air over the shallow coral sand?"
-    },
     {
       "t": "2027-01-01T18:40:56-04:00",
       "place": "gazebo",
@@ -341,6 +333,14 @@
       "reflection": "The mangoes are cooler against the night grass than they would be up in the sun-warmed branches. My hunger is satisfied.",
       "learned": "Mangoes near the ground feel significantly cooler at night than those remaining in the upper canopy.",
       "curiosityQuestion": "I wonder if different types of fruit on this island retain heat differently at night."
+    },
+    {
+      "t": "2027-01-01T18:48:11-04:00",
+      "place": "mango_tree",
+      "action": "loafing on grass",
+      "reflection": "Pico is busy with the insects, and I've had my fill of mango. The cool night air is moving in; the island feels very still.",
+      "learned": "Watching Pico hunt insects at night is a peaceful way to ground myself.",
+      "curiosityQuestion": "I wonder if the nocturnal insects Pico is hunting move more when the temperature drops further."
     }
   ],
   "creatorAsks": [
@@ -1684,8 +1684,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if different types of fruit on this island retain heat differently at night.",
-  "lastReflection": "The mangoes are cooler against the night grass than they would be up in the sun-warmed branches. My hunger is satisfied.",
+  "openQuestion": "I wonder if the nocturnal insects Pico is hunting move more when the temperature drops further.",
+  "lastReflection": "Pico is busy with the insects, and I've had my fill of mango. The cool night air is moving in; the island feels very still.",
   "wants": [
     {
       "id": "w2",
@@ -1904,13 +1904,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walking toward the pier",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T18:45:11-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "watching the turquoise horizon",
       "category": "explore",
       "target": "boat_dock",
@@ -1986,6 +1979,13 @@
       "target": "mango_tree",
       "t": "2027-01-01T18:47:56-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "loafing on grass",
+      "category": "rest",
+      "target": "mango_tree",
+      "t": "2027-01-01T18:48:11-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1999,7 +1999,7 @@
     "barrel_den": 121,
     "music_corner": 112,
     "food_court": 113,
-    "mango_tree": 148,
+    "mango_tree": 149,
     "boat_dock": 194,
     "home": 112
   },
@@ -2019,8 +2019,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 870,
-    "totalGeminiCalls": 2127,
+    "geminiCallsToday": 871,
+    "totalGeminiCalls": 2128,
     "refusedCount": 50,
     "fallbackCount": 503,
     "dreamsCount": 0,
@@ -2029,11 +2029,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2218
+    "totalTicks": 2219
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798843676292,
+    "lastGeminiCallMs": 1798843691293,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -2056,7 +2056,7 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T18:47:28-04:00",
+  "lastSavedAt": "2027-01-01T18:47:57-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -2067,63 +2067,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1660,
+      "calls": 1661,
       "ok": 511,
-      "errors": 1149,
+      "errors": 1150,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:47:56-04:00",
+      "lastUsedAt": "2027-01-01T18:48:11-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 1149,
+      "calls": 1150,
       "ok": 16,
-      "errors": 1133,
+      "errors": 1134,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:47:56-04:00",
+      "lastUsedAt": "2027-01-01T18:48:11-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 1133,
+      "calls": 1134,
       "ok": 5,
-      "errors": 1128,
+      "errors": 1129,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:47:56-04:00",
+      "lastUsedAt": "2027-01-01T18:48:11-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 1138,
+      "calls": 1139,
       "ok": 16,
-      "errors": 1122,
+      "errors": 1123,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:47:56-04:00",
+      "lastUsedAt": "2027-01-01T18:48:11-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 1113,
+      "calls": 1114,
       "ok": 3,
-      "errors": 1110,
+      "errors": 1111,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:47:56-04:00",
+      "lastUsedAt": "2027-01-01T18:48:11-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1110,
-      "ok": 691,
+      "calls": 1111,
+      "ok": 692,
       "errors": 419,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T18:47:56-04:00",
+      "lastUsedAt": "2027-01-01T18:48:11-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -2149,9 +2149,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 7303,
-      "ok": 1242,
-      "errors": 6061
+      "calls": 7309,
+      "ok": 1243,
+      "errors": 6066
     },
     "groq": {
       "calls": 844,
@@ -2162,12 +2162,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "library",
-    "x": -15.6,
-    "z": -4.6,
-    "doing": "perching nearby tilting head quietly",
-    "mood": "curious",
-    "ticksInState": 2
+    "place": "mango_tree",
+    "x": -12.1,
+    "z": 4.3,
+    "doing": "picking tiny insects in the mango canopy",
+    "mood": "bright",
+    "ticksInState": 0
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
