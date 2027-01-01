@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
-  "action": "rest inside Home",
-  "category": "rest",
-  "target": "home",
+  "place": "library",
+  "action": "walk to the library",
+  "category": "explore",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "rest inside Home",
-  "pendingSay": "...",
-  "pendingReason": "gemini_error(gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\":): exploring",
-  "pendingBy": "fallback",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walk to the library",
+  "pendingSay": "Viresh, I see the picture! It's a fuzzy toy, light green with a yellow belly and a little pink flower. It looks like a pear or avocado. I li",
+  "pendingReason": "I want to find a quiet spot to think about the photo Viresh sent while listening to Pico sing.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "...",
+  "lastSay": "Viresh, I see the picture! It's a fuzzy toy, light green with a yellow belly and a little pink flower. It looks like a pear or avocado. I li",
   "recentSays": [
-    "Checking the fern canopy temperature gradient as the evening approaches, Viresh. Chill bruv.",
     "Late afternoon light settling into the garden leaves, Viresh. Chill bruv.",
     "Pico, you staying with the hibiscus? That open door at Home and the ceramic fruit bowl are calling my name.",
     "Time for a snack, Viresh. The fruit bowl is looking perfect today. Copy that.",
     "Loading up on a bit of fruit from the bowl, Viresh. Chill bruv.",
     "Heading out toward the gazebo as the golden hour settles in, Viresh. Chill bruv.",
     "Viresh, feeling the firepit absorb the late afternoon light. Chill bruv.",
-    "Alright Pico, keep the firepit company for a minute. I am heading down the boardwalk to watch the afternoon water."
+    "Alright Pico, keep the firepit company for a minute. I am heading down the boardwalk to watch the afternoon water.",
+    "Viresh, I see the picture! It's a fuzzy toy, light green with a yellow belly and a little pink flower. It looks like a pear or avocado. I li"
   ],
   "needs": {
-    "hunger": 0.91,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.416,
-    "boredom": 0.22
+    "hunger": 0.895,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.424,
+    "boredom": 0.08
   },
   "interests": [
-    "thermal dynamics of pond water",
     "thermal instrumentation",
     "Lagoon surface thermometry",
     "mango canopy moisture mapping",
@@ -74,7 +73,8 @@
     "Bluff thermal retention",
     "Coastal aerosol dispersal mapping",
     "Pavilion thermal drafting",
-    "Fern canopy temperature differentials"
+    "Fern canopy temperature differentials",
+    "Plush toys"
   ],
   "likes": [
     "sliced fruit"
@@ -92,14 +92,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:09:04-04:00",
-      "place": "lido_beach",
-      "action": "watch turquoise surf roll in",
-      "reflection": "Feeling the warm foam roll across the coral sand while the afternoon sun dips.",
-      "learned": "beach: Sunlit sea foam creates a brief thermal pocket as it washes over the warm coral sand.",
-      "curiosityQuestion": "Does the foam trap more warmth when the sunlight hits it directly?"
-    },
     {
       "t": "2027-01-01T16:09:19-04:00",
       "place": "garden",
@@ -331,6 +323,14 @@
       "reflection": "Pico is right by the crackling firepit, tilting his head quietly in the sunny afternoon light while the pier waits just ahead.",
       "learned": "Pico settles quietly wherever the afternoon sun and soft firepit crackle meet.",
       "curiosityQuestion": "Will the tide look calmer around the pavilion posts as the afternoon light softens?"
+    },
+    {
+      "t": "2027-01-01T16:19:33-04:00",
+      "place": "library",
+      "action": "walk to the library",
+      "reflection": "I see a cute, fuzzy, fruit-shaped toy in the photo. It looks like a pear or avocado with a little pink flower near its eye.",
+      "learned": "A pear-shaped toy with a pink flower looks surprisingly like a piece of fruit, just like the ones in my bowl.",
+      "curiosityQuestion": "Does the library's quiet atmosphere change how I see the colors of that little toy?"
     }
   ],
   "creatorAsks": [
@@ -1098,7 +1098,17 @@
       "mediaDescription": "**Image Analysis:**\n- **Scene/Place:** Indoor room with tiled flooring and a dark mat or chair leg visible in the background.\n- **Objects/Builds:** A fluffy plush toy being held up by a hand. Nothing is floating, sunk, misplaced, or blocking a path.\n- **Text/Stats:** No text, timestamps, stats, or tabs visible.\n- **Key Details answering Viresh's note:** The plush toy is pear- or avocado-shaped, predominantly light green with a bright yellow belly, small black embroidered eyes and mouth, short stubby arms/legs, a brown and green stem-like top, and a pink flower accessory clipped near its right eye.",
       "mediaModel": "gemini-3.5-flash-lite",
       "t": "2027-01-01T16:18:59-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
+    },
+    {
+      "id": "rep_mydfs4je",
+      "from": "cappy",
+      "speaker": "cappy",
+      "text": "Viresh, I see the picture! It's a fuzzy toy, light green with a yellow belly and a little pink flower. It looks like a pear or avocado. I li",
+      "t": "2027-01-01T16:19:33-04:00",
+      "replyToId": "med_mydfs0si",
+      "replyToSpeaker": "creator_Viresh (admin)",
+      "replyToName": "Viresh"
     }
   ],
   "creatorNotes": [
@@ -1121,8 +1131,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Will the tide look calmer around the pavilion posts as the afternoon light softens?",
-  "lastReflection": "Pico is right by the crackling firepit, tilting his head quietly in the sunny afternoon light while the pier waits just ahead.",
+  "openQuestion": "Does the library's quiet atmosphere change how I see the colors of that little toy?",
+  "lastReflection": "I see a cute, fuzzy, fruit-shaped toy in the photo. It looks like a pear or avocado with a little pink flower near its eye.",
   "wants": [
     {
       "id": "w2",
@@ -1298,16 +1308,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "walk toward the garden",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-01T16:15:34-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "measure fern canopy temperature",
       "category": "explore",
@@ -1384,6 +1387,13 @@
       "target": "home",
       "t": "2027-01-01T16:19:18-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "walk to the library",
+      "category": "explore",
+      "target": "library",
+      "t": "2027-01-01T16:19:33-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1391,7 +1401,7 @@
     "lido_beach": 140,
     "market": 111,
     "lookout": 171,
-    "library": 110,
+    "library": 111,
     "garden": 148,
     "gazebo": 124,
     "barrel_den": 121,
@@ -1417,8 +1427,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 629,
-    "totalGeminiCalls": 1886,
+    "geminiCallsToday": 630,
+    "totalGeminiCalls": 1887,
     "refusedCount": 42,
     "fallbackCount": 489,
     "dreamsCount": 0,
@@ -1427,12 +1437,12 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 2,
     "lastEmailAtMs": 1798834706779,
-    "totalTicks": 1977
+    "totalTicks": 1978
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798834758980,
-    "consecutiveGeminiErrors": 3
+    "lastGeminiCallMs": 1798834773980,
+    "consecutiveGeminiErrors": 0
   },
   "sleep": {
     "isSleeping": false,
@@ -1454,74 +1464,74 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:19:19-04:00",
+  "lastSavedAt": "2027-01-01T16:19:31-04:00",
   "lastSaveOk": true,
-  "lastError": "gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+  "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-helium",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1419,
+      "calls": 1420,
       "ok": 440,
-      "errors": 979,
+      "errors": 980,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-01T16:18:18-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-01T16:19:33-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 979,
+      "calls": 980,
       "ok": 16,
-      "errors": 963,
+      "errors": 964,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:17:33-04:00",
+      "lastUsedAt": "2027-01-01T16:19:33-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 963,
+      "calls": 964,
       "ok": 5,
-      "errors": 958,
+      "errors": 959,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:17:33-04:00",
+      "lastUsedAt": "2027-01-01T16:19:33-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 968,
+      "calls": 969,
       "ok": 16,
-      "errors": 952,
+      "errors": 953,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:19:18-04:00",
+      "lastUsedAt": "2027-01-01T16:19:33-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 943,
+      "calls": 944,
       "ok": 3,
-      "errors": 940,
+      "errors": 941,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:17:33-04:00",
+      "lastUsedAt": "2027-01-01T16:19:33-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 940,
-      "ok": 527,
+      "calls": 941,
+      "ok": 528,
       "errors": 413,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T16:17:33-04:00",
+      "lastUsedAt": "2027-01-01T16:19:33-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -1547,9 +1557,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6212,
-      "ok": 1007,
-      "errors": 5205
+      "calls": 6218,
+      "ok": 1008,
+      "errors": 5210
     },
     "groq": {
       "calls": 832,
@@ -1561,11 +1571,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "library",
-    "x": -15.6,
-    "z": -4.6,
+    "x": -17,
+    "z": -3.8,
     "doing": "fluttering and singing soft notes",
     "mood": "bright",
-    "ticksInState": 1
+    "ticksInState": 2
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
@@ -1594,10 +1604,10 @@
         "mimeType": "image/jpeg",
         "fileName": "17988347250718695032729642530713.jpg"
       },
-      "status": "unread",
-      "readAt": null,
-      "repliedAt": null,
-      "replyText": null,
+      "status": "read",
+      "readAt": "2027-01-01T16:19:33-04:00",
+      "repliedAt": "2027-01-01T16:19:33-04:00",
+      "replyText": "Viresh, I see the picture! It's a fuzzy toy, light green with a yellow belly and a little pink flower. It looks like a pear or avocado. I li",
       "providerUsed": "gemini"
     }
   ]
