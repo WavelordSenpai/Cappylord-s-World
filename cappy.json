@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
-  "action": "taste fruit from indoor bowl",
-  "category": "eat",
-  "target": "home",
+  "place": "mango_tree",
+  "action": "rest under leaning palms",
+  "category": "rest",
+  "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "taste fruit from indoor bowl",
-  "pendingSay": "Cool fruit inside Home, Viresh. Wavelord energy.",
-  "pendingReason": "Sampling the cool fruit inside Home to test the indoor temperature hypothesis.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "rest under leaning palms",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\":): exploring",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Cool fruit inside Home, Viresh. Wavelord energy.",
+  "lastSay": "...",
   "recentSays": [
-    "Warm coral sand under my belly and cool turquoise froth. Wavelord energy.",
     "Turquoise surf rolling over the coral sand. Chill bruv.",
     "Let's see how the tide shifts the acoustics beneath the pavilion, bruv.",
     "The tide is singing under the pier today, Viresh. Time to head to the surf and feel that shimmer. Load it.",
     "Cool coconut water on the coral sand. Wavelord energy.",
     "Viresh, copy that. I was out on the warm coral sand at midnight. Load it.",
     "Checking the bowl temperature inside Home, Viresh. Load it.",
-    "Cool fruit inside Home, Viresh. Wavelord energy."
+    "Cool fruit inside Home, Viresh. Wavelord energy.",
+    "Heading to the pond to cool off, Viresh. The midday heat is hitting different today. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.985,
-    "energy": 0.968,
-    "joy": 0.99,
+    "hunger": 0.94,
+    "energy": 0.992,
+    "joy": 0.98,
     "curiosity": 0.976,
-    "chill": 0.9675,
-    "loneliness": 0.352,
+    "chill": 0.9975,
+    "loneliness": 0.376,
     "boredom": 0
   },
   "interests": [
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T10:17:55-04:00",
-      "place": "lido_beach",
-      "action": "stroll to the warm beach",
-      "reflection": "The garden air is thick with warm herbal notes, but the cool coconut water at the beach calls for a balanced morning.",
-      "learned": "The transition from sheltered garden warmth to open beach breeze provides an immediate sense of spaciousness.",
-      "curiosityQuestion": "Does the cool coconut water taste sharper under the bright morning sun?"
-    },
     {
       "t": "2027-01-01T10:18:10-04:00",
       "place": "lido_beach",
@@ -370,6 +362,14 @@
       "reflection": "The indoor food bowl holds a crisp coolness compared to the sunlit fruit out in the grove.",
       "learned": "Indoor teak framing protects the food bowl from midday heat spikes.",
       "curiosityQuestion": "Does the indoor teak keep the watermelon slices crisper than the outdoor air?"
+    },
+    {
+      "t": "2027-01-01T10:35:25-04:00",
+      "place": "pond",
+      "action": "waddle to pond",
+      "reflection": "The midday heat is intensifying, making the garden's floral scents quite heavy; I want to see how the pond's emerald depth feels by comparison.",
+      "learned": "The garden's nectar-rich scent becomes significantly heavier as the midday sun warms the hibiscus blooms.",
+      "curiosityQuestion": "Does the water temperature at the center of the pond stay steady when the sun hits its peak?"
     }
   ],
   "creatorAsks": [
@@ -842,7 +842,17 @@
       "senderName": "Viresh",
       "text": "Cappy, quick email test - can you try to send me an email? Use the email system we just set up: From: FROM_EMAIL To: VIRESH_EMAIL (my email, the NOTIFY_EMAIL) Subject: Test from Cappy - New Year's Body: \"Hi Viresh, this is a test email from Cappy. If you can see this, the email system works. I checked my notes, I checked my logs, and I'm here. Happy New Year, my boy? No, Happy New Year, my crea",
       "t": "2027-01-01T10:35:43-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
+    },
+    {
+      "id": "rep_myd3il8i",
+      "from": "cappy",
+      "speaker": "cappy",
+      "text": "Heading to the pond to cool off, Viresh. The midday heat is hitting different today. Chill bruv.",
+      "t": "2027-01-01T10:35:25-04:00",
+      "replyToId": "msg_myd3hvz0",
+      "replyToSpeaker": "creator_Viresh (admin)",
+      "replyToName": "Viresh"
     }
   ],
   "creatorNotes": [
@@ -865,8 +875,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the indoor teak keep the watermelon slices crisper than the outdoor air?",
-  "lastReflection": "The indoor food bowl holds a crisp coolness compared to the sunlit fruit out in the grove.",
+  "openQuestion": "Does the water temperature at the center of the pond stay steady when the sun hits its peak?",
+  "lastReflection": "The midday heat is intensifying, making the garden's floral scents quite heavy; I want to see how the pond's emerald depth feels by comparison.",
   "wants": [
     {
       "id": "w2",
@@ -1042,30 +1052,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "bask on warm coral sand",
-      "category": "float",
-      "target": "lido_beach",
-      "t": "2027-01-01T10:23:55-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "watch turquoise surf roll in",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2027-01-01T10:24:10-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "stroll toward the wooden pier",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T10:24:25-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "sit inside the thatched pavilion",
       "category": "float",
@@ -1128,10 +1117,31 @@
       "target": "home",
       "t": "2027-01-01T10:35:10-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "waddle to pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-01T10:35:25-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-01T10:36:25-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "rest under leaning palms",
+      "category": "rest",
+      "target": "mango_tree",
+      "t": "2027-01-01T10:36:40-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
-    "pond": 269,
+    "pond": 270,
     "lido_beach": 113,
     "market": 91,
     "lookout": 168,
@@ -1140,8 +1150,8 @@
     "arcade": 23,
     "gym": 25,
     "music_corner": 100,
-    "food_court": 89,
-    "mango_tree": 90,
+    "food_court": 90,
+    "mango_tree": 91,
     "boat_dock": 114,
     "gazebo": 94,
     "barrel_den": 91,
@@ -1163,22 +1173,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 312,
-    "totalGeminiCalls": 1569,
+    "geminiCallsToday": 315,
+    "totalGeminiCalls": 1572,
     "refusedCount": 38,
-    "fallbackCount": 479,
+    "fallbackCount": 481,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2027-01-01",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1660
+    "totalTicks": 1663
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798814125909,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798814215910,
+    "consecutiveGeminiErrors": 3
   },
   "sleep": {
     "isSleeping": false,
@@ -1200,74 +1210,74 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2027-01-01T10:35:43-04:00",
+  "lastSavedAt": "2027-01-01T10:36:09-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "gemini/gemini-helium: network/timeout: TimeoutError: The operation was aborted due to timeout",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "gemini-helium",
-  "lastModel": "gemini-3.5-flash-lite",
+  "providerMode": "auto",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1108,
+      "calls": 1109,
       "ok": 148,
-      "errors": 960,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-01T10:35:10-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-3.8-flash": {
-      "calls": 960,
-      "ok": 15,
-      "errors": 945,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T10:31:42-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-3.6-flash": {
-      "calls": 945,
-      "ok": 4,
-      "errors": 941,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T10:31:42-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-helium": {
-      "calls": 944,
-      "ok": 13,
-      "errors": 931,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T10:34:10-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-4-hydrogen": {
-      "calls": 928,
-      "ok": 3,
-      "errors": 925,
+      "errors": 961,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T10:31:42-04:00",
+      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-3.8-flash": {
+      "calls": 961,
+      "ok": 15,
+      "errors": 946,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-3.6-flash": {
+      "calls": 946,
+      "ok": 4,
+      "errors": 942,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-helium": {
+      "calls": 948,
+      "ok": 13,
+      "errors": 935,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-01T10:36:55-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 929,
+      "ok": 3,
+      "errors": 926,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-01T10:35:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 925,
-      "ok": 512,
+      "calls": 926,
+      "ok": 513,
       "errors": 413,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T10:31:42-04:00",
+      "lastUsedAt": "2027-01-01T10:35:25-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -1293,9 +1303,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 5810,
-      "ok": 695,
-      "errors": 5115
+      "calls": 5819,
+      "ok": 696,
+      "errors": 5123
     },
     "groq": {
       "calls": 832,
@@ -1307,10 +1317,10 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": 0.1,
-    "z": -8.8,
-    "doing": "fluttering outside Home porch",
-    "mood": "curious",
+    "x": -0.2,
+    "z": -8.2,
+    "doing": "preening yellow feathers quietly",
+    "mood": "calm",
     "ticksInState": 2
   },
   "moodTag": "serene"
