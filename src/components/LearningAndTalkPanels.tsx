@@ -1072,6 +1072,7 @@ export function TalkToCappyPanel({
   );
   const [vvInset, setVvInset] = useState(0);
   const [vvHeight, setVvHeight] = useState<number | null>(null);
+  const syncViewportRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const syncViewport = () => {
@@ -1087,8 +1088,10 @@ export function TalkToCappyPanel({
         setVvHeight(null);
       }
     };
+    syncViewportRef.current = syncViewport;
     syncViewport();
     window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
     const vv = window.visualViewport;
     if (vv) {
       vv.addEventListener('resize', syncViewport);
@@ -1096,12 +1099,26 @@ export function TalkToCappyPanel({
     }
     return () => {
       window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
       if (vv) {
         vv.removeEventListener('resize', syncViewport);
         vv.removeEventListener('scroll', syncViewport);
       }
     };
   }, [mediaOpen]);
+
+  // Prevent background page scrolling while mobile Media Attach sheet is open
+  useEffect(() => {
+    if (!mediaOpen || !isMobileVp || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'contain';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+    };
+  }, [mediaOpen, isMobileVp]);
 
   const unreadNotes = notes.filter((n) => n.status === 'unread');
   const readNotes = notes.filter((n) => n.status === 'read');
@@ -1357,7 +1374,7 @@ export function TalkToCappyPanel({
         )}
       </div>
 
-      {/* MEDIA ATTACH COMPOSER: Portal bottom sheet on mobile (always above keyboard via visualViewport), inline on sm+ */}
+      {/* MEDIA ATTACH COMPOSER: max-height 60vh with internal vertical scroll and sticky Send button */}
       {onSendMedia && mediaOpen && (() => {
         const hasReadyMedia =
           (mediaTab === 'image' && Boolean(selectedImage)) ||
@@ -1372,7 +1389,9 @@ export function TalkToCappyPanel({
             : mediaTab === 'audio'
             ? 'Send Audio'
             : 'Send Link';
-        const mobileMaxHeight = vvHeight ? `${Math.max(220, vvHeight - 16)}px` : '86dvh';
+        const mobileMaxHeight = vvHeight
+          ? `min(60vh, ${Math.max(200, vvHeight - 12)}px)`
+          : '60vh';
         const composerContent = (
           <form
             onSubmit={(e) => {
@@ -1382,17 +1401,17 @@ export function TalkToCappyPanel({
             style={
               isMobileVp
                 ? { bottom: `${vvInset}px`, maxHeight: mobileMaxHeight }
-                : undefined
+                : { maxHeight: '60vh' }
             }
             className={
               isMobileVp
-                ? 'fixed inset-x-0 z-50 flex flex-col rounded-t-2xl border-t border-[#c97f4c]/55 bg-[#07121e] text-xs shadow-2xl overflow-hidden pb-[env(safe-area-inset-bottom)]'
-                : 'flex flex-col flex-1 min-h-0 rounded-xl border border-[#c97f4c]/40 bg-[#07121e]/95 overflow-hidden'
+                ? 'fixed inset-x-0 z-50 flex flex-col max-h-[60vh] rounded-t-2xl border-t border-[#c97f4c]/55 bg-[#07121e] text-xs shadow-2xl overflow-hidden'
+                : 'flex flex-col shrink-0 max-h-[60vh] rounded-xl border border-[#c97f4c]/40 bg-[#07121e]/95 overflow-hidden'
             }
           >
             {/* Compact header on mobile */}
             {isMobileVp && (
-              <div className="shrink-0 flex items-center justify-between gap-2 px-3 pt-2.5 pb-1.5 border-b border-[#94b3d6]/15">
+              <div className="shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#94b3d6]/15 bg-[#07121e]">
                 <span className="font-semibold text-[#eef3f8] text-xs">Attach to Cappy</span>
                 <button
                   type="button"
@@ -1400,15 +1419,18 @@ export function TalkToCappyPanel({
                     setMediaOpen(false);
                     setMediaStatus('');
                   }}
-                  className="min-h-[30px] px-2.5 rounded-md border border-[#94b3d6]/25 bg-[#102236] text-[#cbd7e3] text-[11px] font-semibold cursor-pointer"
+                  className="min-h-[28px] px-2.5 rounded-md border border-[#94b3d6]/25 bg-[#102236] text-[#cbd7e3] text-[11px] font-semibold cursor-pointer touch-manipulation"
                 >
                   Close
                 </button>
               </div>
             )}
 
-            {/* Scrollable attachment fields */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2">
+            {/* Independently scrollable attachment fields (flex-auto avoids mobile flex-1 collapse inside max-height) */}
+            <div
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              className="flex-auto min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-2 sm:p-2.5 space-y-1.5 sm:space-y-2"
+            >
               <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
                 {(
                   [
@@ -1425,7 +1447,7 @@ export function TalkToCappyPanel({
                       setMediaTab(id);
                       setMediaStatus('');
                     }}
-                    className={`flex-none min-h-[32px] px-2.5 rounded-md text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
+                    className={`flex-none min-h-[30px] px-2.5 rounded-md text-[11px] font-semibold border cursor-pointer whitespace-nowrap touch-manipulation ${
                       mediaTab === id
                         ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#e2faf5]'
                         : 'bg-[#102236] border-[#94b3d6]/20 text-[#9fb5cb]'
@@ -1441,19 +1463,30 @@ export function TalkToCappyPanel({
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => void handleImagePick(e.target.files?.[0])}
+                    onChange={(e) => {
+                      void handleImagePick(e.target.files?.[0]);
+                      window.setTimeout(() => syncViewportRef.current(), 120);
+                    }}
                     className="block w-full min-w-0 text-[11px] text-[#b7c7d8] file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
                   />
                   {selectedImage && (
-                    <div className="flex items-center gap-2 text-[11px] text-[#5fa99c] min-w-0 rounded-lg border border-[#5fa99c]/25 bg-[#0b1827] p-1.5">
+                    <div className="flex items-center gap-2 text-[11px] text-[#5fa99c] min-w-0 rounded-lg border border-[#5fa99c]/25 bg-[#0b1827] p-1">
                       <img
                         src={selectedImage.dataUrl}
                         alt="Selected preview"
-                        className="w-9 h-9 rounded object-cover border border-[#94b3d6]/25 shrink-0"
+                        className="w-8 h-8 rounded object-cover border border-[#94b3d6]/25 shrink-0"
                       />
                       <span className="truncate min-w-0 flex-1">
                         {selectedImage.fileName} ({selectedImage.sizeKb} KB)
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedImage(null)}
+                        aria-label="Remove screenshot"
+                        className="shrink-0 px-1.5 py-0.5 text-[#9fb5cb] hover:text-[#eef3f8] cursor-pointer"
+                      >
+                        ×
+                      </button>
                     </div>
                   )}
                 </div>
@@ -1464,11 +1497,14 @@ export function TalkToCappyPanel({
                   <input
                     type="file"
                     accept="video/*"
-                    onChange={(e) => void handleVideoPick(e.target.files?.[0])}
+                    onChange={(e) => {
+                      void handleVideoPick(e.target.files?.[0]);
+                      window.setTimeout(() => syncViewportRef.current(), 120);
+                    }}
                     className="block w-full min-w-0 text-[11px] text-[#b7c7d8] file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
                   />
-                  <div className="text-[10px] text-[#8ea4bc]">
-                    Extracts up to 6 still frames (1 every 1.5s) in browser — never sends raw video to a text model.
+                  <div className="text-[10px] text-[#8ea4bc] leading-tight">
+                    Extracts up to 6 still frames (1 every 1.5s) in browser.
                   </div>
                   {selectedVideo && selectedVideo.frames.length > 0 && (
                     <div className="flex gap-1 overflow-x-auto pb-0.5">
@@ -1477,7 +1513,7 @@ export function TalkToCappyPanel({
                           key={i}
                           src={frame}
                           alt={`Frame ${i + 1}`}
-                          className="w-14 h-9 rounded object-cover border border-[#94b3d6]/25 shrink-0"
+                          className="w-12 h-8 rounded object-cover border border-[#94b3d6]/25 shrink-0"
                         />
                       ))}
                     </div>
@@ -1490,12 +1526,25 @@ export function TalkToCappyPanel({
                   <input
                     type="file"
                     accept="audio/*"
-                    onChange={(e) => void handleAudioPick(e.target.files?.[0])}
+                    onChange={(e) => {
+                      void handleAudioPick(e.target.files?.[0]);
+                      window.setTimeout(() => syncViewportRef.current(), 120);
+                    }}
                     className="block w-full min-w-0 text-[11px] text-[#b7c7d8] file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border file:border-[#94b3d6]/30 file:bg-[#102236] file:text-[#eef3f8] file:text-[11px] file:cursor-pointer"
                   />
                   {selectedAudio && (
-                    <div className="text-[11px] text-[#5fa99c] truncate rounded-lg border border-[#5fa99c]/25 bg-[#0b1827] px-2 py-1.5">
-                      {selectedAudio.fileName} ({selectedAudio.sizeKb} KB) — transcribed separately
+                    <div className="flex items-center gap-2 text-[11px] text-[#5fa99c] min-w-0 rounded-lg border border-[#5fa99c]/25 bg-[#0b1827] px-2 py-1">
+                      <span className="truncate min-w-0 flex-1">
+                        {selectedAudio.fileName} ({selectedAudio.sizeKb} KB)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAudio(null)}
+                        aria-label="Remove audio"
+                        className="shrink-0 px-1.5 py-0.5 text-[#9fb5cb] hover:text-[#eef3f8] cursor-pointer"
+                      >
+                        ×
+                      </button>
                     </div>
                   )}
                 </div>
@@ -1507,7 +1556,7 @@ export function TalkToCappyPanel({
                     value={mediaUrlKind}
                     onChange={(e) => setMediaUrlKind(e.target.value === 'image_url' ? 'image_url' : 'link')}
                     aria-label="URL type"
-                    className="min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-sm sm:text-xs shrink-0"
+                    className="min-h-[36px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-sm sm:text-xs shrink-0"
                   >
                     <option value="link">Web Link</option>
                     <option value="image_url">Image URL</option>
@@ -1516,14 +1565,15 @@ export function TalkToCappyPanel({
                     type="url"
                     value={mediaUrlInput}
                     onChange={(e) => setMediaUrlInput(e.target.value)}
+                    onFocus={() => window.setTimeout(() => syncViewportRef.current(), 120)}
                     placeholder={mediaUrlKind === 'image_url' ? 'https://...image.png' : 'https://...'}
-                    className="flex-1 min-w-0 min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs"
+                    className="flex-1 min-w-0 min-h-[36px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs"
                   />
                 </div>
               )}
 
-              <div className="space-y-1 min-w-0">
-                <label htmlFor="media-caption-input" className="block text-[10.5px] text-[#9fb5cb]">
+              <div className="space-y-0.5 min-w-0">
+                <label htmlFor="media-caption-input" className="block text-[10px] text-[#9fb5cb]">
                   Optional note / question
                 </label>
                 <input
@@ -1531,10 +1581,14 @@ export function TalkToCappyPanel({
                   type="text"
                   value={mediaCaption}
                   onChange={(e) => setMediaCaption(e.target.value)}
+                  onFocus={() => {
+                    window.setTimeout(() => syncViewportRef.current(), 100);
+                    window.setTimeout(() => syncViewportRef.current(), 350);
+                  }}
                   maxLength={300}
                   enterKeyHint="send"
                   placeholder="Ask Cappy about this..."
-                  className="w-full min-w-0 min-h-[40px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs"
+                  className="w-full min-w-0 min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs"
                 />
               </div>
 
@@ -1543,8 +1597,8 @@ export function TalkToCappyPanel({
               )}
             </div>
 
-            {/* Sticky bottom action bar — ALWAYS visible above mobile keyboard */}
-            <div className="sticky bottom-0 shrink-0 z-10 flex items-center gap-2 px-2.5 py-2 border-t border-[#94b3d6]/25 bg-[#07121e]">
+            {/* Sticky bottom action bar — ALWAYS visible inside 60vh panel & above mobile keyboard */}
+            <div className="sticky bottom-0 shrink-0 z-10 flex items-center gap-2 px-2.5 py-2 border-t border-[#94b3d6]/25 bg-[#07121e] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
               {!isMobileVp && (
                 <button
                   type="button"
@@ -1552,7 +1606,7 @@ export function TalkToCappyPanel({
                     setMediaOpen(false);
                     setMediaStatus('');
                   }}
-                  className="min-h-[40px] px-3 rounded-xl border border-[#94b3d6]/25 bg-[#102236] text-[#cbd7e3] text-xs font-semibold shrink-0 cursor-pointer touch-manipulation"
+                  className="min-h-[38px] px-3 rounded-xl border border-[#94b3d6]/25 bg-[#102236] text-[#cbd7e3] text-xs font-semibold shrink-0 cursor-pointer touch-manipulation"
                 >
                   Close
                 </button>
@@ -1560,9 +1614,13 @@ export function TalkToCappyPanel({
               <button
                 type="submit"
                 disabled={sendingMedia || !hasReadyMedia}
-                className="flex-1 min-w-0 min-h-[46px] sm:min-h-[40px] px-4 rounded-xl bg-[#c97f4c] text-[#07111d] text-sm font-bold cursor-pointer disabled:opacity-45 whitespace-nowrap truncate touch-manipulation"
+                className="flex-1 min-w-0 min-h-[44px] sm:min-h-[38px] px-4 rounded-xl bg-[#c97f4c] text-[#07111d] text-sm font-bold cursor-pointer disabled:opacity-45 whitespace-nowrap truncate touch-manipulation"
               >
-                {sendingMedia ? 'Sending...' : hasReadyMedia ? sendLabel : `Choose ${mediaTab === 'url' ? 'URL' : 'file'} to send`}
+                {sendingMedia
+                  ? 'Sending...'
+                  : hasReadyMedia
+                  ? sendLabel
+                  : `Send Attachment (${mediaTab === 'url' ? 'add URL' : 'pick file'})`}
               </button>
             </div>
           </form>
@@ -1576,7 +1634,7 @@ export function TalkToCappyPanel({
                   setMediaOpen(false);
                   setMediaStatus('');
                 }}
-                className="fixed inset-0 z-40 bg-[#050b13]/70"
+                className="fixed inset-0 z-40 bg-[#050b13]/70 touch-none"
               />
               {composerContent}
             </>,
