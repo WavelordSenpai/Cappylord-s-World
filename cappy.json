@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "gazebo",
-  "action": "gaze into the firepit",
-  "category": "rest",
-  "target": "gazebo",
+  "place": "home",
+  "action": "look out window at Pond",
+  "category": "explore",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "gaze into the firepit",
-  "pendingSay": "Viresh, feeling the firepit absorb the late afternoon light. Chill bruv.",
-  "pendingReason": "Watching the firepit absorb the fading daylight to understand its evening thermal retention.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "lastAction": "look out window at Pond",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\":): exploring",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Viresh, feeling the firepit absorb the late afternoon light. Chill bruv.",
+  "lastSay": "...",
   "recentSays": [
-    "Checking the garden ferns as the late sun shifts, Viresh. Chill bruv.",
     "Checking the fern canopy temperature gradient as the evening approaches, Viresh. Chill bruv.",
     "Late afternoon light settling into the garden leaves, Viresh. Chill bruv.",
     "Pico, you staying with the hibiscus? That open door at Home and the ceramic fruit bowl are calling my name.",
     "Time for a snack, Viresh. The fruit bowl is looking perfect today. Copy that.",
     "Loading up on a bit of fruit from the bowl, Viresh. Chill bruv.",
     "Heading out toward the gazebo as the golden hour settles in, Viresh. Chill bruv.",
-    "Viresh, feeling the firepit absorb the late afternoon light. Chill bruv."
+    "Viresh, feeling the firepit absorb the late afternoon light. Chill bruv.",
+    "Alright Pico, keep the firepit company for a minute. I am heading down the boardwalk to watch the afternoon water."
   ],
   "needs": {
-    "hunger": 0.97,
-    "energy": 1,
+    "hunger": 0.91,
+    "energy": 0.984,
     "joy": 0.99,
     "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.384,
+    "chill": 0.9875,
+    "loneliness": 0.416,
     "boredom": 0
   },
   "interests": [
@@ -92,14 +92,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:08:49-04:00",
-      "place": "lido_beach",
-      "action": "measure shore thermal gradient",
-      "reflection": "Tracking how the wet coral sand retains the sun's warmth right along the shoreline.",
-      "learned": "beach: Wet coral sand holds a stable subsurface warmth just beneath the thin crust of cool surf foam.",
-      "curiosityQuestion": "Does the wet sand cool down faster when the light catches the foam?"
-    },
     {
       "t": "2027-01-01T16:09:04-04:00",
       "place": "lido_beach",
@@ -331,6 +323,14 @@
       "reflection": "The afternoon light casts long amber shadows through the stained-glass arches of the gazebo, warming the stone firepit.",
       "learned": "gazebo: The stone firepit begins gathering ambient solar warmth well before the evening chill settles in.",
       "curiosityQuestion": "I wonder how long the volcanic-stone embers will hold warmth after dusk?"
+    },
+    {
+      "t": "2027-01-01T16:18:33-04:00",
+      "place": "boat_dock",
+      "action": "stroll out toward the pier",
+      "reflection": "Pico is right by the crackling firepit, tilting his head quietly in the sunny afternoon light while the pier waits just ahead.",
+      "learned": "Pico settles quietly wherever the afternoon sun and soft firepit crackle meet.",
+      "curiosityQuestion": "Will the tide look calmer around the pavilion posts as the afternoon light softens?"
     }
   ],
   "creatorAsks": [
@@ -1109,8 +1109,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder how long the volcanic-stone embers will hold warmth after dusk?",
-  "lastReflection": "The afternoon light casts long amber shadows through the stained-glass arches of the gazebo, warming the stone firepit.",
+  "openQuestion": "Will the tide look calmer around the pavilion posts as the afternoon light softens?",
+  "lastReflection": "Pico is right by the crackling firepit, tilting his head quietly in the sunny afternoon light while the pier waits just ahead.",
   "wants": [
     {
       "id": "w2",
@@ -1286,30 +1286,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "measure citrus aroma temperature",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-01T16:14:34-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk toward the food court",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-01T16:14:49-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "analyze pavilion air current",
-      "category": "rest",
-      "target": "food_court",
-      "t": "2027-01-01T16:15:04-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "watch pico tilt head",
       "category": "explore",
@@ -1372,6 +1351,27 @@
       "target": "gazebo",
       "t": "2027-01-01T16:18:18-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stroll out toward the pier",
+      "category": "explore",
+      "target": "boat_dock",
+      "t": "2027-01-01T16:18:33-04:00",
+      "by": "gemini-helium"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-01T16:18:48-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "look out window at Pond",
+      "category": "explore",
+      "target": "home",
+      "t": "2027-01-01T16:19:03-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -1386,8 +1386,8 @@
     "music_corner": 112,
     "food_court": 108,
     "mango_tree": 137,
-    "boat_dock": 161,
-    "home": 101
+    "boat_dock": 162,
+    "home": 103
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -1405,22 +1405,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 625,
-    "totalGeminiCalls": 1882,
+    "geminiCallsToday": 629,
+    "totalGeminiCalls": 1886,
     "refusedCount": 42,
-    "fallbackCount": 486,
+    "fallbackCount": 488,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 19,
     "emailsDate": "2027-01-01",
     "emailsToday": 2,
     "lastEmailAtMs": 1798834706779,
-    "totalTicks": 1973
+    "totalTicks": 1977
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798834698977,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798834758980,
+    "consecutiveGeminiErrors": 3
   },
   "sleep": {
     "isSleeping": false,
@@ -1442,13 +1442,13 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:17:36-04:00",
+  "lastSavedAt": "2027-01-01T16:18:27-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "gemini-helium",
-  "lastModel": "gemini-3.5-flash-lite",
+  "providerMode": "auto",
+  "lastModel": "gemini-helium",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
@@ -1483,13 +1483,13 @@
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 964,
-      "ok": 15,
-      "errors": 949,
+      "calls": 968,
+      "ok": 16,
+      "errors": 952,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:17:33-04:00",
+      "lastUsedAt": "2027-01-01T16:19:18-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
@@ -1535,9 +1535,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6208,
-      "ok": 1006,
-      "errors": 5202
+      "calls": 6212,
+      "ok": 1007,
+      "errors": 5205
     },
     "groq": {
       "calls": 832,
@@ -1548,12 +1548,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "gazebo",
-    "x": 9.4,
-    "z": -13.7,
-    "doing": "perching nearby tilting head quietly",
-    "mood": "curious",
-    "ticksInState": 0
+    "place": "library",
+    "x": -15.6,
+    "z": -4.6,
+    "doing": "fluttering and singing soft notes",
+    "mood": "bright",
+    "ticksInState": 1
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
