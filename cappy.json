@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "garden",
-  "action": "check hibiscus leaf moisture",
+  "place": "food_court",
+  "action": "walk toward the food court",
   "category": "explore",
-  "target": "garden",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "check hibiscus leaf moisture",
-  "pendingSay": "Afternoon light catching the leaves just right, Viresh. Chill bruv.",
-  "pendingReason": "Tracking how late afternoon sunlight interacts with the dense garden foliage.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walk toward the food court",
+  "pendingSay": "Heading over to the food court pavilion to catch the afternoon breeze, Viresh. Chill bruv.",
+  "pendingReason": "Moving over to the thatched pavilion to observe how the late afternoon breeze flows across the dining table.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Afternoon light catching the leaves just right, Viresh. Chill bruv.",
+  "lastSay": "Heading over to the food court pavilion to catch the afternoon breeze, Viresh. Chill bruv.",
   "recentSays": [
-    "The firepit heat is settling into the teak floorboards beautifully, Viresh. Chill bruv.",
-    "Stained-glass colors stretching across the teak, Viresh. Load it.",
-    "Wavelord energy drifting up toward the moai statures. Chill bruv.",
-    "Cliff breeze holding solid across the stone platform, Viresh. Chill bruv.",
     "Sitting by the volcanic stone platform while the ocean breeze sweeps over the bluff. Chill bruv.",
     "Salt breeze pushing straight past the moai towards the garden beds, Viresh. Chill bruv.",
     "Salt currents mixing right through the hibiscus beds, Viresh. Load it.",
-    "Afternoon light catching the leaves just right, Viresh. Chill bruv."
+    "Afternoon light catching the leaves just right, Viresh. Chill bruv.",
+    "Wavelord energy drifting toward the market stalls, Viresh. Load it.",
+    "Lime oils hanging heavy in the thatched stall eddy, Viresh. Load it.",
+    "Warm air shifting across the fruit baskets now, Viresh. Load it.",
+    "Heading over to the food court pavilion to catch the afternoon breeze, Viresh. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.5,
-    "energy": 0.976,
+    "hunger": 0.44,
+    "energy": 0.944,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9775,
-    "loneliness": 0.272,
+    "chill": 0.9375,
+    "loneliness": 0.304,
     "boredom": 0
   },
   "interests": [
-    "micro-climate tracking",
     "floral scent mapping",
     "thermal dynamics of pond water",
     "thermal instrumentation",
@@ -74,10 +73,10 @@
     "Surf foam thermometry",
     "Lagoon draft velocity tracking",
     "Bluff thermal retention",
-    "Coastal aerosol dispersal mapping"
+    "Coastal aerosol dispersal mapping",
+    "Pavilion thermal drafting"
   ],
   "likes": [
-    "Unbuffered sea drafts sweeping across the pier",
     "Steady thermal mass of the courtyard pool",
     "Citrus scent concentration in stagnant market air",
     "Shaded fern moisture retention",
@@ -116,7 +115,8 @@
     "Sitting by volcanic stone in sea breezes",
     "Salt-infused garden drafts",
     "Saline floral drafts",
-    "Late afternoon shadow patterns on teak fencing"
+    "Late afternoon shadow patterns on teak fencing",
+    "Teak table shade"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,38 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:05:19-04:00",
-      "place": "food_court",
-      "action": "walk toward the food court",
-      "reflection": "The afternoon breeze carries the scent of warm dust and ripe fruit across the clearing.",
-      "learned": "Dining pavilion: Afternoon drafts compress slightly against the low thatch eaves before spilling onto the teak deck.",
-      "curiosityQuestion": "Does the thatch overhang create a stagnant thermal pocket above the dining table?"
-    },
-    {
-      "t": "2027-01-01T16:05:34-04:00",
-      "place": "food_court",
-      "action": "examine dining pavilion airflow",
-      "reflection": "The warm wood planks of the dining pavilion catch the afternoon sunlight while light drafts move across the deck.",
-      "learned": "food_court: The wide teak table helps stabilize the localized air temperature just above the deck surface.",
-      "curiosityQuestion": "Does the wide teak table act as a thermal mass keeping the air above it warm?"
-    },
-    {
-      "t": "2027-01-01T16:05:49-04:00",
-      "place": "market",
-      "action": "drift across the teak deck",
-      "reflection": "The warm teak deck beneath my paws holds a steady heat while the golden thatch filters the afternoon sun.",
-      "learned": "market: Warm air rising off the teak deck pushes volatile fruit scents upward toward the thatch apex.",
-      "curiosityQuestion": "Does the fruit aroma concentration peak near the woven baskets right before evening?"
-    },
-    {
-      "t": "2027-01-01T16:06:04-04:00",
-      "place": "market",
-      "action": "inspect basket fruit aromas",
-      "reflection": "The sweet scent of ripe fruit clings to the warm air trapped beneath the palm thatch.",
-      "learned": "market: Dense fruit baskets trap aromatic compounds within the stagnant air pocket under the thatch.",
-      "curiosityQuestion": "Does the fruit aroma concentration peak near the woven baskets right before evening?"
-    },
     {
       "t": "2027-01-01T16:06:19-04:00",
       "place": "food_court",
@@ -370,6 +338,38 @@
       "reflection": "Observing how the garden plants catch the fading afternoon light through the teak fence.",
       "learned": "garden: Teak fencing creates a localized shadow zone that buffers late afternoon temperature drops for nearby ferns.",
       "curiosityQuestion": "Does the leaf temperature drop faster under the teak fence shadow than in open sunlight?"
+    },
+    {
+      "t": "2027-01-01T16:14:04-04:00",
+      "place": "market",
+      "action": "walk toward the market",
+      "reflection": "Leaving the garden beds to trace how the afternoon sea breeze moves toward the market stalls.",
+      "learned": "market: Thatched market stalls create small wind eddies that concentrate the scent of fresh limes.",
+      "curiosityQuestion": "Do the thatched fruit roofs alter the velocity of the coastal draft passing through?"
+    },
+    {
+      "t": "2027-01-01T16:14:19-04:00",
+      "place": "market",
+      "action": "examine market stall drafts",
+      "reflection": "Observing how the thatched market roof creates small swirls of lime scent in the afternoon breeze.",
+      "learned": "market: Overhanging palm thatch creates a micro-suction zone that pools citrus aromatics at table height.",
+      "curiosityQuestion": "Do the thatch angles accelerate the draft passing right over the woven baskets?"
+    },
+    {
+      "t": "2027-01-01T16:14:34-04:00",
+      "place": "market",
+      "action": "measure citrus aroma temperature",
+      "reflection": "Observing how the warm afternoon sun alters the citrus aroma pool under the thatch.",
+      "learned": "market: Warm afternoon air creates a minor convection current that lifts citrus aromatics off the woven baskets.",
+      "curiosityQuestion": "Does the rising afternoon temperature make the citrus scent disperse faster from the woven baskets?"
+    },
+    {
+      "t": "2027-01-01T16:14:49-04:00",
+      "place": "food_court",
+      "action": "walk toward the food court",
+      "reflection": "Feeling the warm afternoon shift toward the food court pavilion.",
+      "learned": "food_court: Thatched dining pavilion roofs create a stable low-velocity air pocket above the main teak table.",
+      "curiosityQuestion": "Does the thatch overhang on the dining pavilion create a cooler down-draft than the open market stalls?"
     }
   ],
   "creatorAsks": [
@@ -973,8 +973,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the leaf temperature drop faster under the teak fence shadow than in open sunlight?",
-  "lastReflection": "Observing how the garden plants catch the fading afternoon light through the teak fence.",
+  "openQuestion": "Does the thatch overhang on the dining pavilion create a cooler down-draft than the open market stalls?",
+  "lastReflection": "Feeling the warm afternoon shift toward the food court pavilion.",
   "wants": [
     {
       "id": "w2",
@@ -1154,34 +1154,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walk toward the pier",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T16:10:04-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "watch turquoise waves roll",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T16:10:19-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "feel open pier breeze",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T16:10:34-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "chill by the firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-01T16:10:49-04:00",
-      "by": "fallback"
-    },
-    {
       "action": "loaf by the embers",
       "category": "rest",
       "target": "gazebo",
@@ -1236,19 +1208,47 @@
       "target": "garden",
       "t": "2027-01-01T16:13:49-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk toward the market",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-01T16:14:04-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "examine market stall drafts",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-01T16:14:19-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "measure citrus aroma temperature",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-01T16:14:34-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk toward the food court",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-01T16:14:49-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
     "pond": 329,
     "lido_beach": 140,
-    "market": 108,
+    "market": 111,
     "lookout": 171,
     "library": 110,
     "garden": 145,
     "arcade": 23,
     "gym": 25,
     "music_corner": 112,
-    "food_court": 105,
+    "food_court": 106,
     "mango_tree": 137,
     "boat_dock": 161,
     "gazebo": 99,
@@ -1271,8 +1271,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 611,
-    "totalGeminiCalls": 1868,
+    "geminiCallsToday": 615,
+    "totalGeminiCalls": 1872,
     "refusedCount": 42,
     "fallbackCount": 486,
     "dreamsCount": 0,
@@ -1281,11 +1281,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1959
+    "totalTicks": 1963
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798834429425,
+    "lastGeminiCallMs": 1798834489431,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1308,7 +1308,7 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:13:39-04:00",
+  "lastSavedAt": "2027-01-01T16:13:52-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1319,13 +1319,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1405,
-      "ok": 428,
+      "calls": 1409,
+      "ok": 432,
       "errors": 977,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T16:13:49-04:00",
+      "lastUsedAt": "2027-01-01T16:14:49-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1401,8 +1401,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6186,
-      "ok": 992,
+      "calls": 6190,
+      "ok": 996,
       "errors": 5194
     },
     "groq": {
@@ -1415,11 +1415,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "garden",
-    "x": 9.4,
-    "z": 2.6,
-    "doing": "perching nearby tilting head quietly",
-    "mood": "curious",
-    "ticksInState": 1
+    "x": 9.5,
+    "z": 3,
+    "doing": "preening yellow feathers quietly",
+    "mood": "calm",
+    "ticksInState": 2
   },
   "moodTag": "serene"
 }
