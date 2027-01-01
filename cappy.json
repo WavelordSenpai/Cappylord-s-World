@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "mango_tree",
-  "action": "rest under leaning palms",
-  "category": "rest",
-  "target": "mango_tree",
+  "place": "garden",
+  "action": "stroll toward vibrant garden",
+  "category": "explore",
+  "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "rest under leaning palms",
-  "pendingSay": "...",
-  "pendingReason": "gemini_error(gemini/gemini-helium: rate_limited_429: { \"error\": { \"code\":): exploring",
-  "pendingBy": "fallback",
+  "lastAction": "stroll toward vibrant garden",
+  "pendingSay": "Viresh, let's check the shade by the garden ferns. Chill bruv.",
+  "pendingReason": "Checking if the hibiscus shade feels cooler than the open pond edge under midday sun.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "...",
+  "lastSay": "Viresh, let's check the shade by the garden ferns. Chill bruv.",
   "recentSays": [
-    "Turquoise surf rolling over the coral sand. Chill bruv.",
-    "Let's see how the tide shifts the acoustics beneath the pavilion, bruv.",
     "The tide is singing under the pier today, Viresh. Time to head to the surf and feel that shimmer. Load it.",
     "Cool coconut water on the coral sand. Wavelord energy.",
     "Viresh, copy that. I was out on the warm coral sand at midnight. Load it.",
     "Checking the bowl temperature inside Home, Viresh. Load it.",
     "Cool fruit inside Home, Viresh. Wavelord energy.",
-    "Heading to the pond to cool off, Viresh. The midday heat is hitting different today. Chill bruv."
+    "Heading to the pond to cool off, Viresh. The midday heat is hitting different today. Chill bruv.",
+    "Viresh, testing the pond's cooling depth while the sun is high. It feels steady and deep here. Load it.",
+    "Viresh, let's check the shade by the garden ferns. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.94,
+    "hunger": 0.91,
     "energy": 0.992,
-    "joy": 0.98,
-    "curiosity": 0.976,
+    "joy": 1,
+    "curiosity": 1,
     "chill": 0.9975,
-    "loneliness": 0.376,
+    "loneliness": 0.392,
     "boredom": 0
   },
   "interests": [
-    "night swimming",
     "observing the movement of the stars",
     "playing the steel pan",
     "Trinidadian steel pan improvisation",
@@ -74,10 +73,10 @@
     "Morning beach coconut hydration",
     "Stained-glass spectral projection",
     "midnight beach walking",
-    "indoor-outdoor temperature gradients"
+    "indoor-outdoor temperature gradients",
+    "micro-climate tracking"
   ],
   "likes": [
-    "Weightless midnight drifting",
     "night-time water stillness",
     "Nocturnal water resonance",
     "the feeling of a balanced space",
@@ -116,7 +115,8 @@
     "The deep, hollow bass notes of the ocean echoing beneath the",
     "creator check-ins",
     "The sheltered warmth of Home",
-    "The mild coolness of the indoor food bowl in the morning sun"
+    "The mild coolness of the indoor food bowl in the morning sun",
+    "cool damp fern shade"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,22 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T10:18:10-04:00",
-      "place": "lido_beach",
-      "action": "crack open a coconut",
-      "reflection": "The cool coconut water on the coral sand hits different under this morning sun. Load it.",
-      "learned": "Fresh coconut water on the coral sand provides an immediate crisp counterbalance to the warm morning air.",
-      "curiosityQuestion": "Does the coconut water taste crisper when the morning breeze touches the lagoon?"
-    },
-    {
-      "t": "2027-01-01T10:18:25-04:00",
-      "place": "lido_beach",
-      "action": "gaze across the lagoon surf",
-      "reflection": "Morning beach air hits clean and wide after the garden heat. Load it.",
-      "learned": "The open beach expanse gives an immediate sense of release compared to the sheltered garden paths.",
-      "curiosityQuestion": "Does the salt spray travel farther when the morning wind picks up?"
-    },
     {
       "t": "2027-01-01T10:18:40-04:00",
       "place": "boat_dock",
@@ -370,6 +354,22 @@
       "reflection": "The midday heat is intensifying, making the garden's floral scents quite heavy; I want to see how the pond's emerald depth feels by comparison.",
       "learned": "The garden's nectar-rich scent becomes significantly heavier as the midday sun warms the hibiscus blooms.",
       "curiosityQuestion": "Does the water temperature at the center of the pond stay steady when the sun hits its peak?"
+    },
+    {
+      "t": "2027-01-01T10:37:25-04:00",
+      "place": "pond",
+      "action": "float in emerald water",
+      "reflection": "The pond's emerald surface is still, perfect for testing if the water holds its chill while the sun beats down on the garden hibiscus.",
+      "learned": "Floating in the pond provides an immediate, consistent thermal reset compared to the rising midday heat.",
+      "curiosityQuestion": "Does the water temperature at the center of the pond stay steady when the sun hits its peak?"
+    },
+    {
+      "t": "2027-01-01T10:38:25-04:00",
+      "place": "garden",
+      "action": "stroll toward vibrant garden",
+      "reflection": "The emerald pond stays surprisingly steady while noon approaches. Testing the shade near the garden blooms next.",
+      "learned": "Fern beds retain a damp coolness even when the midday sun bears down on the open courtyard.",
+      "curiosityQuestion": "Do the shaded fern beds stay cooler than the teak deck at noon?"
     }
   ],
   "creatorAsks": [
@@ -875,8 +875,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the water temperature at the center of the pond stay steady when the sun hits its peak?",
-  "lastReflection": "The midday heat is intensifying, making the garden's floral scents quite heavy; I want to see how the pond's emerald depth feels by comparison.",
+  "openQuestion": "Do the shaded fern beds stay cooler than the teak deck at noon?",
+  "lastReflection": "The emerald pond stays surprisingly steady while noon approaches. Testing the shade near the garden blooms next.",
   "wants": [
     {
       "id": "w2",
@@ -1056,27 +1056,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "sit inside the thatched pavilion",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2027-01-01T10:24:40-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk to lido beach",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2027-01-01T10:31:42-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "crack open a fresh coconut",
-      "category": "eat",
-      "target": "lido_beach",
-      "t": "2027-01-01T10:32:55-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "rest under leaning palms",
       "category": "rest",
       "target": "mango_tree",
@@ -1138,19 +1117,40 @@
       "target": "mango_tree",
       "t": "2027-01-01T10:36:40-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-01T10:36:55-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "float in emerald water",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-01T10:37:25-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "stroll toward vibrant garden",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-01T10:38:25-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 270,
+    "pond": 271,
     "lido_beach": 113,
     "market": 91,
     "lookout": 168,
     "library": 91,
-    "garden": 109,
+    "garden": 110,
     "arcade": 23,
     "gym": 25,
     "music_corner": 100,
-    "food_court": 90,
+    "food_court": 91,
     "mango_tree": 91,
     "boat_dock": 114,
     "gazebo": 94,
@@ -1173,22 +1173,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 315,
-    "totalGeminiCalls": 1572,
+    "geminiCallsToday": 317,
+    "totalGeminiCalls": 1574,
     "refusedCount": 38,
-    "fallbackCount": 481,
+    "fallbackCount": 482,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2027-01-01",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1663
+    "totalTicks": 1665
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798814215910,
-    "consecutiveGeminiErrors": 3
+    "lastGeminiCallMs": 1798814305911,
+    "consecutiveGeminiErrors": 0
   },
   "sleep": {
     "isSleeping": false,
@@ -1210,74 +1210,74 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2027-01-01T10:36:09-04:00",
+  "lastSavedAt": "2027-01-01T10:37:15-04:00",
   "lastSaveOk": true,
-  "lastError": "gemini/gemini-helium: network/timeout: TimeoutError: The operation was aborted due to timeout",
+  "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
+  "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1109,
-      "ok": 148,
-      "errors": 961,
+      "calls": 1111,
+      "ok": 149,
+      "errors": 962,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-01T10:38:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 961,
+      "calls": 962,
       "ok": 15,
-      "errors": 946,
+      "errors": 947,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "lastUsedAt": "2027-01-01T10:37:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 946,
+      "calls": 947,
       "ok": 4,
-      "errors": 942,
+      "errors": 943,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "lastUsedAt": "2027-01-01T10:37:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 948,
+      "calls": 949,
       "ok": 13,
-      "errors": 935,
+      "errors": 936,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T10:36:55-04:00",
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-01T10:37:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 929,
+      "calls": 930,
       "ok": 3,
-      "errors": 926,
+      "errors": 927,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-01T10:37:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 926,
-      "ok": 513,
+      "calls": 927,
+      "ok": 514,
       "errors": 413,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T10:35:25-04:00",
+      "lastUsedAt": "2027-01-01T10:37:25-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -1303,9 +1303,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 5819,
-      "ok": 696,
-      "errors": 5123
+      "calls": 5826,
+      "ok": 698,
+      "errors": 5128
     },
     "groq": {
       "calls": 832,
@@ -1316,12 +1316,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "home",
-    "x": -0.2,
-    "z": -8.2,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 2
+    "place": "pond",
+    "x": -1,
+    "z": 0.2,
+    "doing": "fluttering and singing soft notes",
+    "mood": "bright",
+    "ticksInState": 1
   },
   "moodTag": "serene"
 }
