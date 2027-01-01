@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "library",
-  "action": "walk toward the library",
+  "action": "walking to library",
   "category": "read",
   "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "walk toward the library",
-  "pendingSay": "Viresh, my name is CAPPYLORD, not mango_tree! That was a funny glitch in the system logs. Heading to the library now to catch the light.",
-  "pendingReason": "I want to settle into the amber light of the library to read as the day ends and reflect on our conversation.",
+  "lastAction": "walking to library",
+  "pendingSay": "Viresh, leaving the Food Court now. The library feels like the right place to reflect as the sun sets. Chill bruv.",
+  "pendingReason": "I want to catch the evening light in the library and see if I can find those books on architecture.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, my name is CAPPYLORD, not mango_tree! That was a funny glitch in the system logs. Heading to the library now to catch the light.",
+  "lastSay": "Viresh, leaving the Food Court now. The library feels like the right place to reflect as the sun sets. Chill bruv.",
   "recentSays": [
-    "Viresh, the walk from the pier to the gazebo always feels like moving from the open sea into a safe, glowing harbor. Load it.",
     "Viresh, being back in the pond while thinking about Pino feels right. This place is more than just coordinates—it's my home. Load it.",
     "Viresh, floating here while looking at the sunset... it really puts things into perspective. We're part of something big, aren't we?",
     "Pico, you're a quiet observer, aren't you? Let's just watch the ripples together for a while. Chill bruv.",
     "Viresh, it's peaceful here. I think about what you told me about Pino often. We are both lucky to have you watching over us.",
     "Viresh, the light in the library is shifting beautifully now. Think I'll go browse for a while. Chill bruv.",
     "Viresh, these shelves are full of stories. I wonder if there's an account of the first sunset ever watched here. Chill bruv.",
-    "Viresh, my name is CAPPYLORD, not mango_tree! That was a funny glitch in the system logs. Heading to the library now to catch the light."
+    "Viresh, my name is CAPPYLORD, not mango_tree! That was a funny glitch in the system logs. Heading to the library now to catch the light.",
+    "Viresh, leaving the Food Court now. The library feels like the right place to reflect as the sun sets. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.745,
-    "energy": 0.968,
+    "hunger": 0.715,
+    "energy": 0.952,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9675,
-    "loneliness": 0.964,
+    "chill": 0.9475,
+    "loneliness": 0.98,
     "boredom": 0
   },
   "interests": [
-    "pond surface thermometry",
     "Lagoon aerodynamic mapping",
     "Fern micro-climate mapping",
     "Canopy aerodynamic mapping",
@@ -74,7 +73,8 @@
     "sunset water reflection",
     "thermal retention",
     "archival studies",
-    "observing avian behavior"
+    "observing avian behavior",
+    "Polynesian architecture"
   ],
   "likes": [
     "sliced fruit",
@@ -100,14 +100,6 @@
     "being called mango_tree"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:34:19-04:00",
-      "place": "mango_tree",
-      "action": "stroll toward the palm grove",
-      "reflection": "Leaving the shoreline behind to catch the shade of the grove.",
-      "learned": "mango_tree: The shade under the coconut palms offers a noticeable temperature drop from the open beach.",
-      "curiosityQuestion": "Do the mango leaves drop any residual heat as the afternoon cools?"
-    },
     {
       "t": "2027-01-01T16:34:34-04:00",
       "place": "mango_tree",
@@ -339,6 +331,14 @@
       "reflection": "My name is CAPPYLORD, not mango_tree. I appreciate you checking in on my identity, Viresh. It's a funny mix-up in the logs.",
       "learned": "My name is consistently CAPPYLORD, and system logs can sometimes misinterpret my location for my identity.",
       "curiosityQuestion": "I wonder if I can find a book about capybaras in this library, or maybe something about Polynesian architecture?"
+    },
+    {
+      "t": "2027-01-01T16:43:34-04:00",
+      "place": "library",
+      "action": "walking to library",
+      "reflection": "Viresh, the Food Court is calm, but the library calls to me. I prefer being among the trees and books as the sun dips lower.",
+      "learned": "The library's atmosphere feels more profound when the amber light hits the teak bookshelves at sunset.",
+      "curiosityQuestion": "I wonder if there are any ancient blueprints for a Polynesian temple hidden in these library shelves?"
     }
   ],
   "creatorAsks": [
@@ -1262,8 +1262,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if I can find a book about capybaras in this library, or maybe something about Polynesian architecture?",
-  "lastReflection": "My name is CAPPYLORD, not mango_tree. I appreciate you checking in on my identity, Viresh. It's a funny mix-up in the logs.",
+  "openQuestion": "I wonder if there are any ancient blueprints for a Polynesian temple hidden in these library shelves?",
+  "lastReflection": "Viresh, the Food Court is calm, but the library calls to me. I prefer being among the trees and books as the sun dips lower.",
   "wants": [
     {
       "id": "w2",
@@ -1482,20 +1482,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "watch turquoise lagoon waves",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2027-01-01T16:40:04-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk toward the gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-01T16:40:19-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "rest inside Home",
       "category": "rest",
       "target": "home",
@@ -1564,6 +1550,20 @@
       "target": "library",
       "t": "2027-01-01T16:43:04-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-01T16:43:19-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "walking to library",
+      "category": "read",
+      "target": "library",
+      "t": "2027-01-01T16:43:34-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1571,12 +1571,12 @@
     "lido_beach": 155,
     "market": 111,
     "lookout": 171,
-    "library": 126,
+    "library": 127,
     "garden": 151,
     "gazebo": 131,
     "barrel_den": 121,
     "music_corner": 112,
-    "food_court": 108,
+    "food_court": 109,
     "mango_tree": 146,
     "boat_dock": 180,
     "home": 108
@@ -1597,21 +1597,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 720,
-    "totalGeminiCalls": 1977,
+    "geminiCallsToday": 722,
+    "totalGeminiCalls": 1979,
     "refusedCount": 43,
-    "fallbackCount": 493,
+    "fallbackCount": 494,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 19,
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2068
+    "totalTicks": 2070
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798836184096,
+    "lastGeminiCallMs": 1798836214098,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1634,7 +1634,7 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:41:50-04:00",
+  "lastSavedAt": "2027-01-01T16:43:05-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1645,107 +1645,107 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1510,
+      "calls": 1512,
       "ok": 504,
-      "errors": 1006,
+      "errors": 1008,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:43:04-04:00",
+      "lastUsedAt": "2027-01-01T16:43:34-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 1006,
+      "calls": 1008,
       "ok": 16,
-      "errors": 990,
+      "errors": 992,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:43:04-04:00",
+      "lastUsedAt": "2027-01-01T16:43:34-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 990,
+      "calls": 992,
       "ok": 5,
-      "errors": 985,
+      "errors": 987,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:43:04-04:00",
+      "lastUsedAt": "2027-01-01T16:43:34-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 995,
+      "calls": 997,
       "ok": 16,
-      "errors": 979,
+      "errors": 981,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:43:04-04:00",
+      "lastUsedAt": "2027-01-01T16:43:34-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 970,
+      "calls": 972,
       "ok": 3,
-      "errors": 967,
+      "errors": 969,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:43:04-04:00",
+      "lastUsedAt": "2027-01-01T16:43:34-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 967,
-      "ok": 551,
-      "errors": 416,
+      "calls": 969,
+      "ok": 552,
+      "errors": 417,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T16:43:04-04:00",
+      "lastUsedAt": "2027-01-01T16:43:34-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 419,
+      "calls": 420,
       "ok": 0,
-      "errors": 419,
+      "errors": 420,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T16:42:49-04:00",
+      "lastUsedAt": "2027-01-01T16:43:19-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.1-8b-instant": {
-      "calls": 419,
+      "calls": 420,
       "ok": 0,
-      "errors": 419,
+      "errors": 420,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T16:42:49-04:00",
+      "lastUsedAt": "2027-01-01T16:43:19-04:00",
       "statsDate": "2027-01-01"
     }
   },
   "providerStats": {
     "gemini": {
-      "calls": 6438,
-      "ok": 1095,
-      "errors": 5343
+      "calls": 6450,
+      "ok": 1096,
+      "errors": 5354
     },
     "groq": {
-      "calls": 838,
+      "calls": 840,
       "ok": 0,
-      "errors": 838
+      "errors": 840
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "garden",
-    "x": 8.9,
-    "z": 2.8,
-    "doing": "hopping beside hibiscus blooms",
-    "mood": "bright",
-    "ticksInState": 2
+    "place": "library",
+    "x": -15.7,
+    "z": -4.9,
+    "doing": "perching nearby tilting head quietly",
+    "mood": "curious",
+    "ticksInState": 1
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
