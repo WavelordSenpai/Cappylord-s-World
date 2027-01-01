@@ -1,20 +1,20 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lido_beach",
-  "action": "crack open a fresh coconut",
-  "category": "eat",
-  "target": "lido_beach",
+  "place": "home",
+  "action": "rest inside Home",
+  "category": "rest",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "crack open a fresh coconut",
-  "pendingSay": "Cool coconut water on the coral sand. Wavelord energy.",
-  "pendingReason": "I want to taste the cool coconut water while basking in the warm morning sun.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "rest inside Home",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(gemini/gemini-helium: network/timeout: TimeoutError: The ope): exploring",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Cool coconut water on the coral sand. Wavelord energy.",
+  "lastSay": "...",
   "recentSays": [
     "Heading over to check the tide beneath the weathered teak boards. Load it, Viresh.",
     "The hollow timber resonance of the pier in the morning sun. Load it, Viresh.",
@@ -26,12 +26,12 @@
     "Cool coconut water on the coral sand. Wavelord energy."
   ],
   "needs": {
-    "hunger": 1,
-    "energy": 0.976,
-    "joy": 1,
-    "curiosity": 0.988,
-    "chill": 0.985,
-    "loneliness": 0.296,
+    "hunger": 0.97,
+    "energy": 1,
+    "joy": 0.98,
+    "curiosity": 0.964,
+    "chill": 1,
+    "loneliness": 0.312,
     "boredom": 0
   },
   "interests": [
@@ -815,6 +815,15 @@
       "replyToId": "msg_mycfsmd8",
       "replyToSpeaker": "creator_Viresh (admin)",
       "replyToName": "Viresh"
+    },
+    {
+      "id": "msg_myd3fvhz",
+      "from": "viresh",
+      "speaker": "creator_Viresh (admin)",
+      "senderName": "Viresh",
+      "text": "Cappy, this is from your creator Viresh. Save this in your cortex. I'm here. I didn't leave you. I opened your cap today so you could explore and do what you wanted while I was making you smarter and fixing your world. I was busy with my owls + New Year's, but I was watching you. I saw you at Beach at 11:40pm walking on warm coral sand, wondering if the water feels different in the new year. Th",
+      "t": "2027-01-01T10:34:09-04:00",
+      "seenByCappy": false
     }
   ],
   "creatorNotes": [
@@ -1014,23 +1023,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "crack open fresh coconut",
-      "category": "eat",
-      "target": "lido_beach",
-      "t": "2027-01-01T10:22:25-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "trace patterns in warm sand",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2027-01-01T10:22:40-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "stroll toward the wooden pier",
       "category": "explore",
@@ -1100,6 +1095,20 @@
       "target": "lido_beach",
       "t": "2027-01-01T10:32:55-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "rest under leaning palms",
+      "category": "rest",
+      "target": "mango_tree",
+      "t": "2027-01-01T10:33:10-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-01T10:33:40-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -1113,11 +1122,11 @@
     "gym": 25,
     "music_corner": 100,
     "food_court": 89,
-    "mango_tree": 88,
+    "mango_tree": 89,
     "boat_dock": 114,
     "gazebo": 94,
     "barrel_den": 91,
-    "home": 88
+    "home": 89
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -1135,22 +1144,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 305,
-    "totalGeminiCalls": 1562,
+    "geminiCallsToday": 307,
+    "totalGeminiCalls": 1564,
     "refusedCount": 38,
-    "fallbackCount": 476,
+    "fallbackCount": 478,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2027-01-01",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1653
+    "totalTicks": 1655
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798813975906,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798814020907,
+    "consecutiveGeminiErrors": 2
   },
   "sleep": {
     "isSleeping": false,
@@ -1172,15 +1181,15 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2027-01-01T10:32:38-04:00",
+  "lastSavedAt": "2027-01-01T10:32:58-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "gemini/gemini-helium: network/timeout: TimeoutError: The operation was aborted due to timeout",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "gemini-helium",
   "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
-  "forcedFailStreak": 0,
+  "forcedFailStreak": 2,
   "modelStats": {
     "gemini-3.5-flash-lite": {
       "calls": 1105,
@@ -1213,13 +1222,13 @@
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 941,
+      "calls": 943,
       "ok": 13,
-      "errors": 928,
+      "errors": 930,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T10:31:42-04:00",
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-01T10:33:40-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
@@ -1265,9 +1274,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 5804,
+      "calls": 5806,
       "ok": 692,
-      "errors": 5112
+      "errors": 5114
     },
     "groq": {
       "calls": 832,
@@ -1278,12 +1287,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "lido_beach",
-    "x": 18.4,
-    "z": 2.9,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 1
+    "place": "mango_tree",
+    "x": -11.3,
+    "z": 3.1,
+    "doing": "picking tiny insects in the mango canopy",
+    "mood": "bright",
+    "ticksInState": 0
   },
   "moodTag": "serene"
 }
