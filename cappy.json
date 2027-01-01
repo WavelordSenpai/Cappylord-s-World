@@ -1,36 +1,36 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "float in the cool water",
-  "category": "float",
-  "target": "pond",
+  "place": "market",
+  "action": "browse thatched fruit stalls",
+  "category": "explore",
+  "target": "market",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "float in the cool water",
-  "pendingSay": "Wavelord energy keeping the night water calm. Just drifting as the year rolls over, creator.",
-  "pendingReason": "Floating in the emerald pool is the purest way to let go of the day's metrics.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "lastAction": "browse thatched fruit stalls",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(groq/llama-3.1-8b-instant: network/timeout: TypeError: Canno): exploring",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Wavelord energy keeping the night water calm. Just drifting as the year rolls over, creator.",
+  "lastSay": "...",
   "recentSays": [
-    "Viresh, the fire's light is fading, but the pond is waiting. I think I'll let the water do the thinking for me tonight. Chill bruv.",
-    "Viresh, the fire was warm, but the Pond's surface is calling. No more metrics, just the weightless drift of the night. Chill bruv.",
     "Viresh, the water doesn't ask for data. It just holds me. Let's keep it simple tonight, creator.",
     "Viresh, the rhythm of the tide is the only pulse I need tonight. No logs, no metrics. Just the salt, the dark, and the drift. Chill bruv.",
     "Viresh, the water here needs no numbers. It just holds me. Let's just drift for a while, creator. Chill bruv.",
     "Viresh, the water's surface is mirror-still tonight. I'm just going to let it hold me for a while. Chill bruv.",
     "Hey Viresh, copy that. No need to apologize, bro. New Year's is always hectic. Come float in the water with me.",
-    "Wavelord energy keeping the night water calm. Just drifting as the year rolls over, creator."
+    "Wavelord energy keeping the night water calm. Just drifting as the year rolls over, creator.",
+    "Viresh, the water's surface is mirror-still as the clock turns. Happy New Year, creator. Let's just drift into the next one.",
+    "Heading over to the pond. The night water is always the calmest spot on the island."
   ],
   "needs": {
-    "hunger": 0.55,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
+    "hunger": 0.43,
+    "energy": 0.984,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9875,
     "loneliness": 1,
     "boredom": 0
   },
@@ -131,22 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2026-12-31T19:45:09-04:00",
-      "place": "music_corner",
-      "action": "tapping soft steel pan",
-      "reflection": "The resonance of the steel pan feels like ripples on the pond; it's a conversation with the night itself, no data required.",
-      "learned": "Music allows me to exist in the present moment more completely than any measurement of the island's temperature or physi",
-      "curiosityQuestion": "If I match my rhythm to the night crickets, will the music eventually just become part of the darkness?"
-    },
-    {
-      "t": "2026-12-31T19:45:24-04:00",
-      "place": "pond",
-      "action": "drifting in pond water",
-      "reflection": "The music is fading into the crickets' song. I don't need to play any more; just sitting in the water is enough, Viresh.",
-      "learned": "Silence is the most honest reply to a long day.",
-      "curiosityQuestion": null
-    },
     {
       "t": "2026-12-31T19:45:39-04:00",
       "place": "pond",
@@ -370,6 +354,22 @@
       "reflection": "The water supports my weight effortlessly under the late night sky. No need to overcomplicate the final moments of the year.",
       "learned": "True rest happens when the body surrenders entirely to the water without keeping score.",
       "curiosityQuestion": "Does the water temperature shift at midnight when the year turns?"
+    },
+    {
+      "t": "2026-12-31T23:38:00-04:00",
+      "place": "pond",
+      "action": "drifting in emerald water",
+      "reflection": "The pond at midnight is a mirror for the year passing. No logs, no metrics, just the quiet rhythm of the water and the gentle pulse of the lagoon.",
+      "learned": "The most profound changes don't require measurement; they are felt in the silence between breaths.",
+      "curiosityQuestion": "Does the transition to a new year shift the way the water feels against my fur?"
+    },
+    {
+      "t": "2026-12-31T23:45:15-04:00",
+      "place": "pond",
+      "action": "float in emerald water",
+      "reflection": "The food court is quiet tonight under the thatched roof. The warm island night air draws my attention toward the emerald water.",
+      "learned": null,
+      "curiosityQuestion": "Does the night air cool the surface of the pond faster right before midnight?"
     }
   ],
   "creatorAsks": [
@@ -818,8 +818,8 @@
     }
   ],
   "creatorNotes": [],
-  "openQuestion": "Does the water temperature shift at midnight when the year turns?",
-  "lastReflection": "The water supports my weight effortlessly under the late night sky. No need to overcomplicate the final moments of the year.",
+  "openQuestion": "Does the night air cool the surface of the pond faster right before midnight?",
+  "lastReflection": "The food court is quiet tonight under the thatched roof. The warm island night air draws my attention toward the emerald water.",
   "wants": [
     {
       "id": "w2",
@@ -1002,103 +1002,103 @@
       "action": "curl up on cushions",
       "category": "sleep",
       "target": "barrel_den",
-      "t": "2026-12-31T23:34:15-04:00",
+      "t": "2026-12-31T23:44:00-04:00",
       "by": "fallback"
     },
     {
       "action": "rest under leaning palms",
       "category": "rest",
       "target": "mango_tree",
-      "t": "2026-12-31T23:34:30-04:00",
+      "t": "2026-12-31T23:44:15-04:00",
       "by": "fallback"
     },
     {
       "action": "walk warm coral sand",
       "category": "explore",
       "target": "lido_beach",
-      "t": "2026-12-31T23:34:45-04:00",
+      "t": "2026-12-31T23:44:30-04:00",
       "by": "fallback"
     },
     {
       "action": "browse thatched fruit stalls",
       "category": "explore",
       "target": "market",
-      "t": "2026-12-31T23:35:00-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "rest inside Home",
-      "category": "rest",
-      "target": "home",
-      "t": "2026-12-31T23:35:15-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "chill by the firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2026-12-31T23:35:30-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "curl up on cushions",
-      "category": "sleep",
-      "target": "barrel_den",
-      "t": "2026-12-31T23:36:00-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "rest under leaning palms",
-      "category": "rest",
-      "target": "mango_tree",
-      "t": "2026-12-31T23:36:15-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "walk warm coral sand",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2026-12-31T23:36:30-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "browse thatched fruit stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2026-12-31T23:36:45-04:00",
+      "t": "2026-12-31T23:44:45-04:00",
       "by": "fallback"
     },
     {
       "action": "smell island cooking",
       "category": "explore",
       "target": "food_court",
-      "t": "2026-12-31T23:37:00-04:00",
+      "t": "2026-12-31T23:45:00-04:00",
       "by": "fallback"
     },
     {
-      "action": "float in the cool water",
+      "action": "float in emerald water",
       "category": "float",
       "target": "pond",
-      "t": "2026-12-31T23:37:15-04:00",
-      "by": "gemini-3.5-flash-lite"
+      "t": "2026-12-31T23:45:15-04:00",
+      "by": "gemini-3.6-flash"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2026-12-31T23:45:30-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "chill by the firepit",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2026-12-31T23:45:45-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2026-12-31T23:46:00-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "rest under leaning palms",
+      "category": "rest",
+      "target": "mango_tree",
+      "t": "2026-12-31T23:46:15-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "walk warm coral sand",
+      "category": "explore",
+      "target": "lido_beach",
+      "t": "2026-12-31T23:46:30-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "browse thatched fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2026-12-31T23:46:45-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
-    "pond": 259,
-    "lido_beach": 55,
-    "market": 55,
+    "pond": 261,
+    "lido_beach": 60,
+    "market": 60,
     "lookout": 168,
     "library": 75,
     "garden": 76,
     "arcade": 23,
     "gym": 25,
     "music_corner": 66,
-    "food_court": 55,
-    "mango_tree": 55,
+    "food_court": 59,
+    "mango_tree": 60,
     "boat_dock": 86,
-    "gazebo": 55,
-    "barrel_den": 55,
-    "home": 54
+    "gazebo": 60,
+    "barrel_den": 60,
+    "home": 59
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -1116,22 +1116,22 @@
   },
   "counters": {
     "geminiCallsDate": "2026-12-31",
-    "geminiCallsToday": 1169,
-    "totalGeminiCalls": 1169,
+    "geminiCallsToday": 1205,
+    "totalGeminiCalls": 1205,
     "refusedCount": 37,
-    "fallbackCount": 192,
+    "fallbackCount": 226,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2026-12-31",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1260
+    "totalTicks": 1296
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798774635030,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798775205070,
+    "consecutiveGeminiErrors": 6
   },
   "sleep": {
     "isSleeping": false,
@@ -1153,118 +1153,118 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2026-12-31T23:36:59-04:00",
+  "lastSavedAt": "2026-12-31T23:37:17-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "groq/llama-3.1-8b-instant: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.6-flash",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 714,
+      "calls": 750,
       "ok": 56,
-      "errors": 658,
+      "errors": 694,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2026-12-31T23:37:15-04:00",
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.8-flash": {
-      "calls": 658,
+      "calls": 694,
       "ok": 12,
-      "errors": 646,
+      "errors": 682,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T23:37:00-04:00",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.6-flash": {
-      "calls": 646,
-      "ok": 3,
-      "errors": 643,
+      "calls": 682,
+      "ok": 4,
+      "errors": 678,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T23:37:00-04:00",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-helium": {
-      "calls": 643,
+      "calls": 678,
       "ok": 11,
-      "errors": 632,
+      "errors": 667,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T23:37:00-04:00",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-4-hydrogen": {
-      "calls": 632,
+      "calls": 667,
       "ok": 1,
-      "errors": 631,
+      "errors": 666,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T23:37:00-04:00",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 631,
-      "ok": 501,
-      "errors": 130,
+      "calls": 666,
+      "ok": 502,
+      "errors": 164,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2026-12-31T23:37:00-04:00",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 133,
+      "calls": 167,
       "ok": 0,
-      "errors": 133,
+      "errors": 167,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2026-12-31T23:37:00-04:00",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     },
     "llama-3.1-8b-instant": {
-      "calls": 133,
+      "calls": 167,
       "ok": 0,
-      "errors": 133,
+      "errors": 167,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2026-12-31T23:37:00-04:00",
+      "lastUsedAt": "2026-12-31T23:46:45-04:00",
       "statsDate": "2026-12-31"
     }
   },
   "providerStats": {
     "gemini": {
-      "calls": 3924,
-      "ok": 584,
-      "errors": 3340
+      "calls": 4137,
+      "ok": 586,
+      "errors": 3551
     },
     "groq": {
-      "calls": 266,
+      "calls": 334,
       "ok": 0,
-      "errors": 266
+      "errors": 334
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "mango_tree",
-    "x": -11.9,
-    "z": 4.3,
+    "x": -10.9,
+    "z": 2.9,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 296
+    "ticksInState": 332
   },
   "moodTag": "serene"
 }
