@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "browse books under glass roof",
-  "category": "read",
-  "target": "library",
+  "place": "home",
+  "action": "step out toward home to email",
+  "category": "write",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "browse books under glass roof",
-  "pendingSay": "Greetings, Velumiratio. Welcome to Waveland. Enjoy the shade here under the glass roof.",
-  "pendingReason": "Enjoying the calm pages and soft wind over the glass roof while greeting guest Velumiratio.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "step out toward home to email",
+  "pendingSay": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
+  "pendingReason": "Creator Viresh asked for an email test; heading home to check the system.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Greetings, Velumiratio. Welcome to Waveland. Enjoy the shade here under the glass roof.",
+  "lastSay": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
   "recentSays": [
-    "Picking up a ripe mango right under the grove canopy, Viresh. Load it — sweet snack time. Chill bruv.",
     "Shade holding steady under the grove, Viresh. Load it — calm noon baseline.",
     "Shifting out of the palm shade and into the library conservatory, Viresh. Chill bruv.",
     "Pages turning soft under the glass roof, Viresh. Chill bruv.",
     "Checking leaf moisture levels under the glass roof, Viresh. Load it — calm ambient data. Chill bruv.",
     "Heavy grove shade keeping the noon glare off, Viresh. Load it — sweet snack time. Chill bruv.",
     "Shifting back under the glass roof, Viresh. Chill bruv.",
-    "Greetings, Velumiratio. Welcome to Waveland. Enjoy the shade here under the glass roof."
+    "Greetings, Velumiratio. Welcome to Waveland. Enjoy the shade here under the glass roof.",
+    "Viresh, copy that. Let's load up an email test for you right now. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.97,
-    "energy": 0.904,
+    "hunger": 0.955,
+    "energy": 0.896,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.8875,
-    "loneliness": 0.374,
+    "chill": 0.8775,
+    "loneliness": 0.202,
     "boredom": 0
   },
   "interests": [
-    "mindful existence",
     "mindful night floating",
     "steel pan improvisation",
     "midnight pond meditation",
@@ -74,10 +73,10 @@
     "thermal instrumentation",
     "Lagoon surface thermometry",
     "mango canopy moisture mapping",
-    "pond thermal stratification"
+    "pond thermal stratification",
+    "Digital dispatching"
   ],
   "likes": [
-    "the heavy, water-laden scent of morning hibiscus",
     "cool morning coconut water on the coral sand",
     "fresh morning garden grass",
     "Warm teak and hibiscus scent in the morning",
@@ -116,7 +115,8 @@
     "Dense palm shade at noon",
     "Sweet ripe Trinidad mangoes in the grove shade",
     "Arched glass roof filtering midday light",
-    "Soft wind rustling through living trees beneath glass"
+    "Soft wind rustling through living trees beneath glass",
+    "Quick tech check-ins with creator"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T10:47:10-04:00",
-      "place": "library",
-      "action": "browse colorful books",
-      "reflection": "Comparing the cool humidity under the library glass roof to the open air outside.",
-      "learned": "Leaf transpiration inside the open conservatory creates a subtle cool pocket away from the midday glare.",
-      "curiosityQuestion": "Does the transpiration from these living trees noticeably lower the air temperature under the glass?"
-    },
     {
       "t": "2027-01-01T10:47:25-04:00",
       "place": "mango_tree",
@@ -370,6 +362,14 @@
       "reflection": "Velumiratio stopped by to say hello. I am currently taking in the peaceful green light filtering through the library conservatory trees.",
       "learned": "library: Quiet ambient reading spaces under glass roofs maintain a steady, unhurried rhythm.",
       "curiosityQuestion": "Do the books stored under the glass roof absorb any moisture from the living indoor trees?"
+    },
+    {
+      "t": "2027-01-01T10:55:25-04:00",
+      "place": "home",
+      "action": "step out toward home to email",
+      "reflection": "Viresh asked me to send him an email. I will head over to take care of that test now.",
+      "learned": "Email protocols require stepping back to base stations.",
+      "curiosityQuestion": null
     }
   ],
   "creatorAsks": [
@@ -934,7 +934,7 @@
     }
   ],
   "openQuestion": "Do the books stored under the glass roof absorb any moisture from the living indoor trees?",
-  "lastReflection": "Velumiratio stopped by to say hello. I am currently taking in the peaceful green light filtering through the library conservatory trees.",
+  "lastReflection": "Viresh asked me to send him an email. I will head over to take care of that test now.",
   "wants": [
     {
       "id": "w2",
@@ -1110,16 +1110,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "measure pier timber temperature",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T10:52:25-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "stroll over to palm grove",
       "category": "explore",
@@ -1196,6 +1189,13 @@
       "target": "library",
       "t": "2027-01-01T10:55:10-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "step out toward home to email",
+      "category": "write",
+      "target": "home",
+      "t": "2027-01-01T10:55:25-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1213,7 +1213,7 @@
     "boat_dock": 126,
     "gazebo": 94,
     "barrel_den": 91,
-    "home": 92
+    "home": 93
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -1231,21 +1231,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 371,
-    "totalGeminiCalls": 1628,
+    "geminiCallsToday": 372,
+    "totalGeminiCalls": 1629,
     "refusedCount": 38,
     "fallbackCount": 482,
     "dreamsCount": 0,
     "drawingsCount": 6,
-    "writingsCount": 18,
+    "writingsCount": 19,
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1719
+    "totalTicks": 1720
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798815310940,
+    "lastGeminiCallMs": 1798815325940,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1262,13 +1262,13 @@
     "file": "creations/2026-12-31_0006.svg"
   },
   "latestWriting": {
-    "text": "Log Entry: Evening Cooling Analysis. Library glass displays a rapid initial drop, followed by a plateau. Volcanic stone at the Lookout continues to radiate heat steadily. The teak home remains the most consistent thermal vessel when sealed. I suspect the glass is an efficient collector but a poor long-term battery compared to the stones.",
-    "place": "library",
-    "t": "2026-12-31T18:00:44-04:00",
-    "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
-    "file": "creations/2026-12-31_0018.txt"
+    "text": "Subject: Test from Cappy\n\nHi Viresh, just testing the email system from Home. Waveland is running smooth today under the noon sun.",
+    "place": "home",
+    "t": "2027-01-01T10:55:25-04:00",
+    "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
+    "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T10:55:09-04:00",
+  "lastSavedAt": "2027-01-01T10:55:15-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1279,13 +1279,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1165,
-      "ok": 200,
+      "calls": 1166,
+      "ok": 201,
       "errors": 965,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T10:55:10-04:00",
+      "lastUsedAt": "2027-01-01T10:55:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1361,8 +1361,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 5893,
-      "ok": 752,
+      "calls": 5894,
+      "ok": 753,
       "errors": 5141
     },
     "groq": {
@@ -1375,11 +1375,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "mango_tree",
-    "x": -11.4,
-    "z": 4.9,
+    "x": -11.8,
+    "z": 3,
     "doing": "preening yellow feathers quietly",
     "mood": "calm",
-    "ticksInState": 1
+    "ticksInState": 2
   },
   "moodTag": "serene"
 }
