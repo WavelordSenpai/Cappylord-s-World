@@ -583,11 +583,24 @@ export class CappyBrain {
     );
     if (existsInAsks || existsInWants) return false;
 
-    const id = `ask_${Date.now().toString(36).slice(-5)}`;
+    const id = `ask_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     const askEntry = { id, text: clean, place: this.state.place, t: tr.iso, status: 'open' };
-    this.state.creatorAsks = [...(this.state.creatorAsks || []), askEntry].slice(-CONFIG.maxCreatorAsks);
+    this.state.creatorAsks = [...(this.state.creatorAsks || []), askEntry];
 
-    // Mirror into Wants tab so Viresh immediately sees every creator request
+    // Also store in searchable Creator Log forever (never deleted)
+    this.appendCreatorLog(
+      {
+        id,
+        sender: 'cappy',
+        senderName: 'CAPPYLORD',
+        kind: 'question',
+        text: clean,
+        status: 'unread',
+      },
+      tr
+    );
+
+    // Mirror into Wants tab when space allows (no longer gates saving or Done!)
     if ((this.state.wants || []).length < CONFIG.maxWants) {
       this.state.wants.push({
         id,
@@ -603,7 +616,7 @@ export class CappyBrain {
       });
     }
     this.dirty = true;
-    console.log(`[CAPPYLORD] CREATOR ASK recorded | id=${id} | text="${clean}"`);
+    console.log(`[CAPPYLORD] CREATOR ASK recorded | id=${id} | total=${this.state.creatorAsks.length} | text="${clean}"`);
     return true;
   }
 
@@ -838,7 +851,13 @@ export class CappyBrain {
       replyText: entry.replyText ? String(entry.replyText).slice(0, 400) : null,
       providerUsed: this.state.lastProvider || this.state.providerMode || 'auto',
     };
-    this.state.creatorLog = [...this.state.creatorLog, rec].slice(-300);
+    // Never delete Cappy's questions from the searchable log; keep up to 1000 non-question entries
+    const combined = [...this.state.creatorLog, rec];
+    const questions = combined.filter((e) => e && e.kind === 'question');
+    const others = combined.filter((e) => e && e.kind !== 'question').slice(-1000);
+    this.state.creatorLog = [...questions, ...others].sort((a, b) =>
+      String(a.timestamp || '').localeCompare(String(b.timestamp || ''))
+    );
     this.dirty = true;
     return rec;
   }
@@ -867,7 +886,8 @@ export class CappyBrain {
         if (kindFilter === 'media' && !mediaKinds.has(e.kind)) return false;
         if (kindFilter === 'notes' && e.kind !== 'note' && e.kind !== 'reminder') return false;
         if (kindFilter === 'talk' && e.kind !== 'message' && e.kind !== 'reply') return false;
-        if (kindFilter !== 'all' && kindFilter !== 'media' && kindFilter !== 'notes' && kindFilter !== 'talk' && e.kind !== kindFilter) {
+        if (kindFilter === 'questions' && e.kind !== 'question') return false;
+        if (kindFilter !== 'all' && kindFilter !== 'media' && kindFilter !== 'notes' && kindFilter !== 'talk' && kindFilter !== 'questions' && e.kind !== kindFilter) {
           return false;
         }
         if (statusFilter === 'unread' && e.status !== 'unread') return false;
@@ -891,7 +911,7 @@ export class CappyBrain {
         return true;
       })
       .reverse()
-      .slice(0, Math.max(1, Math.min(200, Number(limit) || 120)));
+      .slice(0, Math.max(1, Math.min(2000, Number(limit) || 120)));
   }
 
   async ingestMediaForCappy(payload, { role = 'guest', guestName = 'Friend' } = {}) {
@@ -1194,29 +1214,204 @@ export class CappyBrain {
     return changed;
   }
 
+  syncCreatorAskToLog(ask, tr = getTrinidadNow()) {
+    if (!ask || !this.state) return;
+    if (!Array.isArray(this.state.creatorLog)) this.state.creatorLog = [];
+    let entry = this.state.creatorLog.find((e) => e && e.id === ask.id);
+    if (!entry) {
+      entry = this.appendCreatorLog(
+        {
+          id: ask.id,
+          sender: 'cappy',
+          senderName: 'CAPPYLORD',
+          kind: 'question',
+          text: ask.text,
+          status: ask.status === 'done' || ask.status === 'skipped' ? 'read' : 'unread',
+          readAt: ask.completedAt || null,
+          replyText: ask.answerText || null,
+          repliedAt: ask.answeredAt || null,
+        },
+        tr
+      );
+      return;
+    }
+    entry.status = ask.status === 'done' || ask.status === 'skipped' ? 'read' : 'unread';
+    entry.readAt = ask.status === 'open' ? null : ask.completedAt || tr.iso;
+    if (ask.answerText) {
+      entry.replyText = String(ask.answerText).slice(0, 400);
+      entry.repliedAt = ask.answeredAt || tr.iso;
+    }
+  }
+
   completeWantById(id, tr = getTrinidadNow(), completedBy = 'viresh') {
     const wants = this.state.wants || [];
     const idx = wants.findIndex((w) => w.id === id);
-    if (idx === -1) return { ok: false, error: 'want_not_found' };
+    const ask = (this.state.creatorAsks || []).find((a) => a && a.id === id);
+
+    // If not in wants, still allow completing directly from creatorAsks (fixes broken Done button on asks #13+!)
+    if (idx === -1) {
+      if (!ask) return { ok: false, error: 'want_not_found' };
+      ask.status = 'done';
+      ask.completedAt = tr.iso;
+      ask.completedBy = completedBy;
+      ask.updatedAt = tr.iso;
+      this.syncCreatorAskToLog(ask, tr);
+
+      const doneRecord = {
+        id: ask.id,
+        text: `Ask creator: ${ask.text}`.slice(0, 100),
+        kind: 'ask_creator',
+        progress: 1,
+        goal: 1,
+        importance: 0.9,
+        manualOnly: true,
+        core: false,
+        createdAt: ask.t || tr.iso,
+        completedAt: tr.iso,
+        completedBy,
+      };
+      const existingDone = (this.state.doneWants || []).filter((d) => d && d.id !== id);
+      this.state.doneWants = [...existingDone, doneRecord].slice(-500);
+      this.dirty = true;
+      return { ok: true, want: doneRecord, ask };
+    }
+
     const candidate = wants[idx];
-    if (!this.hasBuiltTargetInWorld(candidate)) {
+    if (candidate.kind !== 'ask_creator' && !this.hasBuiltTargetInWorld(candidate)) {
       return { ok: false, error: 'not_built_in_world_yet' };
     }
     const [done] = wants.splice(idx, 1);
     done.completedAt = tr.iso;
     done.completedBy = completedBy;
     done.progress = done.goal;
-    this.state.doneWants = [...(this.state.doneWants || []), done].slice(-50);
+    const existingDone = (this.state.doneWants || []).filter((d) => d && d.id !== id);
+    this.state.doneWants = [...existingDone, done].slice(-500);
 
-    // Also mark matching creatorAsk fulfilled
-    const ask = (this.state.creatorAsks || []).find((a) => a.id === id);
+    // Also mark matching creatorAsk fulfilled & sync log
     if (ask) {
       ask.status = 'done';
       ask.completedAt = tr.iso;
+      ask.completedBy = completedBy;
+      ask.updatedAt = tr.iso;
+      this.syncCreatorAskToLog(ask, tr);
     }
 
     this.dirty = true;
-    return { ok: true, want: done };
+    return { ok: true, want: done, ask: ask || null };
+  }
+
+  async updateCreatorAskStatus(id, { status, answerText } = {}) {
+    const allowed = new Set(['open', 'done', 'skipped']);
+    const nextStatus = allowed.has(status) ? status : 'done';
+    const tr = getTrinidadNow();
+    const cleanAnswer = typeof answerText === 'string' ? answerText.trim().slice(0, 400) : '';
+    const ask = (this.state.creatorAsks || []).find((a) => a && a.id === id);
+
+    if (!ask) {
+      if (nextStatus === 'done') return this.markWantDoneByViresh(id);
+      if (nextStatus === 'open') return this.undoWantDoneByViresh(id);
+      return { ok: false, error: 'ask_not_found' };
+    }
+
+    ask.status = nextStatus;
+    ask.updatedAt = tr.iso;
+    if (nextStatus === 'open') {
+      ask.completedAt = null;
+      ask.completedBy = null;
+    } else {
+      ask.completedAt = tr.iso;
+      ask.completedBy = 'viresh';
+    }
+    if (cleanAnswer) {
+      ask.answerText = cleanAnswer;
+      ask.answeredAt = tr.iso;
+    }
+    this.syncCreatorAskToLog(ask, tr);
+
+    // Keep mirrored wants / doneWants in sync
+    const wants = this.state.wants || [];
+    const doneWants = this.state.doneWants || [];
+    if (nextStatus === 'done' || nextStatus === 'skipped') {
+      const wIdx = wants.findIndex((w) => w && w.id === id);
+      if (wIdx !== -1) wants.splice(wIdx, 1);
+      if (nextStatus === 'done') {
+        const doneRec = {
+          id: ask.id,
+          text: `Ask creator: ${ask.text}`.slice(0, 100),
+          kind: 'ask_creator',
+          progress: 1,
+          goal: 1,
+          importance: 0.9,
+          manualOnly: true,
+          core: false,
+          createdAt: ask.t || tr.iso,
+          completedAt: tr.iso,
+          completedBy: 'viresh',
+        };
+        this.state.doneWants = [...doneWants.filter((d) => d && d.id !== id), doneRec].slice(-500);
+      } else {
+        this.state.doneWants = doneWants.filter((d) => d && d.id !== id);
+      }
+    } else {
+      // Restored / Undo to pending
+      this.state.doneWants = doneWants.filter((d) => d && d.id !== id);
+    }
+
+    // If Viresh wrote an answer, queue it in Talk so Cappy reads it on his next tick
+    if (cleanAnswer && nextStatus === 'done') {
+      this.state.talkMessages = [
+        ...(this.state.talkMessages || []),
+        {
+          id: `ans_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+          from: 'viresh',
+          speaker: 'creator_Viresh (admin)',
+          senderName: 'Viresh',
+          text: `Re: "${ask.text}" — ${cleanAnswer}`,
+          t: tr.iso,
+          seenByCappy: false,
+        },
+      ].slice(-50);
+    }
+
+    this.dirty = true;
+    const actionLabel =
+      nextStatus === 'done' ? 'ask_done' : nextStatus === 'skipped' ? 'ask_skipped' : 'ask_restored';
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: actionLabel,
+      reason: `Viresh set question "${ask.text}" to ${nextStatus}${cleanAnswer ? ` (answered: ${cleanAnswer.slice(0, 80)})` : ''}`,
+      say: cleanAnswer ? cleanAnswer.slice(0, 90) : '...',
+      by: 'viresh',
+    });
+    await this.flushMemory(`ask-${nextStatus}: ${ask.id}`);
+    return { ok: true, ask };
+  }
+
+  async undoWantDoneByViresh(id) {
+    const tr = getTrinidadNow();
+    const ask = (this.state.creatorAsks || []).find((a) => a && a.id === id);
+    if (ask) {
+      return this.updateCreatorAskStatus(id, { status: 'open' });
+    }
+    const doneList = this.state.doneWants || [];
+    const idx = doneList.findIndex((d) => d && d.id === id);
+    if (idx === -1) return { ok: false, error: 'done_item_not_found' };
+    const [restored] = doneList.splice(idx, 1);
+    delete restored.completedAt;
+    delete restored.completedBy;
+    restored.progress = Math.max(0, Math.min(restored.goal || 1, restored.goal ? restored.goal - 1 : 0));
+    restored.lastProgressAt = tr.iso;
+    this.state.wants = [...(this.state.wants || []), restored];
+    this.dirty = true;
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: 'want_restored',
+      reason: `Viresh restored: ${restored.text}`,
+      say: '...',
+      by: 'viresh',
+    });
+    await this.flushMemory(`want-undo: ${restored.id}`);
+    return { ok: true, want: restored };
   }
 
   async markWantDoneByViresh(id) {
@@ -2398,7 +2593,7 @@ export class CappyBrain {
       (pid) => validPlaceIds.has(pid) && (this.state.placeVisits[pid] || 0) > 0
     );
     const pendingBigProposal = this.world?.pendingProposal || null;
-    const openAskItems = (this.state.creatorAsks || []).filter((a) => a && a.status !== 'done');
+    const openAskItems = (this.state.creatorAsks || []).filter((a) => a && (!a.status || a.status === 'open'));
     const builtPlaces = (this.world?.places || []).map((p) => ({
       id: p.id,
       kind: 'place',
@@ -2464,7 +2659,11 @@ export class CappyBrain {
       likes: this.state.likes || [],
       dislikes: this.state.dislikes || [],
       discoveries: (this.state.discoveries || []).slice(-10).reverse(),
-      creatorAsks: (this.state.creatorAsks || []).slice(-15).reverse(),
+      creatorAsks: [...(this.state.creatorAsks || [])].reverse(),
+      allAsksCount: (this.state.creatorAsks || []).length,
+      openAsksCount: openAskItems.length,
+      doneAsksCount: (this.state.creatorAsks || []).filter((a) => a && a.status === 'done').length,
+      skippedAsksCount: (this.state.creatorAsks || []).filter((a) => a && a.status === 'skipped').length,
       openQuestion: this.state.openQuestion || null,
       lastReflection: this.state.lastReflection || null,
       placeVisits: this.state.placeVisits || {},
@@ -2483,7 +2682,7 @@ export class CappyBrain {
       pendingInvite: this.state.pendingInvite || null,
       lastInviteReply: this.state.lastInviteReply || null,
       wants: this.state.wants || [],
-      doneWants: (this.state.doneWants || []).slice(-10),
+      doneWants: (this.state.doneWants || []).slice(-50),
       last10Diary: todayDiary.slice(-10).reverse(),
       latestDrawing: this.state.latestDrawing,
       latestWriting: this.state.latestWriting,

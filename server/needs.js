@@ -200,7 +200,7 @@ export const CONFIG = Object.freeze({
   maxLikes: 10,
   maxDislikes: 30,
   maxDiscoveries: 30,
-  maxCreatorAsks: 25,
+  maxCreatorAsks: null, // No cap — keep all of Cappy's questions
   wantStaleDays: 7,
   maxAddedSheetLines: 10,
   maxDiaryInRam: 400,

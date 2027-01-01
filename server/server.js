@@ -233,12 +233,12 @@ app.get('/api/state', (req, res) => {
   res.json(brain.getPublicState(isAdmin ? 'admin' : 'guest'));
 });
 
-// ADMIN ONLY: manual quest completion
+// ADMIN ONLY: manual quest / question completion
 app.post('/api/want-done', requireAdmin, async (req, res) => {
   if (!brain.ready) {
     return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
   }
-  const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 32) : '';
+  const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 64) : '';
   if (!id) {
     return res.status(400).json({ error: 'Missing want id.' });
   }
@@ -247,7 +247,71 @@ app.post('/api/want-done', requireAdmin, async (req, res) => {
     const status = result.error === 'not_built_in_world_yet' ? 400 : 404;
     return res.status(status).json({ error: result.error });
   }
-  res.json({ ok: true, want: result.want });
+  const pub = brain.getPublicState('admin');
+  res.json({
+    ok: true,
+    want: result.want,
+    ask: result.ask || null,
+    creatorAsks: pub.creatorAsks,
+    wants: pub.wants,
+    doneWants: pub.doneWants,
+    proposalsCount: pub.proposalsCount,
+    creatorLog: pub.creatorLog,
+  });
+});
+
+// ADMIN ONLY: update a question status (open / done / skipped) with optional answer text
+app.post('/api/ask-status', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 64) : '';
+  const status = typeof req.body?.status === 'string' ? req.body.status.trim().toLowerCase() : '';
+  const answerText = typeof req.body?.answerText === 'string' ? req.body.answerText : '';
+  if (!id || !['open', 'done', 'skipped'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid id or status.' });
+  }
+  const result = await brain.updateCreatorAskStatus(id, { status, answerText });
+  if (!result.ok) {
+    return res.status(404).json({ error: result.error || 'ask_not_found' });
+  }
+  const pub = brain.getPublicState('admin');
+  res.json({
+    ok: true,
+    ask: result.ask || null,
+    creatorAsks: pub.creatorAsks,
+    wants: pub.wants,
+    doneWants: pub.doneWants,
+    proposalsCount: pub.proposalsCount,
+    creatorLog: pub.creatorLog,
+    talkMessages: pub.talkMessages,
+  });
+});
+
+// ADMIN ONLY: undo / bring back a Done or Skipped question or want
+app.post('/api/want-undo', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const id = typeof req.body?.id === 'string' ? req.body.id.trim().slice(0, 64) : '';
+  if (!id) {
+    return res.status(400).json({ error: 'Missing id.' });
+  }
+  const result = await brain.undoWantDoneByViresh(id);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.error || 'not_found' });
+  }
+  const pub = brain.getPublicState('admin');
+  res.json({
+    ok: true,
+    want: result.want || null,
+    ask: result.ask || null,
+    creatorAsks: pub.creatorAsks,
+    wants: pub.wants,
+    doneWants: pub.doneWants,
+    proposalsCount: pub.proposalsCount,
+    creatorLog: pub.creatorLog,
+  });
 });
 
 // ADMIN ONLY: modify, move, rotate, or delete a built thing

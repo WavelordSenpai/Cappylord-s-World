@@ -109,9 +109,10 @@ export function AdminPanel({
   const [confirmScope, setConfirmScope] = useState<'guest_chat' | 'needs' | null>(null);
   const [switchingModel, setSwitchingModel] = useState(false);
   const [logQuery, setLogQuery] = useState('');
-  const [logFilter, setLogFilter] = useState<'all' | 'media' | 'notes' | 'unread' | 'talk'>('all');
+  const [logFilter, setLogFilter] = useState<'all' | 'questions' | 'media' | 'notes' | 'unread' | 'talk'>('all');
   const [searchedLog, setSearchedLog] = useState<CreatorLogEntry[] | null>(null);
   const [searchingLog, setSearchingLog] = useState(false);
+  const [showAllLog, setShowAllLog] = useState(false);
 
   const highTierModel = geminiModelsList.includes('gemini-helium')
     ? 'gemini-helium'
@@ -132,7 +133,7 @@ export function AdminPanel({
     }
   };
 
-  const runLogSearch = async (nextQ: string, nextFilter: 'all' | 'media' | 'notes' | 'unread' | 'talk') => {
+  const runLogSearch = async (nextQ: string, nextFilter: 'all' | 'questions' | 'media' | 'notes' | 'unread' | 'talk') => {
     setLogQuery(nextQ);
     setLogFilter(nextFilter);
     if (!isLive || !onSearchCreatorLog) {
@@ -156,6 +157,7 @@ export function AdminPanel({
     const mediaKinds = new Set(['screenshot', 'image_url', 'video', 'audio', 'link']);
     return base.filter((e) => {
       if (!e) return false;
+      if (logFilter === 'questions' && e.kind !== 'question') return false;
       if (logFilter === 'media' && !mediaKinds.has(e.kind)) return false;
       if (logFilter === 'notes' && e.kind !== 'note' && e.kind !== 'reminder') return false;
       if (logFilter === 'talk' && e.kind !== 'message' && e.kind !== 'reply') return false;
@@ -425,6 +427,7 @@ export function AdminPanel({
           {(
             [
               ['all', 'All'],
+              ['questions', 'Questions'],
               ['media', 'Media'],
               ['notes', 'Notes'],
               ['unread', 'Unread'],
@@ -453,8 +456,9 @@ export function AdminPanel({
               : 'Connect LIVE to search Cappy’s persistent Creator Log.'}
           </div>
         ) : (
-          <div className="max-h-60 overflow-y-auto space-y-1.5 pr-0.5">
-            {visibleLogEntries.slice(0, 50).map((entry) => (
+          <>
+          <div className="max-h-64 overflow-y-auto space-y-1.5 pr-0.5">
+            {(showAllLog ? visibleLogEntries : visibleLogEntries.slice(0, 50)).map((entry) => (
               <div
                 key={entry.id}
                 className={`rounded-lg border p-2 space-y-1 text-[11px] ${
@@ -500,6 +504,16 @@ export function AdminPanel({
               </div>
             ))}
           </div>
+          {visibleLogEntries.length > 50 && (
+            <button
+              type="button"
+              onClick={() => setShowAllLog((v) => !v)}
+              className="w-full min-h-[30px] rounded-md border border-[#94b3d6]/20 bg-[#102236] text-[10.5px] font-semibold text-[#b7c7d8] hover:text-[#eef3f8] cursor-pointer"
+            >
+              {showAllLog ? `Show latest 50 of ${visibleLogEntries.length}` : `Show all ${visibleLogEntries.length} entries`}
+            </button>
+          )}
+          </>
         )}
       </div>
 

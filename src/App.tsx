@@ -637,10 +637,29 @@ export default function App() {
           }
           throw new Error(errCode);
         }
-        setActionMsg('Marked done on server.');
-        await fetchBackendState(backendUrl, authRole, passport, guestName, false);
-      } catch {
-        setActionMsg('Failed to mark done.');
+        const payload = (await res.json().catch(() => ({}))) as {
+          creatorAsks?: CreatorAskItem[];
+          wants?: BackendWant[];
+          doneWants?: BackendWant[];
+          proposalsCount?: number;
+          creatorLog?: CreatorLogEntry[];
+        };
+        setLiveState((prev) =>
+          prev
+            ? {
+                ...prev,
+                creatorAsks: Array.isArray(payload.creatorAsks) ? payload.creatorAsks : prev.creatorAsks,
+                wants: Array.isArray(payload.wants) ? payload.wants : prev.wants,
+                doneWants: Array.isArray(payload.doneWants) ? payload.doneWants : prev.doneWants,
+                proposalsCount: typeof payload.proposalsCount === 'number' ? payload.proposalsCount : prev.proposalsCount,
+                creatorLog: Array.isArray(payload.creatorLog) ? payload.creatorLog : prev.creatorLog,
+              }
+            : prev
+        );
+        setActionMsg('Marked done & saved.');
+        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+      } catch (err) {
+        setActionMsg(`Failed to mark done${err instanceof Error ? `: ${err.message}` : '.'}`);
       }
       return;
     }
@@ -669,6 +688,125 @@ export default function App() {
           },
           ...prev.diary,
         ].slice(0, 10),
+      };
+    });
+  };
+
+  const handleUpdateAskStatus = async (
+    id: string,
+    status: 'open' | 'done' | 'skipped',
+    answerText?: string
+  ) => {
+    if (authRole !== 'admin') {
+      setActionMsg('Only Creator Viresh (Admin) can update questions.');
+      return;
+    }
+    if (mode === 'live' && backendUrl) {
+      try {
+        const res = await fetch(`${backendUrl}/api/ask-status`, {
+          method: 'POST',
+          headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ id, status, answerText: answerText || '' }),
+        });
+        if (res.status === 401) {
+          setConnectError('Admin passport required');
+          setConnectOpen(true);
+          return;
+        }
+        if (!res.ok) {
+          const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(errJson.error || `HTTP ${res.status}`);
+        }
+        const payload = (await res.json().catch(() => ({}))) as {
+          creatorAsks?: CreatorAskItem[];
+          wants?: BackendWant[];
+          doneWants?: BackendWant[];
+          proposalsCount?: number;
+          creatorLog?: CreatorLogEntry[];
+          talkMessages?: TalkMessageItem[];
+        };
+        setLiveState((prev) =>
+          prev
+            ? {
+                ...prev,
+                creatorAsks: Array.isArray(payload.creatorAsks) ? payload.creatorAsks : prev.creatorAsks,
+                wants: Array.isArray(payload.wants) ? payload.wants : prev.wants,
+                doneWants: Array.isArray(payload.doneWants) ? payload.doneWants : prev.doneWants,
+                proposalsCount: typeof payload.proposalsCount === 'number' ? payload.proposalsCount : prev.proposalsCount,
+                creatorLog: Array.isArray(payload.creatorLog) ? payload.creatorLog : prev.creatorLog,
+                talkMessages: Array.isArray(payload.talkMessages) ? payload.talkMessages : prev.talkMessages,
+              }
+            : prev
+        );
+        setActionMsg(
+          status === 'done'
+            ? answerText
+              ? 'Answer saved & sent to Cappy!'
+              : 'Question archived as Done.'
+            : status === 'skipped'
+            ? 'Question moved to Skipped.'
+            : 'Question restored to Pending.'
+        );
+        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+      } catch (err) {
+        setActionMsg(`Could not update question${err instanceof Error ? `: ${err.message}` : '.'}`);
+      }
+      return;
+    }
+    setActionMsg('Connect LIVE to persist question changes.');
+  };
+
+  const handleUndoDone = async (id: string) => {
+    if (authRole !== 'admin') {
+      setActionMsg('Only Creator Viresh (Admin) can undo done items.');
+      return;
+    }
+    if (mode === 'live' && backendUrl) {
+      try {
+        const res = await fetch(`${backendUrl}/api/want-undo`, {
+          method: 'POST',
+          headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ id }),
+        });
+        if (!res.ok) {
+          const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(errJson.error || `HTTP ${res.status}`);
+        }
+        const payload = (await res.json().catch(() => ({}))) as {
+          creatorAsks?: CreatorAskItem[];
+          wants?: BackendWant[];
+          doneWants?: BackendWant[];
+          proposalsCount?: number;
+          creatorLog?: CreatorLogEntry[];
+        };
+        setLiveState((prev) =>
+          prev
+            ? {
+                ...prev,
+                creatorAsks: Array.isArray(payload.creatorAsks) ? payload.creatorAsks : prev.creatorAsks,
+                wants: Array.isArray(payload.wants) ? payload.wants : prev.wants,
+                doneWants: Array.isArray(payload.doneWants) ? payload.doneWants : prev.doneWants,
+                proposalsCount: typeof payload.proposalsCount === 'number' ? payload.proposalsCount : prev.proposalsCount,
+                creatorLog: Array.isArray(payload.creatorLog) ? payload.creatorLog : prev.creatorLog,
+              }
+            : prev
+        );
+        setActionMsg('Restored back to pending.');
+        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+      } catch (err) {
+        setActionMsg(`Could not undo${err instanceof Error ? `: ${err.message}` : '.'}`);
+      }
+      return;
+    }
+    setSim((prev) => {
+      const idx = prev.doneWants.findIndex((d) => d.id === id);
+      if (idx === -1) return prev;
+      const doneWants = [...prev.doneWants];
+      const [restored] = doneWants.splice(idx, 1);
+      return {
+        ...prev,
+        doneWants,
+        wants: [...prev.wants, { ...restored, progress: Math.max(0, restored.goal - 1) }],
       };
     });
   };
@@ -1456,9 +1594,9 @@ export default function App() {
   const activeDoneWants: BackendWant[] = isLive ? liveState.doneWants || [] : sim.doneWants;
   const activeDiary: BackendDiaryEntry[] = isLive ? liveState.last10Diary || [] : sim.diary;
   const activeCreatorAsks: CreatorAskItem[] = isLive ? liveState.creatorAsks || [] : [];
-  const activeOpenAsksCount = activeCreatorAsks.filter((a) => a && a.status !== 'done').length;
+  const activeOpenAsksCount = activeCreatorAsks.filter((a) => a && (!a.status || a.status === 'open')).length;
   const activeProposalsCount = isLive
-    ? liveState.proposalsCount ?? ((activeWorld?.pendingProposal ? 1 : 0) + activeOpenAsksCount)
+    ? (activeWorld?.pendingProposal ? 1 : 0) + activeOpenAsksCount
     : 0;
   const activeBuiltItems: BuiltItem[] = isLive ? liveState.builtItems || [] : [];
   const activeLearnedWords: LearnedWordItem[] = isLive
@@ -2277,10 +2415,27 @@ export default function App() {
                     </div>
                   ))}
                   {verifiedDoneWants.length > 0 && (
-                    <div className="pt-2.5 text-xs text-[#8ea4bc]">
-                      {verifiedDoneWants.length}{' '}
-                      {verifiedDoneWants.length === 1 ? 'proposal done' : 'proposals done'}:{' '}
-                      {verifiedDoneWants.map((d) => d.text).join(' · ')}
+                    <div className="pt-2.5 text-xs text-[#8ea4bc] space-y-1">
+                      <div className="font-semibold text-[#9fb5cb]">
+                        {verifiedDoneWants.length}{' '}
+                        {verifiedDoneWants.length === 1 ? 'completed item' : 'completed items'}:
+                      </div>
+                      <div className="space-y-1">
+                        {verifiedDoneWants.slice(-8).reverse().map((d) => (
+                          <div key={d.id} className="flex items-center justify-between gap-2">
+                            <span className="truncate">{d.text}</span>
+                            {isAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => void handleUndoDone(d.id)}
+                                className="text-[10.5px] font-semibold text-[#7ee0d1] underline cursor-pointer shrink-0"
+                              >
+                                Undo
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -2347,6 +2502,8 @@ export default function App() {
                 }
                 onProposalAction={(d) => void handleProposalAction(d)}
                 onMarkAskDone={(id) => void handleMarkDone(id)}
+                onUpdateAskStatus={handleUpdateAskStatus}
+                onUndoDone={handleUndoDone}
                 onGoToBuild={handleGoToBuild}
                 onObserveBuild={(item) => {
                   setHighlightedBuildId(item.id);

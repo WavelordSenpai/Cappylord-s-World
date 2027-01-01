@@ -7,7 +7,11 @@ export interface CreatorAskItem {
   text: string;
   place?: string;
   t?: string;
-  status?: string;
+  status?: 'open' | 'done' | 'skipped' | string;
+  answerText?: string;
+  answeredAt?: string;
+  completedAt?: string;
+  updatedAt?: string;
 }
 
 export interface BuiltItem {
@@ -107,9 +111,13 @@ interface LearningPanelProps {
   getPlaceName: (id?: string) => string;
   onProposalAction: (decision: 'yes' | 'no') => void;
   onMarkAskDone: (id: string) => void;
+  onUpdateAskStatus?: (id: string, status: 'open' | 'done' | 'skipped', answerText?: string) => Promise<void>;
+  onUndoDone?: (id: string) => Promise<void>;
   onGoToBuild?: (item: BuiltItem) => void;
   onObserveBuild?: (item: BuiltItem) => void;
 }
+
+const QUESTIONS_PAGE_SIZE = 25;
 
 export function LearningBuildingPanel({
   isLive,
@@ -125,12 +133,78 @@ export function LearningBuildingPanel({
   getPlaceName,
   onProposalAction,
   onMarkAskDone,
+  onUpdateAskStatus,
+  onUndoDone,
   onGoToBuild,
   onObserveBuild,
 }: LearningPanelProps) {
-  const openAsks = creatorAsks.filter((a) => a && a.status !== 'done');
+  const [askTab, setAskTab] = useState<'open' | 'skipped' | 'done' | 'all'>('open');
+  const [askSearch, setAskSearch] = useState('');
+  const [askPage, setAskPage] = useState(1);
+  const [busyAskId, setBusyAskId] = useState<string | null>(null);
+  const [answeringId, setAnsweringId] = useState<string | null>(null);
+  const [answerDraft, setAnswerDraft] = useState('');
+  const [lastUndo, setLastUndo] = useState<{ id: string; text: string; label: string } | null>(null);
+
+  const openAsks = creatorAsks.filter((a) => a && (!a.status || a.status === 'open'));
+  const skippedAsks = creatorAsks.filter((a) => a && a.status === 'skipped');
+  const doneAsks = creatorAsks.filter((a) => a && a.status === 'done');
   const proposalsCount = (pendingProposal ? 1 : 0) + openAsks.length;
-  const hasAnyProposal = proposalsCount > 0;
+
+  const filteredAsks = (() => {
+    const base =
+      askTab === 'open'
+        ? openAsks
+        : askTab === 'skipped'
+        ? skippedAsks
+        : askTab === 'done'
+        ? doneAsks
+        : creatorAsks;
+    const q = askSearch.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((a) =>
+      [a.text, a.place ? getPlaceName(a.place) : '', a.answerText || '']
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  })();
+
+  const totalPages = Math.max(1, Math.ceil(filteredAsks.length / QUESTIONS_PAGE_SIZE));
+  const safePage = Math.min(askPage, totalPages);
+  const pagedAsks = filteredAsks.slice(
+    (safePage - 1) * QUESTIONS_PAGE_SIZE,
+    safePage * QUESTIONS_PAGE_SIZE
+  );
+
+  const handleSetAskStatus = async (
+    ask: CreatorAskItem,
+    status: 'open' | 'done' | 'skipped',
+    answerText?: string
+  ) => {
+    if (busyAskId) return;
+    setBusyAskId(ask.id);
+    try {
+      if (onUpdateAskStatus) {
+        await onUpdateAskStatus(ask.id, status, answerText);
+      } else if (status === 'done') {
+        onMarkAskDone(ask.id);
+      } else if (status === 'open' && onUndoDone) {
+        await onUndoDone(ask.id);
+      }
+      if (status === 'done') {
+        setLastUndo({ id: ask.id, text: ask.text, label: answerText ? 'Answered & archived' : 'Marked done' });
+      } else if (status === 'skipped') {
+        setLastUndo({ id: ask.id, text: ask.text, label: 'Moved to Skipped' });
+      } else {
+        setLastUndo(null);
+      }
+      setAnsweringId(null);
+      setAnswerDraft('');
+    } finally {
+      setBusyAskId(null);
+    }
+  };
 
   return (
     <div className="space-y-3 text-xs pb-[env(safe-area-inset-bottom)]">
@@ -138,7 +212,7 @@ export function LearningBuildingPanel({
         <div>
           <div className="font-semibold text-[#eef3f8] text-[13px]">Learning &amp; Building</div>
           <div className="font-mono text-[11px] text-[#c97f4c] mt-0.5">
-            Proposals: {proposalsCount} · Built: {growth.builtCount} · Words: {growth.wordsCount}
+            Pending: {proposalsCount} · Total Qs: {creatorAsks.length} (no cap) · Built: {growth.builtCount} · Words: {growth.wordsCount}
           </div>
         </div>
         <div className="font-mono text-[10.5px] text-[#8ea4bc]">
@@ -187,75 +261,276 @@ export function LearningBuildingPanel({
         )}
       </div>
 
-      {/* Proposals from Cappy — always shown */}
-      <div className="space-y-1.5">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
-          Proposals from Cappy ({proposalsCount})
-        </div>
-        {!hasAnyProposal ? (
-          <div className="text-[#8ea4bc] italic">
-            No proposals yet - he&apos;s just living for now
+      {/* Proposals & Uncapped Questions from Cappy */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+            Cappy&apos;s Questions &amp; Proposals ({creatorAsks.length + (pendingProposal ? 1 : 0)} total · no cap)
           </div>
-        ) : (
-          <div className="space-y-2">
-            {pendingProposal && (
-              <div className="p-2.5 rounded-xl border border-[#c97f4c]/55 bg-[#c97f4c]/12 space-y-1.5">
-                <div className="text-[#eef3f8] font-semibold leading-snug">
-                  {pendingProposal.question || `Proposal: ${pendingProposal.tool}`}
-                </div>
-                {pendingProposal.description && (
-                  <div className="text-[11px] text-[#b7c7d8]">{pendingProposal.description}</div>
-                )}
-                {pendingProposal.status === 'approved' ? (
-                  <div className="text-[11px] text-[#5fa99c] font-semibold">
-                    Approved — building on next tick.
-                  </div>
-                ) : isAdmin ? (
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => onProposalAction('yes')}
-                      className="min-h-[40px] px-4 rounded-lg bg-[#5fa99c] text-[#07111d] font-bold text-xs cursor-pointer"
-                    >
-                      Yes
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onProposalAction('no')}
-                      className="min-h-[40px] px-4 rounded-lg border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] font-semibold text-xs cursor-pointer"
-                    >
-                      No
-                    </button>
-                  </div>
-                ) : (
-                  <div className="text-[11px] text-[#9fb5cb] italic">
-                    Waiting for Creator Viresh (Admin) to approve or decline.
-                  </div>
-                )}
+          {isAdmin && lastUndo && (
+            <div className="flex items-center gap-2 rounded-md border border-[#5fa99c]/40 bg-[#5fa99c]/15 px-2 py-1 text-[10.5px] text-[#e2faf5]">
+              <span className="truncate max-w-[160px]">{lastUndo.label}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = creatorAsks.find((a) => a.id === lastUndo.id) || {
+                    id: lastUndo.id,
+                    text: lastUndo.text,
+                  };
+                  void handleSetAskStatus(target, 'open');
+                }}
+                className="font-bold text-[#7ee0d1] underline cursor-pointer shrink-0"
+              >
+                Undo
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Filter tabs: Pending / Skipped / Done / All */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              ['open', `Pending (${openAsks.length})`],
+              ['skipped', `Skipped (${skippedAsks.length})`],
+              ['done', `Done / Archived (${doneAsks.length})`],
+              ['all', `All (${creatorAsks.length})`],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setAskTab(id);
+                setAskPage(1);
+              }}
+              className={`min-h-[30px] px-2.5 rounded-md text-[10.5px] font-semibold border cursor-pointer whitespace-nowrap ${
+                askTab === id
+                  ? 'bg-[#c97f4c]/25 border-[#c97f4c]/60 text-[#fff3e2]'
+                  : 'bg-[#102236] border-[#94b3d6]/20 text-[#9fb5cb] hover:text-[#eef3f8]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Search bar when there are multiple questions */}
+        {creatorAsks.length > 0 && (
+          <input
+            type="search"
+            value={askSearch}
+            onChange={(e) => {
+              setAskSearch(e.target.value);
+              setAskPage(1);
+            }}
+            placeholder={`Search all ${creatorAsks.length} questions...`}
+            className="w-full min-h-[34px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#07121e] text-[#eef3f8] text-xs"
+          />
+        )}
+
+        {/* Pending big world proposal */}
+        {pendingProposal && (askTab === 'open' || askTab === 'all') && (
+          <div className="p-2.5 rounded-xl border border-[#c97f4c]/55 bg-[#c97f4c]/12 space-y-1.5">
+            <div className="text-[#eef3f8] font-semibold leading-snug">
+              {pendingProposal.question || `Proposal: ${pendingProposal.tool}`}
+            </div>
+            {pendingProposal.description && (
+              <div className="text-[11px] text-[#b7c7d8]">{pendingProposal.description}</div>
+            )}
+            {pendingProposal.status === 'approved' ? (
+              <div className="text-[11px] text-[#5fa99c] font-semibold">
+                Approved — building on next tick.
+              </div>
+            ) : isAdmin ? (
+              <div className="flex items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => onProposalAction('yes')}
+                  className="min-h-[38px] px-4 rounded-lg bg-[#5fa99c] text-[#07111d] font-bold text-xs cursor-pointer"
+                >
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onProposalAction('no')}
+                  className="min-h-[38px] px-4 rounded-lg border border-[#94b3d6]/30 bg-[#102236] text-[#eef3f8] font-semibold text-xs cursor-pointer"
+                >
+                  No
+                </button>
+              </div>
+            ) : (
+              <div className="text-[11px] text-[#9fb5cb] italic">
+                Waiting for Creator Viresh (Admin) to approve or decline.
               </div>
             )}
-            {openAsks.map((ask) => (
-              <div
-                key={ask.id}
-                className="flex items-start justify-between gap-2 p-2 rounded-lg border border-[#94b3d6]/18 bg-[#07121e]/70"
-              >
-                <div className="min-w-0">
-                  <div className="text-[#eef3f8] break-words">{ask.text}</div>
-                  <div className="text-[10.5px] font-mono text-[#8ea4bc]">
-                    {ask.place ? getPlaceName(ask.place) : 'Island'} · {fmtShort(ask.t)}
+          </div>
+        )}
+
+        {/* Scrollable, paginated list — shows ALL questions without capping */}
+        {pagedAsks.length === 0 ? (
+          <div className="text-[#8ea4bc] italic py-1">
+            {askSearch.trim()
+              ? 'No questions match your search.'
+              : askTab === 'open'
+              ? 'No pending questions — he is just living for now.'
+              : askTab === 'skipped'
+              ? 'No skipped questions.'
+              : askTab === 'done'
+              ? 'No archived / done questions yet.'
+              : 'No questions yet.'}
+          </div>
+        ) : (
+          <div className="space-y-2 max-h-[380px] overflow-y-auto pr-0.5">
+            {pagedAsks.map((ask) => {
+              const status = ask.status === 'done' ? 'done' : ask.status === 'skipped' ? 'skipped' : 'open';
+              const isBusy = busyAskId === ask.id;
+              const isAnswering = answeringId === ask.id;
+              return (
+                <div
+                  key={ask.id}
+                  className={`p-2.5 rounded-lg border space-y-1.5 ${
+                    status === 'done'
+                      ? 'border-[#5fa99c]/25 bg-[#07121e]/50'
+                      : status === 'skipped'
+                      ? 'border-[#94b3d6]/20 bg-[#0b1827]/55'
+                      : 'border-[#94b3d6]/22 bg-[#07121e]/80'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[#eef3f8] break-words leading-snug">{ask.text}</div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[#8ea4bc]">
+                        <span>
+                          {ask.place ? getPlaceName(ask.place) : 'Island'} · {fmtShort(ask.t)}
+                        </span>
+                        <span
+                          className={`uppercase px-1.5 py-0.2 rounded ${
+                            status === 'done'
+                              ? 'bg-[#5fa99c]/20 text-[#9ae6d8]'
+                              : status === 'skipped'
+                              ? 'bg-[#94b3d6]/18 text-[#cbd7e3]'
+                              : 'bg-[#c97f4c]/22 text-[#ffd9a8]'
+                          }`}
+                        >
+                          {status === 'open' ? 'pending' : status}
+                        </span>
+                      </div>
+                    </div>
+
+                    {isAdmin && status === 'open' && (
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => {
+                            if (isAnswering) {
+                              setAnsweringId(null);
+                              setAnswerDraft('');
+                            } else {
+                              setAnsweringId(ask.id);
+                              setAnswerDraft(ask.answerText || '');
+                            }
+                          }}
+                          className="min-h-[32px] px-2.5 rounded-md border border-[#5fa99c]/50 bg-[#5fa99c]/18 text-[#e2faf5] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          Answer
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleSetAskStatus(ask, 'skipped')}
+                          className="min-h-[32px] px-2.5 rounded-md border border-[#94b3d6]/30 bg-[#102236] text-[#cbd7e3] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          Skip
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleSetAskStatus(ask, 'done')}
+                          className="min-h-[32px] px-2.5 rounded-md border border-[#c97f4c]/55 bg-[#c97f4c]/22 text-[#fff3e2] text-[10.5px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          {isBusy ? '...' : 'Done'}
+                        </button>
+                      </div>
+                    )}
+
+                    {isAdmin && status !== 'open' && (
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleSetAskStatus(ask, 'open')}
+                        className="min-h-[32px] px-2.5 rounded-md border border-[#94b3d6]/35 bg-[#102236] text-[#eef3f8] text-[10.5px] font-semibold shrink-0 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                      >
+                        {isBusy ? '...' : 'Undo / Restore'}
+                      </button>
+                    )}
                   </div>
+
+                  {ask.answerText && (
+                    <div className="rounded border border-[#5fa99c]/25 bg-[#091522] px-2 py-1 text-[10.5px] text-[#cfeae5] break-words">
+                      <span className="font-mono text-[9.5px] text-[#7ee0d1] uppercase mr-1">
+                        Viresh answered:
+                      </span>
+                      {ask.answerText}
+                    </div>
+                  )}
+
+                  {isAdmin && isAnswering && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const clean = answerDraft.trim();
+                        if (!clean) return;
+                        void handleSetAskStatus(ask, 'done', clean);
+                      }}
+                      className="flex items-stretch gap-1.5 pt-1"
+                    >
+                      <input
+                        type="text"
+                        value={answerDraft}
+                        onChange={(e) => setAnswerDraft(e.target.value)}
+                        maxLength={400}
+                        placeholder="Write your answer for Cappy..."
+                        className="flex-1 min-w-0 min-h-[34px] px-2.5 rounded-md border border-[#5fa99c]/45 bg-[#0b1827] text-[#eef3f8] text-xs"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isBusy || !answerDraft.trim()}
+                        className="min-h-[34px] px-3 rounded-md bg-[#5fa99c] text-[#07111d] text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
+                      >
+                        Save &amp; Done
+                      </button>
+                    </form>
+                  )}
                 </div>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => onMarkAskDone(ask.id)}
-                    className="min-h-[36px] px-3 rounded-md border border-[#c97f4c]/45 bg-[#c97f4c]/18 text-[#eef3f8] text-[11px] font-semibold shrink-0 cursor-pointer"
-                  >
-                    Done
-                  </button>
-                )}
-              </div>
-            ))}
+              );
+            })}
+          </div>
+        )}
+
+        {/* Pagination controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between gap-2 pt-1 text-[11px] font-mono text-[#9fb5cb]">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setAskPage((p) => Math.max(1, p - 1))}
+              className="min-h-[30px] px-2.5 rounded-md border border-[#94b3d6]/25 bg-[#102236] text-[#eef3f8] cursor-pointer disabled:opacity-40"
+            >
+              Prev
+            </button>
+            <span>
+              Page {safePage} of {totalPages} · Showing {pagedAsks.length} of {filteredAsks.length}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setAskPage((p) => Math.min(totalPages, p + 1))}
+              className="min-h-[30px] px-2.5 rounded-md border border-[#94b3d6]/25 bg-[#102236] text-[#eef3f8] cursor-pointer disabled:opacity-40"
+            >
+              Next
+            </button>
           </div>
         )}
       </div>
