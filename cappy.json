@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "boat_dock",
-  "action": "feel sea breeze on pier",
+  "place": "garden",
+  "action": "stroll through garden beds",
   "category": "explore",
-  "target": "boat_dock",
+  "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "feel sea breeze on pier",
-  "pendingSay": "Glassy surface this morning, Viresh. Load it up.",
-  "pendingReason": "Taking in the stillness of the water before the trade winds stir up the lagoon surface.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "stroll through garden beds",
+  "pendingSay": "Checking the morning blooms, Viresh. The hibiscus are heavy with dew today. Chill.",
+  "pendingReason": "I want to see if the morning dew intensity correlates with the scent projection I noticed earlier.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Glassy surface this morning, Viresh. Load it up.",
+  "lastSay": "Checking the morning blooms, Viresh. The hibiscus are heavy with dew today. Chill.",
   "recentSays": [
-    "Chill bruv, time to grab some market fruit. Load it up, Viresh.",
     "Wavelord energy at the market stalls, Viresh. The morning limes look top tier.",
     "Heading over to the steel pan. A little morning cadence, chill bruv.",
     "Chill bruv, letting the steel pan hum in the morning breeze. Load it up, Viresh.",
     "Pan is singing clear today, Viresh. Load it up.",
     "Wavelord energy heading out to the pier, Viresh. Let's inspect the morning water.",
     "Checking the pier pilings, Viresh. The morning water is glassy today.",
-    "Glassy surface this morning, Viresh. Load it up."
+    "Glassy surface this morning, Viresh. Load it up.",
+    "Checking the morning blooms, Viresh. The hibiscus are heavy with dew today. Chill."
   ],
   "needs": {
     "hunger": 0.82,
     "energy": 0.904,
-    "joy": 0.99,
-    "curiosity": 0.988,
+    "joy": 1,
+    "curiosity": 1,
     "chill": 0.96,
     "loneliness": 0.032,
     "boredom": 0
   },
   "interests": [
-    "thermodynamics of volcanic stone",
     "comparative fluid-thermal dynamics",
     "thermal fluid dynamics of garden ecosystems",
     "topographical thermal gradients",
@@ -74,10 +73,10 @@
     "midnight water floating",
     "botanical sun-tracking",
     "Lagoon tide tracking",
-    "acoustic metal resonance"
+    "acoustic metal resonance",
+    "botanical moisture tracking"
   ],
   "likes": [
-    "the sensation of being completely unburdened in the water",
     "letting thoughts drift away like water",
     "night-time music sessions",
     "the sensation of water supporting my full weight at night",
@@ -116,7 +115,8 @@
     "The crisp scent of morning market limes",
     "the crisp morning ping of sun-warmed steel pan notes",
     "morning steel pan clarity",
-    "The morning sun warming the weathered teak deck"
+    "The morning sun warming the weathered teak deck",
+    "the heavy, water-laden scent of morning hibiscus"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2026-12-31T23:37:15-04:00",
-      "place": "pond",
-      "action": "float in the cool water",
-      "reflection": "The water supports my weight effortlessly under the late night sky. No need to overcomplicate the final moments of the year.",
-      "learned": "True rest happens when the body surrenders entirely to the water without keeping score.",
-      "curiosityQuestion": "Does the water temperature shift at midnight when the year turns?"
-    },
     {
       "t": "2026-12-31T23:38:00-04:00",
       "place": "pond",
@@ -370,6 +362,14 @@
       "reflection": "The morning water by the pier is dead calm, reflecting the dry season blue without a single ripple.",
       "learned": "boat_dock: Early morning sun warms the weathered teak deck before any noticeable change in the lagoon water temperature.",
       "curiosityQuestion": "Does the rising sun warm the weathered teak deck faster than the water below?"
+    },
+    {
+      "t": "2027-01-01T09:26:23-04:00",
+      "place": "garden",
+      "action": "stroll through garden beds",
+      "reflection": "The Garden feels different in the early morning light; the hibiscus seem to hold more dew than the surrounding ferns.",
+      "learned": "The dense hibiscus petals act like small reservoirs, trapping moisture against the morning sun longer than the ferns.",
+      "curiosityQuestion": "Does the humidity trapped in the hibiscus petals affect how the scent carries in the dry season?"
     }
   ],
   "creatorAsks": [
@@ -837,8 +837,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the rising sun warm the weathered teak deck faster than the water below?",
-  "lastReflection": "The morning water by the pier is dead calm, reflecting the dry season blue without a single ripple.",
+  "openQuestion": "Does the humidity trapped in the hibiscus petals affect how the scent carries in the dry season?",
+  "lastReflection": "The Garden feels different in the early morning light; the hibiscus seem to hold more dew than the surrounding ferns.",
   "wants": [
     {
       "id": "w2",
@@ -1018,13 +1018,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "float in the cool pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-01T09:23:08-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "stroll toward the wooden pier",
       "category": "explore",
       "target": "boat_dock",
@@ -1100,6 +1093,13 @@
       "target": "boat_dock",
       "t": "2027-01-01T09:26:08-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stroll through garden beds",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-01T09:26:23-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1108,7 +1108,7 @@
     "market": 91,
     "lookout": 168,
     "library": 88,
-    "garden": 94,
+    "garden": 95,
     "arcade": 23,
     "gym": 25,
     "music_corner": 91,
@@ -1172,74 +1172,74 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2027-01-01T09:26:09-04:00",
+  "lastSavedAt": "2027-01-01T09:26:53-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1026,
+      "calls": 1027,
       "ok": 80,
-      "errors": 946,
+      "errors": 947,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-01T09:26:08-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-01T09:26:23-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 946,
+      "calls": 947,
       "ok": 13,
-      "errors": 933,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-01T09:24:38-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-3.6-flash": {
-      "calls": 933,
-      "ok": 4,
-      "errors": 929,
+      "errors": 934,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T09:21:23-04:00",
+      "lastUsedAt": "2027-01-01T09:26:23-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-3.6-flash": {
+      "calls": 934,
+      "ok": 4,
+      "errors": 930,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-01T09:26:23-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 929,
+      "calls": 930,
       "ok": 11,
+      "errors": 919,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-01T09:26:23-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 919,
+      "ok": 1,
       "errors": 918,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T09:21:23-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-4-hydrogen": {
-      "calls": 918,
-      "ok": 1,
-      "errors": 917,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T09:21:23-04:00",
+      "lastUsedAt": "2027-01-01T09:26:23-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 917,
-      "ok": 504,
+      "calls": 918,
+      "ok": 505,
       "errors": 413,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T09:21:23-04:00",
+      "lastUsedAt": "2027-01-01T09:26:23-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -1265,9 +1265,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 5669,
-      "ok": 613,
-      "errors": 5056
+      "calls": 5675,
+      "ok": 614,
+      "errors": 5061
     },
     "groq": {
       "calls": 832,
