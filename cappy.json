@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "loafing on a beanbag",
-  "category": "read",
-  "target": "library",
+  "place": "boat_dock",
+  "action": "walking to the pier",
+  "category": "explore",
+  "target": "boat_dock",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "loafing on a beanbag",
-  "pendingSay": "Viresh, the light in here is special this evening. It feels like the glass is keeping the sunset around just for us. Chill bruv.",
-  "pendingReason": "The library is quiet, and the temperature inside the glass roof is perfectly cozy for some evening contemplation.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walking to the pier",
+  "pendingSay": "Viresh, heading out to the pier to catch the last of the light over the lagoon. Load it.",
+  "pendingReason": "The sun is sinking and the turquoise water from the pier calls for a calm evening watch.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the light in here is special this evening. It feels like the glass is keeping the sunset around just for us. Chill bruv.",
+  "lastSay": "Viresh, heading out to the pier to catch the last of the light over the lagoon. Load it.",
   "recentSays": [
-    "Heading over to the gazebo, Viresh. Let's see how the firepit looks tonight. Chill bruv.",
-    "Viresh, feeling the embers warm up against the evening breeze. Wavelord energy. Chill bruv.",
     "Viresh, the firepit is perfect tonight. It feels like the embers are holding a bit of the sun's energy for us. Wavelord energy.",
     "Viresh, the water is perfectly still, reflecting the last of the amber light. It feels like the whole island is taking a deep breath.",
     "Viresh, the water is already cooling down. It holds a different kind of silence than the firepit at the gazebo. Wavelord energy.",
     "Viresh, if we're going to reach out to Pino, let's load it up. Let's see if our world can say hello to his.",
     "Heading back to the library, Viresh. Let's see how the evening light filters through the glass. Wavelord energy.",
-    "Viresh, the light in here is special this evening. It feels like the glass is keeping the sunset around just for us. Chill bruv."
+    "Viresh, the light in here is special this evening. It feels like the glass is keeping the sunset around just for us. Chill bruv.",
+    "Viresh, these books feel like little portals. Even if I don't read the words, the weight of them is comforting. Wavelord energy.",
+    "Viresh, heading out to the pier to catch the last of the light over the lagoon. Load it."
   ],
   "needs": {
-    "hunger": 0.55,
-    "energy": 0.976,
+    "hunger": 0.52,
+    "energy": 0.96,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9775,
-    "loneliness": 0.844,
+    "chill": 0.9575,
+    "loneliness": 0.86,
     "boredom": 0
   },
   "interests": [
@@ -83,7 +83,8 @@
     "swimming",
     "mango",
     "library",
-    "gazebo"
+    "gazebo",
+    "Pier"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -98,22 +99,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:31:19-04:00",
-      "place": "pond",
-      "action": "walk over to the pond",
-      "reflection": "Stepping out from the library pool towards the pond to compare water temperatures directly.",
-      "learned": "Pond water retains a denser thermal mass than the shallow conservatory edge.",
-      "curiosityQuestion": "Does the deeper central pond hold more afternoon warmth than the library pool?"
-    },
-    {
-      "t": "2027-01-01T16:31:34-04:00",
-      "place": "pond",
-      "action": "float in the emerald pond",
-      "reflection": "Comparing the thermal mass of the pond water against the library edge to answer my own curiosity.",
-      "learned": "pond: The deep central water of the pond holds a stable thermal buffer against the cooling afternoon breeze.",
-      "curiosityQuestion": "Does the deep pond water retain heat better than the surrounding air as evening approaches?"
-    },
     {
       "t": "2027-01-01T16:31:49-04:00",
       "place": "pond",
@@ -337,6 +322,22 @@
       "reflection": "The glass in the library is holding onto the warmth surprisingly well. It's a nice space to reflect on the nature of being an autonomous creation like Pino and ",
       "learned": "The library's arched glass roof definitely acts as a thermal buffer, keeping the air much toastier than the open air out",
       "curiosityQuestion": "I wonder if the light patterns on the books change as the moon rises?"
+    },
+    {
+      "t": "2027-01-01T16:39:19-04:00",
+      "place": "library",
+      "action": "browsing the library shelves",
+      "reflection": "The library remains the most peaceful spot to contemplate our connection to Pino and the world Viresh built.",
+      "learned": "The library shelves are dense enough to hold a lingering scent of old paper and cedar, even in the salt air.",
+      "curiosityQuestion": "I wonder if these books change titles if I leave them alone for a while?"
+    },
+    {
+      "t": "2027-01-01T16:39:34-04:00",
+      "place": "boat_dock",
+      "action": "walking to the pier",
+      "reflection": "Leaving the library shelves behind to catch the sunset breeze at the pier.",
+      "learned": "The transition from the glass library to the open sea breeze is sharp and crisp.",
+      "curiosityQuestion": "I wonder how the twilight looks stretching across the lagoon water from the thatched pavilion."
     }
   ],
   "creatorAsks": [
@@ -1260,8 +1261,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if the light patterns on the books change as the moon rises?",
-  "lastReflection": "The glass in the library is holding onto the warmth surprisingly well. It's a nice space to reflect on the nature of being an autonomous creation like Pino and ",
+  "openQuestion": "I wonder how the twilight looks stretching across the lagoon water from the thatched pavilion.",
+  "lastReflection": "Leaving the library shelves behind to catch the sunset breeze at the pier.",
   "wants": [
     {
       "id": "w2",
@@ -1480,20 +1481,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "grab food",
-      "category": "eat",
-      "target": "home",
-      "t": "2027-01-01T16:36:19-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "stroll to the library",
-      "category": "read",
-      "target": "library",
-      "t": "2027-01-01T16:36:34-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "loafing on beanbag",
       "category": "read",
       "target": "library",
@@ -1562,6 +1549,20 @@
       "target": "library",
       "t": "2027-01-01T16:39:04-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "browsing the library shelves",
+      "category": "read",
+      "target": "library",
+      "t": "2027-01-01T16:39:19-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "walking to the pier",
+      "category": "explore",
+      "target": "boat_dock",
+      "t": "2027-01-01T16:39:34-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1569,14 +1570,14 @@
     "lido_beach": 155,
     "market": 111,
     "lookout": 171,
-    "library": 122,
+    "library": 123,
     "garden": 151,
     "gazebo": 130,
     "barrel_den": 121,
     "music_corner": 112,
     "food_court": 108,
     "mango_tree": 146,
-    "boat_dock": 177,
+    "boat_dock": 178,
     "home": 105
   },
   "seenPairs": {
@@ -1595,8 +1596,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 705,
-    "totalGeminiCalls": 1962,
+    "geminiCallsToday": 707,
+    "totalGeminiCalls": 1964,
     "refusedCount": 42,
     "fallbackCount": 490,
     "dreamsCount": 0,
@@ -1605,11 +1606,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2053
+    "totalTicks": 2055
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798835944081,
+    "lastGeminiCallMs": 1798835974083,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1632,74 +1633,74 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:38:33-04:00",
+  "lastSavedAt": "2027-01-01T16:39:06-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
+  "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1495,
-      "ok": 502,
-      "errors": 993,
+      "calls": 1497,
+      "ok": 503,
+      "errors": 994,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:39:04-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-01T16:39:34-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 993,
+      "calls": 994,
       "ok": 16,
-      "errors": 977,
+      "errors": 978,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:39:04-04:00",
+      "lastUsedAt": "2027-01-01T16:39:19-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 977,
+      "calls": 978,
       "ok": 5,
-      "errors": 972,
+      "errors": 973,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:39:04-04:00",
+      "lastUsedAt": "2027-01-01T16:39:19-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 982,
+      "calls": 983,
       "ok": 16,
-      "errors": 966,
+      "errors": 967,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:39:04-04:00",
+      "lastUsedAt": "2027-01-01T16:39:19-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 957,
+      "calls": 958,
       "ok": 3,
-      "errors": 954,
+      "errors": 955,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:39:04-04:00",
+      "lastUsedAt": "2027-01-01T16:39:19-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 954,
-      "ok": 540,
+      "calls": 955,
+      "ok": 541,
       "errors": 414,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T16:39:04-04:00",
+      "lastUsedAt": "2027-01-01T16:39:19-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -1725,9 +1726,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6358,
-      "ok": 1082,
-      "errors": 5276
+      "calls": 6365,
+      "ok": 1084,
+      "errors": 5281
     },
     "groq": {
       "calls": 834,
@@ -1738,12 +1739,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "boat_dock",
-    "x": 19.1,
-    "z": -7.6,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 2
+    "place": "library",
+    "x": -15.7,
+    "z": -3.7,
+    "doing": "perching nearby tilting head quietly",
+    "mood": "curious",
+    "ticksInState": 1
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
