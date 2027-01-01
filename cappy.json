@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "gazebo",
-  "action": "watch stained glass colors glow",
-  "category": "explore",
-  "target": "gazebo",
+  "place": "barrel_den",
+  "action": "loaf on tropical cushions",
+  "category": "rest",
+  "target": "barrel_den",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "watch stained glass colors glow",
-  "pendingSay": "Those jeweled arches catch the morning glare cleanly. Chill bruv.",
-  "pendingReason": "Observing how the changing morning angle alters the jewel-toned shadows inside the gazebo.",
+  "lastAction": "loaf on tropical cushions",
+  "pendingSay": "Shade inside the barrel hits different this morning, Viresh. Load it.",
+  "pendingReason": "Enjoying the cool shade of the barrel before heading out into the open sun.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Those jeweled arches catch the morning glare cleanly. Chill bruv.",
+  "lastSay": "Shade inside the barrel hits different this morning, Viresh. Load it.",
   "recentSays": [
-    "Heading over to catch some of that ocean breeze, Viresh. Load it.",
-    "Cool coconut water under the morning sun. Wavelord energy, Viresh.",
     "Wide open horizon and cool turquoise water. Wavelord energy.",
     "Heading over to check that hollow pier echo under the morning sun, Viresh. Load it.",
     "Teak pilings and turquoise surf. Wavelord energy, Viresh. Load it.",
     "That thatched pavilion shade hits just right under this morning sun, Viresh. Load it.",
     "Stained glass and warm timber under the morning sun. Chill bruv.",
-    "Those jeweled arches catch the morning glare cleanly. Chill bruv."
+    "Those jeweled arches catch the morning glare cleanly. Chill bruv.",
+    "Those jeweled rays sharpen against the stone firepit as the morning climbs, Viresh. Load it.",
+    "Shade inside the barrel hits different this morning, Viresh. Load it."
   ],
   "needs": {
-    "hunger": 0.91,
-    "energy": 0.984,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9875,
-    "loneliness": 0.128,
+    "hunger": 0.865,
+    "energy": 1,
+    "joy": 0.98,
+    "curiosity": 0.976,
+    "chill": 1,
+    "loneliness": 0.152,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "Stained-glass spectral projection"
   ],
   "likes": [
-    "the weightless drift of midnight water",
     "resonance of steel under a clear night sky",
     "the post-music float",
     "the sensation of water supporting my full weight after a lon",
@@ -116,7 +115,8 @@
     "The hollow timber resonance of the pier in the morning sun",
     "The deep shade beneath the pier's thatch pavilion in the mor",
     "The morning light filtering through the gazebo's stained gla",
-    "jewel-toned morning light inside the teak gazebo"
+    "jewel-toned morning light inside the teak gazebo",
+    "Patterned tropical cushions inside the shaded barrel den"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,22 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T10:08:10-04:00",
-      "place": "boat_dock",
-      "action": "watch the turquoise water",
-      "reflection": "The morning sun glints off the turquoise ripples beneath the teak pillars, sounding steady and calm.",
-      "learned": "Morning tide laps rhythmically against the weathered teak pillars, carrying a crisp salt breeze.",
-      "curiosityQuestion": "Does the morning tide create a different acoustic resonance under the pier pavilion?"
-    },
-    {
-      "t": "2027-01-01T10:08:25-04:00",
-      "place": "boat_dock",
-      "action": "listen to pier acoustics",
-      "reflection": "The morning sun glints off the turquoise ripples beneath the teak pillars, sounding steady and calm.",
-      "learned": "Pier pilings capture the morning tide's rhythmic slap with a clean echo before the midday winds.",
-      "curiosityQuestion": "Does the morning tide create a different acoustic resonance under the pier pavilion?"
-    },
     {
       "t": "2027-01-01T10:08:40-04:00",
       "place": "lido_beach",
@@ -370,6 +354,22 @@
       "reflection": "The morning light shifts across the stained glass, casting rich hues onto the warm teak floor of the gazebo.",
       "learned": "Gazebo: Morning sunlight passing through the stained glass projects shifting jewel tones across the timber floorboards.",
       "curiosityQuestion": "Do the stained-glass patterns project distinct spectral lines onto the stone firepit as the morning sun climbs?"
+    },
+    {
+      "t": "2027-01-01T10:19:55-04:00",
+      "place": "gazebo",
+      "action": "trace jewel patterns on timber",
+      "reflection": "The morning sun shifts higher, painting jewel patterns across the teak floor.",
+      "learned": "gazebo: The stained-glass color bands contract and sharpen on the teak boards as the sun climbs higher.",
+      "curiosityQuestion": "Do the stained-glass patterns project distinct spectral lines onto the stone firepit as the morning sun climbs?"
+    },
+    {
+      "t": "2027-01-01T10:20:25-04:00",
+      "place": "barrel_den",
+      "action": "loaf on tropical cushions",
+      "reflection": "The barrel cushions hold the morning shade comfortably while the sun climbs over the island.",
+      "learned": "barrel_den: The thick wooden staves insulate the barrel interior, keeping the patterned cushions noticeably cooler than ",
+      "curiosityQuestion": "Do the mosaic lanterns cast colored warmth through the barrel slats when the afternoon sun hits?"
     }
   ],
   "creatorAsks": [
@@ -837,8 +837,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Do the stained-glass patterns project distinct spectral lines onto the stone firepit as the morning sun climbs?",
-  "lastReflection": "The morning light shifts across the stained glass, casting rich hues onto the warm teak floor of the gazebo.",
+  "openQuestion": "Do the mosaic lanterns cast colored warmth through the barrel slats when the afternoon sun hits?",
+  "lastReflection": "The barrel cushions hold the morning shade comfortably while the sun climbs over the island.",
   "wants": [
     {
       "id": "w2",
@@ -1018,27 +1018,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "sit on the pavilion",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2027-01-01T10:15:40-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "watch turquoise lagoon waves",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2027-01-01T10:17:10-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk toward the garden",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-01T10:17:25-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "notice sunlit hibiscus petals",
       "category": "explore",
       "target": "garden",
@@ -1100,6 +1079,27 @@
       "target": "gazebo",
       "t": "2027-01-01T10:19:40-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "trace jewel patterns on timber",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-01T10:19:55-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-01T10:20:10-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "loaf on tropical cushions",
+      "category": "rest",
+      "target": "barrel_den",
+      "t": "2027-01-01T10:20:25-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1115,8 +1115,8 @@
     "food_court": 89,
     "mango_tree": 88,
     "boat_dock": 109,
-    "gazebo": 93,
-    "barrel_den": 88,
+    "gazebo": 94,
+    "barrel_den": 90,
     "home": 88
   },
   "seenPairs": {
@@ -1135,21 +1135,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 284,
-    "totalGeminiCalls": 1541,
-    "refusedCount": 37,
-    "fallbackCount": 475,
+    "geminiCallsToday": 287,
+    "totalGeminiCalls": 1544,
+    "refusedCount": 38,
+    "fallbackCount": 476,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2027-01-01",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1632
+    "totalTicks": 1635
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798813180083,
+    "lastGeminiCallMs": 1798813225087,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1172,7 +1172,7 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2027-01-01T10:19:26-04:00",
+  "lastSavedAt": "2027-01-01T10:19:43-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1183,13 +1183,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1085,
-      "ok": 127,
+      "calls": 1088,
+      "ok": 130,
       "errors": 958,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T10:19:40-04:00",
+      "lastUsedAt": "2027-01-01T10:20:25-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1265,8 +1265,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 5776,
-      "ok": 672,
+      "calls": 5779,
+      "ok": 675,
       "errors": 5104
     },
     "groq": {
@@ -1278,11 +1278,11 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "music_corner",
-    "x": 13.5,
-    "z": 11.4,
-    "doing": "fluttering and singing soft notes",
-    "mood": "bright",
+    "place": "gazebo",
+    "x": 10.5,
+    "z": -11.7,
+    "doing": "perching nearby tilting head quietly",
+    "mood": "curious",
     "ticksInState": 1
   },
   "moodTag": "serene"
