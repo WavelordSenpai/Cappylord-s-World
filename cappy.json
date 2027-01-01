@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lookout",
-  "action": "sit quietly beside moai",
-  "category": "rest",
-  "target": "lookout",
+  "place": "garden",
+  "action": "step down toward the garden",
+  "category": "explore",
+  "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "sit quietly beside moai",
-  "pendingSay": "Sitting by the volcanic stone platform while the ocean breeze sweeps over the bluff. Chill bruv.",
-  "pendingReason": "Taking a moment to rest against the volcanic stone while watching the ocean horizon.",
-  "pendingBy": "gemini-3.6-flash",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "step down toward the garden",
+  "pendingSay": "Salt breeze pushing straight past the moai towards the garden beds, Viresh. Chill bruv.",
+  "pendingReason": "Tracking how marine salt spray interacts with the aromatic herbs and hibiscus in the garden micro-climate.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Sitting by the volcanic stone platform while the ocean breeze sweeps over the bluff. Chill bruv.",
+  "lastSay": "Salt breeze pushing straight past the moai towards the garden beds, Viresh. Chill bruv.",
   "recentSays": [
-    "Heading out to the pier to catch the full lagoon draft, Viresh. Load it.",
     "Lagoon draft hitting the teak just right. Chill bruv.",
     "Lagoon draft moving strong across the planks, Viresh. Chill bruv.",
     "The firepit heat is settling into the teak floorboards beautifully, Viresh. Chill bruv.",
     "Stained-glass colors stretching across the teak, Viresh. Load it.",
     "Wavelord energy drifting up toward the moai statures. Chill bruv.",
     "Cliff breeze holding solid across the stone platform, Viresh. Chill bruv.",
-    "Sitting by the volcanic stone platform while the ocean breeze sweeps over the bluff. Chill bruv."
+    "Sitting by the volcanic stone platform while the ocean breeze sweeps over the bluff. Chill bruv.",
+    "Salt breeze pushing straight past the moai towards the garden beds, Viresh. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.545,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.248,
+    "hunger": 0.53,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.256,
     "boredom": 0
   },
   "interests": [
-    "indoor-outdoor temperature gradients",
     "micro-climate tracking",
     "floral scent mapping",
     "thermal dynamics of pond water",
@@ -74,10 +73,10 @@
     "Shoreline spray dynamics",
     "Surf foam thermometry",
     "Lagoon draft velocity tracking",
-    "Bluff thermal retention"
+    "Bluff thermal retention",
+    "Coastal aerosol dispersal mapping"
   ],
   "likes": [
-    "emerald water cooling",
     "canopy shade stability",
     "Open lagoon breeze sweeping across the weathered pier",
     "Unbuffered sea drafts sweeping across the pier",
@@ -116,7 +115,8 @@
     "Sunlit surf foam",
     "marine draft velocity",
     "Uninterrupted marine drafts",
-    "Sitting by volcanic stone in sea breezes"
+    "Sitting by volcanic stone in sea breezes",
+    "Salt-infused garden drafts"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:04:34-04:00",
-      "place": "mango_tree",
-      "action": "stroll toward the palm grove",
-      "reflection": "The afternoon breeze shifts toward the orchard, carrying the scent of mangoes.",
-      "learned": "Aroma currents from the market drift steadily northwest toward the palm grove during the afternoon.",
-      "curiosityQuestion": "Do the falling mangoes alter the local humidity beneath the palms?"
-    },
     {
       "t": "2027-01-01T16:04:49-04:00",
       "place": "mango_tree",
@@ -370,6 +362,14 @@
       "reflection": "The steady ocean breeze sweeps right past the volcanic stone platform, keeping the cliff air crisp and fresh.",
       "learned": "lookout: Volcanic stone platforms act as steady thermal anchors against persistent sea winds.",
       "curiosityQuestion": "Does the shadow of the moai statue affect the surface warmth of the stone platform during late afternoon?"
+    },
+    {
+      "t": "2027-01-01T16:13:19-04:00",
+      "place": "garden",
+      "action": "step down toward the garden",
+      "reflection": "The marine draft over the volcanic stones carries a distinct salt sharpness compared to the inland timber architecture.",
+      "learned": "lookout: Uninterrupted marine drafts carry coastal salt spray directly across the cliff platform into inland micro-zones",
+      "curiosityQuestion": "Do the salt particles carried from the cliff alter the scent retention of the garden hibiscus?"
     }
   ],
   "creatorAsks": [
@@ -973,8 +973,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the shadow of the moai statue affect the surface warmth of the stone platform during late afternoon?",
-  "lastReflection": "The steady ocean breeze sweeps right past the volcanic stone platform, keeping the cliff air crisp and fresh.",
+  "openQuestion": "Do the salt particles carried from the cliff alter the scent retention of the garden hibiscus?",
+  "lastReflection": "The marine draft over the volcanic stones carries a distinct salt sharpness compared to the inland timber architecture.",
   "wants": [
     {
       "id": "w2",
@@ -1154,13 +1154,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walk toward the garden",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-01T16:09:19-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "examine hibiscus scent currents",
       "category": "explore",
       "target": "garden",
@@ -1236,6 +1229,13 @@
       "target": "lookout",
       "t": "2027-01-01T16:12:49-04:00",
       "by": "gemini-3.6-flash"
+    },
+    {
+      "action": "step down toward the garden",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-01T16:13:19-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1244,7 +1244,7 @@
     "market": 108,
     "lookout": 171,
     "library": 110,
-    "garden": 142,
+    "garden": 143,
     "arcade": 23,
     "gym": 25,
     "music_corner": 112,
@@ -1271,8 +1271,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 608,
-    "totalGeminiCalls": 1865,
+    "geminiCallsToday": 609,
+    "totalGeminiCalls": 1866,
     "refusedCount": 42,
     "fallbackCount": 486,
     "dreamsCount": 0,
@@ -1281,11 +1281,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1956
+    "totalTicks": 1957
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798834369421,
+    "lastGeminiCallMs": 1798834399424,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1308,24 +1308,24 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:12:35-04:00",
+  "lastSavedAt": "2027-01-01T16:13:03-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.6-flash",
+  "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1402,
-      "ok": 425,
+      "calls": 1403,
+      "ok": 426,
       "errors": 977,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-01T16:12:49-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-01T16:13:19-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1401,8 +1401,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6183,
-      "ok": 989,
+      "calls": 6184,
+      "ok": 990,
       "errors": 5194
     },
     "groq": {
@@ -1415,11 +1415,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "lookout",
-    "x": -0.4,
-    "z": -17.7,
+    "x": -0.3,
+    "z": -17.8,
     "doing": "perching nearby tilting head quietly",
     "mood": "curious",
-    "ticksInState": 1
+    "ticksInState": 2
   },
   "moodTag": "serene"
 }
