@@ -2,36 +2,36 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "garden",
-  "action": "walk toward the garden",
+  "action": "measure fern canopy temperature",
   "category": "explore",
   "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "walk toward the garden",
-  "pendingSay": "Checking the garden ferns as the late sun shifts, Viresh. Chill bruv.",
-  "pendingReason": "Tracking how the late afternoon sun changes the micro-climate near the hibiscus.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "measure fern canopy temperature",
+  "pendingSay": "Checking the fern canopy temperature gradient as the evening approaches, Viresh. Chill bruv.",
+  "pendingReason": "Testing if the fern canopy cools faster than the open soil under this dry season light.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Checking the garden ferns as the late sun shifts, Viresh. Chill bruv.",
+  "lastSay": "Checking the fern canopy temperature gradient as the evening approaches, Viresh. Chill bruv.",
   "recentSays": [
-    "Afternoon light catching the leaves just right, Viresh. Chill bruv.",
     "Wavelord energy drifting toward the market stalls, Viresh. Load it.",
     "Lime oils hanging heavy in the thatched stall eddy, Viresh. Load it.",
     "Warm air shifting across the fruit baskets now, Viresh. Load it.",
     "Heading over to the food court pavilion to catch the afternoon breeze, Viresh. Chill bruv.",
     "Stable air pocket holding firm right above the teak table, Viresh. Chill bruv.",
     "Checking out Pico's rhythm under the thatch, Viresh. Chill bruv.",
-    "Checking the garden ferns as the late sun shifts, Viresh. Chill bruv."
+    "Checking the garden ferns as the late sun shifts, Viresh. Chill bruv.",
+    "Checking the fern canopy temperature gradient as the evening approaches, Viresh. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.395,
-    "energy": 0.984,
+    "hunger": 0.38,
+    "energy": 0.976,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9875,
-    "loneliness": 0.328,
+    "chill": 0.9775,
+    "loneliness": 0.336,
     "boredom": 0
   },
   "interests": [
@@ -77,7 +77,6 @@
     "Fern canopy temperature differentials"
   ],
   "likes": [
-    "Citrus scent concentration in stagnant market air",
     "Shaded fern moisture retention",
     "Open grove breeze",
     "Warm coral sand",
@@ -116,7 +115,8 @@
     "Saline floral drafts",
     "Late afternoon shadow patterns on teak fencing",
     "Teak table shade",
-    "Late afternoon fern shade"
+    "Late afternoon fern shade",
+    "Fern canopy shade"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:07:04-04:00",
-      "place": "market",
-      "action": "walk toward the market",
-      "reflection": "Pico tilts his yellow head as the afternoon breeze carries a faint trace of salt and mango.",
-      "learned": "market: Evening air drafts carry faint traces of salt from the coast into the market stalls.",
-      "curiosityQuestion": "Does the fruit aroma concentration peak near the woven baskets right before evening?"
-    },
     {
       "t": "2027-01-01T16:07:19-04:00",
       "place": "market",
@@ -370,6 +362,14 @@
       "reflection": "The afternoon shadow stretches across the teak table while Pico perches quietly.",
       "learned": "garden: Late afternoon sunlight lowers the temperature differential between the soil and the overlying fern canopy.",
       "curiosityQuestion": "Does the temperature drop faster under the garden ferns than beneath the dining thatch?"
+    },
+    {
+      "t": "2027-01-01T16:15:49-04:00",
+      "place": "garden",
+      "action": "measure fern canopy temperature",
+      "reflection": "Fern leaves holding the last warmth of the afternoon sun while Pico preens nearby.",
+      "learned": "garden: Fern canopies maintain a warmer micro-layer than bare garden soil during late afternoon sun shifts.",
+      "curiosityQuestion": "Does the fern canopy trap soil heat longer than the exposed garden path?"
     }
   ],
   "creatorAsks": [
@@ -973,8 +973,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the temperature drop faster under the garden ferns than beneath the dining thatch?",
-  "lastReflection": "The afternoon shadow stretches across the teak table while Pico perches quietly.",
+  "openQuestion": "Does the fern canopy trap soil heat longer than the exposed garden path?",
+  "lastReflection": "Fern leaves holding the last warmth of the afternoon sun while Pico preens nearby.",
   "wants": [
     {
       "id": "w2",
@@ -1154,13 +1154,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "gaze across the island map",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2027-01-01T16:12:34-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "sit quietly beside moai",
       "category": "rest",
       "target": "lookout",
@@ -1236,6 +1229,13 @@
       "target": "garden",
       "t": "2027-01-01T16:15:34-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "measure fern canopy temperature",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-01T16:15:49-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1244,7 +1244,7 @@
     "market": 111,
     "lookout": 171,
     "library": 110,
-    "garden": 146,
+    "garden": 147,
     "arcade": 23,
     "gym": 25,
     "music_corner": 112,
@@ -1271,8 +1271,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 618,
-    "totalGeminiCalls": 1875,
+    "geminiCallsToday": 619,
+    "totalGeminiCalls": 1876,
     "refusedCount": 42,
     "fallbackCount": 486,
     "dreamsCount": 0,
@@ -1281,11 +1281,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1966
+    "totalTicks": 1967
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798834534434,
+    "lastGeminiCallMs": 1798834549435,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1308,7 +1308,7 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:14:53-04:00",
+  "lastSavedAt": "2027-01-01T16:15:36-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1319,13 +1319,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1412,
-      "ok": 435,
+      "calls": 1413,
+      "ok": 436,
       "errors": 977,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T16:15:34-04:00",
+      "lastUsedAt": "2027-01-01T16:15:49-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1401,8 +1401,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6193,
-      "ok": 999,
+      "calls": 6194,
+      "ok": 1000,
       "errors": 5194
     },
     "groq": {
@@ -1414,12 +1414,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "food_court",
-    "x": -8.5,
-    "z": 12.7,
+    "place": "garden",
+    "x": 9.8,
+    "z": 1.9,
     "doing": "perching nearby tilting head quietly",
     "mood": "curious",
-    "ticksInState": 2
+    "ticksInState": 0
   },
   "moodTag": "serene"
 }
