@@ -1,15 +1,15 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "market",
-  "action": "browse thatched fruit stalls",
+  "place": "food_court",
+  "action": "smell island cooking",
   "category": "explore",
-  "target": "market",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "browse thatched fruit stalls",
+  "lastAction": "smell island cooking",
   "pendingSay": "...",
   "pendingReason": "gemini_error(groq/llama-3.1-8b-instant: network/timeout: TypeError: Canno): exploring",
   "pendingBy": "fallback",
@@ -26,12 +26,12 @@
     "Heading over to the pond. The night water is always the calmest spot on the island."
   ],
   "needs": {
-    "hunger": 0.475,
-    "energy": 0.984,
+    "hunger": 0.46,
+    "energy": 0.976,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9875,
-    "loneliness": 0.68,
+    "chill": 0.9775,
+    "loneliness": 0.688,
     "boredom": 0
   },
   "interests": [
@@ -999,13 +999,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "curl up on cushions",
-      "category": "sleep",
-      "target": "barrel_den",
-      "t": "2027-01-01T00:04:15-04:00",
-      "by": "fallback"
-    },
-    {
       "action": "rest under leaning palms",
       "category": "rest",
       "target": "mango_tree",
@@ -1081,6 +1074,13 @@
       "target": "market",
       "t": "2027-01-01T00:07:00-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-01T00:41:47-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -1093,7 +1093,7 @@
     "arcade": 23,
     "gym": 25,
     "music_corner": 70,
-    "food_court": 70,
+    "food_court": 71,
     "mango_tree": 71,
     "boat_dock": 86,
     "gazebo": 71,
@@ -1116,22 +1116,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 29,
-    "totalGeminiCalls": 1286,
+    "geminiCallsToday": 30,
+    "totalGeminiCalls": 1287,
     "refusedCount": 37,
-    "fallbackCount": 307,
+    "fallbackCount": 308,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 18,
     "emailsDate": "2027-01-01",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1377
+    "totalTicks": 1378
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798776420167,
-    "consecutiveGeminiErrors": 87
+    "lastGeminiCallMs": 1798778507945,
+    "consecutiveGeminiErrors": 1
   },
   "sleep": {
     "isSleeping": false,
@@ -1164,107 +1164,107 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 831,
+      "calls": 832,
       "ok": 56,
-      "errors": 775,
+      "errors": 776,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 775,
+      "calls": 776,
       "ok": 12,
-      "errors": 763,
+      "errors": 764,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 763,
+      "calls": 764,
       "ok": 4,
-      "errors": 759,
+      "errors": 760,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 759,
+      "calls": 760,
       "ok": 11,
+      "errors": 749,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 749,
+      "ok": 1,
       "errors": 748,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-4-hydrogen": {
-      "calls": 748,
-      "ok": 1,
-      "errors": 747,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 747,
+      "calls": 748,
       "ok": 502,
-      "errors": 245,
+      "errors": 246,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 248,
+      "calls": 249,
       "ok": 0,
-      "errors": 248,
+      "errors": 249,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.1-8b-instant": {
-      "calls": 248,
+      "calls": 249,
       "ok": 0,
-      "errors": 248,
+      "errors": 249,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T00:07:00-04:00",
+      "lastUsedAt": "2027-01-01T00:41:47-04:00",
       "statsDate": "2027-01-01"
     }
   },
   "providerStats": {
     "gemini": {
-      "calls": 4623,
+      "calls": 4629,
       "ok": 586,
-      "errors": 4037
+      "errors": 4043
     },
     "groq": {
-      "calls": 496,
+      "calls": 498,
       "ok": 0,
-      "errors": 496
+      "errors": 498
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": 0.1,
-    "z": -10,
+    "x": -1.7,
+    "z": -9.4,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 413
+    "ticksInState": 414
   },
   "moodTag": "serene"
 }
