@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "garden",
-  "action": "stroll toward vibrant garden",
-  "category": "explore",
+  "action": "breathe in warm floral air",
+  "category": "rest",
   "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "stroll toward vibrant garden",
-  "pendingSay": "Viresh, let's check the shade by the garden ferns. Chill bruv.",
-  "pendingReason": "Checking if the hibiscus shade feels cooler than the open pond edge under midday sun.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "breathe in warm floral air",
+  "pendingSay": "Heavy floral warmth in the garden today, Viresh. Chill bruv.",
+  "pendingReason": "Enjoying the dense midday floral aromas lingering in the teak garden beds.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, let's check the shade by the garden ferns. Chill bruv.",
+  "lastSay": "Heavy floral warmth in the garden today, Viresh. Chill bruv.",
   "recentSays": [
-    "The tide is singing under the pier today, Viresh. Time to head to the surf and feel that shimmer. Load it.",
     "Cool coconut water on the coral sand. Wavelord energy.",
     "Viresh, copy that. I was out on the warm coral sand at midnight. Load it.",
     "Checking the bowl temperature inside Home, Viresh. Load it.",
     "Cool fruit inside Home, Viresh. Wavelord energy.",
     "Heading to the pond to cool off, Viresh. The midday heat is hitting different today. Chill bruv.",
     "Viresh, testing the pond's cooling depth while the sun is high. It feels steady and deep here. Load it.",
-    "Viresh, let's check the shade by the garden ferns. Chill bruv."
+    "Viresh, let's check the shade by the garden ferns. Chill bruv.",
+    "Heavy floral warmth in the garden today, Viresh. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.91,
-    "energy": 0.992,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.392,
+    "hunger": 0.895,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 1,
+    "loneliness": 0.4,
     "boredom": 0
   },
   "interests": [
-    "observing the movement of the stars",
     "playing the steel pan",
     "Trinidadian steel pan improvisation",
     "midnight fruit foraging",
@@ -74,7 +73,8 @@
     "Stained-glass spectral projection",
     "midnight beach walking",
     "indoor-outdoor temperature gradients",
-    "micro-climate tracking"
+    "micro-climate tracking",
+    "floral scent mapping"
   ],
   "likes": [
     "night-time water stillness",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T10:18:40-04:00",
-      "place": "boat_dock",
-      "action": "stroll to the pier",
-      "reflection": "Cool coconut water on the coral sand. Let's wander over to the Pier and check the tide echo.",
-      "learned": "Morning sun on the teak pier amplifies the hollow tidal resonance beneath the pavilion.",
-      "curiosityQuestion": "Does the morning sun sharpen the hollow timber echo beneath the pier?"
-    },
     {
       "t": "2027-01-01T10:18:55-04:00",
       "place": "boat_dock",
@@ -370,6 +362,14 @@
       "reflection": "The emerald pond stays surprisingly steady while noon approaches. Testing the shade near the garden blooms next.",
       "learned": "Fern beds retain a damp coolness even when the midday sun bears down on the open courtyard.",
       "curiosityQuestion": "Do the shaded fern beds stay cooler than the teak deck at noon?"
+    },
+    {
+      "t": "2027-01-01T10:38:40-04:00",
+      "place": "garden",
+      "action": "breathe in warm floral air",
+      "reflection": "Midday heat brings out the rich resinous scent of the hibiscus beds. Testing the shade near the garden ferns again.",
+      "learned": "Sunlight hitting the dense hibiscus petals releases a thick, sweet nectar scent across the garden soil.",
+      "curiosityQuestion": "Do the lower fern fronds stay damp while the upper blooms catch the peak sunlight?"
     }
   ],
   "creatorAsks": [
@@ -875,8 +875,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Do the shaded fern beds stay cooler than the teak deck at noon?",
-  "lastReflection": "The emerald pond stays surprisingly steady while noon approaches. Testing the shade near the garden blooms next.",
+  "openQuestion": "Do the lower fern fronds stay damp while the upper blooms catch the peak sunlight?",
+  "lastReflection": "Midday heat brings out the rich resinous scent of the hibiscus beds. Testing the shade near the garden ferns again.",
   "wants": [
     {
       "id": "w2",
@@ -1056,13 +1056,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "rest under leaning palms",
-      "category": "rest",
-      "target": "mango_tree",
-      "t": "2027-01-01T10:33:10-04:00",
-      "by": "fallback"
-    },
-    {
       "action": "rest inside Home",
       "category": "rest",
       "target": "home",
@@ -1138,6 +1131,13 @@
       "target": "garden",
       "t": "2027-01-01T10:38:25-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "breathe in warm floral air",
+      "category": "rest",
+      "target": "garden",
+      "t": "2027-01-01T10:38:40-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1146,7 +1146,7 @@
     "market": 91,
     "lookout": 168,
     "library": 91,
-    "garden": 110,
+    "garden": 111,
     "arcade": 23,
     "gym": 25,
     "music_corner": 100,
@@ -1173,8 +1173,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 317,
-    "totalGeminiCalls": 1574,
+    "geminiCallsToday": 318,
+    "totalGeminiCalls": 1575,
     "refusedCount": 38,
     "fallbackCount": 482,
     "dreamsCount": 0,
@@ -1183,11 +1183,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 0,
     "lastEmailAtMs": 0,
-    "totalTicks": 1665
+    "totalTicks": 1666
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798814305911,
+    "lastGeminiCallMs": 1798814320912,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1210,7 +1210,7 @@
     "say": "Viresh, the library is peaceful, but I am still mapping these cooling curves. The glass seems to trap the last of the light so differently.",
     "file": "creations/2026-12-31_0018.txt"
   },
-  "lastSavedAt": "2027-01-01T10:37:15-04:00",
+  "lastSavedAt": "2027-01-01T10:38:28-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -1221,13 +1221,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1111,
-      "ok": 149,
+      "calls": 1112,
+      "ok": 150,
       "errors": 962,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T10:38:25-04:00",
+      "lastUsedAt": "2027-01-01T10:38:40-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
@@ -1303,8 +1303,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 5826,
-      "ok": 698,
+      "calls": 5827,
+      "ok": 699,
       "errors": 5128
     },
     "groq": {
@@ -1317,11 +1317,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "pond",
-    "x": -1,
-    "z": 0.2,
+    "x": 0.7,
+    "z": -0.3,
     "doing": "fluttering and singing soft notes",
     "mood": "bright",
-    "ticksInState": 1
+    "ticksInState": 2
   },
   "moodTag": "serene"
 }
