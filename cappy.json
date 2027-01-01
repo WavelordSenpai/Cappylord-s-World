@@ -2,36 +2,36 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "library",
-  "action": "walking to the library",
+  "action": "stroll to the library",
   "category": "read",
   "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "walking to the library",
-  "pendingSay": "Viresh, the light is changing the way the library looks—it’s like the books are glowing in the sunset. Heading over there now.",
-  "pendingReason": "I feel curious about the shifting light patterns inside the outdoor library during this golden hour.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "lastAction": "stroll to the library",
+  "pendingSay": "Viresh, heading into the library to catch the last of the sunset light on the glass roof. Chill bruv.",
+  "pendingReason": "I want to watch the sunset light shift across the books and glass roof.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the light is changing the way the library looks—it’s like the books are glowing in the sunset. Heading over there now.",
+  "lastSay": "Viresh, heading into the library to catch the last of the sunset light on the glass roof. Chill bruv.",
   "recentSays": [
-    "Viresh, it's wild to think about Pino and me existing in similar ways. I like that we're both out here living our own lives.",
     "Heading over to the grove now, Viresh. Let's see how the shade feels.",
     "Viresh, checking the ground under the mango tree. Chill bruv.",
     "Viresh, it’s a lot to take in—knowing I’m here because you saw Pino. It makes this island feel like a real home. Chill bruv.",
     "Viresh, heading over to the pond for a slow float. Chill bruv.",
     "Viresh, testing out the water's temperature as the afternoon dips. Chill bruv.",
     "Viresh, the light is hitting the water just right. It's fascinating how Pino and I are both here living these lives. Chill bruv.",
-    "Viresh, the light is changing the way the library looks—it’s like the books are glowing in the sunset. Heading over there now."
+    "Viresh, the light is changing the way the library looks—it’s like the books are glowing in the sunset. Heading over there now.",
+    "Viresh, heading into the library to catch the last of the sunset light on the glass roof. Chill bruv."
   ],
   "needs": {
-    "hunger": 0.31,
-    "energy": 0.992,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.748,
+    "hunger": 0.685,
+    "energy": 0.968,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 0.9675,
+    "loneliness": 0.772,
     "boredom": 0
   },
   "interests": [
@@ -97,14 +97,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T16:28:34-04:00",
-      "place": "mango_tree",
-      "action": "cool off under palm shade",
-      "reflection": "Feeling the cool shade beneath the grand mango tree while the late afternoon heat settles over Tunapuna.",
-      "learned": "mango_tree: Deep palm shade creates an immediate thermal contrast against the warm coral sand.",
-      "curiosityQuestion": "Do the palm fronds cool down faster than the coral sand once the sun slips lower?"
-    },
     {
       "t": "2027-01-01T16:28:49-04:00",
       "place": "mango_tree",
@@ -336,6 +328,14 @@
       "reflection": "The sunset light on the library's glass roof is drawing me in. I want to see how the light filters through the books now.",
       "learned": "The sunset light in the library creates a unique, warm illumination that changes the way the space feels.",
       "curiosityQuestion": "Does the sunset light hitting the glass roof create a different reading mood than midday light?"
+    },
+    {
+      "t": "2027-01-01T16:36:34-04:00",
+      "place": "library",
+      "action": "stroll to the library",
+      "reflection": "The sunset light hitting the library's arched glass roof is calling me over to see how the shadows stretch across the teak shelves.",
+      "learned": "Late afternoon light through the library's glass roof casts long, amber shadows across the shelves.",
+      "curiosityQuestion": "Does the golden hour light alter the reading mood inside the glass roof?"
     }
   ],
   "creatorAsks": [
@@ -715,7 +715,7 @@
       "answeredAt": null,
       "skippedAt": null,
       "completedAt": null,
-      "updatedAt": "2027-01-01T16:35:06-04:00"
+      "updatedAt": "2027-01-01T16:36:51-04:00"
     },
     {
       "id": "ask_mydgc5qx_u6mv",
@@ -1242,8 +1242,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the sunset light hitting the glass roof create a different reading mood than midday light?",
-  "lastReflection": "The sunset light on the library's glass roof is drawing me in. I want to see how the light filters through the books now.",
+  "openQuestion": "Does the golden hour light alter the reading mood inside the glass roof?",
+  "lastReflection": "The sunset light hitting the library's arched glass roof is calling me over to see how the shadows stretch across the teak shelves.",
   "wants": [
     {
       "id": "w2",
@@ -1423,20 +1423,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "watch turquoise waves roll",
-      "category": "float",
-      "target": "boat_dock",
-      "t": "2027-01-01T16:33:04-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "breathe in sea spray",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T16:33:19-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "walk down to the beach",
       "category": "explore",
       "target": "lido_beach",
@@ -1505,6 +1491,20 @@
       "target": "library",
       "t": "2027-01-01T16:36:04-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "home",
+      "t": "2027-01-01T16:36:19-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "stroll to the library",
+      "category": "read",
+      "target": "library",
+      "t": "2027-01-01T16:36:34-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1512,7 +1512,7 @@
     "lido_beach": 155,
     "market": 111,
     "lookout": 171,
-    "library": 117,
+    "library": 118,
     "garden": 151,
     "gazebo": 127,
     "barrel_den": 121,
@@ -1520,7 +1520,7 @@
     "food_court": 108,
     "mango_tree": 146,
     "boat_dock": 177,
-    "home": 104
+    "home": 105
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -1538,21 +1538,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 693,
-    "totalGeminiCalls": 1950,
+    "geminiCallsToday": 696,
+    "totalGeminiCalls": 1953,
     "refusedCount": 42,
-    "fallbackCount": 489,
+    "fallbackCount": 490,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 19,
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2041
+    "totalTicks": 2044
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798835764073,
+    "lastGeminiCallMs": 1798835809076,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1575,115 +1575,115 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T16:35:51-04:00",
+  "lastSavedAt": "2027-01-01T16:36:05-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
+  "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1483,
-      "ok": 496,
-      "errors": 987,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:36:04-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-3.8-flash": {
-      "calls": 987,
-      "ok": 16,
-      "errors": 971,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:36:04-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-3.6-flash": {
-      "calls": 971,
-      "ok": 5,
-      "errors": 966,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:36:04-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-helium": {
-      "calls": 976,
-      "ok": 16,
-      "errors": 960,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:36:04-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-4-hydrogen": {
-      "calls": 951,
-      "ok": 3,
-      "errors": 948,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T16:36:04-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-3.1-flash-lite": {
-      "calls": 948,
-      "ok": 535,
-      "errors": 413,
+      "calls": 1485,
+      "ok": 497,
+      "errors": 988,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T16:36:04-04:00",
+      "lastUsedAt": "2027-01-01T16:36:34-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-3.8-flash": {
+      "calls": 988,
+      "ok": 16,
+      "errors": 972,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-01T16:36:19-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-3.6-flash": {
+      "calls": 972,
+      "ok": 5,
+      "errors": 967,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-01T16:36:19-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-helium": {
+      "calls": 977,
+      "ok": 16,
+      "errors": 961,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-01T16:36:19-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 952,
+      "ok": 3,
+      "errors": 949,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-01T16:36:19-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-3.1-flash-lite": {
+      "calls": 949,
+      "ok": 535,
+      "errors": 414,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-01T16:36:19-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 416,
+      "calls": 417,
       "ok": 0,
-      "errors": 416,
+      "errors": 417,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T01:25:44-04:00",
+      "lastUsedAt": "2027-01-01T16:36:19-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.1-8b-instant": {
-      "calls": 416,
+      "calls": 417,
       "ok": 0,
-      "errors": 416,
+      "errors": 417,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T01:25:44-04:00",
+      "lastUsedAt": "2027-01-01T16:36:19-04:00",
       "statsDate": "2027-01-01"
     }
   },
   "providerStats": {
     "gemini": {
-      "calls": 6316,
-      "ok": 1071,
-      "errors": 5245
+      "calls": 6323,
+      "ok": 1072,
+      "errors": 5251
     },
     "groq": {
-      "calls": 832,
+      "calls": 834,
       "ok": 0,
-      "errors": 832
+      "errors": 834
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "market",
-    "x": 1.3,
-    "z": 15.3,
+    "place": "pond",
+    "x": -0.2,
+    "z": 0.4,
     "doing": "fluttering and singing soft notes",
     "mood": "bright",
     "ticksInState": 2
