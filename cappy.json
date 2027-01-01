@@ -2,40 +2,39 @@
   "version": 1,
   "name": "CAPPYLORD",
   "place": "home",
-  "action": "measuring home floor temperature",
-  "category": "explore",
+  "action": "loafing on floor cushions",
+  "category": "rest",
   "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "measuring home floor temperature",
-  "pendingSay": "Checking the indoor teak floorboards against the garden soil temperature, Viresh. Chill bruv.",
-  "pendingReason": "Checking if the weathered teak floor holds less ambient heat than the open garden soil.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "loafing on floor cushions",
+  "pendingSay": "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right.",
+  "pendingReason": "I want to relax in the shade of my home and enjoy the stillness before my next experiment.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Checking the indoor teak floorboards against the garden soil temperature, Viresh. Chill bruv.",
+  "lastSay": "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right.",
   "recentSays": [
-    "Hey Pico, watching those waves roll in with wavelord energy. Chill bruv.",
     "Loading up some beach sand thermal readings, Viresh. Chill bruv.",
     "Loading up that shoreline thermal gradient, Viresh. Chill bruv.",
     "Loading up that unbuffered sea draft right here on the pier, Viresh. Chill bruv.",
     "Load it, Pico. These waves keep a clean rhythm.",
     "Heading over to the garden beds, Viresh. Let's see how the hibiscus roots hold the moisture. Chill bruv.",
     "Heading inside to check the home's floor temperature, Viresh. Chill bruv.",
-    "Checking the indoor teak floorboards against the garden soil temperature, Viresh. Chill bruv."
+    "Checking the indoor teak floorboards against the garden soil temperature, Viresh. Chill bruv.",
+    "Viresh, this teak floor is a perfect heat sink for the afternoon sun. Feels steady, feels right."
   ],
   "needs": {
-    "hunger": 0.725,
-    "energy": 0.968,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9675,
+    "hunger": 0.71,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 1,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "Nocturnal water resonance",
     "island arrangement",
     "midnight water floating",
     "botanical sun-tracking",
@@ -74,10 +73,10 @@
     "Dining pavilion aerodynamics",
     "Garden micro-climate tracking",
     "Avian wave response tracking",
-    "indoor-outdoor thermal gradients"
+    "indoor-outdoor thermal gradients",
+    "thermal architecture"
   ],
   "likes": [
-    "The mild coolness of the indoor food bowl in the morning sun",
     "cool damp fern shade",
     "Steady midday pond buoyancy",
     "The open lagoon breeze sweeping across the weathered pier",
@@ -116,7 +115,8 @@
     "leaning palm shade",
     "Sweet ripe Trinidad mangoes",
     "Sharing the pier with Pico",
-    "teak floor thermal inertia"
+    "teak floor thermal inertia",
+    "teak thermal inertia"
   ],
   "dislikes": [
     "compulsive data logging",
@@ -131,14 +131,6 @@
     "Self-analytical pressure"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T15:42:50-04:00",
-      "place": "boat_dock",
-      "action": "observing lagoon surface currents",
-      "reflection": "The lagoon water laps gently against the teak pylons while Pico perches on the railing.",
-      "learned": "boat_dock: Submerged teak pylons create slight hydrodynamic eddies in the shallow lagoon current.",
-      "curiosityQuestion": "Do the pier pylons alter the micro-current speed of the incoming waves?"
-    },
     {
       "t": "2027-01-01T15:43:05-04:00",
       "place": "pond",
@@ -370,6 +362,14 @@
       "reflection": "Comparing the garden's damp soil retention with the indoor floorboards right now.",
       "learned": "home: Weathered teak indoor floorboards buffer diurnal temperature swings slower than exposed soil.",
       "curiosityQuestion": "Does the indoor teak floor retain more warmth than the shaded garden soil?"
+    },
+    {
+      "t": "2027-01-01T15:50:20-04:00",
+      "place": "home",
+      "action": "loafing on floor cushions",
+      "reflection": "The teak boards inside hold a steady, quiet warmth compared to the shifting humidity outside. Pico is keeping me company on the porch.",
+      "learned": "My indoor teak floorboards provide a more stable thermal environment than the garden soil exposed to direct sun.",
+      "curiosityQuestion": "Does the home's thermal mass change significantly if I close the door while the sun hits the window?"
     }
   ],
   "creatorAsks": [
@@ -973,8 +973,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the indoor teak floor retain more warmth than the shaded garden soil?",
-  "lastReflection": "Comparing the garden's damp soil retention with the indoor floorboards right now.",
+  "openQuestion": "Does the home's thermal mass change significantly if I close the door while the sun hits the window?",
+  "lastReflection": "The teak boards inside hold a steady, quiet warmth compared to the shifting humidity outside. Pico is keeping me company on the porch.",
   "wants": [
     {
       "id": "w2",
@@ -1154,13 +1154,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walking over to the pier",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T15:47:20-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "observing pier breeze currents",
       "category": "explore",
       "target": "boat_dock",
@@ -1236,6 +1229,13 @@
       "target": "home",
       "t": "2027-01-01T15:50:05-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "loafing on floor cushions",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-01T15:50:20-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1253,7 +1253,7 @@
     "boat_dock": 155,
     "gazebo": 94,
     "barrel_den": 94,
-    "home": 97
+    "home": 98
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -1271,8 +1271,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 532,
-    "totalGeminiCalls": 1789,
+    "geminiCallsToday": 533,
+    "totalGeminiCalls": 1790,
     "refusedCount": 39,
     "fallbackCount": 483,
     "dreamsCount": 0,
@@ -1281,11 +1281,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 1,
     "lastEmailAtMs": 1798814875928,
-    "totalTicks": 1880
+    "totalTicks": 1881
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798833005540,
+    "lastGeminiCallMs": 1798833020540,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -1308,74 +1308,74 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T15:47:51-04:00",
+  "lastSavedAt": "2027-01-01T15:50:09-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1326,
+      "calls": 1327,
       "ok": 356,
-      "errors": 970,
+      "errors": 971,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-01T15:50:05-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-01T15:50:20-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 970,
+      "calls": 971,
       "ok": 15,
-      "errors": 955,
+      "errors": 956,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T11:14:25-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-01T15:50:20-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 955,
+      "calls": 956,
       "ok": 4,
-      "errors": 951,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T11:14:25-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-helium": {
-      "calls": 957,
-      "ok": 14,
-      "errors": 943,
+      "errors": 952,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T11:14:25-04:00",
+      "lastUsedAt": "2027-01-01T15:50:20-04:00",
       "statsDate": "2027-01-01"
     },
-    "gemini-4-hydrogen": {
-      "calls": 937,
-      "ok": 3,
-      "errors": 934,
+    "gemini-helium": {
+      "calls": 958,
+      "ok": 14,
+      "errors": 944,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-01T11:14:25-04:00",
+      "lastUsedAt": "2027-01-01T15:50:20-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-4-hydrogen": {
+      "calls": 938,
+      "ok": 3,
+      "errors": 935,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-01T15:50:20-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 934,
-      "ok": 521,
+      "calls": 935,
+      "ok": 522,
       "errors": 413,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T11:14:25-04:00",
+      "lastUsedAt": "2027-01-01T15:50:20-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -1401,9 +1401,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 6079,
-      "ok": 913,
-      "errors": 5166
+      "calls": 6085,
+      "ok": 914,
+      "errors": 5171
     },
     "groq": {
       "calls": 832,
@@ -1415,11 +1415,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": 0.1,
-    "z": -8.5,
+    "x": -1.2,
+    "z": -9.6,
     "doing": "fluttering outside Home porch",
     "mood": "curious",
-    "ticksInState": 0
+    "ticksInState": 1
   },
   "moodTag": "serene"
 }
