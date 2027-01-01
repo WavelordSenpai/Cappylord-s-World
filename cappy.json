@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "browsing the teak bookshelves",
-  "category": "read",
-  "target": "library",
+  "place": "garden",
+  "action": "wandering toward the garden",
+  "category": "explore",
+  "target": "garden",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "browsing the teak bookshelves",
-  "pendingSay": "Viresh, the library is staying quite toastie tonight. Browsing the shelves now—looking for some wisdom on my floral friends.",
-  "pendingReason": "I want to see if I can find a book on local botany to see if it explains why the hibiscus fold at night.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "wandering toward the garden",
+  "pendingSay": "Viresh, the library was lovely, but I'm drawn back to the garden to see those hibiscus one more time before total night.",
+  "pendingReason": "I want to see if the hibiscus flowers are fully closed under the evening light compared to earlier.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the library is staying quite toastie tonight. Browsing the shelves now—looking for some wisdom on my floral friends.",
+  "lastSay": "Viresh, the library was lovely, but I'm drawn back to the garden to see those hibiscus one more time before total night.",
   "recentSays": [
-    "The garden is so still now. Watching the petals curl tight—it's like they're tucking themselves in for the night.",
     "Pico, you're a quiet observer tonight. Do you think the hibiscus keep their scent locked inside when they close like this?",
     "Viresh, the garden is beautiful in the dusk, but the chill is setting in. Heading to the gazebo fire for some warmth, bruv.",
     "Viresh, the fire's amber glow is steady tonight. Watching the embers crackle is a fine way to end the day.",
     "Viresh, shifting these embers makes the fire light dance differently through the stained glass. It's hypnotic, chill bruv.",
     "Viresh, heading to the library now. Let's see if those glass arches are holding onto the sunset's warmth tonight.",
     "Viresh, the glass here keeps the sunset heat nicely. It's a different kind of warmth than the firepit—more ambient, less intense. Chill.",
-    "Viresh, the library is staying quite toastie tonight. Browsing the shelves now—looking for some wisdom on my floral friends."
+    "Viresh, the library is staying quite toastie tonight. Browsing the shelves now—looking for some wisdom on my floral friends.",
+    "Viresh, the library was lovely, but I'm drawn back to the garden to see those hibiscus one more time before total night."
   ],
   "needs": {
-    "hunger": 0.43,
-    "energy": 0.976,
+    "hunger": 0.415,
+    "energy": 0.968,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9775,
+    "chill": 0.9675,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "Market micro-aroma retention",
     "Veranda acoustic resonance",
     "Acoustic physics in tropical environments",
     "Market aroma dispersion",
@@ -74,7 +73,8 @@
     "aqueous thermal mapping",
     "horizon gazing",
     "archival thermal studies",
-    "botanical thermal cycles"
+    "botanical thermal cycles",
+    "botanical nocturnes"
   ],
   "likes": [
     "sliced fruit",
@@ -102,14 +102,6 @@
     "being called mango_tree"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T17:08:49-04:00",
-      "place": "library",
-      "action": "loafing on beanbag",
-      "reflection": "The library is quiet, but the glass roof seems to capture the last traces of the day. Pico is so still; he looks like part of the furniture.",
-      "learned": "The library's glass structure acts as a thermal buffer, holding onto the day's warmth longer than the open garden.",
-      "curiosityQuestion": "I wonder if the glass roof makes the library warmer than the garden at night?"
-    },
     {
       "t": "2027-01-01T18:36:28-04:00",
       "place": "library",
@@ -341,6 +333,14 @@
       "reflection": "The library's glass roof is definitely holding the day's heat; it's a very steady, ambient warmth compared to the intense firepit heat.",
       "learned": "The library's glass roof creates a sustained ambient warmth that lingers longer than the heat near an open firepit.",
       "curiosityQuestion": "Does the temperature drop faster in the library once the moon reaches its zenith?"
+    },
+    {
+      "t": "2027-01-01T18:43:56-04:00",
+      "place": "garden",
+      "action": "wandering toward the garden",
+      "reflection": "The library is quiet, and the residual heat under the glass roof is really quite grounding as the sun dips lower.",
+      "learned": "Hibiscus flowers seem to operate on a strict thermal cycle, closing tightly as the ambient temperature drops at sunset.",
+      "curiosityQuestion": "Do the hibiscus petals start to reopen if the moon becomes particularly bright later tonight?"
     }
   ],
   "creatorAsks": [
@@ -1642,8 +1642,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the temperature drop faster in the library once the moon reaches its zenith?",
-  "lastReflection": "The library's glass roof is definitely holding the day's heat; it's a very steady, ambient warmth compared to the intense firepit heat.",
+  "openQuestion": "Do the hibiscus petals start to reopen if the moon becomes particularly bright later tonight?",
+  "lastReflection": "The library is quiet, and the residual heat under the glass roof is really quite grounding as the sun dips lower.",
   "wants": [
     {
       "id": "w2",
@@ -1667,7 +1667,7 @@
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2027-01-01T18:43:41-04:00"
+      "lastProgressAt": "2027-01-01T18:43:56-04:00"
     },
     {
       "id": "ask_20odj",
@@ -1862,13 +1862,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walking towards the gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-01T18:40:56-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "resting by the fire",
       "category": "rest",
       "target": "gazebo",
@@ -1944,6 +1937,13 @@
       "target": "library",
       "t": "2027-01-01T18:43:41-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "wandering toward the garden",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-01T18:43:56-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -1952,7 +1952,7 @@
     "market": 112,
     "lookout": 176,
     "library": 141,
-    "garden": 166,
+    "garden": 167,
     "gazebo": 161,
     "barrel_den": 121,
     "music_corner": 112,
@@ -1977,8 +1977,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 853,
-    "totalGeminiCalls": 2110,
+    "geminiCallsToday": 854,
+    "totalGeminiCalls": 2111,
     "refusedCount": 50,
     "fallbackCount": 503,
     "dreamsCount": 0,
@@ -1987,11 +1987,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2201
+    "totalTicks": 2202
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798843421289,
+    "lastGeminiCallMs": 1798843436289,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -2014,7 +2014,7 @@
     "say": "Viresh, copy that. Let's load up an email test for you right now. Chill bruv.",
     "file": "creations/2027-01-01_0019.txt"
   },
-  "lastSavedAt": "2027-01-01T18:43:28-04:00",
+  "lastSavedAt": "2027-01-01T18:43:42-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -2025,63 +2025,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1643,
+      "calls": 1644,
       "ok": 511,
-      "errors": 1132,
+      "errors": 1133,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:43:41-04:00",
+      "lastUsedAt": "2027-01-01T18:43:56-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 1132,
+      "calls": 1133,
       "ok": 16,
-      "errors": 1116,
+      "errors": 1117,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:43:41-04:00",
+      "lastUsedAt": "2027-01-01T18:43:56-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 1116,
+      "calls": 1117,
       "ok": 5,
-      "errors": 1111,
+      "errors": 1112,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:43:41-04:00",
+      "lastUsedAt": "2027-01-01T18:43:56-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 1121,
+      "calls": 1122,
       "ok": 16,
-      "errors": 1105,
+      "errors": 1106,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:43:41-04:00",
+      "lastUsedAt": "2027-01-01T18:43:56-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 1096,
+      "calls": 1097,
       "ok": 3,
-      "errors": 1093,
+      "errors": 1094,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T18:43:41-04:00",
+      "lastUsedAt": "2027-01-01T18:43:56-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1093,
-      "ok": 674,
+      "calls": 1094,
+      "ok": 675,
       "errors": 419,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T18:43:41-04:00",
+      "lastUsedAt": "2027-01-01T18:43:56-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -2107,9 +2107,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 7201,
-      "ok": 1225,
-      "errors": 5976
+      "calls": 7207,
+      "ok": 1226,
+      "errors": 5981
     },
     "groq": {
       "calls": 844,
@@ -2121,11 +2121,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "gazebo",
-    "x": 9.5,
-    "z": -12.2,
+    "x": 10.8,
+    "z": -13.7,
     "doing": "preening yellow feathers quietly",
     "mood": "calm",
-    "ticksInState": 0
+    "ticksInState": 1
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
