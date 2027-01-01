@@ -5,22 +5,28 @@
 //
 // - Always downloads image URLs into real bytes (never passes raw URL text).
 // - Uses vision-capable models (`gemini-helium`, `gemini-3.8-flash`,
-//   `gemini-4-hydrogen`) via @google/genai `ai.interactions.create` so images
-//   and extracted video frames are genuinely seen even when Cappy's main tick
-//   loop rotates to a text-only provider (e.g. Groq).
-// - Separate Audio Transcription pipeline using `audioAi` (`v1beta` +
-//   `gemini-3.5-transcribe`) to turn voice/audio into crisp text.
+//   `gemini-4-hydrogen`, `gemini-3.5-flash-lite`) via the exact same REST
+//   `fetch` + `GEMINI_API_KEY` pattern already used in `server/llm.js` —
+//   ZERO extra npm dependencies required on Render.
+// - Separate Audio Transcription pipeline via REST `generateContent` to turn
+//   voice/audio into crisp text.
 // - Returns a permanent text description ("Vision -> Text Bridge") to store
 //   in Cappy's searchable Creator Log.
 // ============================================================================
 
-import { GoogleGenAI } from '@google/genai';
+import { CONFIG } from './needs.js';
 import { fetchLinkContent, fetchSafeMediaBytes } from './linkViewer.js';
 
 const VISION_MODELS = Object.freeze([
   'gemini-helium',
   'gemini-3.8-flash',
   'gemini-4-hydrogen',
+  'gemini-3.5-flash-lite',
+]);
+
+const AUDIO_MODELS = Object.freeze([
+  'gemini-3.5-transcribe',
+  'gemini-helium',
   'gemini-3.5-flash-lite',
 ]);
 
@@ -42,36 +48,59 @@ const MAX_INLINE_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_INLINE_AUDIO_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_FRAMES = 8;
 
-let _aiClient = null;
-let _audioAiClient = null;
-
 function getGeminiKey() {
   return String(process.env.GEMINI_API_KEY || '').trim();
 }
 
-function getAiClient() {
-  const apiKey = getGeminiKey();
-  if (!apiKey) return null;
-  if (!_aiClient) {
-    _aiClient = new GoogleGenAI({
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+async function callGeminiMultimodalRest({ model, apiKey, parts, timeoutMs }) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const body = {
+    contents: [{ role: 'user', parts }],
+  };
+  let res;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs || CONFIG.geminiTimeoutMs || 25_000),
     });
+  } catch (err) {
+    const cause = err?.cause?.message ? ` (cause: ${err.cause.message})` : '';
+    return { ok: false, error: `network/timeout: ${err?.name || 'FetchError'}: ${err?.message || 'fetch failed'}${cause}` };
   }
-  return _aiClient;
-}
 
-function getAudioAiClient() {
-  const apiKey = getGeminiKey();
-  if (!apiKey) return null;
-  if (!_audioAiClient) {
-    _audioAiClient = new GoogleGenAI({
-      apiKey,
-      apiVersion: 'v1beta',
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    });
+  if (!res.ok) {
+    let snippet = '';
+    try {
+      snippet = (await res.text()).replace(/\s+/g, ' ').trim().slice(0, 220);
+    } catch {
+      snippet = '';
+    }
+    return { ok: false, error: `http_${res.status}${snippet ? `: ${snippet}` : ''}` };
   }
-  return _audioAiClient;
+
+  let data;
+  try {
+    data = await res.json();
+  } catch (err) {
+    return { ok: false, error: `invalid_api_json: ${err?.message || err}` };
+  }
+
+  const candidate = data?.candidates?.[0];
+  const textParts = Array.isArray(candidate?.content?.parts)
+    ? candidate.content.parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).filter(Boolean)
+    : [];
+  const text = textParts.join('\n').trim();
+  if (!text) {
+    const finishReason = candidate?.finishReason || 'unknown';
+    const blockReason = data?.promptFeedback?.blockReason || 'none';
+    return { ok: false, error: `empty_output (finishReason=${finishReason}, blockReason=${blockReason})` };
+  }
+  return { ok: true, text };
 }
 
 function stripDataUrl(raw, fallbackMime = 'image/jpeg') {
@@ -100,8 +129,8 @@ export async function describeImagesWithVision({
   sourceKind = 'screenshot',
   cappyState = null,
 }) {
-  const ai = getAiClient();
-  if (!ai) {
+  const apiKey = getGeminiKey();
+  if (!apiKey) {
     return {
       ok: false,
       visionAvailable: false,
@@ -143,42 +172,32 @@ export async function describeImagesWithVision({
           worldContext,
         ].filter(Boolean).join('\n');
 
-  const inputBlocks = [];
+  const parts = [{ text: instruction }];
   for (const img of images.slice(0, MAX_VIDEO_FRAMES)) {
-    inputBlocks.push({
-      type: 'image',
-      mime_type: img.mimeType,
-      data: img.base64,
+    parts.push({
+      inlineData: {
+        mimeType: img.mimeType,
+        data: img.base64,
+      },
     });
   }
-  inputBlocks.push({ type: 'text', text: instruction });
 
   let lastErr = 'vision_failed';
   for (const model of VISION_MODELS) {
     const t0 = Date.now();
-    try {
-      const interaction = await ai.interactions.create({
-        model,
-        input: inputBlocks,
-        store: false,
-      });
-      const text = String(interaction?.output_text || '').trim();
-      if (text) {
-        console.log(`[CAPPYLORD] vision OK | model=${model} | images=${images.length} | ms=${Date.now() - t0}`);
-        return {
-          ok: true,
-          visionAvailable: true,
-          description: text.slice(0, 900),
-          modelUsed: model,
-          provider: 'gemini-vision',
-        };
-      }
-      lastErr = `${model}: empty vision output`;
-      console.warn(`[CAPPYLORD] vision empty | model=${model} | ms=${Date.now() - t0}`);
-    } catch (err) {
-      lastErr = `${model}: ${err?.message || err}`;
-      console.warn(`[CAPPYLORD] vision try failed | model=${model} | ms=${Date.now() - t0} | err=${lastErr}`);
+    const res = await callGeminiMultimodalRest({ model, apiKey, parts, timeoutMs: 30_000 });
+    if (res.ok && res.text) {
+      console.log(`[CAPPYLORD] vision OK | model=${model} | images=${images.length} | ms=${Date.now() - t0}`);
+      return {
+        ok: true,
+        visionAvailable: true,
+        description: res.text.slice(0, 900),
+        modelUsed: model,
+        provider: 'gemini-vision',
+      };
     }
+    lastErr = `${model}: ${res.error || 'empty vision output'}`;
+    console.warn(`[CAPPYLORD] vision try failed | model=${model} | ms=${Date.now() - t0} | err=${lastErr}`);
   }
 
   return {
@@ -196,8 +215,8 @@ export async function describeImagesWithVision({
  * Audio bytes -> gemini-3.5-transcribe (v1beta) -> accurate text transcript.
  */
 export async function transcribeAudioClip({ base64, mimeType, fileName = '' }) {
-  const audioAi = getAudioAiClient();
-  if (!audioAi) {
+  const apiKey = getGeminiKey();
+  if (!apiKey) {
     return {
       ok: false,
       error: 'No GEMINI_API_KEY configured for audio transcription.',
@@ -206,40 +225,40 @@ export async function transcribeAudioClip({ base64, mimeType, fileName = '' }) {
     };
   }
   const cleanMime = ALLOWED_AUDIO_MIMES.has(mimeType) ? mimeType : 'audio/webm';
-  try {
-    const interaction = await audioAi.interactions.create({
-      model: 'gemini-3.5-transcribe',
-      input: [
-        {
-          type: 'audio',
-          mime_type: cleanMime,
-          data: base64,
-        },
-        {
-          type: 'text',
-          text: `Transcribe this audio clip accurately word-for-word${fileName ? ` (file: ${fileName.slice(0, 60)})` : ''}. Preserve names and timestamps if spoken. Note any clear tone cue in brackets at the end if obvious (e.g. [tone: calm] or [tone: urgent]).`,
-        },
-      ],
-      store: false,
-    });
-    const text = String(interaction?.output_text || '').trim();
-    if (!text) {
-      return { ok: false, error: 'Transcription returned empty text.', transcript: '', modelUsed: 'gemini-3.5-transcribe' };
+  const parts = [
+    {
+      text: `Transcribe this audio clip accurately word-for-word${fileName ? ` (file: ${fileName.slice(0, 60)})` : ''}. Preserve names and timestamps if spoken. Note any clear tone cue in brackets at the end if obvious (e.g. [tone: calm] or [tone: urgent]).`,
+    },
+    {
+      inlineData: {
+        mimeType: cleanMime,
+        data: base64,
+      },
+    },
+  ];
+
+  let lastErr = 'transcription_failed';
+  for (const model of AUDIO_MODELS) {
+    const t0 = Date.now();
+    const res = await callGeminiMultimodalRest({ model, apiKey, parts, timeoutMs: 45_000 });
+    if (res.ok && res.text) {
+      console.log(`[CAPPYLORD] audio transcribe OK | model=${model} | ms=${Date.now() - t0}`);
+      return {
+        ok: true,
+        transcript: res.text.slice(0, 1200),
+        modelUsed: model,
+        provider: 'gemini-audio',
+      };
     }
-    return {
-      ok: true,
-      transcript: text.slice(0, 1200),
-      modelUsed: 'gemini-3.5-transcribe',
-      provider: 'gemini-audio',
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      error: `Audio transcription failed: ${err?.message || err}`,
-      transcript: '',
-      modelUsed: 'gemini-3.5-transcribe',
-    };
+    lastErr = `${model}: ${res.error || 'empty transcript'}`;
+    console.warn(`[CAPPYLORD] audio transcribe try failed | model=${model} | ms=${Date.now() - t0} | err=${lastErr}`);
   }
+  return {
+    ok: false,
+    error: `Audio transcription failed: ${lastErr}`,
+    transcript: '',
+    modelUsed: null,
+  };
 }
 
 /**
