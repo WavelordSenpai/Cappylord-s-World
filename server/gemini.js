@@ -501,14 +501,23 @@ export async function decideWithGemini({
     : [];
   const adminMsgs = queuedCreatorMsgs.filter((m) => m && m.from === 'viresh');
   const guestMsgs = queuedCreatorMsgs.filter((m) => m && m.from === 'guest');
-  const combinedAdminText = adminMsgs.map((m) => `"${m.text}"`).join(' / ');
+  const formatMsgWithMedia = (m) => {
+    const baseText = String(m?.text || '').trim();
+    const desc = typeof m?.mediaDescription === 'string' && m.mediaDescription.trim()
+      ? m.mediaDescription.trim().slice(0, 600)
+      : '';
+    return desc ? `${baseText} [Attached ${m.mediaKind || 'media'} — what Cappy saw/heard: ${desc}]` : baseText;
+  };
+  const combinedAdminText = adminMsgs.map((m) => `"${formatMsgWithMedia(m)}"`).join(' / ');
   const combinedGuestText = guestMsgs
-    .map((m) => `Guest ${m.guestName || 'Friend'} (friend of Viresh): "${m.text}"`)
+    .map((m) => `Guest ${m.guestName || 'Friend'} (friend of Viresh): "${formatMsgWithMedia(m)}"`)
     .join(' / ');
   const pendingSpeakerMessages = queuedCreatorMsgs.map((m) => ({
     speaker: m.from === 'viresh' ? 'creator_Viresh (admin)' : 'guest',
     guest_name: m.from === 'guest' ? (m.guestName || 'Friend') : null,
-    text: m.text,
+    text: formatMsgWithMedia(m),
+    media_kind: m.mediaKind || null,
+    media_description: m.mediaDescription || null,
     t: m.t,
   }));
 

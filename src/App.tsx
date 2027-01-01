@@ -1397,35 +1397,100 @@ export default function App() {
     const activeGuest = sendingAsAdmin ? undefined : guestName || 'Friend';
 
     if (mode === 'live' && backendUrl) {
+      const cleanBase = normalizeBackendUrl(backendUrl);
+      const endpoint = `${cleanBase}/api/media/ingest`;
+      const bodyStr = JSON.stringify(
+        sendingAsAdmin
+          ? { ...payload, speaker: 'creator_Viresh' }
+          : { ...payload, speaker: 'guest', guest_name: activeGuest }
+      );
+      const payloadKb = Math.max(1, Math.round(bodyStr.length / 1024));
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 60_000);
+      console.log('[MediaPipeline] Uploading', { endpoint, kind: payload.kind, payloadKb });
       try {
-        const res = await fetch(`${backendUrl}/api/media/ingest`, {
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: buildAuthHeaders(authRole, passport, activeGuest, { 'Content-Type': 'application/json' }),
-          body: JSON.stringify(
-            sendingAsAdmin
-              ? { ...payload, speaker: 'creator_Viresh' }
-              : { ...payload, speaker: 'guest', guest_name: activeGuest }
-          ),
+          body: bodyStr,
+          signal: controller.signal,
         });
-        const data = (await res.json().catch(() => ({}))) as {
+        const rawText = await res.text();
+        let data: {
           ok?: boolean;
           error?: string;
           description?: string;
+          visionOk?: boolean;
+          visionModel?: string | null;
           talkMessages?: TalkMessageItem[];
-        };
-        if (!res.ok || !data.ok) {
-          return { ok: false, error: data.error || `HTTP ${res.status}` };
+        } = {};
+        if (rawText) {
+          try {
+            data = JSON.parse(rawText) as typeof data;
+          } catch {
+            data = { ok: false, error: `Non-JSON response (HTTP ${res.status}): ${rawText.slice(0, 140)}` };
+          }
         }
+        if (!res.ok || !data.ok) {
+          console.error('[MediaPipeline] Server error', {
+            endpoint,
+            status: res.status,
+            statusText: res.statusText,
+            payloadKb,
+            response: data,
+          });
+          const specificError =
+            res.status === 413
+              ? `HTTP 413: Attachment too large (${payloadKb} KB). Try a smaller image.`
+              : res.status === 404
+              ? `HTTP 404: /api/media/ingest not found on ${cleanBase} — redeploy backend.`
+              : res.status === 503
+              ? `HTTP 503: ${data.error || 'Backend still starting — retry in a few seconds.'}`
+              : data.error || `HTTP ${res.status} ${res.statusText || ''}`.trim();
+          return { ok: false, error: specificError };
+        }
+        console.log('[MediaPipeline] Upload OK', {
+          endpoint,
+          payloadKb,
+          visionOk: data.visionOk,
+          visionModel: data.visionModel,
+        });
         if (Array.isArray(data.talkMessages)) {
           setLiveState((prev) =>
             prev ? { ...prev, talkMessages: data.talkMessages } : prev
           );
         }
-        setActionMsg('Media saved to Cappy’s searchable Creator Log.');
-        void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        setActionMsg(
+          data.visionOk === false
+            ? 'Media saved to Creator Log (vision unavailable — check backend logs).'
+            : 'Media analyzed & saved to Cappy’s memory + Talk.'
+        );
+        void fetchBackendState(cleanBase, authRole, passport, guestName, false);
         return { ok: true, description: data.description };
-      } catch {
-        return { ok: false, error: 'Could not reach backend media pipeline.' };
+      } catch (err) {
+        const isAbort = err instanceof DOMException && err.name === 'AbortError';
+        const errMsg = err instanceof Error ? err.message : String(err);
+        console.error('[MediaPipeline] Request failed', {
+          endpoint,
+          kind: payload.kind,
+          payloadKb,
+          isAbort,
+          errorName: err instanceof Error ? err.name : typeof err,
+          errorMessage: errMsg,
+          error: err,
+        });
+        if (isAbort) {
+          return {
+            ok: false,
+            error: `Upload timed out after 60s (${payloadKb} KB to ${endpoint}).`,
+          };
+        }
+        return {
+          ok: false,
+          error: `Could not reach ${endpoint} (${errMsg || 'network/CORS error'}). Check backend deploy & ALLOWED_ORIGIN.`,
+        };
+      } finally {
+        window.clearTimeout(timeoutId);
       }
     }
 

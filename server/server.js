@@ -41,10 +41,16 @@ const failMap = new Map(); // ip -> { count, resetAt }
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Render sits behind a proxy so req.ip reflects caller IP
+const ALLOWED_ORIGINS = ALLOWED_ORIGIN
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 const defaultJsonParser = express.json({ limit: '16kb' });
 app.use((req, res, next) => {
-  if (req.path === '/api/studio/songs' && req.method === 'POST') return next();
-  if (req.path === '/api/media/ingest' && req.method === 'POST') return next();
+  const cleanPath = String(req.path || '').replace(/\/+$/, '');
+  if (cleanPath === '/api/studio/songs' && req.method === 'POST') return next();
+  if (cleanPath === '/api/media/ingest' && req.method === 'POST') return next();
   return defaultJsonParser(req, res, next);
 });
 
@@ -56,11 +62,11 @@ app.use((req, res, next) => {
   next();
 });
 
-// Strict single-origin CORS (ALLOWED_ORIGIN only — never wildcard)
+// Strict origin CORS (supports comma-separated ALLOWED_ORIGIN — never wildcard)
 app.use((req, res, next) => {
   const origin = String(req.headers.origin || '').trim().replace(/\/+$/, '');
-  if (ALLOWED_ORIGIN && origin === ALLOWED_ORIGIN) {
-    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
     res.setHeader(
@@ -584,23 +590,55 @@ app.get('/api/admin/log', requireAdmin, (req, res) => {
   });
 });
 
+// Media pipeline health check so frontend/admin can verify route & vision readiness
+app.get('/api/media/health', (_req, res) => {
+  res.json({
+    ok: true,
+    ready: Boolean(brain.ready),
+    hasGeminiKey: hasGeminiApiKey(),
+    maxPayloadLimit: '12mb',
+    visionModels: ['gemini-helium', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'],
+  });
+});
+
 // Media Ingestion Layer (image file, image URL downloaded as bytes, video frames, audio transcription, web link)
 app.post('/api/media/ingest', express.json({ limit: '12mb' }), async (req, res) => {
+  const t0 = Date.now();
+  const kind = String(req.body?.kind || 'unknown');
+  const contentLen = Number(req.headers['content-length'] || 0);
   if (!brain.ready) {
-    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+    console.warn(`[CAPPYLORD] /api/media/ingest 503 not ready | kind=${kind}`);
+    return res.status(503).json({ ok: false, error: 'CAPPYLORD not ready yet — retry in a few seconds.' });
   }
   const isAdmin = isAdminRequest(req);
   const rawGuestName = String(
     req.body?.guest_name || req.body?.guestName || req.headers['x-guest-name'] || 'Friend'
   );
-  const result = await brain.ingestMediaForCappy(req.body || {}, {
-    role: isAdmin ? 'admin' : 'guest',
-    guestName: isAdmin ? null : rawGuestName,
-  });
-  if (!result.ok) {
-    return res.status(400).json(result);
+  console.log(
+    `[CAPPYLORD] /api/media/ingest start | kind=${kind} | role=${isAdmin ? 'admin' : 'guest'} | bytes=${contentLen}`
+  );
+  try {
+    const result = await brain.ingestMediaForCappy(req.body || {}, {
+      role: isAdmin ? 'admin' : 'guest',
+      guestName: isAdmin ? null : rawGuestName,
+    });
+    const elapsed = Date.now() - t0;
+    if (!result.ok) {
+      console.warn(
+        `[CAPPYLORD] /api/media/ingest rejected | kind=${kind} | ms=${elapsed} | error=${result.error || 'unknown'}`
+      );
+      return res.status(400).json(result);
+    }
+    console.log(
+      `[CAPPYLORD] /api/media/ingest ok | kind=${kind} | visionOk=${Boolean(result.visionOk)} | model=${result.visionModel || 'none'} | ms=${elapsed}`
+    );
+    return res.json(result);
+  } catch (err) {
+    const elapsed = Date.now() - t0;
+    const msg = err?.message || String(err);
+    console.error(`[CAPPYLORD] /api/media/ingest CRASH | kind=${kind} | ms=${elapsed} | err=${msg}`, err);
+    return res.status(500).json({ ok: false, error: `Media pipeline error: ${msg}` });
   }
-  res.json(result);
 });
 
 // Music Studio songs (separate Cappy vs Visitor saves; public read for share links)
@@ -665,6 +703,20 @@ process.on('unhandledRejection', (reason) => {
 });
 process.on('uncaughtException', (err) => {
   console.error('[CAPPYLORD] uncaughtException:', err?.stack || err);
+});
+
+// JSON error handler so 413 PayloadTooLarge / 400 invalid JSON never return HTML
+app.use((err, req, res, _next) => {
+  const status = err?.status || err?.statusCode || 500;
+  const msg =
+    err?.type === 'entity.too.large'
+      ? 'Attachment payload too large for server (limit 12 MB).'
+      : err?.type === 'entity.parse.failed'
+      ? 'Invalid JSON body received by server.'
+      : err?.message || 'Internal server error';
+  console.error(`[CAPPYLORD] HTTP ${status} ${req.method} ${req.path} | err=${msg}`);
+  if (res.headersSent) return;
+  return res.status(status).json({ ok: false, error: msg });
 });
 
 // Boot with retry loop so we NEVER start a blank life if GitHub is briefly unreachable

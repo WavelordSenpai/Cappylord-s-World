@@ -1031,6 +1031,59 @@ async function extractVideoFrames(file: File, maxFrames = 6, intervalSec = 1.5):
   }
 }
 
+async function compressImageFile(
+  file: File,
+  maxDim = 1280,
+  quality = 0.82
+): Promise<{ dataUrl: string; mimeType: string; sizeKb: number }> {
+  const originalKb = Math.max(1, Math.round(file.size / 1024));
+  // Keep small images and GIFs untouched
+  if (file.type === 'image/gif' || file.size <= 320 * 1024) {
+    const raw = await readFileAsDataUrl(file);
+    return { dataUrl: raw, mimeType: file.type || 'image/jpeg', sizeKb: originalKb };
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      const timer = window.setTimeout(() => reject(new Error('Image decode timed out.')), 8000);
+      el.onload = () => {
+        window.clearTimeout(timer);
+        resolve(el);
+      };
+      el.onerror = () => {
+        window.clearTimeout(timer);
+        reject(new Error('Could not decode image.'));
+      };
+      el.src = objectUrl;
+    });
+    const natW = img.naturalWidth || img.width || 1024;
+    const natH = img.naturalHeight || img.height || 1024;
+    const scale = Math.min(1, maxDim / Math.max(natW, natH));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(natW * scale));
+    canvas.height = Math.max(1, Math.round(natH * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable.');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+    const base64Len = dataUrl.includes(',') ? dataUrl.split(',')[1].length : dataUrl.length;
+    const compressedKb = Math.max(1, Math.round((base64Len * 3) / 4 / 1024));
+    // If compression somehow grew larger than original, keep original
+    if (compressedKb >= originalKb && file.size <= 3 * 1024 * 1024) {
+      const raw = await readFileAsDataUrl(file);
+      return { dataUrl: raw, mimeType: file.type || 'image/jpeg', sizeKb: originalKb };
+    }
+    return { dataUrl, mimeType: 'image/jpeg', sizeKb: compressedKb };
+  } catch (err) {
+    console.warn('[MediaAttach] Image compression skipped, using original file:', err);
+    const raw = await readFileAsDataUrl(file);
+    return { dataUrl: raw, mimeType: file.type || 'image/jpeg', sizeKb: originalKb };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function TalkToCappyPanel({
   isLive,
   isAdmin,
@@ -1129,19 +1182,29 @@ export function TalkToCappyPanel({
   const handleImagePick = async (file?: File | null) => {
     if (!file) return;
     setMediaStatus('');
-    if (file.size > 4 * 1024 * 1024) {
-      setMediaStatus('Image exceeds 4 MB limit.');
+    if (file.size > 12 * 1024 * 1024) {
+      setMediaStatus('Image exceeds 12 MB limit.');
       return;
     }
+    const originalKb = Math.max(1, Math.round(file.size / 1024));
+    if (file.size > 320 * 1024) {
+      setMediaStatus(`Optimizing ${originalKb} KB image for mobile upload...`);
+    }
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const compressed = await compressImageFile(file, 1280, 0.82);
       setSelectedImage({
-        dataUrl,
-        mimeType: file.type || 'image/jpeg',
+        dataUrl: compressed.dataUrl,
+        mimeType: compressed.mimeType,
         fileName: file.name || 'screenshot.jpg',
-        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        sizeKb: compressed.sizeKb,
       });
-    } catch {
+      if (compressed.sizeKb < originalKb) {
+        setMediaStatus(`Ready: ${originalKb} KB → ${compressed.sizeKb} KB (optimized)`);
+      } else {
+        setMediaStatus('');
+      }
+    } catch (err) {
+      console.error('[MediaAttach] Could not read image file:', err);
       setMediaStatus('Could not read image file.');
     }
   };
@@ -1222,6 +1285,7 @@ export function TalkToCappyPanel({
     try {
       const res = await onSendMedia(payload);
       if (!res.ok) {
+        console.error('[MediaAttach] Send failed:', res);
         setMediaStatus(res.error || 'Could not process media.');
         return;
       }

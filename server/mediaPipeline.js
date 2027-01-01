@@ -21,6 +21,7 @@ const VISION_MODELS = Object.freeze([
   'gemini-helium',
   'gemini-3.8-flash',
   'gemini-4-hydrogen',
+  'gemini-3.5-flash-lite',
 ]);
 
 const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']);
@@ -154,6 +155,7 @@ export async function describeImagesWithVision({
 
   let lastErr = 'vision_failed';
   for (const model of VISION_MODELS) {
+    const t0 = Date.now();
     try {
       const interaction = await ai.interactions.create({
         model,
@@ -162,6 +164,7 @@ export async function describeImagesWithVision({
       });
       const text = String(interaction?.output_text || '').trim();
       if (text) {
+        console.log(`[CAPPYLORD] vision OK | model=${model} | images=${images.length} | ms=${Date.now() - t0}`);
         return {
           ok: true,
           visionAvailable: true,
@@ -171,9 +174,10 @@ export async function describeImagesWithVision({
         };
       }
       lastErr = `${model}: empty vision output`;
+      console.warn(`[CAPPYLORD] vision empty | model=${model} | ms=${Date.now() - t0}`);
     } catch (err) {
       lastErr = `${model}: ${err?.message || err}`;
-      console.warn(`[CAPPYLORD] vision try failed | model=${model} | err=${lastErr}`);
+      console.warn(`[CAPPYLORD] vision try failed | model=${model} | ms=${Date.now() - t0} | err=${lastErr}`);
     }
   }
 
