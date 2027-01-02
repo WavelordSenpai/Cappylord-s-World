@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
+  "place": "mango_tree",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -672,48 +672,47 @@
   "autoRotationIndex": 18,
   "lastAttempts": [
     {
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "keyName": "GROQ_API_KEY",
-      "ok": false,
-      "status": 413,
-      "ms": 97,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12682, please reduce your"
+      "provider": "openrouter",
+      "model": "openrouter/free",
+      "keyName": "OPENROUTER_API_KEY",
+      "ok": true,
+      "status": 200,
+      "ms": 15703
     }
   ],
-  "lastFallbackReason": "openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organi)",
-  "lastAnsweredAt": "2027-01-02T12:28:11-04:00",
-  "action": "rest inside Home",
-  "category": "rest",
-  "target": "home",
+  "lastFallbackReason": null,
+  "lastAnsweredAt": "2027-01-02T12:30:26-04:00",
+  "action": "eat a ripe mango",
+  "category": "eat",
+  "target": "mango_tree",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "rest inside Home",
-  "pendingSay": "...",
-  "pendingReason": "openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too lar",
-  "pendingBy": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "eat a ripe mango",
+  "pendingSay": "Viresh, I'm back in Waveland — the free boat ride carried me home safe from Frosthaven. Pico is still curled up sleepy on my back, and Shelly, Milo, and Coco are resting close behind me in the grove. My belly is calling, so I'm going to eat a ripe mango right here under the palms. Chill wavelord energy, copy that.",
+  "pendingReason": "Hunger is rising and a sweet ripe mango hangs free right here in Palm Grove.",
+  "pendingBy": "openrouter/free",
   "pendingContent": null,
-  "lastSay": "...",
+  "lastSay": "Viresh, I'm back in Waveland — the free boat ride carried me home safe from Frosthaven. Pico is still curled up sleepy on my back, and Shelly, Milo, and Coco are resting close behind me in the grove. My belly is calling, so I'm going to eat a ripe mango right here under the palms. Chill wavelord energy, copy that.",
   "recentSays": [
-    "I have landed in Frosthaven at Frosthaven! Phew, that trip made me a bit tired — I should rest soon.",
     "Viresh, the snow is beautiful, but it is biting cold here! Pico, Shelly, Milo, and Coco are all shivering a little, so I am going to find a spot near that bonfire to warm up before I even think about moving. I am completely drained.",
     "Viresh, the cold air here in Frosthaven is no joke. My paws are frozen solid, but Pico, Shelly, Milo, and Coco are staying close against my back. We are heading straight for that village bonfire to thaw out before my tail turns into an icicle. Chill wavelord energy in the snow, but man, it is chilly!",
     "Viresh, Frosthaven is all hushed winter breeze and cozy cabin fires, and Pico, Shelly, Milo, and Coco have all drifted into sleepy mode right beside me. Only slight snag—I checked my pouch and I am sitting at zero coins, not even eight for a boat ticket. I am going to try catching a boat toward Busker Corner in City Life to play some music and earn a few coins, though if the dock turns away an empty pocket I might need a hand.",
     "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work.",
     "I need to go home — I am taking the free rescue ride back to Home safely.",
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon.",
-    "Viresh, I made it back to Waveland — the free ride home brought me in safe and my paws are finally warm again. Coins are at zero but nobody's cold and nobody's stuck. Pico, Shelly, Milo and Coco are all curled up sleepy by the market stalls, so I'm heading over to the Pond to float in that emerald water and let the night settle. Chill wavelord energy, copy that. Thank you for coming for me out there."
+    "Viresh, I made it back to Waveland — the free ride home brought me in safe and my paws are finally warm again. Coins are at zero but nobody's cold and nobody's stuck. Pico, Shelly, Milo and Coco are all curled up sleepy by the market stalls, so I'm heading over to the Pond to float in that emerald water and let the night settle. Chill wavelord energy, copy that. Thank you for coming for me out there.",
+    "Viresh, I'm back in Waveland — the free boat ride carried me home safe from Frosthaven. Pico is still curled up sleepy on my back, and Shelly, Milo, and Coco are resting close behind me in the grove. My belly is calling, so I'm going to eat a ripe mango right here under the palms. Chill wavelord energy, copy that."
   ],
   "needs": {
-    "hunger": 0.76,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.008,
-    "boredom": 0.1
+    "hunger": 1,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 0.94,
+    "chill": 0.9975,
+    "loneliness": 0.032,
+    "boredom": 0
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -787,14 +786,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:39:02-04:00",
-      "place": "pond",
-      "action": "walking towards the emerald pond",
-      "reflection": "Heading over to the tranquil pond to cool my paws with Pico still dozing on my back.",
-      "learned": "Shifting from the palm grove back to the pond provides a smooth transition into morning water drift.",
-      "curiosityQuestion": "I wonder how long Pico can sleep through a gentle swim?"
-    },
     {
       "t": "2027-01-02T10:39:17-04:00",
       "place": "pond",
@@ -1024,6 +1015,14 @@
       "place": "pond",
       "action": "soak in Pond",
       "reflection": "Back home in Waveland with zero coins but a full night sky and everyone safe. That free ride home was the best boat ride I ever took.",
+      "learned": null,
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T12:30:26-04:00",
+      "place": "mango_tree",
+      "action": "eat a ripe mango",
+      "reflection": "Just rode the free boat home from Frosthaven. Everyone is sleepy on my back, and my belly is empty. Viresh is watching from Tunapuna. Time to eat a mango right here under the palms.",
       "learned": null,
       "curiosityQuestion": null
     }
@@ -3710,7 +3709,7 @@
     }
   ],
   "openQuestion": "What kind of island rhythm draws a crowd at Busker Corner?",
-  "lastReflection": "Back home in Waveland with zero coins but a full night sky and everyone safe. That free ride home was the best boat ride I ever took.",
+  "lastReflection": "Just rode the free boat home from Frosthaven. Everyone is sleepy on my back, and my belly is empty. Viresh is watching from Tunapuna. Time to eat a mango right here under the palms.",
   "wants": [
     {
       "id": "w2",
@@ -3951,30 +3950,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "rest inside Home",
-      "category": "rest",
-      "target": "home",
-      "t": "2027-01-02T12:25:04-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
-    {
-      "action": "watch mosaic lanterns",
-      "category": "rest",
-      "target": "barrel_den",
-      "t": "2027-01-02T12:25:19-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
-    {
-      "action": "browse thatched fruit stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-02T12:25:28-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)"
-    },
     {
       "action": "smell island cooking",
       "category": "explore",
@@ -4037,6 +4015,27 @@
       "target": "home",
       "t": "2027-01-02T12:28:11-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-02T12:28:26-04:00",
+      "by": "fallback (openrouter failed: OpenRouter (openrouter/free) failed status=200 (invalid_api_json: The operation was aborted due to timeout) -> OpenRouter)"
+    },
+    {
+      "action": "rest under leaning palms",
+      "category": "rest",
+      "target": "mango_tree",
+      "t": "2027-01-02T12:29:41-04:00",
+      "by": "fallback (openrouter failed: OpenRouter (openrouter/free) failed status=200 (invalid_api_json: The operation was aborted due to timeout) -> OpenRouter)"
+    },
+    {
+      "action": "eat a ripe mango",
+      "category": "eat",
+      "target": "mango_tree",
+      "t": "2027-01-02T12:30:26-04:00",
+      "by": "openrouter/free"
     }
   ],
   "placeVisits": {
@@ -4047,10 +4046,10 @@
     "library": 190,
     "garden": 221,
     "gazebo": 223,
-    "barrel_den": 158,
+    "barrel_den": 159,
     "music_corner": 158,
     "food_court": 158,
-    "mango_tree": 158,
+    "mango_tree": 160,
     "boat_dock": 215,
     "home": 158,
     "costa_azul": 3,
@@ -4073,22 +4072,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 506,
-    "totalGeminiCalls": 2929,
+    "geminiCallsToday": 509,
+    "totalGeminiCalls": 2932,
     "refusedCount": 117,
-    "fallbackCount": 852,
+    "fallbackCount": 854,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3024
+    "totalTicks": 3027
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798907291937,
-    "consecutiveGeminiErrors": 3
+    "lastGeminiCallMs": 1798907426943,
+    "consecutiveGeminiErrors": 0
   },
   "sleep": {
     "isSleeping": false,
@@ -4110,14 +4109,14 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:27:33-04:00",
+  "lastSavedAt": "2027-01-02T12:28:19-04:00",
   "lastSaveOk": true,
-  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (97ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12682, please reduce your",
+  "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "openrouter",
-  "lastModel": "fallback",
-  "lastProvider": "fallback",
+  "lastModel": "openrouter/free",
+  "lastProvider": "openrouter",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
@@ -4151,43 +4150,43 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 2,
-      "ok": 1,
-      "errors": 1,
+      "calls": 5,
+      "ok": 2,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:27:11-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-02T12:30:26-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 1,
+      "calls": 3,
       "ok": 0,
-      "errors": 1,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http",
-      "lastUsedAt": "2027-01-02T12:27:11-04:00",
+      "lastUsedAt": "2027-01-02T12:29:41-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 1,
+      "calls": 3,
       "ok": 0,
-      "errors": 1,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr",
-      "lastUsedAt": "2027-01-02T12:27:11-04:00",
+      "lastUsedAt": "2027-01-02T12:29:41-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 1,
+      "calls": 3,
       "ok": 0,
-      "errors": 1,
+      "errors": 3,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:27:11-04:00",
+      "lastUsedAt": "2027-01-02T12:29:41-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
@@ -4291,9 +4290,9 @@
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 11,
-      "ok": 1,
-      "errors": 10,
+      "calls": 20,
+      "ok": 2,
+      "errors": 18,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4335,14 +4334,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "music_corner",
-    "x": 13.3,
-    "z": 13.3,
+    "place": "mango_tree",
+    "x": -11.2,
+    "z": 4.9,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 133
+    "ticksInState": 136
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6706,53 +6705,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "music_corner",
-      "x": 13.3,
-      "z": 13.3,
+      "place": "mango_tree",
+      "x": -11.2,
+      "z": 4.9,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 133
+      "ticksInState": 136
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "music_corner",
-      "x": 13.2,
-      "z": 10.7,
+      "place": "mango_tree",
+      "x": -11.3,
+      "z": 2.3,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 133
+      "ticksInState": 136
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "music_corner",
-      "x": 11.3,
-      "z": 13.4,
+      "place": "mango_tree",
+      "x": -13.2,
+      "z": 5,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 133
+      "ticksInState": 136
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "music_corner",
-      "x": 11.4,
-      "z": 11.1,
+      "place": "mango_tree",
+      "x": -13.1,
+      "z": 2.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 133
+      "ticksInState": 136
     }
   ],
   "emergencyMealsUsed": {},
