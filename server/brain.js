@@ -34,10 +34,13 @@ import {
 } from './gemini.js';
 import {
   GEMINI_MODELS,
+  GROQ_AUTO_MODELS,
   GROQ_MODELS,
   createInitialModelStats,
   createInitialProviderStats,
+  getPresentKeyNames,
   hasGroqApiKey,
+  hasGrokApiKey,
   isValidProviderMode,
   normalizeModelStats,
   normalizeProviderStats,
@@ -222,15 +225,25 @@ export class CappyBrain {
         providerMode: isValidProviderMode(loaded.state.providerMode)
           ? loaded.state.providerMode.trim()
           : 'auto',
+        autoRotationIndex: Math.max(0, Number(loaded.state.autoRotationIndex) || 0),
         lastModel:
           typeof loaded.state.lastModel === 'string' &&
-          [...GEMINI_MODELS, ...GROQ_MODELS].includes(loaded.state.lastModel)
+          ([...GEMINI_MODELS, ...GROQ_MODELS].includes(loaded.state.lastModel) || loaded.state.lastModel === 'fallback')
             ? loaded.state.lastModel
             : null,
         lastProvider:
-          loaded.state.lastProvider === 'gemini' || loaded.state.lastProvider === 'groq'
+          loaded.state.lastProvider === 'gemini' ||
+          loaded.state.lastProvider === 'groq' ||
+          loaded.state.lastProvider === 'fallback'
             ? loaded.state.lastProvider
             : null,
+        lastAttempts: Array.isArray(loaded.state.lastAttempts)
+          ? loaded.state.lastAttempts.slice(-8)
+          : [],
+        lastFallbackReason:
+          typeof loaded.state.lastFallbackReason === 'string' ? loaded.state.lastFallbackReason : null,
+        lastAnsweredAt:
+          typeof loaded.state.lastAnsweredAt === 'string' ? loaded.state.lastAnsweredAt : null,
         forcedFailStreak: Number(loaded.state.forcedFailStreak) || 0,
         modelStats: normalizeModelStats(loaded.state.modelStats, tr.date),
         providerStats: normalizeProviderStats(loaded.state.providerStats),
@@ -318,8 +331,12 @@ export class CappyBrain {
       this.state = createInitialState();
       this.state.likesResetToRealV1 = true;
       this.state.providerMode = 'auto';
+      this.state.autoRotationIndex = 0;
       this.state.lastModel = null;
       this.state.lastProvider = null;
+      this.state.lastAttempts = [];
+      this.state.lastFallbackReason = null;
+      this.state.lastAnsweredAt = null;
       this.state.forcedFailStreak = 0;
       this.state.modelStats = createInitialModelStats(tr.date);
       this.state.providerStats = createInitialProviderStats();
@@ -1042,27 +1059,28 @@ export class CappyBrain {
   }
 
   getCurrentProvider() {
+    if (
+      this.state.lastProvider === 'gemini' ||
+      this.state.lastProvider === 'groq' ||
+      this.state.lastProvider === 'fallback'
+    ) {
+      return this.state.lastProvider;
+    }
     const mode = this.state.providerMode || 'auto';
     if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) return 'gemini';
     if (mode === 'groq' || GROQ_MODELS.includes(mode)) return 'groq';
-    if (this.state.lastProvider === 'gemini' || this.state.lastProvider === 'groq') {
-      return this.state.lastProvider;
-    }
-    return hasGeminiApiKey() ? 'gemini' : hasGroqApiKey() ? 'groq' : 'gemini';
+    return hasGeminiApiKey() ? 'gemini' : hasGroqApiKey() ? 'groq' : 'fallback';
   }
 
   getCurrentModelLabel() {
+    if (this.state.lastModel) return this.state.lastModel;
     const mode = this.state.providerMode || 'auto';
     if (GEMINI_MODELS.includes(mode) || GROQ_MODELS.includes(mode)) {
       return mode;
     }
-    if (mode === 'groq') {
-      return GROQ_MODELS.includes(this.state.lastModel) ? this.state.lastModel : GROQ_MODELS[0];
-    }
-    if (mode === 'gemini') {
-      return GEMINI_MODELS.includes(this.state.lastModel) ? this.state.lastModel : GEMINI_MODELS[0];
-    }
-    return this.state.lastModel || (hasGeminiApiKey() ? GEMINI_MODELS[0] : GROQ_MODELS[0]);
+    if (mode === 'groq') return GROQ_AUTO_MODELS[0];
+    if (mode === 'gemini') return GEMINI_MODELS[0];
+    return hasGeminiApiKey() ? GEMINI_MODELS[0] : hasGroqApiKey() ? GROQ_AUTO_MODELS[0] : 'fallback';
   }
 
   getDiaryList(date) {
@@ -2195,9 +2213,18 @@ export class CappyBrain {
         mediaObservations: wakeMediaSeen,
         trinidadNow: tr,
         providerMode: this.state.providerMode || 'auto',
+        autoRotationIndex: this.state.autoRotationIndex || 0,
         modelStats: this.state.modelStats,
         providerStats: this.state.providerStats,
       });
+
+      if (Number.isFinite(res.nextAutoRotationIndex)) {
+        this.state.autoRotationIndex = res.nextAutoRotationIndex;
+        this.dirty = true;
+      }
+      if (Array.isArray(res.attempts)) {
+        this.state.lastAttempts = res.attempts.slice(-8);
+      }
 
       if (res.ok && wakeUnreadLog.length > 0) {
         // Mandatory readability: mark creator log items read now that Cappy took time to read them on wake-up
@@ -2216,6 +2243,8 @@ export class CappyBrain {
         this.state.forcedFailStreak = 0;
         this.state.lastProvider = res.provider || this.state.lastProvider;
         this.state.lastModel = res.model || this.state.lastModel;
+        this.state.lastFallbackReason = null;
+        this.state.lastAnsweredAt = tr.iso;
         this.state.counters.dreamsCount += 1;
         this.state.sleep.lastDream = res.dream;
         this.summaryText = res.summary;
@@ -2278,9 +2307,14 @@ export class CappyBrain {
   }
 
   async handleGeminiFailure(res, tr = getTrinidadNow()) {
-    const errText = res.error || 'gemini_error';
-    this.state.lastError = errText;
+    const errText = res.error || 'llm_error';
+    const keyInfo = res.keyName ? ` [${res.keyName}]` : '';
+    const statusInfo = `status=${res.status ?? 0}`;
+    this.state.lastError = `${statusInfo}${keyInfo} ${errText}`;
     this.state.cooldowns.geminiBlockedUntilMs = 0;
+    if (Array.isArray(res.attempts)) {
+      this.state.lastAttempts = res.attempts.slice(-8);
+    }
 
     if (res.refused) {
       this.state.counters.refusedCount += 1;
@@ -2289,33 +2323,27 @@ export class CappyBrain {
         (this.state.cooldowns.consecutiveGeminiErrors || 0) + 1;
     }
 
+    // Log every real failed attempt to Admin logs so failures are never silently masked as "fallback".
+    if (Array.isArray(res.attempts) && res.attempts.length > 0) {
+      for (const a of res.attempts) {
+        if (!a.ok) {
+          this.logEvent(
+            `LLM FAIL ${a.provider}/${a.model} [${a.keyName || 'unknown'}] status=${a.status ?? 0}: ${String(a.error || 'error').slice(0, 120)}`
+          );
+        }
+      }
+    } else {
+      this.logEvent(`LLM FAIL mode=${this.state.providerMode || 'auto'} ${statusInfo}${keyInfo}: ${String(errText).slice(0, 120)}`);
+    }
+
     console.error(
-      `[CAPPYLORD] gemini FAILURE (will retry next tick) | mode=${this.state.providerMode || 'auto'} | status=${res.status ?? 0} | refused=${Boolean(res.refused)} | consecutiveErrors=${this.state.cooldowns.consecutiveGeminiErrors || 0} | error=${errText}`
+      `[CAPPYLORD] llm FAILURE (keeping user providerMode=${this.state.providerMode || 'auto'}) | ${statusInfo}${keyInfo} | refused=${Boolean(res.refused)} | consecutiveErrors=${this.state.cooldowns.consecutiveGeminiErrors || 0} | error=${errText}`
     );
 
-    // If a forced manual provider or model fails 3 ticks in a row, automatically fall back to auto.
+    // NEVER silently revert a forced providerMode back to 'auto'! Track fail streak only for visibility.
     if (this.state.providerMode && this.state.providerMode !== 'auto') {
-      const failedTarget = this.state.providerMode;
       this.state.forcedFailStreak = (this.state.forcedFailStreak || 0) + 1;
-      console.warn(
-        `[CAPPYLORD] forced "${failedTarget}" failed (${this.state.forcedFailStreak}/3)`
-      );
-      if (this.state.forcedFailStreak >= 3) {
-        this.state.providerMode = 'auto';
-        this.state.forcedFailStreak = 0;
-        this.dirty = true;
-        console.warn(
-          `[CAPPYLORD] switched provider to auto (forced ${failedTarget} failed 3 ticks in a row)`
-        );
-        this.pushDiary(tr, {
-          place: this.state.place,
-          action: 'switch_provider',
-          reason: `forced ${failedTarget} failed 3x`,
-          say: 'switched provider to auto',
-          by: 'system',
-        });
-        await this.flushMemory(`provider: auto-fallback after ${failedTarget} failed 3x`);
-      }
+      this.dirty = true;
     }
   }
 
@@ -2452,10 +2480,18 @@ export class CappyBrain {
         allowEmail: emailGate.allowed,
         mustMove,
         providerMode: this.state.providerMode || 'auto',
+        autoRotationIndex: this.state.autoRotationIndex || 0,
         modelStats: this.state.modelStats,
         providerStats: this.state.providerStats,
       });
 
+      if (Number.isFinite(res.nextAutoRotationIndex)) {
+        this.state.autoRotationIndex = res.nextAutoRotationIndex;
+        this.dirty = true;
+      }
+      if (Array.isArray(res.attempts)) {
+        this.state.lastAttempts = res.attempts.slice(-8);
+      }
       if (res.modelStats) this.state.modelStats = res.modelStats;
       if (res.providerStats) this.state.providerStats = res.providerStats;
 
@@ -2464,12 +2500,15 @@ export class CappyBrain {
         this.state.forcedFailStreak = 0;
         this.state.lastProvider = res.provider || this.state.lastProvider;
         this.state.lastModel = res.model || this.state.lastModel;
+        this.state.lastFallbackReason = null;
+        this.state.lastAnsweredAt = tr.iso;
         this.state.lastError = null;
+        this.dirty = true;
         decision = res.decision;
         if (res.svgDropped) this.state.counters.refusedCount += 1;
       } else {
         await this.handleGeminiFailure(res, tr);
-        fallbackReason = `gemini_error(${String(res.error || 'unknown').slice(0, 60)})`;
+        fallbackReason = `llm_error(${String(res.error || 'unknown').slice(0, 120)})`;
         if (res.refused) {
           this.pushDiary(tr, {
             place: this.state.place,
@@ -2482,10 +2521,11 @@ export class CappyBrain {
       }
     } else {
       fallbackReason = gate.reason;
+      this.logEvent(`LLM skipped (${triggerReason}): ${gate.reason}`);
       console.log(`[CAPPYLORD] gemini skipped | trigger=${triggerReason} | reason=${gate.reason}`);
     }
 
-    // Safety fallback if Gemini skipped, failed, or violated mustMove / non-repeat rules
+    // Safety fallback if LLM skipped, failed, or violated mustMove / non-repeat rules
     const repeatedLast =
       decision &&
       this.state.lastAction &&
@@ -2502,6 +2542,12 @@ export class CappyBrain {
         customPlaces: this.world?.places || [],
       });
       this.state.counters.fallbackCount += 1;
+      this.state.lastProvider = 'fallback';
+      this.state.lastModel = 'fallback';
+      this.state.lastFallbackReason = reasonTag;
+      this.state.lastAnsweredAt = tr.iso;
+      this.dirty = true;
+      this.logEvent(`Fallback answered (requested=${this.state.providerMode || 'auto'}): ${String(reasonTag).slice(0, 120)}`);
       console.warn(
         `[CAPPYLORD] FALLBACK USED | trigger=${triggerReason} | reason=${reasonTag} | chosen="${decision.action}" -> ${decision.target}`
       );
@@ -3627,16 +3673,24 @@ export class CappyBrain {
       callsToday: this.state.counters.geminiCallsToday,
       callsCap: null,
       providerMode: this.state.providerMode || 'auto',
+      autoRotationIndex: this.state.autoRotationIndex || 0,
       currentProvider: this.getCurrentProvider(),
       lastProvider: this.state.lastProvider || null,
       providerStats: this.state.providerStats || createInitialProviderStats(),
+      hasGeminiKey: hasGeminiApiKey(),
       hasGroqKey: hasGroqApiKey(),
+      hasGrokKey: hasGrokApiKey(),
+      keyNamesPresent: getPresentKeyNames(),
       currentModel: this.getCurrentModelLabel(),
       lastModel: this.state.lastModel || null,
+      lastAttempts: this.state.lastAttempts || [],
+      lastFallbackReason: this.state.lastFallbackReason || null,
+      lastAnsweredAt: this.state.lastAnsweredAt || null,
       forcedFailStreak: this.state.forcedFailStreak || 0,
       modelStats: this.state.modelStats || createInitialModelStats(tr.date),
       availableModels: GEMINI_MODELS,
       availableGroqModels: GROQ_MODELS,
+      autoGroqModels: GROQ_AUTO_MODELS,
       emailsToday: this.state.counters.emailsToday,
       emailsCap: CONFIG.emailDailyCap,
       refusedCount: this.state.counters.refusedCount,

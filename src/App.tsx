@@ -173,12 +173,19 @@ interface BackendState {
     gemini?: { calls?: number; ok?: number; errors?: number };
     groq?: { calls?: number; ok?: number; errors?: number };
   };
+  hasGeminiKey?: boolean;
   hasGroqKey?: boolean;
+  hasGrokKey?: boolean;
+  keyNamesPresent?: string[];
   currentModel?: string;
   lastModel?: string | null;
+  lastAnsweredAt?: string | null;
+  lastFallbackReason?: string | null;
+  lastAttempts?: Array<{ provider: string; model: string; keyName?: string; ok: boolean; status: number; error?: string }>;
   modelStats?: Record<string, { calls?: number; ok?: number; errors?: number; retiredDate?: string | null }>;
   availableModels?: string[];
   availableGroqModels?: string[];
+  autoGroqModels?: string[];
   emailsToday?: number;
   emailsCap?: number;
   fakeBrain?: boolean;
@@ -259,6 +266,7 @@ const GEMINI_MODEL_OPTIONS = [
 ];
 
 const GROQ_MODEL_OPTIONS = [
+  'openai/gpt-oss-120b',
   'llama-3.3-70b-versatile',
   'llama-3.1-8b-instant',
 ];
@@ -2262,17 +2270,20 @@ export default function App() {
     ? liveState.availableModels
     : GEMINI_MODEL_OPTIONS;
   const rawProviderMode = isLive ? (liveState?.providerMode || 'auto') : previewProviderMode;
-  const activeProviderKey =
-    rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
-      ? 'groq'
-      : rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
-      ? 'gemini'
-      : liveState?.lastProvider || liveState?.currentProvider || 'gemini';
-  const activeProviderName = activeProviderKey === 'groq' ? 'Groq' : 'Gemini';
+  // Show which provider/model ACTUALLY answered the last tick (not just what was requested).
+  const activeProviderKey = isLive
+    ? (liveState?.lastProvider || liveState?.currentProvider || (rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode) ? 'groq' : 'gemini'))
+    : (rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode) ? 'groq' : 'gemini');
+  const activeProviderName =
+    activeProviderKey === 'groq'
+      ? 'Groq'
+      : activeProviderKey === 'fallback'
+      ? 'Fallback'
+      : 'Gemini';
   const activeModelName = isLive
-    ? (liveState?.currentModel ||
-       liveState?.lastModel ||
-       (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]))
+    ? (liveState?.lastModel ||
+       liveState?.currentModel ||
+       (activeProviderKey === 'groq' ? groqModelsList[0] : activeProviderKey === 'fallback' ? 'fallback' : geminiModelsList[0]))
     : (geminiModelsList.includes(rawProviderMode) || groqModelsList.includes(rawProviderMode)
        ? rawProviderMode
        : (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]));
@@ -3781,7 +3792,14 @@ export default function App() {
                 modelDropdownValue={modelDropdownValue}
                 activeModelName={activeModelName}
                 activeProviderName={activeProviderName}
+                hasGeminiKey={liveState?.hasGeminiKey}
                 hasGroqKey={liveState?.hasGroqKey}
+                hasGrokKey={liveState?.hasGrokKey}
+                keyNamesPresent={liveState?.keyNamesPresent || []}
+                lastProvider={liveState?.lastProvider || null}
+                lastModel={liveState?.lastModel || null}
+                lastFallbackReason={liveState?.lastFallbackReason || null}
+                lastAttempts={liveState?.lastAttempts || []}
                 geminiModelsList={geminiModelsList}
                 groqModelsList={groqModelsList}
                 callsToday={liveState?.callsToday}

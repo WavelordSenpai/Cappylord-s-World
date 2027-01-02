@@ -120,7 +120,14 @@ interface AdminPanelProps {
   modelDropdownValue: string;
   activeModelName?: string;
   activeProviderName?: string;
+  hasGeminiKey?: boolean;
   hasGroqKey?: boolean;
+  hasGrokKey?: boolean;
+  keyNamesPresent?: string[];
+  lastProvider?: string | null;
+  lastModel?: string | null;
+  lastFallbackReason?: string | null;
+  lastAttempts?: Array<{ provider: string; model: string; keyName?: string; ok: boolean; status: number; error?: string }>;
   geminiModelsList: string[];
   groqModelsList: string[];
   callsToday?: number;
@@ -155,8 +162,9 @@ const MODEL_TIER_LABELS: Record<string, string> = {
   'gemini-3.6-flash': 'gemini-3.6-flash · Balanced',
   'gemini-3.5-flash-lite': 'gemini-3.5-flash-lite · Low Tier',
   'gemini-3.1-flash-lite': 'gemini-3.1-flash-lite · Low Tier',
-  'llama-3.3-70b-versatile': 'llama-3.3-70b-versatile · Groq 70B',
-  'llama-3.1-8b-instant': 'llama-3.1-8b-instant · Groq 8B',
+  'llama-3.3-70b-versatile': 'llama-3.3-70b-versatile · Groq (manual only)',
+  'llama-3.1-8b-instant': 'llama-3.1-8b-instant · Groq (manual only)',
+  'openai/gpt-oss-120b': 'openai/gpt-oss-120b · Groq GPT-OSS (default)',
 };
 
 function labelForModel(m: string): string {
@@ -176,7 +184,14 @@ export function AdminPanel({
   modelDropdownValue,
   activeModelName,
   activeProviderName,
+  hasGeminiKey,
   hasGroqKey,
+  hasGrokKey,
+  keyNamesPresent = [],
+  lastProvider = null,
+  lastModel = null,
+  lastFallbackReason = null,
+  lastAttempts = [],
   geminiModelsList,
   groqModelsList,
   callsToday,
@@ -219,7 +234,7 @@ export function AdminPanel({
   const lowTierModel = geminiModelsList.includes('gemini-3.5-flash-lite')
     ? 'gemini-3.5-flash-lite'
     : geminiModelsList[geminiModelsList.length - 1];
-  const groqPrimary = groqModelsList[0] || 'llama-3.3-70b-versatile';
+  const groqPrimary = groqModelsList[0] || 'openai/gpt-oss-120b';
 
   const triggerSwitch = async (payload: { provider?: string; model?: string }) => {
     setSwitchingModel(true);
@@ -351,8 +366,16 @@ export function AdminPanel({
             AI Model
           </div>
           <div className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#102236] border border-[#5fa99c]/45 text-[#d7faf3]">
-            Active: {activeProviderName || 'Gemini'} · {activeModelName || modelDropdownValue}
+            Answered: {activeProviderName || 'Fallback'} · {activeModelName || modelDropdownValue}
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] font-mono text-[#9fb5cb]">
+          <span>Requested: {modelDropdownValue !== 'auto' ? modelDropdownValue : providerDropdownValue}</span>
+          <span>Last reply: {lastProvider || 'none'}{lastModel ? ` / ${lastModel}` : ''}</span>
+          <span>
+            Keys: {keyNamesPresent.length > 0 ? keyNamesPresent.join(', ') : (hasGeminiKey ? 'GEMINI_API_KEY' : 'none')}
+            {!hasGrokKey ? ' · Grok (xAI) unavailable' : ''}
+          </span>
         </div>
 
         {/* One-tap quick switches */}
@@ -385,14 +408,14 @@ export function AdminPanel({
             type="button"
             disabled={switchingModel || hasGroqKey === false}
             onClick={() => void triggerSwitch({ model: groqPrimary })}
-            title={hasGroqKey === false ? 'Add GROQ_API_KEY in Render to enable Groq' : `Switch to ${groqPrimary}`}
+            title={hasGroqKey === false ? 'Add GROQ_API_KEY to enable Groq GPT-OSS' : `Switch to ${groqPrimary}`}
             className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
               modelDropdownValue === groqPrimary
                 ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
                 : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
             }`}
           >
-            Groq 70B
+            Groq GPT-OSS
           </button>
           <button
             type="button"
@@ -473,6 +496,17 @@ export function AdminPanel({
           {isLive && <span>Emails: {emailsToday ?? 0}/{emailsCap ?? 3}</span>}
           {isLive && lastSavedAt && <span>Saved: {lastSavedAt.slice(11, 16)} AST</span>}
         </div>
+        {(lastError || lastFallbackReason || (lastAttempts && lastAttempts.some((a) => !a.ok))) && (
+          <div className="rounded-lg border border-[#c97f4c]/40 bg-[#2a1510]/65 px-2.5 py-1.5 text-[10.5px] font-mono text-[#ffd0a6] space-y-0.5">
+            {lastFallbackReason && <div>Fallback reason: {lastFallbackReason}</div>}
+            {lastError && <div>Error: {lastError}</div>}
+            {lastAttempts?.filter((a) => !a.ok).slice(-3).map((a, i) => (
+              <div key={i} className="text-[#fca5a5]">
+                {a.provider}/{a.model} [{a.keyName || 'key'}] HTTP {a.status}: {String(a.error || '').slice(0, 120)}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Persistent Searchable Creator Log (survives restarts, timezones, and API rotations) */}
