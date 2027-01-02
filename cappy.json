@@ -14,8 +14,8 @@
     "durationMs": 150000,
     "etaMs": 1798900277524,
     "arrivedAt": null,
-    "progress": 0.24,
-    "phase": "en_route",
+    "progress": 0.802,
+    "phase": "landing",
     "ticketId": "tkt_iotus_1",
     "landingAck": null,
     "seq": 1
@@ -82,15 +82,15 @@
     "capt_cruz": {
       "id": "capt_cruz",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 2,
+      "phraseIdx": 3,
       "deflectIdx": 0,
       "loopCount": 0,
-      "speakCount": 2,
+      "speakCount": 3,
       "talkedByCappyCount": 0,
       "seenInScene": true,
       "repeatNoticeCount": 0,
-      "lastLine": "Harbour buoy ahead—sea breeze smells like salt and sugarcane.",
-      "lastSpokeAt": "2027-01-02T10:29:17-04:00",
+      "lastLine": "Keep your balance on deck, sailor! City pier comes up soon.",
+      "lastSpokeAt": "2027-01-02T10:30:02-04:00",
       "lastLocation": "onboard_boat"
     },
     "conductor_mateo": {
@@ -262,6 +262,20 @@
       "loopCount": 0,
       "isLoopRepeat": false,
       "t": "2027-01-02T10:29:17-04:00"
+    },
+    {
+      "id": "npc_myeiqfr1_w4s9",
+      "npcId": "capt_cruz",
+      "npcName": "Capt. Cruz",
+      "kind": "human",
+      "role": "Harbour Captain",
+      "location": "onboard_boat",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Keep your balance on deck, sailor! City pier comes up soon.",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:30:02-04:00"
     }
   ],
   "npcKnowledge": {
@@ -280,7 +294,7 @@
   "ticksAtCurrentPlace": 1,
   "lastAction": "feel sea breeze on deck",
   "pendingSay": "...",
-  "pendingReason": "gemini_error(groq/llama-3.3-70b-versatile: network/timeout: TypeError: Ca): onboard boat",
+  "pendingReason": "gemini_error(gemini/gemini-helium: network/timeout: TimeoutError: The ope): onboard boat",
   "pendingBy": "fallback",
   "pendingContent": null,
   "lastSay": "...",
@@ -295,13 +309,13 @@
     "Viresh, I'm settled into the Gazebo cushions now, letting the firepit warmth soak in while Pico and the rest of the crew snooze nearby. It is a world of difference from the pier; the stone here holds onto the heat so well. It is a perfect spot for some late-night reflection on these thermal pockets."
   ],
   "needs": {
-    "hunger": 0.49,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
+    "hunger": 0.445,
+    "energy": 0.992,
+    "joy": 0.98,
+    "curiosity": 0.976,
+    "chill": 0.9975,
     "loneliness": 1,
-    "boredom": 0
+    "boredom": 0.44
   },
   "interests": [
     "botanical thermal buffering",
@@ -3506,20 +3520,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "measuring garden soil temperature",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-02T10:24:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "strolling over to the pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:24:32-04:00",
-      "by": "gemini-3.6-flash"
-    },
-    {
       "action": "floating gently in the cool emerald water",
       "category": "float",
       "target": "pond",
@@ -3588,6 +3588,20 @@
       "target": "gazebo",
       "t": "2027-01-02T10:29:17-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "watch turquoise wake",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-02T10:29:32-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "feel sea breeze on deck",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2027-01-02T10:30:02-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -3621,22 +3635,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 134,
-    "totalGeminiCalls": 2557,
+    "geminiCallsToday": 137,
+    "totalGeminiCalls": 2560,
     "refusedCount": 60,
-    "fallbackCount": 525,
+    "fallbackCount": 527,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2648
+    "totalTicks": 2651
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798900157524,
-    "consecutiveGeminiErrors": 3
+    "lastGeminiCallMs": 1798900232526,
+    "consecutiveGeminiErrors": 6
   },
   "sleep": {
     "isSleeping": false,
@@ -3658,12 +3672,12 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:29:17-04:00",
+  "lastSavedAt": "2027-01-02T10:29:28-04:00",
   "lastSaveOk": true,
-  "lastError": "groq/llama-3.3-70b-versatile: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
+  "lastError": "gemini/gemini-helium: network/timeout: TimeoutError: The operation was aborted due to timeout",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "gemini-helium",
+  "providerMode": "auto",
   "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
@@ -3699,13 +3713,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1441,
+      "calls": 1444,
       "ok": 19,
-      "errors": 1422,
+      "errors": 1425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:27:47-04:00",
+      "lastUsedAt": "2027-01-02T10:30:32-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
@@ -3751,9 +3765,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9263,
+      "calls": 9266,
       "ok": 1660,
-      "errors": 7603
+      "errors": 7606
     },
     "groq": {
       "calls": 862,
