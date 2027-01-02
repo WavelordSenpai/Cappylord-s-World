@@ -1,9 +1,9 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "andes_ridge",
+  "place": "food_court",
   "travel": {
-    "active": true,
+    "active": false,
     "mode": "train",
     "fromPlace": "andes_ridge",
     "toPlace": "food_court",
@@ -13,11 +13,11 @@
     "startedAtMs": 1798901087602,
     "durationMs": 150000,
     "etaMs": 1798901237602,
-    "arrivedAt": null,
-    "progress": 0.7,
-    "phase": "en_route",
+    "arrivedAt": "2027-01-02T10:47:19-04:00",
+    "progress": 1,
+    "phase": "arrived",
     "ticketId": "tkt_j9enm_4",
-    "landingAck": null,
+    "landingAck": "Train arrived — I have landed in Home Island at Food Court!",
     "seq": 4
   },
   "cityDoors": {
@@ -86,9 +86,17 @@
       "text": "Travelled from pond to Andes Ridge (Andes Ridge) by train.",
       "mode": "train",
       "t": "2027-01-02T10:44:02-04:00"
+    },
+    {
+      "placeId": "food_court",
+      "name": "Food Court",
+      "country": "Tunapuna, Trinidad",
+      "text": "Travelled from andes_ridge to Food Court (Tunapuna, Trinidad) by train.",
+      "mode": "train",
+      "t": "2027-01-02T10:47:19-04:00"
     }
   ],
-  "jetLagged": false,
+  "jetLagged": true,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -155,15 +163,15 @@
     "conductor_mateo": {
       "id": "conductor_mateo",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 2,
+      "phraseIdx": 3,
       "deflectIdx": 0,
       "loopCount": 1,
-      "speakCount": 7,
+      "speakCount": 8,
       "talkedByCappyCount": 1,
       "seenInScene": true,
-      "repeatNoticeCount": 3,
-      "lastLine": "Clackety-clack over the sea bridge! Love that rail rhythm.",
-      "lastSpokeAt": "2027-01-02T10:46:32-04:00",
+      "repeatNoticeCount": 4,
+      "lastLine": "Watch the water sparkling beside the tracks—best seat on the train!",
+      "lastSpokeAt": "2027-01-02T10:47:14-04:00",
       "lastLocation": "onboard_train"
     },
     "dj_nova": {
@@ -476,6 +484,20 @@
       "loopCount": 1,
       "isLoopRepeat": true,
       "t": "2027-01-02T10:46:32-04:00"
+    },
+    {
+      "id": "npc_myejck7w_j415",
+      "npcId": "conductor_mateo",
+      "npcName": "Conductor Mateo",
+      "kind": "human",
+      "role": "Coastal Rail Conductor",
+      "location": "onboard_train",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Watch the water sparkling beside the tracks—best seat on the train!",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T10:47:14-04:00"
     }
   ],
   "npcKnowledge": {
@@ -509,35 +531,35 @@
       }
     ]
   },
-  "action": "watching coastal waves from train",
-  "category": "explore",
-  "target": "andes_ridge",
+  "action": "resting at food court table",
+  "category": "sleep",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "watching coastal waves from train",
-  "pendingSay": "The rail journey is so smooth tonight, Viresh. Pico is still dozing right on my head, letting the rhythm of the train carry us back across the water.",
-  "pendingReason": "Still onboard the train heading back to the island food court.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "resting at food court table",
+  "pendingSay": "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy.",
+  "pendingReason": "After the long train ride from Andes Ridge, my energy is low and I need a quiet moment under the thatch.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "The rail journey is so smooth tonight, Viresh. Pico is still dozing right on my head, letting the rhythm of the train carry us back across the water.",
+  "lastSay": "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy.",
   "recentSays": [
-    "Conductor Mateo's calling out the stops over the clackety-clack of the sea bridge. Pico is still balance-resting on my head, and Milo, Shelly, and Coco are enjoying the rail rhythm beside me. Heading straight for Andes Ridge.",
-    "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like.",
-    "Train arrived — I have landed in Andes Ridge at Andes Ridge! Phew, that trip made me a bit tired — I should rest soon.",
-    "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude.",
     "The mountain lodge porch is wonderfully quiet tonight, Viresh. Pico is still snoozing soundly on my back, completely unbothered by the crisp alpine chill. Chill wavelord energy.",
     "Clackety-clack along the return rails, Viresh! Pico is still sound asleep right on top of my head, lulled by the steady rhythm of the carriage. We're heading right back toward the island.",
     "Viresh, the train rhythm is so steady tonight. We are moving fast over the water, and even Pico has decided to stay put on my head, completely in tune with the rails. We'll be back at the Food Court soon—I'm looking forward to the smell of the island air again.",
-    "The rail journey is so smooth tonight, Viresh. Pico is still dozing right on my head, letting the rhythm of the train carry us back across the water."
+    "The rail journey is so smooth tonight, Viresh. Pico is still dozing right on my head, letting the rhythm of the train carry us back across the water.",
+    "We are pulling right into the station now, Viresh. Pico just fluttered his wings on my head, waking up as the sea air greets us. Load it—we're back home.",
+    "We made it back, Viresh! The train doors just slid open, and Pico is giving a happy little stretch on my head as the warm Trinidad air greets us.",
+    "Train arrived — I have landed in Home Island at Food Court! Phew, that trip made me a bit tired — I should rest soon.",
+    "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy."
   ],
   "needs": {
-    "hunger": 0.89,
-    "energy": 0.96,
+    "hunger": 0.845,
+    "energy": 1,
     "joy": 0.99,
     "curiosity": 0.988,
-    "chill": 0.9575,
+    "chill": 1,
     "loneliness": 1,
     "boredom": 0
   },
@@ -612,30 +634,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:31:02-04:00",
-      "place": "costa_azul",
-      "action": "stepping off the boat",
-      "reflection": "The boat ride was peaceful, and now that we are landing at Costa Azul, I can feel the change from the cool night air to the warm, salt-scented beach breeze.",
-      "learned": "Costa Azul's air feels significantly warmer and more humid than the cool night air on our home island.",
-      "curiosityQuestion": "Does the sand here at Costa Azul hold onto the day's heat longer than the soil back home at the Garden?"
-    },
-    {
-      "t": "2027-01-02T10:32:17-04:00",
-      "place": "costa_azul",
-      "action": "walking along coral sand",
-      "reflection": "Stepping onto the warm sand of Costa Azul with Pico, Milo, Shelly, and Coco right beside me. The tropical air feels wonderful.",
-      "learned": "Costa Azul's coral sand absorbs and holds day heat strongly, creating a distinct thermal contrast from our home island.",
-      "curiosityQuestion": "Does the sand here at Costa Azul hold onto the day's heat longer than the soil back home at the Garden?"
-    },
-    {
-      "t": "2027-01-02T10:32:32-04:00",
-      "place": "home",
-      "action": "boarding boat back home",
-      "reflection": "Costa Azul's coral sand holds daylight heat beautifully, but my energy is running low after the journey across the water.",
-      "learned": "Traveling across regions takes a real toll on my energy, requiring quiet rest back at home.",
-      "curiosityQuestion": null
-    },
     {
       "t": "2027-01-02T10:33:02-04:00",
       "place": "costa_azul",
@@ -851,6 +849,30 @@
       "reflection": "The train is still gliding steadily along the causeway, and Pico hasn't moved an inch from my head. Nearly back home.",
       "learned": "A long train ride across the water offers a wonderful space just to let the mind drift.",
       "curiosityQuestion": "I wonder if the mango trees back at Palm Grove have any fallen fruit waiting for us."
+    },
+    {
+      "t": "2027-01-02T10:47:01-04:00",
+      "place": "andes_ridge",
+      "action": "stepping off the train",
+      "reflection": "The train brakes hiss softly as we glide right into the harbour platform, and the island breeze carries the familiar scent of salt and palms.",
+      "learned": "A long train journey ends with a gentle hiss of brakes right where the island breeze begins.",
+      "curiosityQuestion": "I wonder if the fruit court has any fresh mangoes waiting after our long train trip."
+    },
+    {
+      "t": "2027-01-02T10:47:14-04:00",
+      "place": "andes_ridge",
+      "action": "stepping off the train onto the platform",
+      "reflection": "The train brakes hiss to a gentle halt at the platform, and the warm island breeze welcomes us back.",
+      "learned": "A long train journey ends with a gentle hiss of brakes right where the island breeze begins.",
+      "curiosityQuestion": "I wonder if the fruit court has any fresh mangoes waiting after our long journey."
+    },
+    {
+      "t": "2027-01-02T10:47:29-04:00",
+      "place": "food_court",
+      "action": "resting at food court table",
+      "reflection": "The train brakes hissed to a stop, and we are back at the Food Court with Pico still snoozing gently on my back.",
+      "learned": "A long train journey ends with a gentle hiss of brakes right where the island breeze begins.",
+      "curiosityQuestion": "I wonder if any sweet mangoes fell from the trees nearby while we were away."
     }
   ],
   "creatorAsks": [
@@ -3498,8 +3520,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if the mango trees back at Palm Grove have any fallen fruit waiting for us.",
-  "lastReflection": "The train is still gliding steadily along the causeway, and Pico hasn't moved an inch from my head. Nearly back home.",
+  "openQuestion": "I wonder if any sweet mangoes fell from the trees nearby while we were away.",
+  "lastReflection": "The train brakes hissed to a stop, and we are back at the Food Court with Pico still snoozing gently on my back.",
   "wants": [
     {
       "id": "w2",
@@ -3744,27 +3766,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "resting quietly in the cool pool",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:41:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "look around carefully",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T10:41:32-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "riding onboard the train",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T10:42:47-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "listening to rail rhythm",
       "category": "explore",
       "target": "pond",
@@ -3826,6 +3827,27 @@
       "target": "andes_ridge",
       "t": "2027-01-02T10:46:17-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stepping off the train",
+      "category": "explore",
+      "target": "andes_ridge",
+      "t": "2027-01-02T10:47:01-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stepping off the train onto the platform",
+      "category": "explore",
+      "target": "andes_ridge",
+      "t": "2027-01-02T10:47:14-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "resting at food court table",
+      "category": "sleep",
+      "target": "food_court",
+      "t": "2027-01-02T10:47:29-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3838,7 +3860,7 @@
     "gazebo": 223,
     "barrel_den": 135,
     "music_corner": 130,
-    "food_court": 126,
+    "food_court": 128,
     "mango_tree": 158,
     "boat_dock": 215,
     "home": 136,
@@ -3861,8 +3883,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 172,
-    "totalGeminiCalls": 2595,
+    "geminiCallsToday": 175,
+    "totalGeminiCalls": 2598,
     "refusedCount": 64,
     "fallbackCount": 532,
     "dreamsCount": 0,
@@ -3871,11 +3893,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2688
+    "totalTicks": 2691
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798901192617,
+    "lastGeminiCallMs": 1798901249780,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3909,13 +3931,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2118,
-      "ok": 639,
+      "calls": 2121,
+      "ok": 642,
       "errors": 1479,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:46:17-04:00",
+      "lastUsedAt": "2027-01-02T10:47:29-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -3991,8 +4013,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9340,
-      "ok": 1694,
+      "calls": 9343,
+      "ok": 1697,
       "errors": 7646
     },
     "groq": {
@@ -4005,16 +4027,16 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "andes_ridge",
-    "x": 0.7,
-    "z": 0.9,
-    "behavior": "perched_head",
-    "perchTarget": "head",
-    "doing": "perched still on Cappy's head onboard the train",
-    "mood": "curious",
-    "ticksInState": 0
+    "place": "food_court",
+    "x": -8.2,
+    "z": 13.6,
+    "behavior": "perched_back",
+    "perchTarget": "back",
+    "doing": "resting completely still on Cappy's back",
+    "mood": "sleepy",
+    "ticksInState": 1
   },
-  "moodTag": "cozy",
+  "moodTag": "sleepy",
   "likesResetToRealV1": true,
   "allowedUrls": [
     "https://pinos.world/"
@@ -6308,53 +6330,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "andes_ridge",
-      "x": 0.7,
-      "z": 0.9,
-      "behavior": "perched_head",
-      "perchTarget": "head",
-      "doing": "perched still on Cappy's head onboard the train",
-      "mood": "curious",
-      "ticksInState": 0
+      "place": "food_court",
+      "x": -8.2,
+      "z": 13.6,
+      "behavior": "perched_back",
+      "perchTarget": "back",
+      "doing": "resting completely still on Cappy's back",
+      "mood": "sleepy",
+      "ticksInState": 1
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "andes_ridge",
-      "x": 0.4,
-      "z": -1,
+      "place": "food_court",
+      "x": -8.3,
+      "z": 11,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the train beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "tucked gently inside shell nearby",
+      "mood": "sleepy",
+      "ticksInState": 1
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "andes_ridge",
-      "x": -0.8,
-      "z": 0.8,
+      "place": "food_court",
+      "x": -10.2,
+      "z": 13.7,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the train beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "curled up calmly beside Cappy",
+      "mood": "sleepy",
+      "ticksInState": 1
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "andes_ridge",
-      "x": -0.8,
-      "z": -0.8,
+      "place": "food_court",
+      "x": -10.1,
+      "z": 11.4,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the train beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "resting softly near Cappy",
+      "mood": "sleepy",
+      "ticksInState": 1
     }
   ]
 }
