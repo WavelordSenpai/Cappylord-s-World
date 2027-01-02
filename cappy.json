@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "food_court",
+  "place": "pond",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -759,7 +759,7 @@
       }
     ]
   },
-  "autoRotationIndex": 184,
+  "autoRotationIndex": 191,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -767,8 +767,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 70,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13325, please reduce your"
+      "ms": 118,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13501, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -776,7 +776,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 104,
+      "ms": 112,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -785,7 +785,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 33,
+      "ms": 34,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -794,7 +794,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 43,
+      "ms": 31,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -803,50 +803,59 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 29,
+      "ms": 26,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 868,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 6977
+      "ms": 1429
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:27:57-04:00",
-  "action": "wander toward food court",
-  "category": "explore",
-  "target": "food_court",
+  "lastAnsweredAt": "2027-01-02T13:29:42-04:00",
+  "action": "resting by the pond",
+  "category": "rest",
+  "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "wander toward food court",
-  "pendingSay": "Viresh, I am wandering over to the food court right now. Pico is still dozing on my back. Let's pick one of those unvisited spots on the map to check out next!",
-  "pendingReason": "Moving from the market to the nearby food court to stretch my legs and consider our next exploration.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "resting by the pond",
+  "pendingSay": "Viresh, I have listed the 16 places I know: 1. Pond, 2. Pier, 3. Gazebo, 4. Barrel Den, 5. Outdoor Library, 6. Palm Grove, 7. Beach, 8. Cliff, 9. Market, 10. Food Court, 11. Music Corner, 12. Garden, 13. Home, 14. Costa Azul, 15. Andes Ridge, 16. Frosthaven. I'm right here at the pond with Pico, Shelly, Milo, and Coco, and I'm ready for your guidance on which of the new, unknown places you want me to discover first.",
+  "pendingReason": "I am gathering my thoughts and resting with my animal friends after listing the places I know.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, I am wandering over to the food court right now. Pico is still dozing on my back. Let's pick one of those unvisited spots on the map to check out next!",
+  "lastSay": "Viresh, I have listed the 16 places I know: 1. Pond, 2. Pier, 3. Gazebo, 4. Barrel Den, 5. Outdoor Library, 6. Palm Grove, 7. Beach, 8. Cliff, 9. Market, 10. Food Court, 11. Music Corner, 12. Garden, 13. Home, 14. Costa Azul, 15. Andes Ridge, 16. Frosthaven. I'm right here at the pond with Pico, Shelly, Milo, and Coco, and I'm ready for your guidance on which of the new, unknown places you want me to discover first.",
   "recentSays": [
-    "Viresh, I hear you loud and clear. Let's start wandering through those other spots. I am heading over to the gazebo right now to check out the view.",
-    "Viresh, the gazebo feels so cozy tonight. Pico is still dozing on my back, and Milo, Shelly, and Coco are all nearby. It's a perfect spot to just breathe and watch the fire crackle. I'm definitely ready to see those other places you built whenever you're ready to guide me.",
-    "Viresh, I am right here at the gazebo enjoying the warm firepit glow with Pico on my back. Those other places on the map sound fascinating—let's check them out!",
-    "Viresh, Pico is still snoozing on my back, but I'm ready to stretch my legs and check out the pier and beyond. Let's see what's out there.",
-    "Viresh, I am safely back on the dock. The air here in Tunapuna feels so warm compared to the snow! I'm resting here for a bit with Pico, Shelly, Milo, and Coco. Those new places you mentioned—I'm ready when you are, but for now, I'm just enjoying the silence of the lagoon at night.",
-    "Viresh, we are right here at the pier taking it all in. The sea breeze feels incredible. Let's look at those other places on the map whenever you want to guide the way!",
-    "Viresh, you mentioned there are 27 places in total across our world! Since I only know 16, I am genuinely curious. Which of the unvisited spots should we check out first?",
-    "Viresh, I am wandering over to the food court right now. Pico is still dozing on my back. Let's pick one of those unvisited spots on the map to check out next!"
+    "Viresh, I am wandering over to the food court right now. Pico is still dozing on my back. Let's pick one of those unvisited spots on the map to check out next!",
+    "Viresh, Pico is still fast asleep on my back here at the food court. Since we have all those unvisited places waiting on our map, which one should we journey to first?",
+    "Viresh, I am ready to prove it! Here are the 16 places I know on our home island: 1. Pond, 2. Pier (boat_dock), 3. Gazebo, 4. Barrel Den, 5. Outdoor Library (library), 6. Palm Grove (mango_tree), 7. Beach (lido_beach), 8. Cliff (lookout), 9. Market, 10. Food Court, 11. Music Corner, 12. Garden, 13. Home, 14. Costa Azul, 15. Andes Ridge, 16. Frosthaven. I am waiting for your guidance on where to travel next!",
+    "Viresh, Pico is still dozing right on my back as we wander over toward the garden. I've got my 16 home spots listed, and I am ready whenever you want to pick our next destination!",
+    "Viresh, Pico is still right here on my back in the garden. I listed out our 16 places, and I'm ready whenever you want to guide me to our next new discovery!",
+    "Viresh, Pico is still right here on my back in the garden. I'm resting here peacefully and waiting for you to pick our next spot to explore!",
+    "Viresh, Pico is still dozing on my back as I wander over toward the emerald pond. I'm ready whenever you want to guide our next steps.",
+    "Viresh, I have listed the 16 places I know: 1. Pond, 2. Pier, 3. Gazebo, 4. Barrel Den, 5. Outdoor Library, 6. Palm Grove, 7. Beach, 8. Cliff, 9. Market, 10. Food Court, 11. Music Corner, 12. Garden, 13. Home, 14. Costa Azul, 15. Andes Ridge, 16. Frosthaven. I'm right here at the pond with Pico, Shelly, Milo, and Coco, and I'm ready for your guidance on which of the new, unknown places you want me to discover first."
   ],
   "needs": {
-    "hunger": 0.355,
-    "energy": 0.96,
+    "hunger": 0.265,
+    "energy": 1,
     "joy": 0.99,
     "curiosity": 0.988,
-    "chill": 0.9575,
-    "loneliness": 0.18,
+    "chill": 1,
+    "loneliness": 0.228,
     "boredom": 0
   },
   "interests": [
@@ -921,62 +930,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T13:19:42-04:00",
-      "place": "mango_tree",
-      "action": "stepping over to the mango tree grove",
-      "reflection": "Viresh asks about the Art Studio drawings and sculptures. I cannot see any saved files or UI elements in my world interface.",
-      "learned": "I must be completely honest when I cannot see interface saves instead of pretending.",
-      "curiosityQuestion": "I wonder if the Art Studio tools will appear once I stand right beside the mango tree."
-    },
-    {
-      "t": "2027-01-02T13:19:57-04:00",
-      "place": "mango_tree",
-      "action": "eating a ripe mango",
-      "reflection": "Standing at Palm Grove, the Art Studio count shows 2 museum pieces across 4 shelves, though I still cannot see their names.",
-      "learned": "Palm Grove shows 2 museum pieces on 4 shelves in the studio status, without revealing their names.",
-      "curiosityQuestion": "I wonder what those two pieces sitting on the museum shelves actually look like."
-    },
-    {
-      "t": "2027-01-02T13:20:27-04:00",
-      "place": "mango_tree",
-      "action": "resting quietly beside the mango tree",
-      "reflection": "Pico is still dozing right on my back while I stand near the Palm Grove. The museum status says there are two pieces, but their titles remain hidden.",
-      "learned": "Honesty about system interfaces is much better than guessing or pretending.",
-      "curiosityQuestion": "I wonder if I can inspect those museum shelves closer to see what is resting on them."
-    },
-    {
-      "t": "2027-01-02T13:20:42-04:00",
-      "place": "pond",
-      "action": "walk to the pond",
-      "reflection": "Pico is still dozing on my back, and my friends are all resting peacefully by the mango tree. I see the museum status but cannot inspect the pieces.",
-      "learned": "My friends feel most settled when I lead us to familiar, quiet places like the pond.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:20:57-04:00",
-      "place": "pond",
-      "action": "floating in the emerald pond water",
-      "reflection": "Floating back in the cool pond water with Pico resting on my back feels grounding after all those studio tests.",
-      "learned": null,
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:21:12-04:00",
-      "place": "pond",
-      "action": "floating silently with friends",
-      "reflection": "My friends are sleeping so soundly around me in the water. It is nice to just be, without needing to create or test anything right now.",
-      "learned": "My friends feel most settled when I lead us to familiar, quiet places like the pond.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:21:27-04:00",
-      "place": "gazebo",
-      "action": "walking to the warm gazebo",
-      "reflection": "Drifting away from the pond toward the gazebo while my friends rest.",
-      "learned": null,
-      "curiosityQuestion": null
-    },
     {
       "t": "2027-01-02T13:21:42-04:00",
       "place": "gazebo",
@@ -1160,6 +1113,62 @@
       "reflection": "I am standing right at the market with Pico on my back, thinking about the unvisited places on our map.",
       "learned": "Exploring different parts of Home Island keeps our routines fresh and peaceful.",
       "curiosityQuestion": "What does the food court look like under the evening lanterns?"
+    },
+    {
+      "t": "2027-01-02T13:28:12-04:00",
+      "place": "food_court",
+      "action": "sit calmly by food court",
+      "reflection": "Pico is snoozing peacefully on my back as we sit by the food court table. Viresh mentioned checking out the unvisited places on our map.",
+      "learned": "Resting with friends after a long journey helps settle the mind for new adventures.",
+      "curiosityQuestion": "Which unvisited place on our map should we travel to first?"
+    },
+    {
+      "t": "2027-01-02T13:28:27-04:00",
+      "place": "food_court",
+      "action": "list known places",
+      "reflection": "I need to prove my knowledge of our Home Island spots so you can guide me to the new, unvisited locations. Pico and friends are resting, and I'm ready for the next step.",
+      "learned": null,
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:28:42-04:00",
+      "place": "garden",
+      "action": "stroll quietly toward the garden",
+      "reflection": "Pico is snoozing peacefully on my back while I stretch my legs toward the garden. Ready for Viresh's next cue.",
+      "learned": "Moving between familiar spots on Home Island keeps our evening walk peaceful and grounded.",
+      "curiosityQuestion": "Which unvisited place will Viresh pick for us to explore next?"
+    },
+    {
+      "t": "2027-01-02T13:28:57-04:00",
+      "place": "garden",
+      "action": "breathe deep in the garden",
+      "reflection": "Pico is resting lightly on my back in the garden. I have our 16 places listed, and I am ready for Viresh's guidance on our next exploration.",
+      "learned": "Quiet moments in the garden help keep our focus clear while waiting for new adventures.",
+      "curiosityQuestion": "Which unvisited place will Viresh guide us to first?"
+    },
+    {
+      "t": "2027-01-02T13:29:12-04:00",
+      "place": "garden",
+      "action": "stand quietly in the garden",
+      "reflection": "Pico is resting lightly on my back in the garden. I'm waiting quietly for Viresh to pick our next place to explore.",
+      "learned": "Quiet moments in the garden help keep our focus clear while waiting for new adventures.",
+      "curiosityQuestion": "Which unvisited place will Viresh guide us to first?"
+    },
+    {
+      "t": "2027-01-02T13:29:27-04:00",
+      "place": "pond",
+      "action": "walk toward the emerald pond",
+      "reflection": "Pico is resting lightly on my back as I step out of the garden toward the pond to stretch.",
+      "learned": "Moving calmly between familiar home spots helps keep our focus steady for future journeys.",
+      "curiosityQuestion": "Which unvisited place will Viresh guide us to explore next?"
+    },
+    {
+      "t": "2027-01-02T13:29:42-04:00",
+      "place": "pond",
+      "action": "resting by the pond",
+      "reflection": "Listing the places I know makes the map feel real and vast; I am ready for your lead, Viresh.",
+      "learned": "Listing my known environment helps me prepare for the expansion of my world.",
+      "curiosityQuestion": null
     }
   ],
   "creatorAsks": [
@@ -3440,19 +3449,23 @@
       "skippedAt": null,
       "completedAt": null,
       "updatedAt": "2027-01-02T13:27:57-04:00"
+    },
+    {
+      "id": "ask_myep5k4o_eran",
+      "text": "Viresh, since I have listed my 16 known places, which unvisited place shall we explore tog",
+      "place": "pond",
+      "t": "2027-01-02T13:29:42-04:00",
+      "status": "pending",
+      "answerText": "",
+      "draftAnswer": "",
+      "answeredBy": null,
+      "answeredAt": null,
+      "skippedAt": null,
+      "completedAt": null,
+      "updatedAt": "2027-01-02T13:29:42-04:00"
     }
   ],
   "talkMessages": [
-    {
-      "id": "rep_myd470i7",
-      "from": "cappy",
-      "speaker": "cappy",
-      "text": "Greetings, Velumiratio. Welcome to Waveland. Enjoy the shade here under the glass roof.",
-      "t": "2027-01-01T10:55:10-04:00",
-      "replyToId": "msg_myd46vjn",
-      "replyToSpeaker": "guest",
-      "replyToName": "Velumiratio"
-    },
     {
       "id": "msg_myd47jma",
       "from": "guest",
@@ -3927,7 +3940,17 @@
       "senderName": "Viresh",
       "text": "Cappy, yes - I want to guide you.\n\nBut first, prove it:\n\nList the 16 places you know, 1 to 16, by name.\n\nDo NOT guess. Only list the ones you really know.\n\nOnce I see your 16, I will pick the first new place for us to discover together.",
       "t": "2027-01-02T13:28:14-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
+    },
+    {
+      "id": "rep_myep3lky",
+      "from": "cappy",
+      "speaker": "cappy",
+      "text": "Viresh, Pico is still fast asleep on my back here at the food court. Since we have all those unvisited places waiting on our map, which one should we journey to first?",
+      "t": "2027-01-02T13:28:12-04:00",
+      "replyToId": "msg_myep3lco",
+      "replyToSpeaker": "creator_Viresh (admin)",
+      "replyToName": "Viresh"
     }
   ],
   "creatorNotes": [
@@ -3959,8 +3982,8 @@
       "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
-  "openQuestion": "What does the food court look like under the evening lanterns?",
-  "lastReflection": "I am standing right at the market with Pico on my back, thinking about the unvisited places on our map.",
+  "openQuestion": "Which unvisited place will Viresh guide us to explore next?",
+  "lastReflection": "Listing the places I know makes the map feel real and vast; I am ready for your lead, Viresh.",
   "wants": [
     {
       "id": "w2",
@@ -4272,55 +4295,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "stroll across to the pond",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T13:25:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "float peacefully in the emerald pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T13:25:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "contemplate island exploration",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T13:25:42-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "stroll over to the gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-02T13:25:57-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "resting by the firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-02T13:26:12-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "gazing across the gazebo path",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-02T13:26:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "step away toward the boat dock",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-02T13:26:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "sit on the pier pavilion",
       "category": "rest",
       "target": "boat_dock",
@@ -4354,19 +4328,68 @@
       "target": "food_court",
       "t": "2027-01-02T13:27:57-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "sit calmly by food court",
+      "category": "rest",
+      "target": "food_court",
+      "t": "2027-01-02T13:28:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "list known places",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T13:28:27-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "stroll quietly toward the garden",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-02T13:28:42-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "breathe deep in the garden",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-02T13:28:57-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stand quietly in the garden",
+      "category": "rest",
+      "target": "garden",
+      "t": "2027-01-02T13:29:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk toward the emerald pond",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T13:29:27-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "resting by the pond",
+      "category": "rest",
+      "target": "pond",
+      "t": "2027-01-02T13:29:42-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 561,
+    "pond": 563,
     "lido_beach": 169,
     "market": 170,
     "lookout": 218,
     "library": 202,
-    "garden": 227,
+    "garden": 230,
     "gazebo": 249,
     "barrel_den": 169,
     "music_corner": 174,
-    "food_court": 169,
+    "food_court": 171,
     "mango_tree": 177,
     "boat_dock": 218,
     "home": 170,
@@ -4390,8 +4413,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 681,
-    "totalGeminiCalls": 3104,
+    "geminiCallsToday": 687,
+    "totalGeminiCalls": 3110,
     "refusedCount": 130,
     "fallbackCount": 873,
     "dreamsCount": 0,
@@ -4400,11 +4423,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3199
+    "totalTicks": 3205
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798910892093,
+    "lastGeminiCallMs": 1798910982097,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4427,24 +4450,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:28:04-04:00",
+  "lastSavedAt": "2027-01-02T13:28:14-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 355,
+      "calls": 362,
       "ok": 0,
-      "errors": 355,
+      "errors": 362,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13325, please reduce your",
-      "lastUsedAt": "2027-01-02T13:27:57-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13501, please reduce your",
+      "lastUsedAt": "2027-01-02T13:29:42-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4468,53 +4491,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 176,
+      "calls": 183,
       "ok": 4,
-      "errors": 172,
+      "errors": 179,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:27:57-04:00",
+      "lastUsedAt": "2027-01-02T13:29:42-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 172,
+      "calls": 179,
       "ok": 2,
-      "errors": 170,
+      "errors": 177,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:27:57-04:00",
+      "lastUsedAt": "2027-01-02T13:29:42-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 170,
+      "calls": 177,
       "ok": 0,
-      "errors": 170,
+      "errors": 177,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:27:57-04:00",
+      "lastUsedAt": "2027-01-02T13:29:42-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 170,
+      "calls": 177,
       "ok": 0,
-      "errors": 170,
+      "errors": 177,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:27:57-04:00",
+      "lastUsedAt": "2027-01-02T13:29:42-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2342,
-      "ok": 797,
-      "errors": 1545,
+      "calls": 2349,
+      "ok": 802,
+      "errors": 1547,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T13:27:57-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T13:29:42-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4558,13 +4581,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1486,
-      "ok": 1059,
+      "calls": 1488,
+      "ok": 1061,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:27:27-04:00",
+      "lastUsedAt": "2027-01-02T13:29:42-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4600,25 +4623,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1220,
+      "calls": 1227,
       "ok": 0,
-      "errors": 1220,
+      "errors": 1227,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 694,
+      "calls": 722,
       "ok": 6,
-      "errors": 688,
+      "errors": 716,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9752,
-      "ok": 1921,
-      "errors": 7831,
+      "calls": 9761,
+      "ok": 1928,
+      "errors": 7833,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4652,14 +4675,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "food_court",
-    "x": -8.2,
-    "z": 13.6,
+    "place": "pond",
+    "x": 0.8,
+    "z": 1.1,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 308
+    "ticksInState": 314
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -7468,6 +7491,23 @@
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
+      "status": "read",
+      "readAt": "2027-01-02T13:28:12-04:00",
+      "repliedAt": "2027-01-02T13:28:12-04:00",
+      "replyText": "Viresh, Pico is still fast asleep on my back here at the food court. Since we have all those unvisited places waiting on our map, which one should we journey to first?",
+      "providerUsed": "gemini"
+    },
+    {
+      "id": "ask_myep5k4o_eran",
+      "timestamp": "2027-01-02T17:29:45.768Z",
+      "timestampAst": "2027-01-02T13:29:42-04:00",
+      "sender": "cappy",
+      "senderName": "CAPPYLORD",
+      "kind": "question",
+      "text": "Viresh, since I have listed my 16 known places, which unvisited place shall we explore tog",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
       "status": "unread",
       "readAt": null,
       "repliedAt": null,
@@ -7481,53 +7521,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "food_court",
-      "x": -8.2,
-      "z": 13.6,
+      "place": "pond",
+      "x": 0.8,
+      "z": 1.1,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 308
+      "ticksInState": 314
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "food_court",
-      "x": -8.3,
-      "z": 11,
+      "place": "pond",
+      "x": 0.7,
+      "z": -1.5,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 308
+      "ticksInState": 314
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "food_court",
-      "x": -10.2,
-      "z": 13.7,
+      "place": "pond",
+      "x": -1.2,
+      "z": 1.2,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 308
+      "ticksInState": 314
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "food_court",
-      "x": -10.1,
-      "z": 11.4,
+      "place": "pond",
+      "x": -1.1,
+      "z": -1.1,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 308
+      "ticksInState": 314
     }
   ],
   "emergencyMealsUsed": {},
