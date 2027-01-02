@@ -147,7 +147,7 @@ function buildGroqJsonInstruction(kind) {
     'reflection (string <=160), learned (string|null), curiosityQuestion (string|null), ' +
     'action (string, 2-5 words, never repeat last_action_banned), ' +
     'category (one of: eat, sleep, float, draw, write, read, explore, exercise, play, music, rest, email_viresh), ' +
-    'target (one of world_places ids), reason (string <=120), say (string <=140), ' +
+    'target (one of world_places ids), reason (string <=180), say (string <=800 — full complete reply, never cut off mid-sentence), ' +
     'content (string|null), newInterest (string|null), newLike (string|null), ' +
     'newDislike (string|null), askCreator (string|null), ' +
     'inviteReply ("yes"|"no"|"later"|null), ' +

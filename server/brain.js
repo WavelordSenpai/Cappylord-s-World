@@ -535,10 +535,10 @@ export class CappyBrain {
       place: entry.place,
       action: entry.action,
       category: entry.category || null,
-      reason: String(entry.reason || '').slice(0, 120),
-      say: String(entry.say || '').slice(0, 140),
-      reflection: entry.reflection ? String(entry.reflection).slice(0, 160) : null,
-      learned: entry.learned ? String(entry.learned).slice(0, 120) : null,
+      reason: String(entry.reason || '').slice(0, 180),
+      say: String(entry.say || '').slice(0, 800),
+      reflection: entry.reflection ? String(entry.reflection).slice(0, 240) : null,
+      learned: entry.learned ? String(entry.learned).slice(0, 160) : null,
       by: entry.by,
       needs: { ...this.state.needs },
     };
@@ -550,7 +550,7 @@ export class CappyBrain {
   }
 
   recordSay(say) {
-    const clean = String(say || '').trim().slice(0, 140);
+    const clean = String(say || '').trim().slice(0, 800);
     if (!clean) return;
     this.state.lastSay = clean;
     if (clean !== '...') {
@@ -889,7 +889,7 @@ export class CappyBrain {
       status: entry.status === 'read' ? 'read' : 'unread',
       readAt: entry.readAt || null,
       repliedAt: entry.repliedAt || null,
-      replyText: entry.replyText ? String(entry.replyText).slice(0, 400) : null,
+      replyText: entry.replyText ? String(entry.replyText).slice(0, 1200) : null,
       providerUsed: this.state.lastProvider || this.state.providerMode || 'auto',
     };
     // Never delete Cappy's questions from the searchable log; keep up to 1000 non-question entries
@@ -2047,7 +2047,7 @@ export class CappyBrain {
 
     // If a link failed to load and Cappy didn't say anything useful, tell Viresh honestly.
     if (toolRes && toolRes.linkFailed && (!decision.say || decision.say.trim() === '...')) {
-      decision.say = `Viresh, I tried opening that link but it failed (${toolRes.error || 'could not load'}). Could you try another link?`.slice(0, 140);
+      decision.say = `Viresh, I tried opening that link but it failed (${toolRes.error || 'could not load'}). Could you try another link?`.slice(0, 600);
     } else if (
       toolRes &&
       (toolRes.tool === 'view_link' || toolRes.tool === 'fetch_url') &&
@@ -2055,7 +2055,7 @@ export class CappyBrain {
       (!decision.say || decision.say.trim() === '...')
     ) {
       const lp = toolRes.linkPreview;
-      decision.say = `I visited ${lp.title || lp.url} and saw: ${lp.description || lp.summary || 'the page'}`.slice(0, 140);
+      decision.say = `I visited ${lp.title || lp.url} and saw: ${lp.description || lp.summary || 'the page'}`.slice(0, 600);
     }
 
     this._lastTickLinkPreviews = null;
@@ -2066,7 +2066,10 @@ export class CappyBrain {
       (m) => m && (m.from === 'viresh' || m.from === 'guest') && !m.seenByCappy
     );
     if (unseenMsgs.length > 0 && decision.by && decision.by !== 'fallback') {
-      const replyClean = decision.say && decision.say.trim() && decision.say.trim() !== '...' ? decision.say.trim().slice(0, 200) : '';
+      const replyClean =
+        decision.say && decision.say.trim() && decision.say.trim() !== '...'
+          ? decision.say.trim().slice(0, 1200)
+          : '';
       for (const m of unseenMsgs) {
         m.seenByCappy = true;
         // Link seen status & reply straight back into the searchable Creator Log
@@ -2259,11 +2262,11 @@ export class CappyBrain {
         : decision.reason;
     const diarySay =
       eatenFoodNote
-        ? `${eatenFoodNote} — ${decision.say}`.slice(0, 140)
+        ? `${eatenFoodNote} — ${decision.say}`.slice(0, 800)
         : pickedOrDroppedNote
-        ? `${pickedOrDroppedNote} — ${decision.say}`.slice(0, 140)
+        ? `${pickedOrDroppedNote} — ${decision.say}`.slice(0, 800)
         : toolRes && toolRes.doorAction
-        ? `${toolRes.log} — ${decision.say}`.slice(0, 140)
+        ? `${toolRes.log} — ${decision.say}`.slice(0, 800)
         : toolRes && toolRes.diaryNote
         ? toolRes.diaryNote
         : toolRes && toolRes.proposed && toolRes.proposal?.question
@@ -2273,7 +2276,7 @@ export class CappyBrain {
         : toolRes && toolRes.linkFailed
         ? `Link failed: ${toolRes.error || 'could not open link'}`
         : toolRes && (toolRes.tool === 'view_link' || toolRes.tool === 'fetch_url') && toolRes.linkPreview?.ok
-        ? `Visited ${toolRes.linkPreview.title || 'link'}: ${decision.say}`.slice(0, 140)
+        ? `Visited ${toolRes.linkPreview.title || 'link'}: ${decision.say}`.slice(0, 800)
         : toolRes && ['create_thing', 'plant_tree', 'decorate', 'build_path', 'make_food'].includes(toolRes.tool)
         ? `Built: ${toolRes.log}`
         : decision.say;

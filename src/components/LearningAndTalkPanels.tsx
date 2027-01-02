@@ -1710,7 +1710,7 @@ export function TalkToCappyPanel({
 
       {/* SCROLLABLE INTERIOR BODY: Chat history, Notes, and live snapshot */}
       <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {/* Chat history */}
+        {/* Chat history — cards auto-expand to full text height, never clipped or truncated */}
         <div className="space-y-1.5">
           {messages.length === 0 ? (
             <div className="text-[#8ea4bc] italic">
@@ -1730,28 +1730,30 @@ export function TalkToCappyPanel({
               return (
                 <div
                   key={m.id}
-                  className={`rounded-lg px-2.5 py-1.5 text-[11.5px] break-words ${
+                  className={`h-auto max-h-none overflow-visible rounded-lg px-2.5 py-2 text-[11px] leading-[1.45] break-words ${
                     isCreator
-                      ? 'bg-[#c97f4c]/18 border border-[#c97f4c]/35 text-[#eef3f8] ml-4'
+                      ? 'bg-[#c97f4c]/18 border border-[#c97f4c]/35 text-[#eef3f8] ml-3 sm:ml-4'
                       : isGuest
-                      ? 'bg-[#5fa99c]/16 border border-[#5fa99c]/35 text-[#eef3f8] ml-4'
-                      : 'bg-[#102236] border border-[#94b3d6]/18 text-[#d7e3f0] mr-4'
+                      ? 'bg-[#5fa99c]/16 border border-[#5fa99c]/35 text-[#eef3f8] ml-3 sm:ml-4'
+                      : 'bg-[#102236] border border-[#94b3d6]/18 text-[#d7e3f0] mr-3 sm:mr-4'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#8ea4bc] mb-0.5">
-                    <span>
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#8ea4bc] mb-1">
+                    <span className="break-words">
                       {senderLabel}
                       {(isCreator || isGuest) && m.seenByCappy === false && isLive ? ' · waiting for tick' : ''}
                     </span>
-                    <span>{fmtShort(m.t)}</span>
+                    <span className="shrink-0">{fmtShort(m.t)}</span>
                   </div>
-                  <div>{m.text}</div>
+                  <div className="whitespace-pre-wrap break-words overflow-visible">
+                    {m.text}
+                  </div>
                   {m.mediaDescription && (
-                    <div className="mt-1 rounded-md border border-[#5fa99c]/30 bg-[#07121e]/80 px-2 py-1 text-[10.5px] text-[#cfeae5]">
+                    <div className="mt-1.5 rounded-md border border-[#5fa99c]/30 bg-[#07121e]/80 px-2 py-1 text-[10.5px] leading-[1.4] text-[#cfeae5]">
                       <div className="font-mono text-[9.5px] text-[#7ee0d1] uppercase">
                         Saved Vision→Text Bridge{m.mediaKind ? ` · ${m.mediaKind}` : ''}{m.mediaModel ? ` · ${m.mediaModel}` : ''}
                       </div>
-                      <div className="break-words">{m.mediaDescription}</div>
+                      <div className="whitespace-pre-wrap break-words">{m.mediaDescription}</div>
                     </div>
                   )}
                 </div>

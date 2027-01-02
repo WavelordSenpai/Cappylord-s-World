@@ -91,7 +91,7 @@ export const DECISION_SCHEMA = {
     },
     say: {
       type: 'STRING',
-      description: 'Short inner thought or line spoken aloud (<=140 chars). Do not repeat recent says.',
+      description: 'Thought or spoken reply (short normally; full complete reply up to 800 chars when talking with Viresh or guests, never cut off mid-sentence). Do not repeat recent says.',
     },
     content: {
       type: 'STRING',
@@ -320,9 +320,9 @@ export function validateDecision(
     category = 'explore';
   }
 
-  const reflection = cleanShort(raw.reflection, 160);
-  const reason = cleanShort(raw.reason, 120);
-  let say = cleanShort(raw.say, 140);
+  const reflection = cleanShort(raw.reflection, 240);
+  const reason = cleanShort(raw.reason, 180);
+  let say = cleanShort(raw.say, 800);
   if (!reflection || !reason || !say) {
     return { ok: false, reason: 'missing_reflection_reason_or_say' };
   }

@@ -2178,7 +2178,11 @@ export default function App() {
       {view === 'world' && !exploreMode && (
         <section
           className={`fixed left-1/2 -translate-x-1/2 bottom-0 sm:bottom-3 z-30 w-full sm:w-[min(920px,95vw)] bg-[#0b1827]/96 border-t sm:border border-[#94b3d6]/18 sm:rounded-2xl rounded-t-2xl overflow-hidden flex flex-col pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
-            dockOpen ? 'max-h-[78dvh] sm:max-h-[560px]' : ''
+            dockOpen
+              ? dockTab === 'talk'
+                ? 'max-h-[86dvh] sm:max-h-[600px]'
+                : 'max-h-[78dvh] sm:max-h-[560px]'
+              : ''
           }`}
         >
           {/* Grab / tap bar to toggle panel height */}
