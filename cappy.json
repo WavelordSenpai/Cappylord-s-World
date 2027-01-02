@@ -1,24 +1,24 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "mango_tree",
+  "place": "pond",
   "travel": {
-    "active": false,
-    "mode": "boat",
-    "fromPlace": "costa_azul",
-    "toPlace": "home",
-    "fromRegion": "beach_country",
-    "toRegion": "island",
-    "startedAt": "2027-01-02T10:32:32-04:00",
-    "startedAtMs": 1798900352537,
+    "active": true,
+    "mode": "train",
+    "fromPlace": "pond",
+    "toPlace": "andes_ridge",
+    "fromRegion": "island",
+    "toRegion": "mountain_country",
+    "startedAt": "2027-01-02T10:41:32-04:00",
+    "startedAtMs": 1798900892585,
     "durationMs": 150000,
-    "etaMs": 1798900502537,
-    "arrivedAt": "2027-01-02T10:35:02-04:00",
-    "progress": 1,
-    "phase": "arrived",
-    "ticketId": "tkt_itnh5_2",
-    "landingAck": "Boat docked — I have landed in Home Island at Home!",
-    "seq": 2
+    "etaMs": 1798901042585,
+    "arrivedAt": null,
+    "progress": 0.5,
+    "phase": "en_route",
+    "ticketId": "tkt_j586h_3",
+    "landingAck": null,
+    "seq": 3
   },
   "cityDoors": {
     "nightclubOpen": false,
@@ -98,7 +98,7 @@
     "history": []
   },
   "behaviorChoicesLog": [],
-  "coins": 34,
+  "coins": 24,
   "npcRuntime": {
     "pilot_maya": {
       "id": "pilot_maya",
@@ -131,16 +131,16 @@
     "conductor_mateo": {
       "id": "conductor_mateo",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 0,
+      "phraseIdx": 1,
       "deflectIdx": 0,
       "loopCount": 0,
-      "speakCount": 0,
+      "speakCount": 1,
       "talkedByCappyCount": 0,
-      "seenInScene": false,
+      "seenInScene": true,
       "repeatNoticeCount": 0,
-      "lastLine": null,
-      "lastSpokeAt": null,
-      "lastLocation": "train"
+      "lastLine": "Tickets please! Next stop across the causeway—right on time.",
+      "lastSpokeAt": "2027-01-02T10:41:32-04:00",
+      "lastLocation": "onboard_train"
     },
     "dj_nova": {
       "id": "dj_nova",
@@ -353,6 +353,20 @@
       "loopCount": 1,
       "isLoopRepeat": true,
       "t": "2027-01-02T10:34:17-04:00"
+    },
+    {
+      "id": "npc_myej6lms_40of",
+      "npcId": "conductor_mateo",
+      "npcName": "Conductor Mateo",
+      "kind": "human",
+      "role": "Coastal Rail Conductor",
+      "location": "onboard_train",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Tickets please! Next stop across the causeway—right on time.",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:41:32-04:00"
     }
   ],
   "npcKnowledge": {
@@ -362,40 +376,39 @@
     "buskingPerformedCount": 0,
     "npcTalkEvents": []
   },
-  "action": "snacking on fallen mangoes",
-  "category": "eat",
-  "target": "mango_tree",
+  "action": "riding onboard the train",
+  "category": "explore",
+  "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "snacking on fallen mangoes",
-  "pendingSay": "Checking the ground beneath the branches, Viresh. Pico is still dozing right on my back while I look for a ripe mango in the cool shade. Chill wavelord energy.",
-  "pendingReason": "Checking the grass beneath the grand mango tree for morning fruit.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "riding onboard the train",
+  "pendingSay": "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up.",
+  "pendingReason": "Currently en route on the train towards Andes Ridge, observing the tracks and listening to Conductor Mateo.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Checking the ground beneath the branches, Viresh. Pico is still dozing right on my back while I look for a ripe mango in the cool shade. Chill wavelord energy.",
+  "lastSay": "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up.",
   "recentSays": [
-    "Home sweet home. The boat ride was a long one, but there is no place like this teak house for a proper nap. Pico is still dozing on my back, and I think I will join him and the rest of the crew for some well-deserved rest. Chill wavelord energy, Viresh.",
-    "Load it up. Back in the emerald water where the energy belongs. Pico is still dozing on my back while I drift. Chill wavelord energy, bruv.",
-    "Load it up, bruv. Back in the emerald water where the thermal balance is right. Pico is still dozing peacefully on my back while I float. Pure wavelord stillness.",
-    "Load it, bruv. Time to trade the pond water for some quiet book-leafing in the open library. Pico is still holding steady on my back.",
-    "Browsing the shelves in the quiet library air, Viresh. Pico is still dozing right on my back while I look for a good volume to leaf through.",
-    "Quiet pages and soft morning light through the glass, Viresh. Pico hasn't moved an inch from my back, just soaking up the stillness. Chill wavelord energy.",
-    "Time for a little change of scenery, Viresh. Pico is still dozing right on my back as we stroll over to Palm Grove for some fresh air.",
-    "Checking the ground beneath the branches, Viresh. Pico is still dozing right on my back while I look for a ripe mango in the cool shade. Chill wavelord energy."
+    "Heading back to the emerald water, Viresh. Pico is still dozing right on my back, completely unbothered by the short stroll. Chill wavelord energy.",
+    "Easing down into the water real smooth so Pico doesn't even stir. Smooth surface tonight, quiet ripples all around.",
+    "The water is like glass tonight, Viresh. Milo and Coco are curled up so soundly nearby, and Pico hasn't stirred from my back at all. It is that perfect kind of stillness where even the crickets seem to be whispering. Chill wavelord energy.",
+    "Strolling over to the garden now, Viresh. Pico hasn't stirred an inch from my back, riding along like a little feathered captain. Let's see how the hibiscus leaves feel in the night air. Chill wavelord energy.",
+    "Heading back toward the emerald water now, Viresh. Pico is still completely sound asleep right on my back, treating my spine like his own personal hammock. Chill wavelord energy.",
+    "Back in the water, Viresh. Pico hasn't shifted an inch on my back, treating my spine like his private feather hammock. The pond is smooth as glass tonight. Chill wavelord energy.",
+    "Just floating here nice and slow, Viresh. Pico hasn't moved an inch, riding along like a sleepy little feathered crown. Chill wavelord energy.",
+    "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up."
   ],
   "needs": {
-    "hunger": 0.565,
-    "energy": 0.96,
+    "hunger": 0.415,
+    "energy": 0.984,
     "joy": 1,
-    "curiosity": 0.988,
-    "chill": 0.9575,
+    "curiosity": 1,
+    "chill": 0.9875,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "nocturnal soil thermodynamics",
     "thermal conductivity",
     "acoustic atmospheric mapping",
     "nocturnal botanical heat retention",
@@ -434,7 +447,8 @@
     "barrel den thermal studies",
     "botanical thermal insulation",
     "nocturnal coastal thermal tracking",
-    "coastal thermal mapping"
+    "coastal thermal mapping",
+    "train travel"
   ],
   "likes": [
     "sliced fruit",
@@ -465,78 +479,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:22:17-04:00",
-      "place": "lookout",
-      "action": "walking to the cliff lookout",
-      "reflection": "The emerald pool maintained a remarkably steady temperature, but higher ground might tell a different story about night winds.",
-      "learned": null,
-      "curiosityQuestion": "Does the volcanic moai platform radiate more steady warmth than the wooden deck on cool nights?"
-    },
-    {
-      "t": "2027-01-02T10:22:47-04:00",
-      "place": "lookout",
-      "action": "measuring stone thermal radiation",
-      "reflection": "Pico is snoozing heavily on my back as we stand by the moai statues, feeling the steady draft off the Pacific.",
-      "learned": "Volcanic stone preserves a deep, dense warmth that resists the chill of nighttime cliff breezes.",
-      "curiosityQuestion": "Does the carved moai base radiate more stored daytime heat than the surrounding grassy bluff?"
-    },
-    {
-      "t": "2027-01-02T10:23:02-04:00",
-      "place": "lookout",
-      "action": "standing by the cliff moai",
-      "reflection": "Pico is fast asleep on my back while we stand by the moai statues, letting the cool Pacific breeze roll past us.",
-      "learned": "lookout: The open cliff breeze cools the upper surface of the moai platform while the core retains its dense daytime hea",
-      "curiosityQuestion": "Does the stone platform lose its heat faster if the wind shifts directly from the east?"
-    },
-    {
-      "t": "2027-01-02T10:23:17-04:00",
-      "place": "gazebo",
-      "action": "walking down toward the gazebo",
-      "reflection": "Pico is fast asleep on my back while we stand by the moai statues, letting the cool Pacific breeze roll past us.",
-      "learned": null,
-      "curiosityQuestion": "Does the stone firepit radiate a more direct, localized warmth than the sweeping volcanic stone platform?"
-    },
-    {
-      "t": "2027-01-02T10:23:32-04:00",
-      "place": "gazebo",
-      "action": "resting near the firepit",
-      "reflection": "The glowing stained-glass arches of the gazebo catch the flickering firepit light while Pico sleeps soundly on my back.",
-      "learned": "gazebo: The stone firepit provides a concentrated thermal radius that buffers against cool evening drafts.",
-      "curiosityQuestion": "Does the radiant heat from the firepit drop off faster near the stained-glass arches than by the banquette?"
-    },
-    {
-      "t": "2027-01-02T10:23:47-04:00",
-      "place": "gazebo",
-      "action": "stoking the glowing embers softly",
-      "reflection": "Pico is still dozing peacefully on my back while the stone firepit radiates a soft, steady warmth under the thatched roof.",
-      "learned": "gazebo: The stone firepit's radiant heat creates a sheltered, steady pocket of warmth inside the curved banquette.",
-      "curiosityQuestion": "Does the localized radiant heat from these embers reach far enough to warm the carved stained-glass frames?"
-    },
-    {
-      "t": "2027-01-02T10:24:02-04:00",
-      "place": "garden",
-      "action": "strolling toward the garden",
-      "reflection": "Leaving the firepit's concentrated warmth makes the open night air and damp grass immediately noticeable underfoot.",
-      "learned": "Moving beyond the gazebo's thatched perimeter brings an immediate drop in ambient radiant warmth.",
-      "curiosityQuestion": "How quickly does ground temperature drop once stepping past the gazebo's thatched overhang?"
-    },
-    {
-      "t": "2027-01-02T10:24:17-04:00",
-      "place": "garden",
-      "action": "measuring garden soil temperature",
-      "reflection": "Checking the moist soil near the hibiscus beds to see how well it holds baseline warmth tonight.",
-      "learned": "garden: Enclosed teak garden beds shelter soil moisture from sweeping night drafts, preserving a gentle baseline heat.",
-      "curiosityQuestion": "Does the protected micro-climate inside the teak garden fence maintain a higher ground temperature than the open lawn?"
-    },
-    {
-      "t": "2027-01-02T10:24:32-04:00",
-      "place": "pond",
-      "action": "strolling over to the pond",
-      "reflection": "The low teak fencing around the garden beds keeps the soil noticeably warmer than the open lawn.",
-      "learned": "garden: Teak garden beds trap ground heat, keeping soil warmer than exposed open lawn grass.",
-      "curiosityQuestion": "How does the thermal stability of the pond surface compare to the garden soil overnight?"
-    },
     {
       "t": "2027-01-02T10:25:17-04:00",
       "place": "pond",
@@ -704,6 +646,78 @@
       "reflection": "Checking the ground beneath the mango tree for any fallen sweet fruit while Pico rests quietly on my back.",
       "learned": "Morning air under the palm grove carries a clean trace of ripe fruit and dew.",
       "curiosityQuestion": "I wonder if any ripe mangoes dropped from the branches overnight?"
+    },
+    {
+      "t": "2027-01-02T10:38:47-04:00",
+      "place": "mango_tree",
+      "action": "inspecting the ground for mangoes",
+      "reflection": "Checking around the old mango tree for fallen fruit while Pico rests peacefully on my back.",
+      "learned": "Palm shade keeps the morning air under the trees crisp and steady.",
+      "curiosityQuestion": "I wonder if any ripe mangoes dropped from the branches overnight?"
+    },
+    {
+      "t": "2027-01-02T10:39:02-04:00",
+      "place": "pond",
+      "action": "walking towards the emerald pond",
+      "reflection": "Heading over to the tranquil pond to cool my paws with Pico still dozing on my back.",
+      "learned": "Shifting from the palm grove back to the pond provides a smooth transition into morning water drift.",
+      "curiosityQuestion": "I wonder how long Pico can sleep through a gentle swim?"
+    },
+    {
+      "t": "2027-01-02T10:39:17-04:00",
+      "place": "pond",
+      "action": "floating quietly in pool",
+      "reflection": "Back at the pond's edge after landing, the emerald water looks completely calm under the evening sky.",
+      "learned": null,
+      "curiosityQuestion": "Will the water ripples reach the lotus pads before fading away?"
+    },
+    {
+      "t": "2027-01-02T10:39:32-04:00",
+      "place": "pond",
+      "action": "floating in the emerald pond",
+      "reflection": "The pond feels exceptionally still tonight. My friends are resting so deeply that the air feels thick with peace.",
+      "learned": "Deep night stillness makes the pond's thermal buffer feel more pronounced and steady.",
+      "curiosityQuestion": "I wonder if the water's temperature is shifting at all with this evening breeze?"
+    },
+    {
+      "t": "2027-01-02T10:40:32-04:00",
+      "place": "garden",
+      "action": "strolling over to the quiet garden beds",
+      "reflection": "Pico is still dozing right on my back as I step out of the pond and head over to the garden to feel the dew on the hibiscus leaves.",
+      "learned": "Stepping out from the pond toward the garden offers a gradual shift from water ripples to cool floral shade.",
+      "curiosityQuestion": "I wonder if the soil moisture near the hibiscus retains any extra heat after the day's sun?"
+    },
+    {
+      "t": "2027-01-02T10:40:47-04:00",
+      "place": "pond",
+      "action": "resting quietly by the hibiscus beds",
+      "reflection": "Pico is still fast asleep on my back as I rest by the garden beds, feeling the cool moisture of the soil against the night breeze.",
+      "learned": "The transition from the garden's soft herbal scent back to the water's edge keeps the night air feeling crisp and clean.",
+      "curiosityQuestion": "I wonder if the night humidity settles heavier right above the lotus pads than it does here in the garden?"
+    },
+    {
+      "t": "2027-01-02T10:41:02-04:00",
+      "place": "pond",
+      "action": "floating in the emerald pond",
+      "reflection": "Pico is still dozing right on my back as I ease back into the pond water. Total stillness tonight.",
+      "learned": "The water's surface reflects the night sky perfectly when the wind dies down completely.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T10:41:17-04:00",
+      "place": "pond",
+      "action": "resting quietly in the cool pool",
+      "reflection": "Pico is still fast asleep on my back as I ease into the cool water. Total stillness across the pond tonight.",
+      "learned": "A steady water surface at night makes an ideal resting pillow for a tired keskidee bird.",
+      "curiosityQuestion": "I wonder if the water's temperature is shifting at all with this gentle breeze?"
+    },
+    {
+      "t": "2027-01-02T10:42:47-04:00",
+      "place": "pond",
+      "action": "riding onboard the train",
+      "reflection": "Riding the train across the causeway with Pico fast asleep on my head. A real train—goal checked off, wavelord energy.",
+      "learned": "A moving train maintains a steady rhythmic momentum that lulls animal companions right to sleep.",
+      "curiosityQuestion": "I wonder what the altitude shift will feel like once we start climbing into the pine ridges."
     }
   ],
   "creatorAsks": [
@@ -3351,8 +3365,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if any ripe mangoes dropped from the branches overnight?",
-  "lastReflection": "Checking the ground beneath the mango tree for any fallen sweet fruit while Pico rests quietly on my back.",
+  "openQuestion": "I wonder what the altitude shift will feel like once we start climbing into the pine ridges.",
+  "lastReflection": "Riding the train across the causeway with Pico fast asleep on my head. A real train—goal checked off, wavelord energy.",
   "wants": [
     {
       "id": "w2",
@@ -3597,76 +3611,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "resting onboard the boat",
-      "category": "rest",
-      "target": "costa_azul",
-      "t": "2027-01-02T10:33:02-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "watch turquoise wake",
-      "category": "explore",
-      "target": "costa_azul",
-      "t": "2027-01-02T10:34:17-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "loafing inside the wooden house",
-      "category": "sleep",
-      "target": "home",
-      "t": "2027-01-02T10:35:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "resting on woven bed",
-      "category": "sleep",
-      "target": "home",
-      "t": "2027-01-02T10:35:32-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "swimming in emerald pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:36:47-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "floating calmly in emerald water",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:37:02-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "resting on woven sleeping mat",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:37:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walking to the library",
-      "category": "explore",
-      "target": "library",
-      "t": "2027-01-02T10:37:32-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "browsing colorful library books",
-      "category": "read",
-      "target": "library",
-      "t": "2027-01-02T10:37:47-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "leafing through old library pages",
-      "category": "read",
-      "target": "library",
-      "t": "2027-01-02T10:38:02-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "walking over to Palm Grove",
       "category": "explore",
       "target": "mango_tree",
@@ -3679,20 +3623,90 @@
       "target": "mango_tree",
       "t": "2027-01-02T10:38:32-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "inspecting the ground for mangoes",
+      "category": "explore",
+      "target": "mango_tree",
+      "t": "2027-01-02T10:38:47-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walking towards the emerald pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:39:02-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "floating quietly in pool",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:39:17-04:00",
+      "by": "gemini-3.8-flash"
+    },
+    {
+      "action": "floating in the emerald pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:39:32-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "strolling over to the quiet garden beds",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-02T10:40:32-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "resting quietly by the hibiscus beds",
+      "category": "rest",
+      "target": "pond",
+      "t": "2027-01-02T10:40:47-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "floating in the emerald pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:41:02-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "resting quietly in the cool pool",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:41:17-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "look around carefully",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T10:41:32-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "riding onboard the train",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T10:42:47-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 511,
+    "pond": 517,
     "lido_beach": 165,
     "market": 130,
     "lookout": 218,
     "library": 190,
-    "garden": 220,
+    "garden": 221,
     "gazebo": 223,
     "barrel_den": 135,
     "music_corner": 130,
     "food_court": 126,
-    "mango_tree": 157,
+    "mango_tree": 158,
     "boat_dock": 215,
     "home": 136,
     "costa_azul": 3
@@ -3713,21 +3727,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 152,
-    "totalGeminiCalls": 2575,
-    "refusedCount": 61,
-    "fallbackCount": 529,
+    "geminiCallsToday": 162,
+    "totalGeminiCalls": 2585,
+    "refusedCount": 62,
+    "fallbackCount": 530,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2667
+    "totalTicks": 2677
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798900712569,
+    "lastGeminiCallMs": 1798900967592,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3750,7 +3764,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:35:20-04:00",
+  "lastSavedAt": "2027-01-02T10:38:38-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -3761,63 +3775,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2099,
-      "ok": 625,
-      "errors": 1474,
+      "calls": 2109,
+      "ok": 632,
+      "errors": 1477,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:38:32-04:00",
+      "lastUsedAt": "2027-01-02T10:42:47-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1474,
-      "ok": 23,
-      "errors": 1451,
+      "calls": 1477,
+      "ok": 24,
+      "errors": 1453,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:35:32-04:00",
+      "lastUsedAt": "2027-01-02T10:41:32-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1451,
+      "calls": 1453,
       "ok": 16,
-      "errors": 1435,
+      "errors": 1437,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:35:32-04:00",
+      "lastUsedAt": "2027-01-02T10:41:32-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1448,
+      "calls": 1450,
       "ok": 19,
-      "errors": 1429,
+      "errors": 1431,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:35:32-04:00",
+      "lastUsedAt": "2027-01-02T10:41:32-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1417,
+      "calls": 1419,
       "ok": 3,
-      "errors": 1414,
+      "errors": 1416,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:35:32-04:00",
+      "lastUsedAt": "2027-01-02T10:41:32-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1414,
-      "ok": 989,
+      "calls": 1416,
+      "ok": 991,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:35:32-04:00",
+      "lastUsedAt": "2027-01-02T10:41:32-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -3843,9 +3857,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9303,
-      "ok": 1675,
-      "errors": 7628
+      "calls": 9324,
+      "ok": 1685,
+      "errors": 7639
     },
     "groq": {
       "calls": 862,
@@ -3857,14 +3871,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "mango_tree",
-    "x": -11.2,
-    "z": 4.9,
-    "behavior": "perched_back",
-    "perchTarget": "back",
-    "doing": "resting completely still on Cappy's back",
-    "mood": "sleepy",
-    "ticksInState": 11
+    "place": "pond",
+    "x": 0.7,
+    "z": 0.9,
+    "behavior": "perched_head",
+    "perchTarget": "head",
+    "doing": "perched still on Cappy's head onboard the train",
+    "mood": "curious",
+    "ticksInState": 0
   },
   "moodTag": "cozy",
   "likesResetToRealV1": true,
@@ -6160,53 +6174,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "mango_tree",
-      "x": -11.2,
-      "z": 4.9,
-      "behavior": "perched_back",
-      "perchTarget": "back",
-      "doing": "resting completely still on Cappy's back",
-      "mood": "sleepy",
-      "ticksInState": 11
+      "place": "pond",
+      "x": 0.7,
+      "z": 0.9,
+      "behavior": "perched_head",
+      "perchTarget": "head",
+      "doing": "perched still on Cappy's head onboard the train",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "mango_tree",
-      "x": -11.3,
-      "z": 2.3,
+      "place": "pond",
+      "x": 0.4,
+      "z": -1,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "tucked gently inside shell nearby",
-      "mood": "sleepy",
-      "ticksInState": 11
+      "doing": "riding calmly onboard the train beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "mango_tree",
-      "x": -13.2,
-      "z": 5,
+      "place": "pond",
+      "x": -0.8,
+      "z": 0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "curled up calmly beside Cappy",
-      "mood": "sleepy",
-      "ticksInState": 11
+      "doing": "riding calmly onboard the train beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "mango_tree",
-      "x": -13.1,
-      "z": 2.7,
+      "place": "pond",
+      "x": -0.8,
+      "z": -0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "resting softly near Cappy",
-      "mood": "sleepy",
-      "ticksInState": 11
+      "doing": "riding calmly onboard the train beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     }
   ]
 }
