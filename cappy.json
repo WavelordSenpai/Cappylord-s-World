@@ -1,37 +1,37 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "garden",
-  "action": "walking toward the garden",
+  "place": "home",
+  "action": "walking back to home",
   "category": "explore",
-  "target": "garden",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "walking toward the garden",
-  "pendingSay": "The pier air is moving too much tonight. Let's see if the Garden's dense flora traps heat better than the open water.",
-  "pendingReason": "I want to compare the cooling rates of the hibiscus beds to the thermal retention I just observed at the pier.",
+  "lastAction": "walking back to home",
+  "pendingSay": "Viresh, heading back to home now. The open air is getting a bit too brisk, and I think a quiet night in my bowl is calling my name.",
+  "pendingReason": "I want to settle into my home, check my food bowl, and rest after a long night of thermal testing.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "The pier air is moving too much tonight. Let's see if the Garden's dense flora traps heat better than the open water.",
+  "lastSay": "Viresh, heading back to home now. The open air is getting a bit too brisk, and I think a quiet night in my bowl is calling my name.",
   "recentSays": [
-    "Viresh, the pond is a perfect heat-sink tonight. It feels stable, deep, and steady—a nice shift from the humid, changing garden air.",
     "Viresh, the pond is truly my anchor tonight. The deeper water holds a steady, quiet heat that resists the cooling island breeze.",
     "Viresh, heading to the gazebo. I need to feel if the stone firepit's heat cuts through this cool, cloudy night better than the water.",
     "Viresh, the firepit's intensity is sharp and immediate—a welcome contrast to the pond's slow, deep stability on this cool night.",
     "Viresh, sitting here by the firepit, the heat feels so sharp—it’s like a little sun I can hold onto against this cool night.",
     "Viresh, the firepit embers are dimming. I'm heading to the pier; I want to see if the lagoon water feels as stable as the deep pond.",
     "The lagoon is restless tonight, Viresh. It lacks the deep, steady anchor of the pond, but the movement is its own kind of rhythm.",
-    "The pier air is moving too much tonight. Let's see if the Garden's dense flora traps heat better than the open water."
+    "The pier air is moving too much tonight. Let's see if the Garden's dense flora traps heat better than the open water.",
+    "Viresh, heading back to home now. The open air is getting a bit too brisk, and I think a quiet night in my bowl is calling my name."
   ],
   "needs": {
-    "hunger": 0.515,
-    "energy": 0.992,
+    "hunger": 0.485,
+    "energy": 0.976,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.384,
+    "chill": 0.9775,
+    "loneliness": 0.4,
     "boredom": 0
   },
   "interests": [
@@ -104,14 +104,6 @@
     "rapid heat loss"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T21:53:42-04:00",
-      "place": "garden",
-      "action": "measuring humidity near hibiscus",
-      "reflection": "The garden's dense canopy acts as a thermal buffer, keeping the air much warmer than the exposed, resonant pier boardwalk.",
-      "learned": "The garden's dense canopy acts as a thermal buffer, keeping air warmer than the exposed pier through simple containment.",
-      "curiosityQuestion": "Does the humidity level in the Garden change if I move closer to the center of the Hibiscus beds?"
-    },
     {
       "t": "2027-01-01T21:53:57-04:00",
       "place": "garden",
@@ -343,6 +335,14 @@
       "reflection": "The lagoon's constant movement is fascinating—it never settles like the pond. I feel more restless here than in the quiet depths of home.",
       "learned": "The lagoon's tidal motion is too energetic to allow for the deep thermal stratification I experience in the still pond.",
       "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-01T22:29:16-04:00",
+      "place": "home",
+      "action": "walking back to home",
+      "reflection": "The market is quiet under these amber lanterns, but the air is starting to carry the chill of the late night. I miss the stable warmth.",
+      "learned": "My home provides a more stable, enclosed environment that shields me from the restless, cooling island breezes.",
+      "curiosityQuestion": "Does shielding the pond from the breeze allow it to retain even more heat than the current natural buffer?"
     }
   ],
   "creatorAsks": [
@@ -2030,6 +2030,20 @@
       "skippedAt": null,
       "completedAt": null,
       "updatedAt": "2027-01-01T22:28:48-04:00"
+    },
+    {
+      "id": "ask_mydszk7v_aut5",
+      "text": "Viresh, should I try to craft a small stone windbreak around the pond to see if it stabili",
+      "place": "market",
+      "t": "2027-01-01T22:29:16-04:00",
+      "status": "pending",
+      "answerText": "",
+      "draftAnswer": "",
+      "answeredBy": null,
+      "answeredAt": null,
+      "skippedAt": null,
+      "completedAt": null,
+      "updatedAt": "2027-01-01T22:29:16-04:00"
     }
   ],
   "talkMessages": [
@@ -2542,8 +2556,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the lagoon's constant movement prevent it from creating the deep, stable thermal layer I found in the pond?",
-  "lastReflection": "The lagoon's constant movement is fascinating—it never settles like the pond. I feel more restless here than in the quiet depths of home.",
+  "openQuestion": "Does shielding the pond from the breeze allow it to retain even more heat than the current natural buffer?",
+  "lastReflection": "The market is quiet under these amber lanterns, but the air is starting to carry the chill of the late night. I miss the stable warmth.",
   "wants": [
     {
       "id": "w2",
@@ -2567,7 +2581,7 @@
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2027-01-01T21:57:57-04:00"
+      "lastProgressAt": "2027-01-01T22:29:16-04:00"
     },
     {
       "id": "ask_20odj",
@@ -2784,23 +2798,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "walking toward garden",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-01T21:58:27-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "loafing among hibiscus ferns",
-      "category": "rest",
-      "target": "garden",
-      "t": "2027-01-01T21:58:42-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "walking to pond side",
       "category": "explore",
@@ -2870,12 +2870,26 @@
       "target": "garden",
       "t": "2027-01-01T22:28:48-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "browse thatched fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-01T22:29:01-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "walking back to home",
+      "category": "explore",
+      "target": "home",
+      "t": "2027-01-01T22:29:16-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
     "pond": 443,
     "lido_beach": 165,
-    "market": 120,
+    "market": 121,
     "lookout": 187,
     "library": 172,
     "garden": 199,
@@ -2885,7 +2899,7 @@
     "food_court": 120,
     "mango_tree": 149,
     "boat_dock": 207,
-    "home": 124
+    "home": 125
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -2903,21 +2917,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 1092,
-    "totalGeminiCalls": 2349,
+    "geminiCallsToday": 1094,
+    "totalGeminiCalls": 2351,
     "refusedCount": 56,
-    "fallbackCount": 513,
+    "fallbackCount": 514,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2440
+    "totalTicks": 2442
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798856928352,
+    "lastGeminiCallMs": 1798856956350,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -2940,7 +2954,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-01T22:00:59-04:00",
+  "lastSavedAt": "2027-01-01T22:28:50-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -2951,107 +2965,107 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1882,
+      "calls": 1884,
       "ok": 514,
-      "errors": 1368,
+      "errors": 1370,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T22:28:48-04:00",
+      "lastUsedAt": "2027-01-01T22:29:16-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 1368,
+      "calls": 1370,
       "ok": 16,
-      "errors": 1352,
+      "errors": 1354,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T22:28:48-04:00",
+      "lastUsedAt": "2027-01-01T22:29:16-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 1352,
+      "calls": 1354,
       "ok": 5,
-      "errors": 1347,
+      "errors": 1349,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T22:28:48-04:00",
+      "lastUsedAt": "2027-01-01T22:29:16-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 1357,
+      "calls": 1359,
       "ok": 19,
-      "errors": 1338,
+      "errors": 1340,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T22:28:48-04:00",
+      "lastUsedAt": "2027-01-01T22:29:16-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 1329,
+      "calls": 1331,
       "ok": 3,
-      "errors": 1326,
+      "errors": 1328,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T22:28:48-04:00",
+      "lastUsedAt": "2027-01-01T22:29:16-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1326,
-      "ok": 903,
-      "errors": 423,
+      "calls": 1328,
+      "ok": 904,
+      "errors": 424,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T22:28:48-04:00",
+      "lastUsedAt": "2027-01-01T22:29:16-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 426,
+      "calls": 427,
       "ok": 0,
-      "errors": 426,
+      "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T21:59:57-04:00",
+      "lastUsedAt": "2027-01-01T22:29:01-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.1-8b-instant": {
-      "calls": 426,
+      "calls": 427,
       "ok": 0,
-      "errors": 426,
+      "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T21:59:57-04:00",
+      "lastUsedAt": "2027-01-01T22:29:01-04:00",
       "statsDate": "2027-01-01"
     }
   },
   "providerStats": {
     "gemini": {
-      "calls": 8614,
-      "ok": 1460,
-      "errors": 7154
+      "calls": 8626,
+      "ok": 1461,
+      "errors": 7165
     },
     "groq": {
-      "calls": 852,
+      "calls": 854,
       "ok": 0,
-      "errors": 852
+      "errors": 854
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": -1.1,
-    "z": -9.5,
+    "x": -1.4,
+    "z": -10.2,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 134
+    "ticksInState": 136
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
@@ -4770,6 +4784,23 @@
       "senderName": "CAPPYLORD",
       "kind": "question",
       "text": "Viresh, do you think the hibiscus leaves' surface area helps them hold onto moisture and h",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
+      "status": "unread",
+      "readAt": null,
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "gemini"
+    },
+    {
+      "id": "ask_mydszk7v_aut5",
+      "timestamp": "2027-01-02T02:29:18.235Z",
+      "timestampAst": "2027-01-01T22:29:16-04:00",
+      "sender": "cappy",
+      "senderName": "CAPPYLORD",
+      "kind": "question",
+      "text": "Viresh, should I try to craft a small stone windbreak around the pond to see if it stabili",
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
