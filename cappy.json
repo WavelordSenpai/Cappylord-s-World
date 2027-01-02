@@ -625,17 +625,29 @@
       }
     ]
   },
-  "action": "snack on fruit",
+  "autoRotationIndex": 13,
+  "lastAttempts": [
+    {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "keyName": "GEMINI_API_KEY",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "lastFallbackReason": "llm_error(refused:must_move_away_from:frosthaven)",
+  "lastAnsweredAt": "2027-01-02T11:05:51-04:00",
+  "action": "grab food",
   "category": "eat",
   "target": "frosthaven",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 3,
-  "lastAction": "snack on fruit",
+  "lastAction": "grab food",
   "pendingSay": "...",
-  "pendingReason": "gemini_error(refused:must_move_away_from:frosthaven): hunger low",
-  "pendingBy": "fallback",
+  "pendingReason": "llm_error(refused:must_move_away_from:frosthaven): hunger low",
+  "pendingBy": "fallback (llm_error(refused:must_move_away_from:frosthaven))",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -649,11 +661,11 @@
     "Viresh, the cold air here in Frosthaven is no joke. My paws are frozen solid, but Pico, Shelly, Milo, and Coco are staying close against my back. We are heading straight for that village bonfire to thaw out before my tail turns into an icicle. Chill wavelord energy in the snow, but man, it is chilly!"
   ],
   "needs": {
-    "hunger": 0.2,
-    "energy": 0.912,
-    "joy": 0.9,
-    "curiosity": 0.88,
-    "chill": 0.8975,
+    "hunger": 0.23,
+    "energy": 0.928,
+    "joy": 0.92,
+    "curiosity": 0.904,
+    "chill": 0.9175,
     "loneliness": 1,
     "boredom": 1
   },
@@ -3860,88 +3872,88 @@
   "carryingFood": null,
   "recentActions": [
     {
+      "action": "look around carefully",
+      "category": "explore",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:02:06-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+    },
+    {
       "action": "pause and observe",
       "category": "rest",
       "target": "frosthaven",
-      "t": "2027-01-02T10:58:14-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:02:21-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "look around carefully",
       "category": "explore",
       "target": "frosthaven",
-      "t": "2027-01-02T10:58:59-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:03:06-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+    },
+    {
+      "action": "pause and observe",
+      "category": "rest",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:03:21-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+    },
+    {
+      "action": "look around carefully",
+      "category": "explore",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:03:51-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T10:59:14-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:04:06-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T10:59:44-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:04:21-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T10:59:59-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:04:51-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:00:14-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:05:06-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:00:29-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:05:21-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:00:44-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:05:36-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:00:59-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:01:14-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:01:29-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:01:44-04:00",
-      "by": "fallback"
+      "t": "2027-01-02T11:05:51-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     }
   ],
   "placeVisits": {
@@ -3978,21 +3990,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 217,
-    "totalGeminiCalls": 2640,
-    "refusedCount": 95,
-    "fallbackCount": 566,
+    "geminiCallsToday": 215,
+    "totalGeminiCalls": 2638,
+    "refusedCount": 92,
+    "fallbackCount": 563,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2734
+    "totalTicks": 2732
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798902104836,
+    "lastGeminiCallMs": 1798902366388,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4015,34 +4027,34 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:56:59-04:00",
+  "lastSavedAt": "2027-01-02T10:51:01-04:00",
   "lastSaveOk": true,
-  "lastError": "refused:must_move_away_from:frosthaven",
+  "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:frosthaven",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
-  "lastProvider": "gemini",
+  "lastModel": "fallback",
+  "lastProvider": "fallback",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2160,
-      "ok": 672,
-      "errors": 1488,
+      "calls": 2147,
+      "ok": 663,
+      "errors": 1484,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T11:01:44-04:00",
+      "lastUsedAt": "2027-01-02T11:05:51-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1488,
+      "calls": 1486,
       "ok": 24,
-      "errors": 1464,
+      "errors": 1462,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:59:14-04:00",
+      "lastUsedAt": "2027-01-02T11:03:06-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
@@ -4052,37 +4064,47 @@
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:59:14-04:00",
+      "lastUsedAt": "2027-01-02T11:03:51-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1460,
+      "calls": 1462,
       "ok": 19,
-      "errors": 1441,
+      "errors": 1443,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:59:14-04:00",
+      "lastUsedAt": "2027-01-02T11:04:21-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1429,
+      "calls": 1433,
       "ok": 3,
-      "errors": 1426,
+      "errors": 1430,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:59:14-04:00",
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-02T11:05:06-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1426,
-      "ok": 1001,
+      "calls": 1432,
+      "ok": 1007,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:59:14-04:00",
+      "lastUsedAt": "2027-01-02T11:05:36-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "openai/gpt-oss-120b": {
+      "calls": 6,
+      "ok": 0,
+      "errors": 6,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
+      "lastUsedAt": "2027-01-02T11:05:36-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4108,14 +4130,14 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9427,
-      "ok": 1736,
+      "calls": 9424,
+      "ok": 1733,
       "errors": 7691
     },
     "groq": {
-      "calls": 865,
+      "calls": 871,
       "ok": 0,
-      "errors": 865
+      "errors": 871
     }
   },
   "friend": {
@@ -4129,7 +4151,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 34
+    "ticksInState": 32
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6432,7 +6454,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 32
     },
     {
       "id": "shelly",
@@ -6445,7 +6467,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 32
     },
     {
       "id": "milo",
@@ -6458,7 +6480,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 32
     },
     {
       "id": "coco",
@@ -6471,7 +6493,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 32
     }
   ]
 }
