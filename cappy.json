@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "gazebo",
+  "place": "food_court",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -669,7 +669,7 @@
       }
     ]
   },
-  "autoRotationIndex": 32,
+  "autoRotationIndex": 33,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -677,17 +677,17 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 67,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12683, please reduce your"
+      "ms": 87,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12707, please reduce your"
     },
     {
       "provider": "openrouter",
       "model": "openrouter/free",
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
-      "status": 200,
-      "ms": 20000,
-      "error": "invalid_api_json: The operation was aborted due to timeout"
+      "status": 429,
+      "ms": 122,
+      "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "openrouter",
@@ -695,49 +695,58 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 210,
-      "error": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http"
+      "ms": 33,
+      "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "openrouter",
       "model": "z-ai/glm-5.3:free",
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
-      "status": 200,
-      "ms": 20002,
-      "error": "invalid_api_json: The operation was aborted due to timeout"
+      "status": 429,
+      "ms": 45,
+      "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "openrouter",
       "model": "nvidia/nemotron-3.5-lightning:free",
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
-      "status": 200,
-      "ms": 20002,
-      "error": "invalid_api_json: The operation was aborted due to timeout"
+      "status": 429,
+      "ms": 44,
+      "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 1249,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 1652
+      "ms": 3357
     }
   ],
-  "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T12:48:11-04:00",
-  "action": "bask by the firepit",
-  "category": "rest",
-  "target": "gazebo",
+  "lastFallbackReason": "Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/free) failed status=4",
+  "lastAnsweredAt": "2027-01-02T12:49:26-04:00",
+  "action": "smell island cooking",
+  "category": "explore",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "bask by the firepit",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "smell island cooking",
   "pendingSay": "...",
-  "pendingReason": "Enjoying the warm night air and the quiet presence of all four animal friends after the long journey.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "pendingReason": "Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> Open",
+  "pendingBy": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -753,8 +762,8 @@
   "needs": {
     "hunger": 0.94,
     "energy": 0.992,
-    "joy": 0.97,
-    "curiosity": 0.964,
+    "joy": 1,
+    "curiosity": 1,
     "chill": 0.9975,
     "loneliness": 0.136,
     "boredom": 0
@@ -3015,14 +3024,15 @@
       "text": "Viresh, for the sword's blade, should I focus on volcanic stone for heat retention or teak",
       "place": "barrel_den",
       "t": "2027-01-01T22:40:46-04:00",
-      "status": "pending",
+      "status": "skipped",
       "answerText": "",
       "draftAnswer": "",
       "answeredBy": null,
       "answeredAt": null,
-      "skippedAt": null,
+      "skippedAt": "2027-01-02T12:49:32-04:00",
       "completedAt": null,
-      "updatedAt": "2027-01-01T22:40:46-04:00"
+      "updatedAt": "2027-01-02T12:49:32-04:00",
+      "completedBy": "Viresh"
     },
     {
       "id": "ask_mydtezn4_nhao",
@@ -4025,13 +4035,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walk to pond",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T12:38:11-04:00",
-      "by": "openrouter/free"
-    },
-    {
       "action": "float in emerald water",
       "category": "float",
       "target": "pond",
@@ -4107,6 +4110,13 @@
       "target": "gazebo",
       "t": "2027-01-02T12:48:11-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T12:49:26-04:00",
+      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
     }
   ],
   "placeVisits": {
@@ -4119,7 +4129,7 @@
     "gazebo": 226,
     "barrel_den": 160,
     "music_corner": 159,
-    "food_court": 159,
+    "food_court": 160,
     "mango_tree": 160,
     "boat_dock": 215,
     "home": 164,
@@ -4145,8 +4155,8 @@
     "geminiCallsDate": "2027-01-02",
     "geminiCallsToday": 529,
     "totalGeminiCalls": 2952,
-    "refusedCount": 117,
-    "fallbackCount": 859,
+    "refusedCount": 118,
+    "fallbackCount": 860,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
@@ -4180,24 +4190,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:49:21-04:00",
+  "lastSavedAt": "2027-01-02T12:49:27-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:gazebo",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
-  "lastProvider": "gemini",
+  "lastModel": "fallback",
+  "lastProvider": "fallback",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 203,
+      "calls": 204,
       "ok": 0,
-      "errors": 203,
+      "errors": 204,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12683, please reduce your",
-      "lastUsedAt": "2027-01-02T12:48:11-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12707, please reduce your",
+      "lastUsedAt": "2027-01-02T12:49:26-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4221,53 +4231,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 24,
+      "calls": 25,
       "ok": 4,
-      "errors": 20,
+      "errors": 21,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:48:11-04:00",
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
+      "lastUsedAt": "2027-01-02T12:49:26-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 20,
+      "calls": 21,
       "ok": 2,
-      "errors": 18,
+      "errors": 19,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http",
-      "lastUsedAt": "2027-01-02T12:48:11-04:00",
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
+      "lastUsedAt": "2027-01-02T12:49:26-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 18,
+      "calls": 19,
       "ok": 0,
-      "errors": 18,
+      "errors": 19,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:48:11-04:00",
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
+      "lastUsedAt": "2027-01-02T12:49:26-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 18,
+      "calls": 19,
       "ok": 0,
-      "errors": 18,
+      "errors": 19,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:48:11-04:00",
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
+      "lastUsedAt": "2027-01-02T12:49:26-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2190,
+      "calls": 2191,
       "ok": 693,
-      "errors": 1497,
+      "errors": 1498,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T12:48:11-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T12:49:26-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4311,13 +4321,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1438,
-      "ok": 1013,
+      "calls": 1439,
+      "ok": 1014,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T12:44:26-04:00",
+      "lastUsedAt": "2027-01-02T12:49:26-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4353,25 +4363,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1068,
+      "calls": 1069,
       "ok": 0,
-      "errors": 1068,
+      "errors": 1069,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 86,
+      "calls": 90,
       "ok": 6,
-      "errors": 80,
+      "errors": 84,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9547,
-      "ok": 1770,
-      "errors": 7777,
+      "calls": 9549,
+      "ok": 1771,
+      "errors": 7778,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -6457,8 +6467,8 @@
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
-      "status": "unread",
-      "readAt": null,
+      "status": "read",
+      "readAt": "2027-01-02T12:49:32-04:00",
       "repliedAt": null,
       "replyText": null,
       "providerUsed": "gemini"
