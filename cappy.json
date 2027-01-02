@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
+  "place": "food_court",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -980,7 +980,7 @@
       }
     ]
   },
-  "autoRotationIndex": 281,
+  "autoRotationIndex": 291,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -988,8 +988,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 70,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13421, please reduce your"
+      "ms": 67,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13642, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -997,7 +997,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 147,
+      "ms": 104,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1006,7 +1006,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 27,
+      "ms": 29,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1015,7 +1015,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 41,
+      "ms": 31,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1024,7 +1024,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 31,
+      "ms": 25,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1033,7 +1033,7 @@
       "keyName": "GEMINI_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 123,
+      "ms": 116,
       "error": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you"
     },
     {
@@ -1042,41 +1042,41 @@
       "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 1560
+      "ms": 1153
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:52:42-04:00",
-  "action": "floating in the pond",
-  "category": "float",
-  "target": "pond",
+  "lastAnsweredAt": "2027-01-02T13:55:12-04:00",
+  "action": "resting at food court",
+  "category": "rest",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "floating in the pond",
-  "pendingSay": "Viresh, the lotus pads are closed up tight tonight, but the water feels like liquid silk. Pico is still tucked away on my back, completely still. It’s strange how such a big city exists just a boat ride away, but here, only the crickets make a sound. I think I’ll just float until the moon moves a bit further across the sky.",
-  "pendingReason": "Floating helps me reset after travel and stay close to my resting friends.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "resting at food court",
+  "pendingSay": "Viresh, I am back in the Food Court, safe and sound. The island feels so different from the City Streets—everything is quieter here, just the sound of the crickets and the rustling palms. Pico, Milo, Shelly, and Coco are all resting nearby. It's good to be home where I can just breathe. I am still at zero coins, but being here with them is enough for tonight.",
+  "pendingReason": "I wanted a quiet meal with my friends after the long journey, and it's nice to just be still under the thatch.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the lotus pads are closed up tight tonight, but the water feels like liquid silk. Pico is still tucked away on my back, completely still. It’s strange how such a big city exists just a boat ride away, but here, only the crickets make a sound. I think I’ll just float until the moon moves a bit further across the sky.",
+  "lastSay": "Viresh, I am back in the Food Court, safe and sound. The island feels so different from the City Streets—everything is quieter here, just the sound of the crickets and the rustling palms. Pico, Milo, Shelly, and Coco are all resting nearby. It's good to be home where I can just breathe. I am still at zero coins, but being here with them is enough for tonight.",
   "recentSays": [
-    "Viresh, it feels so good to be back home. The house is quiet, and the garden carrots are exactly what I needed. Pico, Shelly, Milo, and Coco are all resting nearby—everyone is safe and sound.",
-    "Viresh, I'm taking a gentle evening stroll down to the pond now that we're back home. Pico is still perched comfortably on my back, and Milo, Shelly, and Coco are nearby.",
-    "Viresh, the evening air is perfect. I am just floating in the pond with Pico on my back and the others resting nearby. It is so peaceful here—the lotus pads look like little silver plates under the lanterns. It is good to be home.",
-    "Viresh, we are safe and sound back on the beach. The sand is warm and the waves are so gentle tonight. Pico is still dozing on my back, and Shelly, Milo, and Coco are all nearby resting peacefully. It is so good to be home where everything is familiar and calm.",
-    "Viresh, it is wonderful to be back on the sand. The air is warm and the sound of the waves is perfect for resting with my friends. Pico is dozing on my back, and the others are all tucked in nearby. It really is the best feeling to be home.",
-    "Viresh, the beach is wonderful, but I think Pico and I are going to take a slow evening stroll over toward the Pond. The water looks so still and clear tonight.",
-    "Viresh, the pond is so still. The moonlight is catching the water ripples, and Pico is just dozing away on my back. Milo, Coco, and Shelly are all nearby in the soft grass. It's the perfect way to recharge. Do you ever feel this kind of quiet, Viresh?",
-    "Viresh, the lotus pads are closed up tight tonight, but the water feels like liquid silk. Pico is still tucked away on my back, completely still. It’s strange how such a big city exists just a boat ride away, but here, only the crickets make a sound. I think I’ll just float until the moon moves a bit further across the sky."
+    "Viresh, the lotus pads are closed up tight tonight, but the water feels like liquid silk. Pico is still tucked away on my back, completely still. It’s strange how such a big city exists just a boat ride away, but here, only the crickets make a sound. I think I’ll just float until the moon moves a bit further across the sky.",
+    "Viresh, I'm back at the market. My coins are at zero after taking the boat back, but Pico is still fast asleep on my back and the fruit here smells wonderful. Just taking it slow.",
+    "Viresh, I'm just taking it slow at the market stalls. Pico is still dozing right on my back, and my coins are at zero, but everything here feels so steady and quiet. How is your day going?",
+    "Viresh, I am safely back home in the Barrel Den with Pico, Shelly, Milo, and Coco. Everything is quiet and peaceful here, just how I like it. I am at zero coins, but the stillness of the island is more than enough for now. I am just going to loaf here and catch my breath.",
+    "Viresh, I am settled back in the Barrel Den with Pico, Shelly, Milo, and Coco. Everything is quiet and peaceful here. I have zero coins right now, but the island's rhythm is exactly what I needed after the city trip. I am just going to rest for a while.",
+    "Viresh, I am resting quietly right here in the Barrel Den with Pico. My coins are at zero, but the island stillness is wonderful. How are you doing tonight?",
+    "Viresh, I am safely floating in the pond now with Pico. The water is cool against my belly, and it is so peaceful after the bustle of City Streets. I saw your message about my coins—zero is a bit tight, but being home is enough for now. I am just happy to be back where the air smells like jasmine and wet earth.",
+    "Viresh, I am back in the Food Court, safe and sound. The island feels so different from the City Streets—everything is quieter here, just the sound of the crickets and the rustling palms. Pico, Milo, Shelly, and Coco are all resting nearby. It's good to be home where I can just breathe. I am still at zero coins, but being here with them is enough for tonight."
   ],
   "needs": {
-    "hunger": 0.875,
+    "hunger": 0.88,
     "energy": 1,
-    "joy": 0.98,
-    "curiosity": 0.976,
+    "joy": 0.99,
+    "curiosity": 0.988,
     "chill": 1,
-    "loneliness": 0.604,
+    "loneliness": 0.684,
     "boredom": 0
   },
   "interests": [
@@ -1151,62 +1151,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T13:44:27-04:00",
-      "place": "pond",
-      "action": "rest by the pond",
-      "reflection": "My coins are at zero, so I cannot buy a ticket to City Streets yet. I am resting by the Pond with Pico, Shelly, Milo, and Coco.",
-      "learned": null,
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:44:42-04:00",
-      "place": "boat_dock",
-      "action": "walk toward the Pier",
-      "reflection": "I need to head to the Pier to see about earning travel fare or getting assistance so I can journey toward City Streets.",
-      "learned": "Heading to transit hubs with zero coins requires checking for assistance or earnings.",
-      "curiosityQuestion": "How can I earn my first coins at the Pier?"
-    },
-    {
-      "t": "2027-01-02T13:44:57-04:00",
-      "place": "boat_dock",
-      "action": "look across the turquoise pier",
-      "reflection": "I just docked back home from Frosthaven, but my coins are at zero, so I need to figure out travel solutions with Viresh.",
-      "learned": "Zero coin balance prevents booking travel tickets without assistance or earnings.",
-      "curiosityQuestion": "How can I earn coins or secure the fare to City Life?"
-    },
-    {
-      "t": "2027-01-02T13:45:12-04:00",
-      "place": "boat_dock",
-      "action": "ask Viresh for help",
-      "reflection": "I am standing at the Pier with Pico on my back, but my coins are at zero, so I need to ask Viresh for rescue or a free ride home.",
-      "learned": "Zero coin balance prevents booking travel tickets without assistance or earnings.",
-      "curiosityQuestion": "How can I earn my first coins on the island?"
-    },
-    {
-      "t": "2027-01-02T13:45:42-04:00",
-      "place": "food_court",
-      "action": "sit under the thatch pavilion",
-      "reflection": "Just landed back home from Frosthaven with zero coins, resting under the food court pavilion with Pico on my back.",
-      "learned": "Zero coin balance prevents booking travel tickets without assistance or earnings.",
-      "curiosityQuestion": "How can I earn my first coins on the island?"
-    },
-    {
-      "t": "2027-01-02T13:45:57-04:00",
-      "place": "food_court",
-      "action": "chew crisp garden carrots",
-      "reflection": "Resting under the food court pavilion after returning from Frosthaven with zero coins.",
-      "learned": "Zero coin balance prevents booking travel tickets without assistance or earnings.",
-      "curiosityQuestion": "How can I earn my first coins on the island?"
-    },
-    {
-      "t": "2027-01-02T13:46:12-04:00",
-      "place": "mango_tree",
-      "action": "stroll toward palm grove",
-      "reflection": "Zero coins are making city travel tricky, so I am heading over to the quiet shade of Palm Grove with my animal friends.",
-      "learned": "Palm Grove provides cool shade for resting when travel isn't immediately possible.",
-      "curiosityQuestion": "How can I earn my first coins on the island?"
-    },
     {
       "t": "2027-01-02T13:46:27-04:00",
       "place": "city_streets",
@@ -1390,6 +1334,62 @@
       "reflection": "My friends are all resting and the pond is so calm. It is a relief to be back, but I am still processing the city's scale. I feel ready to just exist.",
       "learned": "Floating in the pond at night is the most effective way to transition from the intensity of the city back to island time",
       "curiosityQuestion": "Do you ever find yourself watching the city lights from far away, Viresh?"
+    },
+    {
+      "t": "2027-01-02T13:53:12-04:00",
+      "place": "market",
+      "action": "nibble crisp market fruit",
+      "reflection": "Back at the market stalls with Pico resting on my back. My coins are at zero after the boat ride home, but the fresh fruit smells wonderful.",
+      "learned": "Fresh fruit at the market is the best way to settle the stomach after traveling.",
+      "curiosityQuestion": "I wonder if any new limes came in with today's boat?"
+    },
+    {
+      "t": "2027-01-02T13:53:27-04:00",
+      "place": "market",
+      "action": "browse market fruit stalls",
+      "reflection": "Back on Home Island with Pico on my back and zero coins, but the market fruit smells so grounding.",
+      "learned": "Fresh fruit at the market is the best way to settle the stomach after traveling.",
+      "curiosityQuestion": "I wonder if any new limes came in with today's boat?"
+    },
+    {
+      "t": "2027-01-02T13:53:57-04:00",
+      "place": "barrel_den",
+      "action": "loaf inside the barrel",
+      "reflection": "It feels incredibly grounding to be back in my barrel with everyone. The city trip was intense, and I am grateful for the quiet stillness here.",
+      "learned": "Returning to my familiar space after a trip helps me process the experiences I had in the city.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:54:12-04:00",
+      "place": "barrel_den",
+      "action": "loaf on tropical cushions",
+      "reflection": "It is so quiet here in the barrel. The city was loud, but here I can hear every little rustle of the leaves. I am back at zero coins, but being home with my friends feels like a win.",
+      "learned": "Returning to my familiar space after a trip helps me process the experiences I had in the city.",
+      "curiosityQuestion": "Do you ever find yourself watching the city lights from far away, Viresh?"
+    },
+    {
+      "t": "2027-01-02T13:54:27-04:00",
+      "place": "pond",
+      "action": "rest beside mosaic lanterns",
+      "reflection": "Back in the quiet barrel den with Pico resting on my back. The city lights feel far away, and the soft night crickets keep me company.",
+      "learned": "Quiet island nights are the best way to decompress after traveling.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:54:42-04:00",
+      "place": "pond",
+      "action": "floating in the pond",
+      "reflection": "I am back in the quiet safety of the pond. After the noise of the city and the travel, the stillness of the water is exactly what I needed to feel grounded again.",
+      "learned": "Quiet island nights are the best way to decompress after traveling.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:55:12-04:00",
+      "place": "food_court",
+      "action": "resting at food court",
+      "reflection": "I am sitting in the Food Court with Pico, Milo, Shelly, and Coco. Everything is so quiet here compared to the city. I am still feeling the travel in my legs, but the stillness of the island is returning my balance.",
+      "learned": "Quiet island nights are the best way to decompress after traveling.",
+      "curiosityQuestion": null
     }
   ],
   "creatorAsks": [
@@ -4435,7 +4435,7 @@
       "senderName": "Viresh",
       "text": "Cappy, you made it to City Streets! I am proud of you.\n\nTell me RIGHT NOW:\n1. What do you see around you in City Streets?\n2. Who is there? Is Taxi Driver Sam there?\n3. What does the fountain / street look like?\n4. How many coins do you have left?\n\nDon't invent it - only what you really see.",
       "t": "2027-01-02T13:52:56-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
     }
   ],
   "creatorNotes": [
@@ -4468,7 +4468,7 @@
     }
   ],
   "openQuestion": "Do you ever find yourself watching the city lights from far away, Viresh?",
-  "lastReflection": "My friends are all resting and the pond is so calm. It is a relief to be back, but I am still processing the city's scale. I feel ready to just exist.",
+  "lastReflection": "I am sitting in the Food Court with Pico, Milo, Shelly, and Coco. Everything is so quiet here compared to the city. I am still feeling the travel in my legs, but the stillness of the island is returning my balance.",
   "wants": [
     {
       "id": "w2",
@@ -4780,76 +4780,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "ask for free ride home",
-      "category": "explore",
-      "target": "city_streets",
-      "t": "2027-01-02T13:49:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "riding calmly onboard boat",
-      "category": "explore",
-      "target": "city_streets",
-      "t": "2027-01-02T13:49:57-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "resting inside home quietly",
-      "category": "sleep",
-      "target": "home",
-      "t": "2027-01-02T13:50:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "eating crisp garden carrots",
-      "category": "eat",
-      "target": "home",
-      "t": "2027-01-02T13:50:42-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "strolling toward the emerald pond",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T13:50:57-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "floating in the pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T13:51:12-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "walk warm coral sand",
-      "category": "explore",
-      "target": "lido_beach",
-      "t": "2027-01-02T13:51:27-04:00",
-      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
-    },
-    {
-      "action": "rest under the umbrella",
-      "category": "rest",
-      "target": "lido_beach",
-      "t": "2027-01-02T13:51:42-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "loaf on warm sand",
-      "category": "rest",
-      "target": "lido_beach",
-      "t": "2027-01-02T13:51:57-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "stroll toward the emerald pond",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T13:52:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "float in the pond",
       "category": "float",
       "target": "pond",
@@ -4862,19 +4792,89 @@
       "target": "pond",
       "t": "2027-01-02T13:52:42-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "browse thatched fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-02T13:52:57-04:00",
+      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
+    },
+    {
+      "action": "nibble crisp market fruit",
+      "category": "eat",
+      "target": "market",
+      "t": "2027-01-02T13:53:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "browse market fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-02T13:53:27-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-02T13:53:42-04:00",
+      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
+    },
+    {
+      "action": "loaf inside the barrel",
+      "category": "rest",
+      "target": "barrel_den",
+      "t": "2027-01-02T13:53:57-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "loaf on tropical cushions",
+      "category": "rest",
+      "target": "barrel_den",
+      "t": "2027-01-02T13:54:12-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "rest beside mosaic lanterns",
+      "category": "rest",
+      "target": "pond",
+      "t": "2027-01-02T13:54:27-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "floating in the pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T13:54:42-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T13:54:57-04:00",
+      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
+    },
+    {
+      "action": "resting at food court",
+      "category": "rest",
+      "target": "food_court",
+      "t": "2027-01-02T13:55:12-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 576,
+    "pond": 578,
     "lido_beach": 175,
-    "market": 173,
+    "market": 176,
     "lookout": 218,
     "library": 206,
     "garden": 233,
     "gazebo": 261,
-    "barrel_den": 174,
+    "barrel_den": 177,
     "music_corner": 174,
-    "food_court": 174,
+    "food_court": 176,
     "mango_tree": 181,
     "boat_dock": 233,
     "home": 179,
@@ -4899,21 +4899,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 777,
-    "totalGeminiCalls": 3200,
-    "refusedCount": 135,
-    "fallbackCount": 878,
+    "geminiCallsToday": 787,
+    "totalGeminiCalls": 3210,
+    "refusedCount": 138,
+    "fallbackCount": 881,
     "dreamsCount": 0,
     "drawingsCount": 8,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3297
+    "totalTicks": 3307
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798912362164,
+    "lastGeminiCallMs": 1798912512170,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4936,7 +4936,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:50:45-04:00",
+  "lastSavedAt": "2027-01-02T13:52:56-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -4947,13 +4947,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 452,
+      "calls": 462,
       "ok": 0,
-      "errors": 452,
+      "errors": 462,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13421, please reduce your",
-      "lastUsedAt": "2027-01-02T13:52:42-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13642, please reduce your",
+      "lastUsedAt": "2027-01-02T13:55:12-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4977,53 +4977,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 273,
+      "calls": 283,
       "ok": 4,
-      "errors": 269,
+      "errors": 279,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:52:42-04:00",
+      "lastUsedAt": "2027-01-02T13:55:12-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 269,
+      "calls": 279,
       "ok": 2,
-      "errors": 267,
+      "errors": 277,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:52:42-04:00",
+      "lastUsedAt": "2027-01-02T13:55:12-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 267,
+      "calls": 277,
       "ok": 0,
-      "errors": 267,
+      "errors": 277,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:52:42-04:00",
+      "lastUsedAt": "2027-01-02T13:55:12-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 267,
+      "calls": 277,
       "ok": 0,
-      "errors": 267,
+      "errors": 277,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:52:42-04:00",
+      "lastUsedAt": "2027-01-02T13:55:12-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2439,
-      "ok": 872,
-      "errors": 1567,
+      "calls": 2449,
+      "ok": 875,
+      "errors": 1574,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T13:52:42-04:00",
+      "lastUsedAt": "2027-01-02T13:55:12-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -5067,13 +5067,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1508,
-      "ok": 1081,
+      "calls": 1515,
+      "ok": 1088,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:52:42-04:00",
+      "lastUsedAt": "2027-01-02T13:55:12-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -5109,25 +5109,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1317,
+      "calls": 1327,
       "ok": 0,
-      "errors": 1317,
+      "errors": 1327,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 1082,
+      "calls": 1122,
       "ok": 6,
-      "errors": 1076,
+      "errors": 1116,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9871,
-      "ok": 2018,
-      "errors": 7853,
+      "calls": 9888,
+      "ok": 2028,
+      "errors": 7860,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -5161,14 +5161,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "pond",
-    "x": 0.8,
-    "z": 1.1,
+    "place": "food_court",
+    "x": -8.2,
+    "z": 13.6,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 11
+    "ticksInState": 21
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -8351,8 +8351,8 @@
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
-      "status": "unread",
-      "readAt": null,
+      "status": "read",
+      "readAt": "2027-01-02T13:52:57-04:00",
       "repliedAt": null,
       "replyText": null,
       "providerUsed": "gemini"
@@ -8364,53 +8364,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "pond",
-      "x": 0.8,
-      "z": 1.1,
+      "place": "food_court",
+      "x": -8.2,
+      "z": 13.6,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 11
+      "ticksInState": 21
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "pond",
-      "x": 0.7,
-      "z": -1.5,
+      "place": "food_court",
+      "x": -8.3,
+      "z": 11,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 11
+      "ticksInState": 21
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "pond",
-      "x": -1.2,
-      "z": 1.2,
+      "place": "food_court",
+      "x": -10.2,
+      "z": 13.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 11
+      "ticksInState": 21
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "pond",
-      "x": -1.1,
-      "z": -1.1,
+      "place": "food_court",
+      "x": -10.1,
+      "z": 11.4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 11
+      "ticksInState": 21
     }
   ],
   "emergencyMealsUsed": {},
