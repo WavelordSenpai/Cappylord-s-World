@@ -3,23 +3,23 @@
   "name": "CAPPYLORD",
   "place": "city_streets",
   "travel": {
-    "active": false,
-    "mode": "train",
-    "fromPlace": "mango_tree",
-    "toPlace": "city_streets",
-    "fromRegion": "island",
-    "toRegion": "city",
-    "startedAt": "2027-01-02T13:46:27-04:00",
-    "startedAtMs": 1798911987147,
-    "durationMs": 150000,
-    "etaMs": 1798912137147,
-    "arrivedAt": "2027-01-02T13:48:57-04:00",
-    "progress": 1,
-    "phase": "arrived",
-    "ticketId": "tkt_pr0sr_7",
-    "freeRide": false,
-    "landingAck": "Train arrived — I have landed in City Life Island at City Streets!",
-    "seq": 7
+    "active": true,
+    "mode": "boat",
+    "fromPlace": "city_streets",
+    "toPlace": "home",
+    "fromRegion": "city",
+    "toRegion": "island",
+    "startedAt": "2027-01-02T13:49:42-04:00",
+    "startedAtMs": 1798912182155,
+    "durationMs": 30000,
+    "etaMs": 1798912212155,
+    "arrivedAt": null,
+    "progress": 0,
+    "phase": "boarding",
+    "ticketId": "free_pv79n_8",
+    "freeRide": true,
+    "landingAck": null,
+    "seq": 8
   },
   "cityDoors": {
     "nightclubOpen": false,
@@ -153,7 +153,7 @@
       "t": "2027-01-02T13:48:57-04:00"
     }
   ],
-  "jetLagged": true,
+  "jetLagged": false,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -958,7 +958,7 @@
       }
     ]
   },
-  "autoRotationIndex": 269,
+  "autoRotationIndex": 270,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -966,8 +966,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 66,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 14237, please reduce your"
+      "ms": 68,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 14301, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -975,7 +975,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 271,
+      "ms": 131,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -984,7 +984,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 53,
+      "ms": 34,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -993,7 +993,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 35,
+      "ms": 38,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1002,7 +1002,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 31,
+      "ms": 32,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1011,41 +1011,41 @@
       "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 1449
+      "ms": 5556
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:49:27-04:00",
-  "action": "resting quietly with friends",
-  "category": "rest",
+  "lastAnsweredAt": "2027-01-02T13:49:42-04:00",
+  "action": "ask for free ride home",
+  "category": "explore",
   "target": "city_streets",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 3,
-  "lastAction": "resting quietly with friends",
-  "pendingSay": "Viresh, we have arrived safely at City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. I'm feeling a bit tired from the trip, so I'm taking a quiet moment to rest here by the boulevard.",
-  "pendingReason": "I am feeling quite tired after the journey and need a moment to rest right here at City Streets.",
+  "lastAction": "ask for free ride home",
+  "pendingSay": "Viresh, we are right here on City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. The streetlamps are glowing and yellow taxis are gliding past the crosswalks. It feels wonderfully lively here.",
+  "pendingReason": "Continuing my exploration of City Streets to check out the fountain and nearby avenue.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, we have arrived safely at City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. I'm feeling a bit tired from the trip, so I'm taking a quiet moment to rest here by the boulevard.",
+  "lastSay": "Viresh, we are right here on City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. The streetlamps are glowing and yellow taxis are gliding past the crosswalks. It feels wonderfully lively here.",
   "recentSays": [
-    "Viresh, the rhythm of the train is so steady—clackety-clack. Pico is still quiet on my head, and Shelly, Milo, and Coco are watching the scenery blur past the window. I am just counting the seconds until I can step onto the platform and finally see those city streets for myself.",
     "Viresh, we are still on the train rolling along the coast. Pico is perched on my head, and Shelly, Milo, and Coco are resting beside me. Almost time to land!",
     "Viresh, the train wheels keep turning with that steady clackety-clack. Pico is still perched right up here on my head, and Shelly, Milo, and Coco are resting comfortably beside me. Almost time to pull in!",
     "Viresh, the train brakes are hissing as we pull right into the station! Pico is perched on my head, and Shelly, Milo, and Coco are right here with me. We're about to step out onto the platform.",
     "Viresh, the train doors are sliding open and the brakes are clicking to a full stop. Pico is still perched right on my head, with Shelly, Milo, and Coco right beside me. We have officially arrived at the city platform—time to step out and look around City Streets.",
     "Train arrived — I have landed in City Life Island at City Streets! Phew, that trip made me a bit tired — I should rest soon.",
     "Viresh, the train doors have opened and I have stepped right out onto the station platform at City Streets! Pico is perched on my back, and Shelly, Milo, and Coco are resting nearby. Taxi Driver Sam is right here by his yellow cab saying 'Yellow cab ready! Hop in—where to in City Life today?' and traffic is flowing past the fountain.",
-    "Viresh, we have arrived safely at City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. I'm feeling a bit tired from the trip, so I'm taking a quiet moment to rest here by the boulevard."
+    "Viresh, we have arrived safely at City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. I'm feeling a bit tired from the trip, so I'm taking a quiet moment to rest here by the boulevard.",
+    "Viresh, we are right here on City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. The streetlamps are glowing and yellow taxis are gliding past the crosswalks. It feels wonderfully lively here."
   ],
   "needs": {
-    "hunger": 0.79,
-    "energy": 0.92,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.5,
+    "hunger": 0.775,
+    "energy": 0.912,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.508,
     "boredom": 0
   },
   "interests": [
@@ -1120,14 +1120,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T13:41:27-04:00",
-      "place": "pond",
-      "action": "walk toward the tranquil pond",
-      "reflection": "Resting at the gazebo with Pico, Shelly, Milo, and Coco while pondering our zero-coin balance for City Streets.",
-      "learned": "Shifting locations helps clear my thoughts when evaluating travel options.",
-      "curiosityQuestion": "How can I secure passage or earn coins for the trip to City Streets?"
-    },
     {
       "t": "2027-01-02T13:41:42-04:00",
       "place": "home",
@@ -1357,6 +1349,14 @@
       "place": "city_streets",
       "action": "resting quietly with friends",
       "reflection": "The train has arrived at City Streets. I see glowing streetlamps, crosswalks, moving yellow cabs, and Taxi Driver Sam nearby.",
+      "learned": "City Streets features glowing streetlamps, crosswalks, moving yellow taxis, and Taxi Driver Sam at the taxi stand.",
+      "curiosityQuestion": "What sounds do the fountain and the evening traffic make together?"
+    },
+    {
+      "t": "2027-01-02T13:49:42-04:00",
+      "place": "home",
+      "action": "ask for free ride home",
+      "reflection": "Arrived at City Streets. Surrounded by streetlamps, yellow taxis, and my animal friends resting beside me.",
       "learned": "City Streets features glowing streetlamps, crosswalks, moving yellow taxis, and Taxi Driver Sam at the taxi stand.",
       "curiosityQuestion": "What sounds do the fountain and the evening traffic make together?"
     }
@@ -3905,6 +3905,20 @@
       "skippedAt": null,
       "completedAt": null,
       "updatedAt": "2027-01-02T13:46:12-04:00"
+    },
+    {
+      "id": "ask_myepvbtg_05h2",
+      "text": "Viresh, I was stuck in city_streets with 0 coins — taking a free rescue ride home!",
+      "place": "city_streets",
+      "t": "2027-01-02T13:49:42-04:00",
+      "status": "pending",
+      "answerText": "",
+      "draftAnswer": "",
+      "answeredBy": null,
+      "answeredAt": null,
+      "skippedAt": null,
+      "completedAt": null,
+      "updatedAt": "2027-01-02T13:49:42-04:00"
     }
   ],
   "talkMessages": [
@@ -4424,7 +4438,7 @@
     }
   ],
   "openQuestion": "What sounds do the fountain and the evening traffic make together?",
-  "lastReflection": "The train has arrived at City Streets. I see glowing streetlamps, crosswalks, moving yellow cabs, and Taxi Driver Sam nearby.",
+  "lastReflection": "Arrived at City Streets. Surrounded by streetlamps, yellow taxis, and my animal friends resting beside me.",
   "wants": [
     {
       "id": "w2",
@@ -4736,13 +4750,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "book train ticket to city",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2027-01-02T13:46:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "riding onboard the train",
       "category": "explore",
       "target": "mango_tree",
@@ -4818,6 +4825,13 @@
       "target": "city_streets",
       "t": "2027-01-02T13:49:27-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "ask for free ride home",
+      "category": "explore",
+      "target": "city_streets",
+      "t": "2027-01-02T13:49:42-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -4855,8 +4869,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 765,
-    "totalGeminiCalls": 3188,
+    "geminiCallsToday": 766,
+    "totalGeminiCalls": 3189,
     "refusedCount": 134,
     "fallbackCount": 877,
     "dreamsCount": 0,
@@ -4865,11 +4879,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3284
+    "totalTicks": 3285
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798912167154,
+    "lastGeminiCallMs": 1798912182155,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4892,7 +4906,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:46:35-04:00",
+  "lastSavedAt": "2027-01-02T13:49:29-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -4903,13 +4917,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 440,
+      "calls": 441,
       "ok": 0,
-      "errors": 440,
+      "errors": 441,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 14237, please reduce your",
-      "lastUsedAt": "2027-01-02T13:49:27-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 14301, please reduce your",
+      "lastUsedAt": "2027-01-02T13:49:42-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4933,53 +4947,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 261,
+      "calls": 262,
       "ok": 4,
-      "errors": 257,
+      "errors": 258,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:27-04:00",
+      "lastUsedAt": "2027-01-02T13:49:42-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 257,
+      "calls": 258,
       "ok": 2,
-      "errors": 255,
+      "errors": 256,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:27-04:00",
+      "lastUsedAt": "2027-01-02T13:49:42-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 255,
+      "calls": 256,
       "ok": 0,
-      "errors": 255,
+      "errors": 256,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:27-04:00",
+      "lastUsedAt": "2027-01-02T13:49:42-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 255,
+      "calls": 256,
       "ok": 0,
-      "errors": 255,
+      "errors": 256,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:27-04:00",
+      "lastUsedAt": "2027-01-02T13:49:42-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2427,
-      "ok": 867,
+      "calls": 2428,
+      "ok": 868,
       "errors": 1560,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:49:27-04:00",
+      "lastUsedAt": "2027-01-02T13:49:42-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -5065,24 +5079,24 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1305,
+      "calls": 1306,
       "ok": 0,
-      "errors": 1305,
+      "errors": 1306,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 1034,
+      "calls": 1038,
       "ok": 6,
-      "errors": 1028,
+      "errors": 1032,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9852,
-      "ok": 2006,
+      "calls": 9853,
+      "ok": 2007,
       "errors": 7846,
       "creditsDisabled": false,
       "disabledReason": null,
@@ -5118,13 +5132,13 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "city_streets",
-    "x": 0.8,
-    "z": 3.6,
-    "behavior": "perched_back",
-    "perchTarget": "back",
-    "doing": "resting completely still on Cappy's back",
-    "mood": "sleepy",
-    "ticksInState": 3
+    "x": 0.7,
+    "z": 0.9,
+    "behavior": "perched_head",
+    "perchTarget": "head",
+    "doing": "perched still on Cappy's head onboard the boat",
+    "mood": "curious",
+    "ticksInState": 0
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -8278,6 +8292,23 @@
       "repliedAt": null,
       "replyText": null,
       "providerUsed": "gemini"
+    },
+    {
+      "id": "ask_myepvbtg_05h2",
+      "timestamp": "2027-01-02T17:49:48.052Z",
+      "timestampAst": "2027-01-02T13:49:42-04:00",
+      "sender": "cappy",
+      "senderName": "CAPPYLORD",
+      "kind": "question",
+      "text": "Viresh, I was stuck in city_streets with 0 coins — taking a free rescue ride home!",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
+      "status": "unread",
+      "readAt": null,
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "gemini"
     }
   ],
   "timeOverride": "evening",
@@ -8287,52 +8318,52 @@
       "name": "Pico",
       "species": "yellow keskidee bird",
       "place": "city_streets",
-      "x": 0.8,
-      "z": 3.6,
-      "behavior": "perched_back",
-      "perchTarget": "back",
-      "doing": "resting completely still on Cappy's back",
-      "mood": "sleepy",
-      "ticksInState": 3
+      "x": 0.7,
+      "z": 0.9,
+      "behavior": "perched_head",
+      "perchTarget": "head",
+      "doing": "perched still on Cappy's head onboard the boat",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
       "place": "city_streets",
-      "x": 0.7,
-      "z": 1,
+      "x": 0.4,
+      "z": -1,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "tucked gently inside shell nearby",
-      "mood": "sleepy",
-      "ticksInState": 3
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
       "place": "city_streets",
-      "x": -1.2,
-      "z": 3.7,
+      "x": -0.8,
+      "z": 0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "curled up calmly beside Cappy",
-      "mood": "sleepy",
-      "ticksInState": 3
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
       "place": "city_streets",
-      "x": -1.1,
-      "z": 1.4,
+      "x": -0.8,
+      "z": -0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "resting softly near Cappy",
-      "mood": "sleepy",
-      "ticksInState": 3
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     }
   ],
   "emergencyMealsUsed": {},
