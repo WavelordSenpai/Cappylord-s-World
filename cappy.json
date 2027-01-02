@@ -1,20 +1,20 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "boat_dock",
-  "action": "sensing lagoon breeze temperature",
-  "category": "explore",
-  "target": "boat_dock",
+  "place": "food_court",
+  "action": "sit under thatch roof",
+  "category": "rest",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "sensing lagoon breeze temperature",
-  "pendingSay": "Viresh, this pier breeze is sharp. The wood here loses its warmth much faster than the gazebo stone—data confirmed, bruv.",
-  "pendingReason": "I am testing my hypothesis about how open lagoon breezes affect surface cooling compared to sheltered areas.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "lastAction": "sit under thatch roof",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(groq/llama-3.3-70b-versatile: network/timeout: TypeError: Ca): exploring",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Viresh, this pier breeze is sharp. The wood here loses its warmth much faster than the gazebo stone—data confirmed, bruv.",
+  "lastSay": "...",
   "recentSays": [
     "Heading down to the garden beds to see how the ferns hold the night chill.",
     "The night dew on these hibiscus petals feels cool and sharp.",
@@ -26,11 +26,11 @@
     "Viresh, this pier breeze is sharp. The wood here loses its warmth much faster than the gazebo stone—data confirmed, bruv."
   ],
   "needs": {
-    "hunger": 0.835,
-    "energy": 0.976,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9775,
+    "hunger": 0.79,
+    "energy": 0.992,
+    "joy": 0.98,
+    "curiosity": 0.976,
+    "chill": 0.9975,
     "loneliness": 1,
     "boredom": 0
   },
@@ -3209,20 +3209,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "eating from food bowl",
-      "category": "eat",
-      "target": "home",
-      "t": "2027-01-02T09:48:50-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walking toward the Cliff",
-      "category": "explore",
-      "target": "lookout",
-      "t": "2027-01-02T09:49:05-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "sitting beside moai statues",
       "category": "explore",
       "target": "lookout",
@@ -3291,6 +3277,20 @@
       "target": "boat_dock",
       "t": "2027-01-02T09:59:15-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:00:43-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "sit under thatch roof",
+      "category": "rest",
+      "target": "food_court",
+      "t": "2027-01-02T10:00:58-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -3303,7 +3303,7 @@
     "gazebo": 212,
     "barrel_den": 127,
     "music_corner": 130,
-    "food_court": 123,
+    "food_court": 125,
     "mango_tree": 149,
     "boat_dock": 209,
     "home": 130
@@ -3324,22 +3324,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 45,
-    "totalGeminiCalls": 2468,
+    "geminiCallsToday": 48,
+    "totalGeminiCalls": 2471,
     "refusedCount": 60,
-    "fallbackCount": 519,
+    "fallbackCount": 521,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 1,
     "lastEmailAtMs": 1798898386777,
-    "totalTicks": 2559
+    "totalTicks": 2562
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798898355768,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798898473769,
+    "consecutiveGeminiErrors": 3
   },
   "sleep": {
     "isSleeping": false,
@@ -3361,12 +3361,12 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:00:19-04:00",
+  "lastSavedAt": "2027-01-02T10:00:38-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "groq/llama-3.3-70b-versatile: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "llama-3.3-70b-versatile",
+  "providerMode": "auto",
   "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
@@ -3432,13 +3432,13 @@
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 428,
+      "calls": 431,
       "ok": 0,
-      "errors": 428,
+      "errors": 431,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T22:31:01-04:00",
+      "lastUsedAt": "2027-01-02T10:01:13-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.1-8b-instant": {
@@ -3459,20 +3459,20 @@
       "errors": 7560
     },
     "groq": {
-      "calls": 856,
+      "calls": 859,
       "ok": 0,
-      "errors": 856
+      "errors": 859
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "mango_tree",
-    "x": -11.7,
-    "z": 4.3,
+    "x": -13,
+    "z": 2.9,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 253
+    "ticksInState": 256
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
