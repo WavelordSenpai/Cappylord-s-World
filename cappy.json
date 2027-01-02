@@ -628,17 +628,17 @@
   "autoRotationIndex": 18,
   "lastAttempts": [
     {
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "keyName": "GEMINI_API_KEY",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "keyName": "GROQ_API_KEY",
       "ok": false,
-      "status": 503,
-      "ms": 723,
-      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+      "status": 0,
+      "ms": 1,
+      "error": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255."
     }
   ],
-  "lastFallbackReason": "gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503 (723ms): http_503: { \"error\": { \"code\": 503, \"message\": \"This m)",
-  "lastAnsweredAt": "2027-01-02T11:34:03-04:00",
+  "lastFallbackReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteStr)",
+  "lastAnsweredAt": "2027-01-02T11:36:03-04:00",
   "action": "snack on fruit",
   "category": "eat",
   "target": "frosthaven",
@@ -648,8 +648,8 @@
   "ticksAtCurrentPlace": 3,
   "lastAction": "snack on fruit",
   "pendingSay": "...",
-  "pendingReason": "gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503 (723ms): http_503: { \"e",
-  "pendingBy": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503 (723ms): http_503: { \"error\": { \"code\": 503)",
+  "pendingReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError",
+  "pendingBy": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -664,10 +664,10 @@
   ],
   "needs": {
     "hunger": 0,
-    "energy": 0.16,
-    "joy": 0.06,
+    "energy": 0.096,
+    "joy": 0,
     "curiosity": 0,
-    "chill": 0.06,
+    "chill": 0,
     "loneliness": 1,
     "boredom": 1
   },
@@ -3900,62 +3900,6 @@
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:31:18-04:00",
-      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429 (98ms): rate_limited_429: { \"error\": { \"code\": 429, \"messag)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:31:33-04:00",
-      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429 (115ms): rate_limited_429: { \"error\": { \"code\": 429, \"messa)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:31:48-04:00",
-      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429 (100ms): rate_limited_429: { \"error\": { \"code\": 429, \"messa)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:32:03-04:00",
-      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429 (117ms): rate_limited_429: { \"error\": { \"code\": 429, \"messa)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:32:18-04:00",
-      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429 (108ms): rate_limited_429: { \"error\": { \"code\": 429, \"messa)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:32:33-04:00",
-      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429 (113ms): rate_limited_429: { \"error\": { \"code\": 429, \"messa)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:32:48-04:00",
-      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429 (134ms): rate_limited_429: { \"error\": { \"code\": 429, \"messa)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:33:03-04:00",
-      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven))"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
       "t": "2027-01-02T11:33:18-04:00",
       "by": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503 (1642ms): http_503: { \"error\": { \"code\": 50)"
     },
@@ -3979,6 +3923,62 @@
       "target": "frosthaven",
       "t": "2027-01-02T11:34:03-04:00",
       "by": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503 (723ms): http_503: { \"error\": { \"code\": 503)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:34:18-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:34:33-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:34:48-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:35:03-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:35:18-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:35:33-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:35:48-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:36:03-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     }
   ],
   "placeVisits": {
@@ -4015,22 +4015,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 311,
-    "totalGeminiCalls": 2734,
+    "geminiCallsToday": 319,
+    "totalGeminiCalls": 2742,
     "refusedCount": 117,
-    "fallbackCount": 658,
+    "fallbackCount": 666,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2828
+    "totalTicks": 2836
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798904043660,
-    "consecutiveGeminiErrors": 30
+    "lastGeminiCallMs": 1798904163668,
+    "consecutiveGeminiErrors": 38
   },
   "sleep": {
     "isSleeping": false,
@@ -4052,15 +4052,15 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:33:00-04:00",
+  "lastSavedAt": "2027-01-02T11:34:06-04:00",
   "lastSaveOk": true,
-  "lastError": "status=503 [GEMINI_API_KEY] gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503 (723ms): http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+  "lastError": "status=0 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "openai/gpt-oss-120b",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 0,
+  "forcedFailStreak": 8,
   "modelStats": {
     "gemini-3.5-flash-lite": {
       "calls": 2180,
@@ -4123,13 +4123,13 @@
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
-      "calls": 9,
+      "calls": 17,
       "ok": 0,
-      "errors": 9,
+      "errors": 17,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T11:07:06-04:00",
+      "lastUsedAt": "2027-01-02T11:36:03-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4160,9 +4160,9 @@
       "errors": 7774
     },
     "groq": {
-      "calls": 874,
+      "calls": 882,
       "ok": 0,
-      "errors": 874
+      "errors": 882
     }
   },
   "friend": {
@@ -4176,7 +4176,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 128
+    "ticksInState": 136
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6530,7 +6530,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 128
+      "ticksInState": 136
     },
     {
       "id": "shelly",
@@ -6543,7 +6543,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 128
+      "ticksInState": 136
     },
     {
       "id": "milo",
@@ -6556,7 +6556,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 128
+      "ticksInState": 136
     },
     {
       "id": "coco",
@@ -6569,7 +6569,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 128
+      "ticksInState": 136
     }
   ]
 }
