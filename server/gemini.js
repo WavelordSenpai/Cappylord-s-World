@@ -25,6 +25,7 @@ import {
   DEFAULT_PROVIDER_CONNECTIONS,
   GEMINI_MODELS,
   GROQ_MODELS,
+  MISTRAL_FREE_CANDIDATES,
   MISTRAL_MODELS,
   OPENAI_MODELS,
   OPENROUTER_MODELS,
@@ -39,6 +40,7 @@ import {
   isValidProvider,
   isValidProviderMode,
   normalizeProviderConnections,
+  probeMistralFreeModels,
 } from './llm.js';
 import {
   ALLOWED_DECOR_KINDS,
@@ -61,6 +63,7 @@ export {
   DEFAULT_PROVIDER_CONNECTIONS,
   GEMINI_MODELS,
   GROQ_MODELS,
+  MISTRAL_FREE_CANDIDATES,
   MISTRAL_MODELS,
   OPENAI_MODELS,
   OPENROUTER_MODELS,
@@ -74,6 +77,7 @@ export {
   isValidProvider,
   isValidProviderMode,
   normalizeProviderConnections,
+  probeMistralFreeModels,
 };
 const CATEGORY_KEYS = Object.keys(CONFIG.categories);
 
@@ -516,6 +520,7 @@ export async function decideWithGemini({
   mediaObservations = [],
   sharedLinks = [],
   inlineImages = [],
+  diaryTail = [],
   summaryText,
   trinidadNow,
   triggerReason,
@@ -541,21 +546,30 @@ export async function decideWithGemini({
     ...(Array.isArray(state.addedSheetLines) ? state.addedSheetLines.slice(-CONFIG.maxAddedSheetLines) : []),
   ];
 
+  // GENERAL TRIM (ALL PROVIDERS): max last 10 diary entries, concise learnings & vocab
+  const trimmedDiary10 = Array.isArray(diaryTail)
+    ? diaryTail.slice(-10).map((d) => ({
+        place: d.place || '',
+        action: String(d.action || '').slice(0, 60),
+        say: String(d.say || '').slice(0, 100),
+      }))
+    : [];
+
   // Last 5 real learnings (emergent insights Cappy recorded)
   const last5Learnings = (state.discoveries || [])
     .filter((d) => d && d.learned)
     .slice(-5)
-    .map((d) => `${d.place}: ${d.learned}`);
+    .map((d) => `${d.place}: ${String(d.learned).slice(0, 90)}`);
 
-  // Last 10 saved memories (including creator_message notes)
+  // Last 6 saved memories (no duplication)
   const recentMemories = (world?.memories || [])
-    .slice(-10)
-    .map((m) => m.note);
+    .slice(-6)
+    .map((m) => String(m.note || '').slice(0, 120));
 
-  // Learned vocabulary list
+  // Trim vocabulary list to latest 10 (never send full 149-word Learn queue)
   const vocabularyLearned = (world?.vocabulary || [])
-    .slice(-25)
-    .map((v) => ({ word: v.word, meaning: v.meaning }));
+    .slice(-10)
+    .map((v) => ({ word: v.word, meaning: String(v.meaning || '').slice(0, 80) }));
 
   const queuedCreatorMsgs = Array.isArray(pendingCreatorMessages) && pendingCreatorMessages.length > 0
     ? pendingCreatorMessages
@@ -654,41 +668,41 @@ export async function decideWithGemini({
             t: n.t,
           }))
         : [],
-    // Persistent Creator Log (Hardcore Rule: survives API rotation Gemini <-> Groq and timezone differences)
+    // Persistent Creator Log (trimmed to last 5 unread to keep prompt lean)
     creator_log_unread:
       Array.isArray(unreadCreatorLog) && unreadCreatorLog.length > 0
-        ? unreadCreatorLog.slice(-15).map((e) => ({
+        ? unreadCreatorLog.slice(-5).map((e) => ({
             id: e.id,
             kind: e.kind,
             sender: e.sender,
             sent_trinidad: e.timestampAst || e.timestamp,
-            text: e.text || '',
-            vision_or_transcript: e.mediaDescription || null,
+            text: String(e.text || '').slice(0, 500),
+            vision_or_transcript: e.mediaDescription ? String(e.mediaDescription).slice(0, 300) : null,
             url: e.mediaUrl || null,
           }))
         : [],
-    // Vision -> Text Bridge archive so even text-only providers remember what Cappy saw/heard
+    // Vision -> Text Bridge archive (trimmed to 3)
     recent_media_seen:
       Array.isArray(mediaObservations) && mediaObservations.length > 0
-        ? mediaObservations.slice(-6).map((e) => ({
+        ? mediaObservations.slice(-3).map((e) => ({
             kind: e.kind,
             sent_trinidad: e.timestampAst || e.timestamp,
-            viresh_caption: e.text || '',
-            what_cappy_saw: e.mediaDescription || '',
+            viresh_caption: String(e.text || '').slice(0, 160),
+            what_cappy_saw: String(e.mediaDescription || '').slice(0, 240),
             model_used: e.mediaMeta?.visionModel || null,
           }))
         : [],
     shared_links:
       Array.isArray(sharedLinks) && sharedLinks.length > 0
-        ? sharedLinks.slice(0, 6).map((l) =>
+        ? sharedLinks.slice(0, 2).map((l) =>
             l.ok
               ? {
                   url: l.url,
                   ok: true,
                   title: l.title || '',
-                  description: l.description || '',
-                  text_snippet: String(l.text || '').slice(0, 1200),
-                  images: Array.isArray(l.images) ? l.images.slice(0, 3) : [],
+                  description: String(l.description || '').slice(0, 200),
+                  text_snippet: String(l.text || '').slice(0, 450),
+                  images: Array.isArray(l.images) ? l.images.slice(0, 2) : [],
                   images_attached_to_prompt: Boolean(inlineImages.length > 0 && l.hasInlineImages),
                 }
               : {
@@ -701,28 +715,33 @@ export async function decideWithGemini({
     needs: state.needs,
     door_state: state.homeDoorOpen ? 'open' : 'closed',
     carrying_food: state.carryingFood || null,
-    // Factual real-world & spatial senses (NO hardcoded feeling rules!)
     awareness: awareness || null,
-    // Locked core sheet (includes Viresh Creator Bond) + lines Cappy earned during sleep dreams
-    character_sheet: characterSheetLines,
-    // World = cohesive 13-place Polynesian map + any places Cappy built & Viresh approved
-    world_places: formatWorldPlacesForPrompt(state.place, customPlaces),
+    character_sheet: characterSheetLines.slice(0, 14),
+    // Trim world_places: full description ONLY for current_place; compact metadata for the rest
+    world_places: formatWorldPlacesForPrompt(state.place, customPlaces).map((p) =>
+      p.id === state.place
+        ? p
+        : {
+            id: p.id,
+            name: p.name,
+            region: p.region,
+            travel_modes: p.travel_modes,
+            distance_from_you: p.distance_from_you,
+          }
+    ),
     world_summary: worldSummary
       ? {
           total_places: worldSummary.totalPlaces,
           total_things: worldSummary.totalThings,
-          map_size: worldSummary.mapLabel,
           pending_proposal: worldSummary.pendingProposal?.question || null,
           learned_words_count: (world?.vocabulary || []).length,
         }
       : null,
-    unvisited_places: unvisitedPlaces,
-    place_visit_counts: state.placeVisits || {},
-    // Emergent self = discovered purely from memory
+    unvisited_places: unvisitedPlaces.slice(0, 12),
     emergent_self: {
-      interests: (state.interests || []).slice(-20),
-      likes: (state.likes || []).slice(-10),
-      dislikes: (state.dislikes || []).slice(-15),
+      interests: (state.interests || []).slice(-10),
+      likes: (state.likes || []).slice(-8),
+      dislikes: (state.dislikes || []).slice(-8),
       open_question: state.openQuestion || null,
       last_reflection: state.lastReflection || null,
       active_goals: (state.wants || []).slice(0, 5).map((w) => ({
@@ -731,33 +750,74 @@ export async function decideWithGemini({
         kind: w.kind,
         progress: `${w.progress}/${w.goal}`,
       })),
-      recent_creator_asks: (state.creatorAsks || []).slice(-5).map((a) => a.text),
+      recent_creator_asks: (state.creatorAsks || []).slice(-3).map((a) => a.text),
     },
-    // Learning & Memory (always re-read every tick so learning persists and grows)
     learning: {
       last_5_learnings: last5Learnings,
-      recent_memories: recentMemories,
       vocabulary_learned: vocabularyLearned,
       things_built_count: (world?.things || []).length + (world?.places || []).length,
     },
-    // Compressed memory to stop repetition without flooding context
     compressed_memory: {
-      life_summary: String(summaryText || '').slice(0, 800),
+      life_summary: String(summaryText || '').slice(0, 500),
+      recent_diary_10: trimmedDiary10,
       recent_memories: recentMemories,
       recent_discoveries: (state.discoveries || []).slice(-4).map((d) => ({
         place: d.place,
         action: d.action,
-        learned: d.learned || d.reflection,
-        question: d.curiosityQuestion || null,
+        learned: String(d.learned || d.reflection || '').slice(0, 100),
       })),
-      last_8_actions: (state.recentActions || []).slice(-8).map((a) => `${a.action}@${a.target}`),
+      last_5_actions: (state.recentActions || []).slice(-5).map((a) => `${a.action}@${a.target}`),
       banned_recent_says: (state.recentSays || []).slice(-CONFIG.maxRecentSays),
     },
+  };
+
+  // GROQ-ONLY HARD TRIM (<8k tokens — NO full 149-word Learn queue, NO full history):
+  // Pass 1: last 5 diary entries + location / hunger / energy / coins / active message
+  const validPlaceIds = allPlaces.map((p) => `${p.id} (${p.name})`).join(', ');
+  const groqSystemText = [
+    'You are CAPPYLORD, a live capybara in Tunapuna, Trinidad. Creator: Viresh Singh (admin); Guests are friends of Viresh.',
+    'Animal friends: Pico, Shelly, Milo, Coco. React honestly to your needs, recent 5 diary entries, and messages.',
+    `Valid world_places target IDs: ${validPlaceIds}`,
+    'Never repeat last_action_banned or recent says. If must_move is true, pick a different target.',
+  ].join('\n');
+
+  const groqUserPayload = {
+    time_trinidad: trinidadNow.iso,
+    location: state.place,
+    travel: state.travel?.active ? { active: true, mode: state.travel.mode, to: state.travel.toPlace } : null,
+    hunger: Number((state.needs?.hunger ?? 0.5).toFixed(2)),
+    energy: Number((state.needs?.energy ?? 0.5).toFixed(2)),
+    chill: Number((state.needs?.chill ?? 0.5).toFixed(2)),
+    joy: Number((state.needs?.joy ?? 0.5).toFixed(2)),
+    coins: state.coins ?? 50,
+    must_move: state.travel?.active ? false : mustMove,
+    last_action_banned: state.lastAction || null,
+    nearby_food: Array.isArray(awareness?.nearby_food) ? awareness.nearby_food.slice(0, 6) : [],
+    creator_just_said: combinedAdminText ? combinedAdminText.slice(0, 500) : null,
+    guest_just_said: combinedGuestText ? combinedGuestText.slice(0, 300) : null,
+    last_5_diary: trimmedDiary10.slice(-5),
+    banned_recent_says: (state.recentSays || []).slice(-4),
+  };
+
+  // Groq Pass 2 (if 413 Request too large still occurs): ultra-trimmed last 3 diary entries
+  const groqUltraSystemText = `You are CAPPYLORD, capybara in Trinidad (creator Viresh). Valid targets: ${allPlaces.map((p) => p.id).join(', ')}.`;
+  const groqUltraUserPayload = {
+    location: state.place,
+    hunger: Number((state.needs?.hunger ?? 0.5).toFixed(2)),
+    energy: Number((state.needs?.energy ?? 0.5).toFixed(2)),
+    must_move: state.travel?.active ? false : mustMove,
+    last_action_banned: state.lastAction || null,
+    message: combinedAdminText ? combinedAdminText.slice(0, 260) : combinedGuestText ? combinedGuestText.slice(0, 200) : null,
+    last_3_diary: trimmedDiary10.slice(-3).map((d) => ({ place: d.place, action: d.action })),
   };
 
   const result = await callGeminiWithRotation({
     systemText: SYSTEM_PROMPT_TEMPLATE,
     userPayload,
+    groqSystemText,
+    groqUserPayload,
+    groqUltraSystemText,
+    groqUltraUserPayload,
     schema: buildDecisionSchema(world),
     kind: 'decision',
     providerMode,
@@ -792,6 +852,7 @@ export async function decideWithGemini({
       nextAutoRotationIndex: result.nextAutoRotationIndex,
       modelStats: result.modelStats,
       providerStats: result.providerStats,
+      providerConnections: result.providerConnections,
       attempts: result.attempts,
       rotationTrail: result.rotationTrail || null,
       error: `refused:${check.reason}`,
@@ -822,6 +883,7 @@ export async function decideWithGemini({
     nextAutoRotationIndex: result.nextAutoRotationIndex,
     modelStats: result.modelStats,
     providerStats: result.providerStats,
+    providerConnections: result.providerConnections,
     attempts: result.attempts,
     rotationTrail: result.rotationTrail || null,
     sayDeduped: check.sayDeduped,

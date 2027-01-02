@@ -172,27 +172,28 @@ interface BackendState {
   providerStats?: {
     gemini?: { calls?: number; ok?: number; errors?: number };
     groq?: { calls?: number; ok?: number; errors?: number };
-    openrouter?: { calls?: number; ok?: number; errors?: number };
+    openrouter?: { calls?: number; ok?: number; errors?: number; consecutiveTimeouts?: number; cooldownUntilMs?: number; cooldownReason?: string | null };
     cerebras?: { calls?: number; ok?: number; errors?: number };
-    mistral?: { calls?: number; ok?: number; errors?: number };
-    openai?: { calls?: number; ok?: number; errors?: number; creditsDisabled?: boolean; disabledReason?: string | null };
+    mistral?: { calls?: number; ok?: number; errors?: number; payOnly?: boolean; workingFreeModel?: string | null; disabledReason?: string | null };
   };
   providerConnections?: { cerebras?: boolean; mistral?: boolean };
-  openAiCreditsDisabled?: boolean;
-  openAiDisabledReason?: string | null;
+  openRouterCooldownUntilMs?: number;
+  openRouterCooldownReason?: string | null;
+  mistralPayOnly?: boolean;
+  mistralWorkingFreeModel?: string | null;
+  mistralDisabledReason?: string | null;
   hasGeminiKey?: boolean;
   hasGroqKey?: boolean;
   hasOpenRouterKey?: boolean;
   hasCerebrasKey?: boolean;
   hasMistralKey?: boolean;
-  hasOpenAiKey?: boolean;
   hasGrokKey?: boolean;
   keyNamesPresent?: string[];
   currentModel?: string;
   lastModel?: string | null;
   lastAnsweredAt?: string | null;
   lastFallbackReason?: string | null;
-  lastAttempts?: Array<{ provider: string; model: string; keyName?: string; ok: boolean; status: number; error?: string }>;
+  lastAttempts?: Array<{ provider: string; model: string; keyName?: string; ok: boolean; status: number; ms?: number; error?: string }>;
   modelStats?: Record<string, { calls?: number; ok?: number; errors?: number; retiredDate?: string | null }>;
   availableModels?: string[];
   availableGroqModels?: string[];
@@ -201,8 +202,6 @@ interface BackendState {
   autoOpenRouterModels?: string[];
   availableCerebrasModels?: string[];
   availableMistralModels?: string[];
-  availableOpenAiModels?: string[];
-  autoOpenAiModels?: string[];
   emailsToday?: number;
   emailsCap?: number;
   fakeBrain?: boolean;
@@ -297,9 +296,11 @@ const OPENROUTER_MODEL_OPTIONS = [
 
 const CEREBRAS_MODEL_OPTIONS = ['llama-3.3-70b'];
 
-const MISTRAL_MODEL_OPTIONS = ['mistral-small-latest'];
-
-const OPENAI_MODEL_OPTIONS = ['gpt-4o-mini'];
+const MISTRAL_MODEL_OPTIONS = [
+  'mistral-small-3.1-24b-instruct-2503',
+  'mistral-tiny',
+  'mistral-small',
+];
 
 const WORLD_PLACE_LABELS: Record<string, string> = {
   pond: 'Pond',
@@ -1619,14 +1620,10 @@ export default function App() {
     const mistralModels = liveState?.availableMistralModels?.length
       ? liveState.availableMistralModels
       : MISTRAL_MODEL_OPTIONS;
-    const openAiModels = liveState?.availableOpenAiModels?.length
-      ? liveState.availableOpenAiModels
-      : OPENAI_MODEL_OPTIONS;
     const wantsGroq = target === 'groq' || groqModels.includes(target);
     const wantsOpenRouter = target === 'openrouter' || openRouterModels.includes(target);
     const wantsCerebras = target === 'cerebras' || cerebrasModels.includes(target);
     const wantsMistral = target === 'mistral' || mistralModels.includes(target);
-    const wantsOpenAi = target === 'openai' || openAiModels.includes(target);
     if (mode !== 'live' || !backendUrl) {
       setPreviewProviderMode(target);
       writeStorage('cappy_preview_model', target);
@@ -1649,16 +1646,16 @@ export default function App() {
       setActionMsg('No CEREBRAS_API_KEY in Render');
       return;
     }
+    if (wantsMistral && (liveState?.mistralPayOnly || liveState?.providerStats?.mistral?.payOnly)) {
+      setActionMsg('Mistral is pay-only, no free model.');
+      return;
+    }
     if (wantsMistral && (liveState?.providerConnections?.mistral ?? true) === false) {
       setActionMsg('Mistral - Disconnected - Setup kept (click Reconnect first).');
       return;
     }
     if (wantsMistral && liveState?.hasMistralKey === false) {
       setActionMsg('No MISTRAL_API_KEY in Render');
-      return;
-    }
-    if (wantsOpenAi && liveState?.hasOpenAiKey === false) {
-      setActionMsg('No OPENAI_API_KEY in Render');
       return;
     }
 
@@ -1692,7 +1689,6 @@ export default function App() {
         hasOpenRouterKey?: boolean;
         hasCerebrasKey?: boolean;
         hasMistralKey?: boolean;
-        hasOpenAiKey?: boolean;
         hasGrokKey?: boolean;
         keyNamesPresent?: string[];
       };
@@ -1709,7 +1705,6 @@ export default function App() {
                 typeof switchData.hasCerebrasKey === 'boolean' ? switchData.hasCerebrasKey : prev.hasCerebrasKey,
               hasMistralKey:
                 typeof switchData.hasMistralKey === 'boolean' ? switchData.hasMistralKey : prev.hasMistralKey,
-              hasOpenAiKey: typeof switchData.hasOpenAiKey === 'boolean' ? switchData.hasOpenAiKey : prev.hasOpenAiKey,
               hasGrokKey: typeof switchData.hasGrokKey === 'boolean' ? switchData.hasGrokKey : prev.hasGrokKey,
               keyNamesPresent: Array.isArray(switchData.keyNamesPresent) ? switchData.keyNamesPresent : prev.keyNamesPresent,
             }
@@ -1750,6 +1745,8 @@ export default function App() {
       const data = (await res.json().catch(() => ({}))) as {
         providerConnections?: { cerebras?: boolean; mistral?: boolean };
         providerMode?: string;
+        mistralPayOnly?: boolean;
+        mistralDisabledReason?: string | null;
       };
       setLiveState((prev) =>
         prev
@@ -1757,6 +1754,9 @@ export default function App() {
               ...prev,
               providerConnections: data.providerConnections || prev.providerConnections,
               providerMode: data.providerMode || prev.providerMode,
+              mistralPayOnly: typeof data.mistralPayOnly === 'boolean' ? data.mistralPayOnly : prev.mistralPayOnly,
+              mistralDisabledReason:
+                typeof data.mistralDisabledReason !== 'undefined' ? data.mistralDisabledReason : prev.mistralDisabledReason,
             }
           : prev
       );
@@ -1768,6 +1768,29 @@ export default function App() {
       await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
       setActionMsg('Failed to update provider connection.');
+    }
+  };
+
+  const handleTestMistralFree = async () => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) {
+      setActionMsg('Connect LIVE to probe Mistral free models on Render.');
+      return;
+    }
+    setActionMsg('Testing Mistral free models (mistral-small-3.1-24b-instruct-2503 -> mistral-tiny -> mistral-small)...');
+    try {
+      const res = await fetch(`${backendUrl}/api/provider/test-mistral`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+      });
+      if (!res.ok) {
+        setActionMsg(`Mistral test failed: HTTP ${res.status}`);
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      setActionMsg(data.message || 'Mistral test complete.');
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+    } catch {
+      setActionMsg('Mistral test failed.');
     }
   };
 
@@ -2577,56 +2600,49 @@ export default function App() {
   const mistralModelsList = liveState?.availableMistralModels?.length
     ? liveState.availableMistralModels
     : MISTRAL_MODEL_OPTIONS;
-  const openAiModelsList = liveState?.availableOpenAiModels?.length
-    ? liveState.availableOpenAiModels
-    : OPENAI_MODEL_OPTIONS;
   const geminiModelsList = liveState?.availableModels?.length
     ? liveState.availableModels
     : GEMINI_MODEL_OPTIONS;
   const rawProviderMode = isLive ? (liveState?.providerMode || 'auto') : previewProviderMode;
   const inferredFromMode =
-    rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
-      ? 'groq'
-      : rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
+    rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
       ? 'openrouter'
+      : rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
+      ? 'groq'
       : rawProviderMode === 'cerebras' || cerebrasModelsList.includes(rawProviderMode)
       ? 'cerebras'
       : rawProviderMode === 'mistral' || mistralModelsList.includes(rawProviderMode)
       ? 'mistral'
-      : rawProviderMode === 'openai' || openAiModelsList.includes(rawProviderMode)
-      ? 'openai'
-      : 'gemini';
+      : rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
+      ? 'gemini'
+      : 'openrouter';
   // Show which provider/model ACTUALLY answered the last tick (not just what was requested).
   const activeProviderKey = isLive
     ? (liveState?.lastProvider || liveState?.currentProvider || inferredFromMode)
     : inferredFromMode;
   const activeProviderName =
-    activeProviderKey === 'groq'
-      ? 'Groq'
-      : activeProviderKey === 'openrouter'
+    activeProviderKey === 'openrouter'
       ? 'OpenRouter'
+      : activeProviderKey === 'groq'
+      ? 'Groq'
       : activeProviderKey === 'cerebras'
       ? 'Cerebras'
       : activeProviderKey === 'mistral'
       ? 'Mistral'
-      : activeProviderKey === 'openai'
-      ? 'OpenAI'
       : activeProviderKey === 'fallback'
       ? 'Fallback'
       : 'Gemini';
   const activeModelName = isLive
     ? (liveState?.lastModel ||
        liveState?.currentModel ||
-       (activeProviderKey === 'groq'
-         ? groqModelsList[0]
-         : activeProviderKey === 'openrouter'
+       (activeProviderKey === 'openrouter'
          ? openRouterModelsList[0]
+         : activeProviderKey === 'groq'
+         ? groqModelsList[0]
          : activeProviderKey === 'cerebras'
          ? cerebrasModelsList[0]
          : activeProviderKey === 'mistral'
          ? mistralModelsList[0]
-         : activeProviderKey === 'openai'
-         ? openAiModelsList[0]
          : activeProviderKey === 'fallback'
          ? 'fallback'
          : geminiModelsList[0]))
@@ -2634,19 +2650,16 @@ export default function App() {
        groqModelsList.includes(rawProviderMode) ||
        openRouterModelsList.includes(rawProviderMode) ||
        cerebrasModelsList.includes(rawProviderMode) ||
-       mistralModelsList.includes(rawProviderMode) ||
-       openAiModelsList.includes(rawProviderMode)
+       mistralModelsList.includes(rawProviderMode)
        ? rawProviderMode
-       : (activeProviderKey === 'groq'
-          ? groqModelsList[0]
-          : activeProviderKey === 'openrouter'
+       : (activeProviderKey === 'openrouter'
           ? openRouterModelsList[0]
+          : activeProviderKey === 'groq'
+          ? groqModelsList[0]
           : activeProviderKey === 'cerebras'
           ? cerebrasModelsList[0]
           : activeProviderKey === 'mistral'
           ? mistralModelsList[0]
-          : activeProviderKey === 'openai'
-          ? openAiModelsList[0]
           : geminiModelsList[0]));
   const statusLine1 = isLive
     ? offlineSince
@@ -2666,26 +2679,23 @@ export default function App() {
       ? `${activeProviderName} · ${activeModelName}`
       : `${clockStr} AST · ${activeSay}`;
   const providerDropdownValue =
-    rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
+    rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
+      ? 'openrouter'
+      : rawProviderMode === 'gemini' || geminiModelsList.includes(rawProviderMode)
       ? 'gemini'
       : rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
       ? 'groq'
-      : rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
-      ? 'openrouter'
-      : rawProviderMode === 'cerebras' || cerebrasModelsList.includes(rawProviderMode)
-      ? 'cerebras'
       : rawProviderMode === 'mistral' || mistralModelsList.includes(rawProviderMode)
       ? 'mistral'
-      : rawProviderMode === 'openai' || openAiModelsList.includes(rawProviderMode)
-      ? 'openai'
+      : rawProviderMode === 'cerebras' || cerebrasModelsList.includes(rawProviderMode)
+      ? 'cerebras'
       : 'auto';
   const modelDropdownValue =
     geminiModelsList.includes(rawProviderMode) ||
     groqModelsList.includes(rawProviderMode) ||
     openRouterModelsList.includes(rawProviderMode) ||
     cerebrasModelsList.includes(rawProviderMode) ||
-    mistralModelsList.includes(rawProviderMode) ||
-    openAiModelsList.includes(rawProviderMode)
+    mistralModelsList.includes(rawProviderMode)
       ? rawProviderMode
       : 'auto';
 
@@ -4171,15 +4181,21 @@ export default function App() {
                 hasOpenRouterKey={liveState?.hasOpenRouterKey}
                 hasCerebrasKey={liveState?.hasCerebrasKey}
                 hasMistralKey={liveState?.hasMistralKey}
-                hasOpenAiKey={liveState?.hasOpenAiKey}
-                openAiCreditsDisabled={Boolean(
-                  liveState?.openAiCreditsDisabled ?? liveState?.providerStats?.openai?.creditsDisabled
-                )}
-                openAiDisabledReason={
-                  liveState?.openAiDisabledReason ?? liveState?.providerStats?.openai?.disabledReason ?? null
-                }
                 hasGrokKey={liveState?.hasGrokKey}
                 keyNamesPresent={liveState?.keyNamesPresent || []}
+                openRouterCooldownUntilMs={
+                  liveState?.openRouterCooldownUntilMs ?? liveState?.providerStats?.openrouter?.cooldownUntilMs ?? 0
+                }
+                openRouterCooldownReason={
+                  liveState?.openRouterCooldownReason ?? liveState?.providerStats?.openrouter?.cooldownReason ?? null
+                }
+                mistralPayOnly={Boolean(liveState?.mistralPayOnly ?? liveState?.providerStats?.mistral?.payOnly)}
+                mistralWorkingFreeModel={
+                  liveState?.mistralWorkingFreeModel ?? liveState?.providerStats?.mistral?.workingFreeModel ?? null
+                }
+                mistralDisabledReason={
+                  liveState?.mistralDisabledReason ?? liveState?.providerStats?.mistral?.disabledReason ?? null
+                }
                 lastProvider={liveState?.lastProvider || null}
                 lastModel={liveState?.lastModel || null}
                 lastFallbackReason={liveState?.lastFallbackReason || null}
@@ -4189,7 +4205,6 @@ export default function App() {
                 openRouterModelsList={openRouterModelsList}
                 cerebrasModelsList={cerebrasModelsList}
                 mistralModelsList={mistralModelsList}
-                openAiModelsList={openAiModelsList}
                 providerConnections={
                   isLive
                     ? {
@@ -4221,6 +4236,7 @@ export default function App() {
                 npcDiscovery={liveState?.npcDiscovery || null}
                 onSwitchProvider={handleSwitchProvider}
                 onToggleProviderConnection={handleToggleProviderConnection}
+                onTestMistralFree={handleTestMistralFree}
                 onRefillBowl={handleRefillBowl}
                 onSaveNow={handleSaveNow}
                 onTestEmail={handleTestEmail}

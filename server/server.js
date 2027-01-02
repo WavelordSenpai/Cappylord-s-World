@@ -26,7 +26,6 @@ import {
   hasGeminiApiKey,
   hasGroqApiKey,
   hasMistralApiKey,
-  hasOpenAiApiKey,
   hasOpenRouterApiKey,
 } from './gemini.js';
 import { VALID_PROVIDER_MODES, isValidProviderMode } from './llm.js';
@@ -415,6 +414,24 @@ app.post('/api/provider/connection', requireAdmin, async (req, res) => {
   if (!result.ok) {
     return res.status(400).json({ error: result.error });
   }
+  res.json(result);
+});
+
+// ADMIN ONLY: probe Mistral free-tier candidates (mistral-small-3.1-24b-instruct-2503 -> mistral-tiny -> mistral-small)
+app.post('/api/provider/test-mistral', requireAdmin, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const result = await brain.testMistralFree();
+  res.json(result);
+});
+
+// ADMIN ONLY: probe Mistral free-tier candidates (mistral-small-3.1-24b-instruct-2503 -> mistral-tiny -> mistral-small)
+app.post('/api/provider/test-mistral', requireAdmin, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const result = await brain.testMistralFree();
   res.json(result);
 });
 
@@ -898,7 +915,7 @@ async function start() {
     const hasResendKey = String(process.env.RESEND_API_KEY || '').trim().length > 0;
     console.log(`[CAPPYLORD] HTTP listening on :${PORT}`);
     console.log(
-      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGroqKey=${hasGroqApiKey()} | hasOpenRouterKey=${hasOpenRouterApiKey()} | hasGeminiKey=${hasGeminiApiKey()} | hasCerebrasKey=${hasCerebrasApiKey()} | hasMistralKey=${hasMistralApiKey()} | hasOpenAiKey=${hasOpenAiApiKey()} | hasGithubToken=${hasGithubToken} | hasAdminPassport=${Boolean(EFFECTIVE_ADMIN_SECRET)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
+      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasOpenRouterKey=${hasOpenRouterApiKey()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | hasCerebrasKey=${hasCerebrasApiKey()} | hasMistralKey=${hasMistralApiKey()} | hasGithubToken=${hasGithubToken} | hasAdminPassport=${Boolean(EFFECTIVE_ADMIN_SECRET)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
     );
   });
 

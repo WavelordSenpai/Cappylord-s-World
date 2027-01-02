@@ -128,21 +128,22 @@ interface AdminPanelProps {
   hasOpenRouterKey?: boolean;
   hasCerebrasKey?: boolean;
   hasMistralKey?: boolean;
-  hasOpenAiKey?: boolean;
-  openAiCreditsDisabled?: boolean;
-  openAiDisabledReason?: string | null;
   hasGrokKey?: boolean;
   keyNamesPresent?: string[];
+  openRouterCooldownUntilMs?: number;
+  openRouterCooldownReason?: string | null;
+  mistralPayOnly?: boolean;
+  mistralWorkingFreeModel?: string | null;
+  mistralDisabledReason?: string | null;
   lastProvider?: string | null;
   lastModel?: string | null;
   lastFallbackReason?: string | null;
-  lastAttempts?: Array<{ provider: string; model: string; keyName?: string; ok: boolean; status: number; error?: string }>;
+  lastAttempts?: Array<{ provider: string; model: string; keyName?: string; ok: boolean; status: number; ms?: number; error?: string }>;
   geminiModelsList: string[];
   groqModelsList: string[];
   openRouterModelsList?: string[];
   cerebrasModelsList?: string[];
   mistralModelsList?: string[];
-  openAiModelsList?: string[];
   providerConnections?: { cerebras?: boolean; mistral?: boolean };
   callsToday?: number;
   callsCap?: number | null;
@@ -167,6 +168,7 @@ interface AdminPanelProps {
   pendingProposal: PendingBigProposal | null;
   onSwitchProvider: (payload: { provider?: string; model?: string }) => Promise<void>;
   onToggleProviderConnection?: (provider: 'cerebras' | 'mistral', connected: boolean) => Promise<void>;
+  onTestMistralFree?: () => Promise<void>;
   onRefillBowl: () => Promise<void>;
   onSaveNow: () => Promise<void>;
   onTestEmail?: () => Promise<void>;
@@ -220,9 +222,10 @@ const MODEL_TIER_LABELS: Record<string, string> = {
   'google/gemma-4-31b-it:free': 'google/gemma-4-31b-it:free · OpenRouter Free ($0)',
   'z-ai/glm-5.3:free': 'z-ai/glm-5.3:free · OpenRouter Free ($0)',
   'nvidia/nemotron-3.5-lightning:free': 'nvidia/nemotron-3.5-lightning:free · OpenRouter Free ($0)',
-  'llama-3.3-70b': 'llama-3.3-70b · Cerebras (last resort · credits)',
-  'mistral-small-latest': 'mistral-small-latest · Mistral (last resort · credits)',
-  'gpt-4o-mini': 'gpt-4o-mini · OpenAI (manual · $0 credits)',
+  'llama-3.3-70b': 'llama-3.3-70b · Cerebras (disconnected · setup kept)',
+  'mistral-small-3.1-24b-instruct-2503': 'mistral-small-3.1-24b-instruct-2503 · Mistral Free Check 1',
+  'mistral-tiny': 'mistral-tiny · Mistral Free Check 2',
+  'mistral-small': 'mistral-small · Mistral Free Check 3',
 };
 
 function labelForModel(m: string): string {
@@ -247,11 +250,13 @@ export function AdminPanel({
   hasOpenRouterKey,
   hasCerebrasKey,
   hasMistralKey,
-  hasOpenAiKey,
-  openAiCreditsDisabled = false,
-  openAiDisabledReason = null,
   hasGrokKey,
   keyNamesPresent = [],
+  openRouterCooldownUntilMs = 0,
+  openRouterCooldownReason = null,
+  mistralPayOnly = false,
+  mistralWorkingFreeModel = null,
+  mistralDisabledReason = null,
   lastProvider = null,
   lastModel = null,
   lastFallbackReason = null,
@@ -265,8 +270,11 @@ export function AdminPanel({
     'nvidia/nemotron-3.5-lightning:free',
   ],
   cerebrasModelsList = ['llama-3.3-70b'],
-  mistralModelsList = ['mistral-small-latest'],
-  openAiModelsList = ['gpt-4o-mini'],
+  mistralModelsList = [
+    'mistral-small-3.1-24b-instruct-2503',
+    'mistral-tiny',
+    'mistral-small',
+  ],
   providerConnections = { cerebras: false, mistral: true },
   callsToday,
   callsCap,
@@ -291,6 +299,7 @@ export function AdminPanel({
   pendingProposal,
   onSwitchProvider,
   onToggleProviderConnection,
+  onTestMistralFree,
   onRefillBowl,
   onSaveNow,
   onTestEmail,
@@ -329,19 +338,17 @@ export function AdminPanel({
     ? 'gemini-3.5-flash-lite'
     : geminiModelsList[geminiModelsList.length - 1];
   const groqPrimary = groqModelsList[0] || 'openai/gpt-oss-120b';
-  const openRouterPrimary = openRouterModelsList[0] || 'openrouter/free';
   const cerebrasPrimary = cerebrasModelsList[0] || 'llama-3.3-70b';
-  const mistralPrimary = mistralModelsList[0] || 'mistral-small-latest';
-  const openAiPrimary = openAiModelsList[0] || 'gpt-4o-mini';
+  const mistralPrimary = mistralWorkingFreeModel || mistralModelsList[0] || 'mistral-small-3.1-24b-instruct-2503';
   const cerebrasConnected = Boolean(providerConnections?.cerebras);
-  const mistralConnected = providerConnections?.mistral ?? true;
+  const mistralConnected = Boolean(providerConnections?.mistral ?? true) && !mistralPayOnly;
+  const openRouterCooldownSecs = Math.max(0, Math.ceil((Number(openRouterCooldownUntilMs || 0) - Date.now()) / 1000));
   const activeAutoLabel = [
-    'Groq',
     'OpenRouter',
     'Gemini Low',
     'Gemini High',
-    ...(cerebrasConnected ? ['Cerebras'] : []),
-    ...(mistralConnected ? ['Mistral'] : []),
+    'Groq',
+    ...(mistralConnected ? ['Mistral (free)'] : []),
   ].join(' → ');
 
   const triggerSwitch = async (payload: { provider?: string; model?: string }) => {
@@ -358,6 +365,16 @@ export function AdminPanel({
     setSwitchingModel(true);
     try {
       await onToggleProviderConnection(provider, connected);
+    } finally {
+      setSwitchingModel(false);
+    }
+  };
+
+  const triggerTestMistral = async () => {
+    if (!onTestMistralFree) return;
+    setSwitchingModel(true);
+    try {
+      await onTestMistralFree();
     } finally {
       setSwitchingModel(false);
     }
@@ -605,7 +622,6 @@ export function AdminPanel({
             hasOpenRouterKey === undefined &&
             hasCerebrasKey === undefined &&
             hasMistralKey === undefined &&
-            hasOpenAiKey === undefined &&
             keyNamesPresent.length === 0
               ? lastProvider === 'gemini'
                 ? 'GEMINI present (answering)'
@@ -617,16 +633,13 @@ export function AdminPanel({
                 ? 'CEREBRAS present (answering)'
                 : lastProvider === 'mistral'
                 ? 'MISTRAL present (answering)'
-                : lastProvider === 'openai'
-                ? 'OPENAI present (answering)'
                 : 'checking server env (redeploy backend if missing)'
               : [
-                  `GROQ ${hasGroqKey || keyNamesPresent.includes('GROQ_API_KEY') ? 'present' : 'missing'}`,
                   `OPENROUTER ${hasOpenRouterKey || keyNamesPresent.includes('OPENROUTER_API_KEY') ? 'present' : 'missing'}`,
                   `GEMINI ${hasGeminiKey || keyNamesPresent.includes('GEMINI_API_KEY') ? 'present' : 'missing'}`,
-                  `MISTRAL ${hasMistralKey || keyNamesPresent.includes('MISTRAL_API_KEY') ? 'present' : 'missing'} - ${mistralConnected ? 'Connected' : 'Disconnected'}`,
+                  `GROQ ${hasGroqKey || keyNamesPresent.includes('GROQ_API_KEY') ? 'present' : 'missing'}`,
+                  `MISTRAL ${hasMistralKey || keyNamesPresent.includes('MISTRAL_API_KEY') ? 'present' : 'missing'} - ${mistralPayOnly ? 'Pay-only (disconnected)' : mistralConnected ? 'Connected' : 'Disconnected'}`,
                   `CEREBRAS ${hasCerebrasKey || keyNamesPresent.includes('CEREBRAS_API_KEY') ? 'present' : 'missing'} - ${cerebrasConnected ? 'Connected' : 'Disconnected'}`,
-                  `OPENAI ${hasOpenAiKey || keyNamesPresent.includes('OPENAI_API_KEY') ? 'present' : 'missing'}`,
                   ...(hasGrokKey ? ['GROK present'] : []),
                 ].join(' · ')}
           </span>
@@ -639,8 +652,7 @@ export function AdminPanel({
             requestedExact !== 'groq' &&
             requestedExact !== 'openrouter' &&
             requestedExact !== 'cerebras' &&
-            requestedExact !== 'mistral' &&
-            requestedExact !== 'openai';
+            requestedExact !== 'mistral';
           if (!isForcedExact) return null;
           if (lastProvider === 'fallback' || lastModel === 'fallback') {
             return (
@@ -664,7 +676,7 @@ export function AdminPanel({
           type="button"
           disabled={switchingModel}
           onClick={() => void triggerSwitch({ provider: 'auto' })}
-          title={`Auto Rotate: ${activeAutoLabel}. Cerebras & Mistral setup kept (${!cerebrasConnected && !mistralConnected ? 'disconnected' : 'last resort'}), OpenAI excluded ($0 credits).`}
+          title={`Active Seek Auto Rotate: ${activeAutoLabel}. Max 2 loops, never repeats same provider consecutively, OpenAI removed.`}
           className={`w-full min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer flex flex-wrap items-center justify-between gap-2 disabled:opacity-50 ${
             modelDropdownValue === 'auto' && providerDropdownValue === 'auto'
               ? 'bg-[#5fa99c] text-[#07111d] border-[#7ee0d1]'
@@ -682,36 +694,23 @@ export function AdminPanel({
             }`}
           >
             {modelDropdownValue === 'auto' && providerDropdownValue === 'auto'
-              ? !cerebrasConnected && mistralConnected
-                ? 'ACTIVE · Mistral last resort · Cerebras disconnected'
-                : !cerebrasConnected && !mistralConnected
-                ? 'ACTIVE · Cerebras/Mistral disconnected'
-                : 'ACTIVE · Last-resort credits protected'
+              ? openRouterCooldownSecs > 0
+                ? `ACTIVE · OpenRouter cooldown (${openRouterCooldownSecs}s)`
+                : mistralPayOnly
+                ? 'ACTIVE · Mistral pay-only · Cerebras off'
+                : 'ACTIVE · Active Seek (2 loops max)'
               : 'Tap to enable'}
           </span>
         </button>
 
-        {openAiCreditsDisabled && (
+        {openRouterCooldownSecs > 0 && (
           <div className="rounded-md border border-[#f59e0b]/40 bg-[#2b1d07]/60 px-2.5 py-1 text-[10.5px] font-mono text-[#fde68a]">
-            {openAiDisabledReason || 'OpenAI 429: no credits remaining'} — excluded from Auto Rotate (no retry loop).
+            {openRouterCooldownReason || `OpenRouter cooling down for ${openRouterCooldownSecs}s — using Gemini as primary, retries automatically after cooldown.`}
           </div>
         )}
 
         {/* Individual provider / tier overrides */}
         <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            disabled={switchingModel || hasGroqKey === false}
-            onClick={() => void triggerSwitch({ model: groqPrimary })}
-            title={hasGroqKey === false ? 'Add GROQ_API_KEY on Render to enable Groq GPT-OSS' : `Switch to ${groqPrimary}`}
-            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
-              modelDropdownValue === groqPrimary || (providerDropdownValue === 'groq' && modelDropdownValue === 'auto')
-                ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
-                : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
-            }`}
-          >
-            Groq GPT-OSS
-          </button>
           <button
             type="button"
             disabled={switchingModel || hasOpenRouterKey === false}
@@ -727,7 +726,7 @@ export function AdminPanel({
                 : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
             }`}
           >
-            OpenRouter
+            OpenRouter (Primary)
           </button>
           <button
             type="button"
@@ -755,35 +754,29 @@ export function AdminPanel({
           </button>
           <button
             type="button"
-            disabled={switchingModel || !cerebrasConnected || hasCerebrasKey === false}
-            onClick={() => void triggerSwitch({ model: cerebrasPrimary })}
-            title={
-              !cerebrasConnected
-                ? 'Cerebras - Disconnected - Setup kept (click Reconnect below to use)'
-                : hasCerebrasKey === false
-                ? 'Add CEREBRAS_API_KEY on Render to enable Cerebras'
-                : `LAST RESORT ONLY (credits): ${cerebrasPrimary}`
-            }
-            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${
-              !cerebrasConnected
-                ? 'bg-[#151e29] text-[#7b8da1] border-[#64748b]/30 opacity-60 cursor-not-allowed'
-                : modelDropdownValue === cerebrasPrimary || providerDropdownValue === 'cerebras'
-                ? 'bg-[#f59e0b] text-[#07111d] border-[#fde68a] cursor-pointer'
-                : 'bg-[#102236] text-[#fde68a] border-[#f59e0b]/40 hover:border-[#f59e0b] cursor-pointer disabled:opacity-45'
+            disabled={switchingModel || hasGroqKey === false}
+            onClick={() => void triggerSwitch({ model: groqPrimary })}
+            title={hasGroqKey === false ? 'Add GROQ_API_KEY on Render to enable Groq GPT-OSS' : `Switch to ${groqPrimary} (hard-trimmed <=5 diary)`}
+            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+              modelDropdownValue === groqPrimary || (providerDropdownValue === 'groq' && modelDropdownValue === 'auto')
+                ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
+                : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
             }`}
           >
-            {cerebrasConnected ? 'Cerebras (last resort)' : 'Cerebras · Disconnected'}
+            Groq GPT-OSS
           </button>
           <button
             type="button"
             disabled={switchingModel || !mistralConnected || hasMistralKey === false}
             onClick={() => void triggerSwitch({ model: mistralPrimary })}
             title={
-              !mistralConnected
+              mistralPayOnly
+                ? 'Mistral is pay-only, no free model'
+                : !mistralConnected
                 ? 'Mistral - Disconnected - Setup kept (click Reconnect below to use)'
                 : hasMistralKey === false
                 ? 'Add MISTRAL_API_KEY on Render to enable Mistral'
-                : `LAST RESORT ONLY (credits): ${mistralPrimary}`
+                : `LAST RESORT ONLY (free model): ${mistralPrimary}`
             }
             className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${
               !mistralConnected
@@ -793,28 +786,36 @@ export function AdminPanel({
                 : 'bg-[#102236] text-[#fde68a] border-[#f59e0b]/40 hover:border-[#f59e0b] cursor-pointer disabled:opacity-45'
             }`}
           >
-            {mistralConnected ? 'Mistral (last resort)' : 'Mistral · Disconnected'}
+            {mistralPayOnly
+              ? 'Mistral · Pay-only'
+              : mistralConnected
+              ? 'Mistral (free last resort)'
+              : 'Mistral · Disconnected'}
           </button>
           <button
             type="button"
-            disabled={switchingModel || hasOpenAiKey === false}
-            onClick={() => void triggerSwitch({ model: openAiPrimary })}
+            disabled={switchingModel || !cerebrasConnected || hasCerebrasKey === false}
+            onClick={() => void triggerSwitch({ model: cerebrasPrimary })}
             title={
-              hasOpenAiKey === false
-                ? 'Add OPENAI_API_KEY on Render to enable OpenAI GPT-4o-mini (manual only)'
-                : 'Manual only — excluded from Auto Rotate ($0 credits)'
+              !cerebrasConnected
+                ? 'Cerebras - Disconnected - Setup kept (click Reconnect below to use)'
+                : hasCerebrasKey === false
+                ? 'Add CEREBRAS_API_KEY on Render to enable Cerebras'
+                : `Manual only (credits): ${cerebrasPrimary}`
             }
-            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
-              modelDropdownValue === openAiPrimary || providerDropdownValue === 'openai'
-                ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
-                : 'bg-[#102236] text-[#9fb5cb] border-[#94b3d6]/25 hover:border-[#f59e0b]'
+            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${
+              !cerebrasConnected
+                ? 'bg-[#151e29] text-[#7b8da1] border-[#64748b]/30 opacity-60 cursor-not-allowed'
+                : modelDropdownValue === cerebrasPrimary || providerDropdownValue === 'cerebras'
+                ? 'bg-[#f59e0b] text-[#07111d] border-[#fde68a] cursor-pointer'
+                : 'bg-[#102236] text-[#fde68a] border-[#f59e0b]/40 hover:border-[#f59e0b] cursor-pointer disabled:opacity-45'
             }`}
           >
-            OpenAI GPT-4o-mini ($0)
+            {cerebrasConnected ? 'Cerebras (manual)' : 'Cerebras · Disconnected'}
           </button>
         </div>
 
-        {/* Disconnected credit-provider cards — Setup & keys kept, Reconnect for later */}
+        {/* Credit / Free-check provider cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div
             className={`rounded-lg border px-2.5 py-2 flex items-center justify-between gap-2 ${
@@ -826,7 +827,7 @@ export function AdminPanel({
             <div className="min-w-0">
               <div className="text-[11px] font-semibold truncate">
                 {cerebrasConnected
-                  ? 'Cerebras - Connected (Last resort)'
+                  ? 'Cerebras - Connected (Manual)'
                   : 'Cerebras - Disconnected - Setup kept'}
               </div>
               <div className="text-[10px] font-mono truncate opacity-80">
@@ -850,31 +851,45 @@ export function AdminPanel({
             className={`rounded-lg border px-2.5 py-2 flex items-center justify-between gap-2 ${
               mistralConnected
                 ? 'border-[#5fa99c]/45 bg-[#0e2429]/70 text-[#d7faf3]'
-                : 'border-[#64748b]/30 bg-[#0d1622]/75 text-[#8797a9] opacity-80'
+                : 'border-[#64748b]/30 bg-[#0d1622]/75 text-[#8797a9] opacity-85'
             }`}
           >
             <div className="min-w-0">
               <div className="text-[11px] font-semibold truncate">
-                {mistralConnected
+                {mistralPayOnly
+                  ? mistralDisabledReason || 'Mistral is pay-only, no free model'
+                  : mistralConnected
                   ? `${hasMistralKey || keyNamesPresent.includes('MISTRAL_API_KEY') ? 'MISTRAL present' : 'Mistral'} - Connected`
                   : 'Mistral - Disconnected - Setup kept'}
               </div>
               <div className="text-[10px] font-mono truncate opacity-80">
-                {mistralPrimary} · Last resort only (credits)
+                {mistralWorkingFreeModel ? `Free: ${mistralWorkingFreeModel}` : `${mistralPrimary} · Free check only`}
               </div>
             </div>
-            <button
-              type="button"
-              disabled={switchingModel}
-              onClick={() => void triggerToggleConnection('mistral', !mistralConnected)}
-              className={`min-h-[28px] px-2.5 rounded-md text-[10.5px] font-bold border cursor-pointer shrink-0 disabled:opacity-45 ${
-                mistralConnected
-                  ? 'bg-[#102236] text-[#fde68a] border-[#f59e0b]/45 hover:border-[#f59e0b]'
-                  : 'bg-[#16273b] text-[#d8e6f5] border-[#5fa99c]/50 hover:border-[#7ee0d1]'
-              }`}
-            >
-              {mistralConnected ? 'Disconnect' : 'Reconnect'}
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              {isLive && onTestMistralFree && (
+                <button
+                  type="button"
+                  disabled={switchingModel || hasMistralKey === false}
+                  onClick={() => void triggerTestMistral()}
+                  className="min-h-[28px] px-2 rounded-md text-[10px] font-bold border border-[#94b3d6]/35 bg-[#102236] text-[#d8e6f5] cursor-pointer disabled:opacity-45"
+                >
+                  Test Free
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={switchingModel}
+                onClick={() => void triggerToggleConnection('mistral', !mistralConnected)}
+                className={`min-h-[28px] px-2.5 rounded-md text-[10.5px] font-bold border cursor-pointer disabled:opacity-45 ${
+                  mistralConnected
+                    ? 'bg-[#102236] text-[#fde68a] border-[#f59e0b]/45 hover:border-[#f59e0b]'
+                    : 'bg-[#16273b] text-[#d8e6f5] border-[#5fa99c]/50 hover:border-[#7ee0d1]'
+                }`}
+              >
+                {mistralConnected ? 'Disconnect' : 'Reconnect'}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -893,14 +908,7 @@ export function AdminPanel({
               <option value="auto">
                 Auto ({activeAutoLabel})
               </option>
-              <optgroup label="Groq">
-                {groqModelsList.map((m) => (
-                  <option key={m} value={m}>
-                    {labelForModel(m)}{hasGroqKey === false ? ' (no key)' : ''}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="OpenRouter — Free ($0)">
+              <optgroup label="OpenRouter — Primary Free ($0)">
                 {openRouterModelsList.map((m) => (
                   <option key={m} value={m}>
                     {labelForModel(m)}{hasOpenRouterKey === false ? ' (no key)' : ''}
@@ -925,27 +933,26 @@ export function AdminPanel({
                     </option>
                   ))}
               </optgroup>
-              <optgroup label={`Cerebras — ${cerebrasConnected ? 'Last Resort (Credits)' : 'Disconnected - Setup kept'}`}>
+              <optgroup label="Groq (Hard-trimmed <=5 diary)">
+                {groqModelsList.map((m) => (
+                  <option key={m} value={m}>
+                    {labelForModel(m)}{hasGroqKey === false ? ' (no key)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={`Mistral — ${mistralPayOnly ? 'Pay-only (disconnected)' : mistralConnected ? 'Free check (Last Resort)' : 'Disconnected - Setup kept'}`}>
+                {mistralModelsList.map((m) => (
+                  <option key={m} value={m} disabled={!mistralConnected}>
+                    {labelForModel(m)}
+                    {mistralPayOnly ? ' (pay-only)' : !mistralConnected ? ' (disconnected · setup kept)' : hasMistralKey === false ? ' (no key)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={`Cerebras — ${cerebrasConnected ? 'Connected (Manual)' : 'Disconnected - Setup kept'}`}>
                 {cerebrasModelsList.map((m) => (
                   <option key={m} value={m} disabled={!cerebrasConnected}>
                     {labelForModel(m)}
                     {!cerebrasConnected ? ' (disconnected · setup kept)' : hasCerebrasKey === false ? ' (no key)' : ''}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label={`Mistral — ${mistralConnected ? 'Last Resort (Credits)' : 'Disconnected - Setup kept'}`}>
-                {mistralModelsList.map((m) => (
-                  <option key={m} value={m} disabled={!mistralConnected}>
-                    {labelForModel(m)}
-                    {!mistralConnected ? ' (disconnected · setup kept)' : hasMistralKey === false ? ' (no key)' : ''}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="OpenAI (Manual Only · $0 credits)">
-                {openAiModelsList.map((m) => (
-                  <option key={m} value={m}>
-                    {labelForModel(m)}
-                    {hasOpenAiKey === false ? ' (no key)' : ' (excluded from Auto)'}
                   </option>
                 ))}
               </optgroup>
@@ -965,20 +972,21 @@ export function AdminPanel({
               <option value="auto">
                 Auto ({activeAutoLabel})
               </option>
-              <option value="groq">Force Groq</option>
-              <option value="openrouter">Force OpenRouter (Free)</option>
+              <option value="openrouter">Force OpenRouter (Primary Free)</option>
               <option value="gemini">Force Gemini</option>
-              <option value="cerebras" disabled={!cerebrasConnected}>
-                {cerebrasConnected
-                  ? `Force Cerebras (${cerebrasPrimary} · last resort)`
-                  : 'Cerebras - Disconnected - Setup kept'}
-              </option>
+              <option value="groq">Force Groq</option>
               <option value="mistral" disabled={!mistralConnected}>
-                {mistralConnected
+                {mistralPayOnly
+                  ? 'Mistral is pay-only, no free model'
+                  : mistralConnected
                   ? `Force Mistral (${mistralPrimary} · last resort)`
                   : 'Mistral - Disconnected - Setup kept'}
               </option>
-              <option value="openai">Force OpenAI ({openAiPrimary} · manual $0)</option>
+              <option value="cerebras" disabled={!cerebrasConnected}>
+                {cerebrasConnected
+                  ? `Force Cerebras (${cerebrasPrimary} · manual)`
+                  : 'Cerebras - Disconnected - Setup kept'}
+              </option>
             </select>
           </div>
         </div>
@@ -992,11 +1000,11 @@ export function AdminPanel({
         </div>
         {(lastError || lastFallbackReason || (lastAttempts && lastAttempts.some((a) => !a.ok))) && (
           <div className="rounded-lg border border-[#c97f4c]/40 bg-[#2a1510]/65 px-2.5 py-1.5 text-[10.5px] font-mono text-[#ffd0a6] space-y-0.5">
-            {lastFallbackReason && <div>Fallback reason: {lastFallbackReason}</div>}
+            {lastFallbackReason && <div>Rotation chain: {lastFallbackReason}</div>}
             {lastError && <div>Error: {lastError}</div>}
-            {lastAttempts?.filter((a) => !a.ok).slice(-3).map((a, i) => (
+            {lastAttempts?.filter((a) => !a.ok).slice(-4).map((a, i) => (
               <div key={i} className="text-[#fca5a5]">
-                {a.provider}/{a.model} [{a.keyName || 'key'}] HTTP {a.status}: {String(a.error || '').slice(0, 120)}
+                {a.provider}/{a.model} [{a.keyName || 'key'}] status={a.status}{a.ms ? ` (${a.ms}ms)` : ''}: {String(a.error || '').slice(0, 120)}
               </div>
             ))}
           </div>

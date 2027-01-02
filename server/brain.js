@@ -31,6 +31,7 @@ import {
   decideWithGemini,
   dreamWithGemini,
   hasGeminiApiKey,
+  probeMistralFreeModels,
 } from './gemini.js';
 import {
   AUTO_PROVIDER_ORDER,
@@ -40,9 +41,8 @@ import {
   GEMINI_MODELS,
   GROQ_AUTO_MODELS,
   GROQ_MODELS,
+  MISTRAL_FREE_CANDIDATES,
   MISTRAL_MODELS,
-  OPENAI_AUTO_MODELS,
-  OPENAI_MODELS,
   OPENROUTER_AUTO_MODELS,
   OPENROUTER_MODELS,
   createInitialModelStats,
@@ -52,7 +52,6 @@ import {
   hasGroqApiKey,
   hasGrokApiKey,
   hasMistralApiKey,
-  hasOpenAiApiKey,
   hasOpenRouterApiKey,
   isValidProviderMode,
   normalizeModelStats,
@@ -256,7 +255,7 @@ export class CappyBrain {
         autoRotationIndex: Math.max(0, Number(loaded.state.autoRotationIndex) || 0),
         lastModel:
           typeof loaded.state.lastModel === 'string' &&
-          ([...GEMINI_MODELS, ...GROQ_MODELS, ...OPENROUTER_MODELS, ...CEREBRAS_MODELS, ...MISTRAL_MODELS, ...OPENAI_MODELS].includes(
+          ([...GEMINI_MODELS, ...GROQ_MODELS, ...OPENROUTER_MODELS, ...CEREBRAS_MODELS, ...MISTRAL_MODELS].includes(
             loaded.state.lastModel
           ) ||
             loaded.state.lastModel === 'fallback')
@@ -268,7 +267,6 @@ export class CappyBrain {
           loaded.state.lastProvider === 'openrouter' ||
           loaded.state.lastProvider === 'cerebras' ||
           loaded.state.lastProvider === 'mistral' ||
-          loaded.state.lastProvider === 'openai' ||
           loaded.state.lastProvider === 'fallback'
             ? loaded.state.lastProvider
             : null,
@@ -458,7 +456,7 @@ export class CappyBrain {
     this.ready = true;
     this.lastBootError = null;
     console.log(
-      `[CAPPYLORD] booted (emergent v2, Groq->OpenRouter->GeminiLow->GeminiHigh->Cerebras->Mistral) | place=${this.state.place} | phase=${this.state.phase} | ticksAtPlace=${this.state.ticksAtCurrentPlace || 0}/${CONFIG.maxTicksAtPlace} | interests=${this.state.interests.length} | likes=${this.state.likes.length} | asks=${this.state.creatorAsks.length} | diaryToday=${diaryCount} | fakeBrain=${isFakeBrain()} | hasGroqKey=${hasGroqApiKey()} | hasOpenRouterKey=${hasOpenRouterApiKey()} | hasGeminiKey=${hasGeminiApiKey()} | hasCerebrasKey=${hasCerebrasApiKey()} | hasMistralKey=${hasMistralApiKey()} | providerMode=${this.state.providerMode} | lastProvider=${this.state.lastProvider || 'none'} | lastModel=${this.state.lastModel || 'none'} | callsToday=${this.state.counters.geminiCallsToday} (no cap) | branchCreated=${loaded.branchCreated}`
+      `[CAPPYLORD] booted (Active Seek: OpenRouter->GeminiLow->GeminiHigh->Groq->Mistral) | place=${this.state.place} | phase=${this.state.phase} | ticksAtPlace=${this.state.ticksAtCurrentPlace || 0}/${CONFIG.maxTicksAtPlace} | interests=${this.state.interests.length} | likes=${this.state.likes.length} | asks=${this.state.creatorAsks.length} | diaryToday=${diaryCount} | fakeBrain=${isFakeBrain()} | hasOpenRouterKey=${hasOpenRouterApiKey()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | hasMistralKey=${hasMistralApiKey()} | hasCerebrasKey=${hasCerebrasApiKey()} | providerMode=${this.state.providerMode} | lastProvider=${this.state.lastProvider || 'none'} | lastModel=${this.state.lastModel || 'none'} | callsToday=${this.state.counters.geminiCallsToday} (no cap) | branchCreated=${loaded.branchCreated}`
     );
 
     this.startLoops();
@@ -540,6 +538,10 @@ export class CappyBrain {
     const note = nextConnected
       ? `Reconnected ${label} (last resort · setup active)`
       : `Disconnected ${label} (setup kept · excluded from rotation)`;
+    if (clean === 'mistral' && nextConnected && this.state.providerStats?.mistral) {
+      this.state.providerStats.mistral.payOnly = false;
+      this.state.providerStats.mistral.disabledReason = null;
+    }
     this.logEvent(note);
     this.dirty = true;
     await this.flushMemory(`provider_connection: ${note}`);
@@ -552,6 +554,45 @@ export class CappyBrain {
       providerMode: this.state.providerMode || 'auto',
       currentProvider: this.getCurrentProvider(),
       currentModel: this.getCurrentModelLabel(),
+      mistralPayOnly: Boolean(this.state.providerStats?.mistral?.payOnly),
+      mistralDisabledReason: this.state.providerStats?.mistral?.disabledReason || null,
+    };
+  }
+
+  async testMistralFree() {
+    const probe = await probeMistralFreeModels();
+    const conns = normalizeProviderConnections(this.state.providerConnections);
+    this.state.providerStats = normalizeProviderStats(this.state.providerStats);
+    if (probe.ok && probe.workingModel) {
+      this.state.providerStats.mistral.payOnly = false;
+      this.state.providerStats.mistral.workingFreeModel = probe.workingModel;
+      this.state.providerStats.mistral.disabledReason = null;
+      this.state.providerStats.mistral.disabledAt = null;
+      conns.mistral = true;
+      this.state.providerConnections = conns;
+      this.logEvent(probe.message);
+    } else if (probe.payOnly) {
+      this.state.providerStats.mistral.payOnly = true;
+      this.state.providerStats.mistral.workingFreeModel = null;
+      this.state.providerStats.mistral.disabledReason = 'Mistral is pay-only, no free model';
+      this.state.providerStats.mistral.disabledAt = getTrinidadNow().iso;
+      conns.mistral = false;
+      this.state.providerConnections = conns;
+      if (this.state.providerMode === 'mistral' || MISTRAL_MODELS.includes(this.state.providerMode)) {
+        this.state.providerMode = 'auto';
+      }
+      this.logEvent('Mistral is pay-only, no free model — disconnected');
+    } else {
+      this.logEvent(`Mistral free check: ${probe.message}`);
+    }
+    this.dirty = true;
+    await this.flushMemory(`mistral_probe: ${probe.message}`);
+    return {
+      ...probe,
+      providerConnections: conns,
+      providerMode: this.state.providerMode || 'auto',
+      mistralPayOnly: Boolean(this.state.providerStats.mistral.payOnly),
+      mistralDisabledReason: this.state.providerStats.mistral.disabledReason || null,
     };
   }
 
@@ -561,6 +602,7 @@ export class CappyBrain {
       return { ok: false, error: 'invalid_provider_or_model' };
     }
     const conns = normalizeProviderConnections(this.state.providerConnections);
+    const pStats = normalizeProviderStats(this.state.providerStats);
     if ((clean === 'groq' || GROQ_MODELS.includes(clean)) && !hasGroqApiKey()) {
       console.warn(`[CAPPYLORD] rejected switch to "${clean}": No GROQ_API_KEY in Render`);
       return { ok: false, error: 'No GROQ_API_KEY in Render' };
@@ -580,6 +622,10 @@ export class CappyBrain {
       }
     }
     if (clean === 'mistral' || MISTRAL_MODELS.includes(clean)) {
+      if (pStats.mistral?.payOnly) {
+        console.warn(`[CAPPYLORD] rejected switch to "${clean}": Mistral is pay-only, no free model`);
+        return { ok: false, error: 'Mistral is pay-only, no free model' };
+      }
       if (!conns.mistral) {
         console.warn(`[CAPPYLORD] rejected switch to "${clean}": Mistral is disconnected (setup kept)`);
         return { ok: false, error: 'Mistral - Disconnected - Setup kept (click Reconnect first)' };
@@ -588,10 +634,6 @@ export class CappyBrain {
         console.warn(`[CAPPYLORD] rejected switch to "${clean}": No MISTRAL_API_KEY in Render`);
         return { ok: false, error: 'No MISTRAL_API_KEY in Render' };
       }
-    }
-    if ((clean === 'openai' || OPENAI_MODELS.includes(clean)) && !hasOpenAiApiKey()) {
-      console.warn(`[CAPPYLORD] rejected switch to "${clean}": No OPENAI_API_KEY in Render`);
-      return { ok: false, error: 'No OPENAI_API_KEY in Render' };
     }
     if ((clean === 'gemini' || GEMINI_MODELS.includes(clean)) && !hasGeminiApiKey()) {
       console.warn(`[CAPPYLORD] rejected switch to "${clean}": No GEMINI_API_KEY in Render`);
@@ -609,8 +651,7 @@ export class CappyBrain {
       clean === 'groq' ||
       clean === 'openrouter' ||
       clean === 'cerebras' ||
-      clean === 'mistral' ||
-      clean === 'openai';
+      clean === 'mistral';
     const note = isProviderSwitch ? `switched provider to ${clean}` : `switched model to ${clean}`;
     console.log(`[CAPPYLORD] ${note} (from ${prev})`);
     this.pushDiary(tr, {
@@ -638,7 +679,6 @@ export class CappyBrain {
       hasOpenRouterKey: hasOpenRouterApiKey(),
       hasCerebrasKey: hasCerebrasApiKey(),
       hasMistralKey: hasMistralApiKey(),
-      hasOpenAiKey: hasOpenAiApiKey(),
       hasGrokKey: hasGrokApiKey(),
       keyNamesPresent: getPresentKeyNames(),
     };
@@ -1220,24 +1260,21 @@ export class CappyBrain {
       this.state.lastProvider === 'openrouter' ||
       this.state.lastProvider === 'cerebras' ||
       this.state.lastProvider === 'mistral' ||
-      this.state.lastProvider === 'openai' ||
       this.state.lastProvider === 'fallback'
     ) {
       return this.state.lastProvider;
     }
     const mode = this.state.providerMode || 'auto';
     const conns = normalizeProviderConnections(this.state.providerConnections);
-    if (mode === 'groq' || GROQ_MODELS.includes(mode)) return 'groq';
     if (mode === 'openrouter' || OPENROUTER_MODELS.includes(mode)) return 'openrouter';
     if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) return 'gemini';
-    if (mode === 'cerebras' || CEREBRAS_MODELS.includes(mode)) return 'cerebras';
+    if (mode === 'groq' || GROQ_MODELS.includes(mode)) return 'groq';
     if (mode === 'mistral' || MISTRAL_MODELS.includes(mode)) return 'mistral';
-    if (mode === 'openai' || OPENAI_MODELS.includes(mode)) return 'openai';
-    if (hasGroqApiKey()) return 'groq';
+    if (mode === 'cerebras' || CEREBRAS_MODELS.includes(mode)) return 'cerebras';
     if (hasOpenRouterApiKey()) return 'openrouter';
     if (hasGeminiApiKey()) return 'gemini';
-    if (conns.cerebras && hasCerebrasApiKey()) return 'cerebras';
-    if (conns.mistral && hasMistralApiKey()) return 'mistral';
+    if (hasGroqApiKey()) return 'groq';
+    if (conns.mistral && !this.state.providerStats?.mistral?.payOnly && hasMistralApiKey()) return 'mistral';
     return 'fallback';
   }
 
@@ -1250,22 +1287,21 @@ export class CappyBrain {
       GROQ_MODELS.includes(mode) ||
       OPENROUTER_MODELS.includes(mode) ||
       CEREBRAS_MODELS.includes(mode) ||
-      MISTRAL_MODELS.includes(mode) ||
-      OPENAI_MODELS.includes(mode)
+      MISTRAL_MODELS.includes(mode)
     ) {
       return mode;
     }
-    if (mode === 'groq') return GROQ_AUTO_MODELS[0];
     if (mode === 'openrouter') return OPENROUTER_AUTO_MODELS[0];
     if (mode === 'gemini') return GEMINI_MODELS[0];
+    if (mode === 'groq') return GROQ_AUTO_MODELS[0];
+    if (mode === 'mistral') return this.state.providerStats?.mistral?.workingFreeModel || MISTRAL_MODELS[0];
     if (mode === 'cerebras') return CEREBRAS_MODELS[0];
-    if (mode === 'mistral') return MISTRAL_MODELS[0];
-    if (mode === 'openai') return OPENAI_AUTO_MODELS[0];
-    if (hasGroqApiKey()) return GROQ_AUTO_MODELS[0];
     if (hasOpenRouterApiKey()) return OPENROUTER_AUTO_MODELS[0];
     if (hasGeminiApiKey()) return GEMINI_MODELS[0];
-    if (conns.cerebras && hasCerebrasApiKey()) return CEREBRAS_MODELS[0];
-    if (conns.mistral && hasMistralApiKey()) return MISTRAL_MODELS[0];
+    if (hasGroqApiKey()) return GROQ_AUTO_MODELS[0];
+    if (conns.mistral && !this.state.providerStats?.mistral?.payOnly && hasMistralApiKey()) {
+      return this.state.providerStats?.mistral?.workingFreeModel || MISTRAL_MODELS[0];
+    }
     return 'fallback';
   }
 
@@ -2601,6 +2637,7 @@ export class CappyBrain {
     if (isFakeBrain()) return { ok: false, reason: 'fake_brain' };
     const mode = this.state.providerMode || 'auto';
     const conns = normalizeProviderConnections(this.state.providerConnections);
+    const pStats = normalizeProviderStats(this.state.providerStats);
     if (mode === 'groq' || GROQ_MODELS.includes(mode)) {
       if (!hasGroqApiKey()) return { ok: false, reason: 'No GROQ_API_KEY in Render' };
     } else if (mode === 'openrouter' || OPENROUTER_MODELS.includes(mode)) {
@@ -2609,22 +2646,20 @@ export class CappyBrain {
       if (!conns.cerebras) return { ok: false, reason: 'Cerebras - Disconnected - Setup kept' };
       if (!hasCerebrasApiKey()) return { ok: false, reason: 'No CEREBRAS_API_KEY in Render' };
     } else if (mode === 'mistral' || MISTRAL_MODELS.includes(mode)) {
+      if (pStats.mistral?.payOnly) return { ok: false, reason: 'Mistral is pay-only, no free model' };
       if (!conns.mistral) return { ok: false, reason: 'Mistral - Disconnected - Setup kept' };
       if (!hasMistralApiKey()) return { ok: false, reason: 'No MISTRAL_API_KEY in Render' };
-    } else if (mode === 'openai' || OPENAI_MODELS.includes(mode)) {
-      if (!hasOpenAiApiKey()) return { ok: false, reason: 'No OPENAI_API_KEY in Render' };
     } else if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) {
       if (!hasGeminiApiKey()) return { ok: false, reason: 'No GEMINI_API_KEY in Render' };
     } else if (
-      !hasGroqApiKey() &&
       !hasOpenRouterApiKey() &&
       !hasGeminiApiKey() &&
-      !(conns.cerebras && hasCerebrasApiKey()) &&
-      !(conns.mistral && hasMistralApiKey())
+      !hasGroqApiKey() &&
+      !(conns.mistral && !pStats.mistral?.payOnly && hasMistralApiKey())
     ) {
       return { ok: false, reason: 'no_api_key' };
     }
-    // NO daily cap, NO min-gap throttle, NO cooldown — call LLM every 15s tick.
+    // NO daily cap, NO min-gap throttle — Active Seek runs every 15s tick.
     return { ok: true, date: tr.date };
   }
 
@@ -2691,6 +2726,9 @@ export class CappyBrain {
 
       if (res.modelStats) this.state.modelStats = res.modelStats;
       if (res.providerStats) this.state.providerStats = res.providerStats;
+      if (res.providerConnections) {
+        this.state.providerConnections = normalizeProviderConnections(res.providerConnections);
+      }
 
       if (res.ok) {
         this.state.cooldowns.consecutiveGeminiErrors = 0;
@@ -2956,6 +2994,7 @@ export class CappyBrain {
         sharedLinks,
         inlineImages,
         summaryText: this.summaryText,
+        diaryTail: this.getDiaryList(tr.date),
         trinidadNow: tr,
         triggerReason,
         allowEmail: emailGate.allowed,
@@ -2976,6 +3015,10 @@ export class CappyBrain {
       }
       if (res.modelStats) this.state.modelStats = res.modelStats;
       if (res.providerStats) this.state.providerStats = res.providerStats;
+      if (res.providerConnections) {
+        this.state.providerConnections = normalizeProviderConnections(res.providerConnections);
+        this.dirty = true;
+      }
 
       if (res.ok) {
         this.state.cooldowns.consecutiveGeminiErrors = 0;
@@ -2986,13 +3029,10 @@ export class CappyBrain {
         this.state.lastAnsweredAt = tr.iso;
         this.state.lastError = null;
         this.dirty = true;
-        if (
-          res.rotationTrail &&
-          (['cerebras', 'mistral'].includes(res.provider) || (Array.isArray(res.attempts) && res.attempts.length > 1))
-        ) {
+        if (res.rotationTrail && Array.isArray(res.attempts) && res.attempts.length > 1) {
           this.logEvent(res.rotationTrail);
-          if (['cerebras', 'mistral'].includes(res.provider)) {
-            this.state.lastFallbackReason = String(res.rotationTrail).slice(0, 200);
+          if (['mistral', 'cerebras'].includes(res.provider) || res.attempts.some((a) => !a.ok)) {
+            this.state.lastFallbackReason = String(res.rotationTrail).slice(0, 220);
           }
         }
         decision = res.decision;
@@ -4282,14 +4322,16 @@ export class CappyBrain {
       lastProvider: this.state.lastProvider || null,
       providerStats: this.state.providerStats || createInitialProviderStats(),
       providerConnections: normalizeProviderConnections(this.state.providerConnections),
-      openAiCreditsDisabled: Boolean(this.state.providerStats?.openai?.creditsDisabled),
-      openAiDisabledReason: this.state.providerStats?.openai?.disabledReason || null,
+      openRouterCooldownUntilMs: Number(this.state.providerStats?.openrouter?.cooldownUntilMs || 0),
+      openRouterCooldownReason: this.state.providerStats?.openrouter?.cooldownReason || null,
+      mistralPayOnly: Boolean(this.state.providerStats?.mistral?.payOnly),
+      mistralWorkingFreeModel: this.state.providerStats?.mistral?.workingFreeModel || null,
+      mistralDisabledReason: this.state.providerStats?.mistral?.disabledReason || null,
       hasGeminiKey: hasGeminiApiKey(),
       hasGroqKey: hasGroqApiKey(),
       hasOpenRouterKey: hasOpenRouterApiKey(),
       hasCerebrasKey: hasCerebrasApiKey(),
       hasMistralKey: hasMistralApiKey(),
-      hasOpenAiKey: hasOpenAiApiKey(),
       hasGrokKey: hasGrokApiKey(),
       keyNamesPresent: getPresentKeyNames(),
       currentModel: this.getCurrentModelLabel(),
@@ -4307,8 +4349,6 @@ export class CappyBrain {
       autoOpenRouterModels: OPENROUTER_AUTO_MODELS,
       availableCerebrasModels: CEREBRAS_MODELS,
       availableMistralModels: MISTRAL_MODELS,
-      availableOpenAiModels: OPENAI_MODELS,
-      autoOpenAiModels: OPENAI_AUTO_MODELS,
       autoProviderOrder: AUTO_PROVIDER_ORDER,
       emailsToday: this.state.counters.emailsToday,
       emailsCap: CONFIG.emailDailyCap,
