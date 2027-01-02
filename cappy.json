@@ -1,36 +1,276 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "barrel_den",
-  "action": "walking to the barrel den",
+  "place": "library",
+  "travel": {
+    "active": false,
+    "mode": null,
+    "fromPlace": "pond",
+    "toPlace": "pond",
+    "fromRegion": "island",
+    "toRegion": "island",
+    "startedAt": null,
+    "startedAtMs": null,
+    "durationMs": 150000,
+    "etaMs": null,
+    "arrivedAt": null,
+    "progress": 0,
+    "phase": "idle",
+    "ticketId": null,
+    "landingAck": null,
+    "seq": 0
+  },
+  "cityDoors": {
+    "nightclubOpen": false,
+    "restaurantOpen": false,
+    "shopsOpen": false,
+    "hotelOpen": false
+  },
+  "passports": [],
+  "souvenirs": [],
+  "travelJournal": [],
+  "jetLagged": false,
+  "fullBelly": false,
+  "missedLastTrain": false,
+  "slowUntilMs": 0,
+  "lastBuskAtMs": 0,
+  "artStudio": {
+    "built": true,
+    "location": "mango_tree",
+    "tools": [
+      "large_palette",
+      "oil_paint",
+      "watercolour",
+      "acrylic",
+      "ink_pens",
+      "foam_pens",
+      "pencils",
+      "markers",
+      "clay",
+      "canvas",
+      "paper",
+      "wood",
+      "clay_blocks"
+    ]
+  },
+  "artPieces": [],
+  "museumGallery": {
+    "shelvesCount": 4,
+    "items": []
+  },
+  "cityChoices": {
+    "activeChoice": null,
+    "history": []
+  },
+  "behaviorChoicesLog": [],
+  "coins": 50,
+  "npcRuntime": {
+    "pilot_maya": {
+      "id": "pilot_maya",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "plane"
+    },
+    "capt_cruz": {
+      "id": "capt_cruz",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "boat"
+    },
+    "conductor_mateo": {
+      "id": "conductor_mateo",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "train"
+    },
+    "dj_nova": {
+      "id": "dj_nova",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "city_nightclub"
+    },
+    "chef_elena": {
+      "id": "chef_elena",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "city_restaurant"
+    },
+    "driver_sam": {
+      "id": "driver_sam",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "city_taxi"
+    },
+    "shopkeeper_priya": {
+      "id": "shopkeeper_priya",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "city_shops"
+    },
+    "busker_leo": {
+      "id": "busker_leo",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "city_busker"
+    },
+    "pico": {
+      "id": "pico",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "mango_tree"
+    },
+    "shelly": {
+      "id": "shelly",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "pond"
+    },
+    "milo": {
+      "id": "milo",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "lido_beach"
+    },
+    "coco": {
+      "id": "coco",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": false,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "garden"
+    }
+  },
+  "npcLog": [],
+  "npcKnowledge": {
+    "talkedNpcIds": [],
+    "learnedLessons": {},
+    "buskingDiscovery": "never_learned",
+    "buskingPerformedCount": 0,
+    "npcTalkEvents": []
+  },
+  "action": "checking library floor temperature",
   "category": "explore",
-  "target": "barrel_den",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "walking to the barrel den",
-  "pendingSay": "Viresh, heading over to the barrel den now. Let's see how those solid wooden staves hold onto the night air, bruv.",
-  "pendingReason": "Comparing how solid wood staves retain heat relative to the garden's leafy foliage.",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "checking library floor temperature",
+  "pendingSay": "Viresh, checking the floor level temperature right here inside the library. With Pico resting on my back and my animal friends snoozing around me, this glass conservatory is holding a steady, calm microclimate. Pure chill wavelord energy, bruv.",
+  "pendingReason": "Testing the temperature difference near the floor versus the glass roof inside the library conservatory.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, heading over to the barrel den now. Let's see how those solid wooden staves hold onto the night air, bruv.",
+  "lastSay": "Viresh, checking the floor level temperature right here inside the library. With Pico resting on my back and my animal friends snoozing around me, this glass conservatory is holding a steady, calm microclimate. Pure chill wavelord energy, bruv.",
   "recentSays": [
-    "Viresh, checking the glass overhead again. It keeps things remarkably still under here, bruv.",
-    "Viresh, heading over to the palm grove now. Let's see how the open air feels under the fronds, bruv.",
-    "Viresh, the night breeze moves right through these palm fronds. Completely open air flow down here, bruv.",
-    "Viresh, checking the soil down by these palm roots. The open night air keeps everything completely vented out here, bruv.",
     "Viresh, heading to the garden now. The ferns and hibiscus might just hold onto the day's warmth a bit longer than the open grove, bruv.",
-    "Viresh, checking the damp soil right here by the hibiscus roots. The foliage keeps things quite cozy, bruv.",
-    "Viresh, checking the temperature right at the edge of the hibiscus beds. The foliage keeps things stable.",
-    "Viresh, heading over to the barrel den now. Let's see how those solid wooden staves hold onto the night air, bruv."
+    "Viresh, sitting quietly here in the garden with Pico on my back. These hibiscus beds create a calm little microclimate, completely shielded from the open breeze. Pure chill wavelord energy, bruv.",
+    "Viresh, heading over to the pond now. Let's see if the water holds a bit more warmth than the garden soil, bruv.",
+    "Viresh, floating right here in the pond with Pico resting on my back. Let's see how the deeper water retains its warmth as the night air settles in, bruv.",
+    "Viresh, still floating right here in the pond with Pico on my back. Let's check if the deeper center holds a steadier temperature than the shallow edges. Pure chill wavelord energy, bruv.",
+    "Viresh, heading over to the outdoor library now. Let's see how the arched glass roof holds its thermal pocket compared to the open pond air, bruv.",
+    "Viresh, sitting quietly here in the outdoor library with Pico still resting on my back. The arched glass roof holds a nice, steady thermal pocket, keeping the cool night drafts away. Pure chill wavelord energy, bruv.",
+    "Viresh, checking the floor level temperature right here inside the library. With Pico resting on my back and my animal friends snoozing around me, this glass conservatory is holding a steady, calm microclimate. Pure chill wavelord energy, bruv."
   ],
   "needs": {
-    "hunger": 0.775,
-    "energy": 0.912,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 0.8975,
+    "hunger": 0.73,
+    "energy": 0.976,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9775,
     "loneliness": 1,
     "boredom": 0
   },
@@ -105,38 +345,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:05:13-04:00",
-      "place": "pond",
-      "action": "drifting back toward the pond",
-      "reflection": "Moving from the gazebo to test how the water temperature compares to the sheltered firepit stone.",
-      "learned": "pond: The water surface maintains a remarkably consistent temperature compared to the surrounding air.",
-      "curiosityQuestion": "Does the emerald water cool slower than the stone firepit?"
-    },
-    {
-      "t": "2027-01-02T10:05:28-04:00",
-      "place": "pond",
-      "action": "floating in the emerald water",
-      "reflection": "Floating in the emerald water to measure its pre-dawn thermal retention compared to the dry deck.",
-      "learned": "pond: The deep emerald pool maintains a reliable thermal anchor through the pre-dawn hours.",
-      "curiosityQuestion": "Does the emerald water hold its warmth longer than the teak deck?"
-    },
-    {
-      "t": "2027-01-02T10:05:43-04:00",
-      "place": "pond",
-      "action": "testing sun deck warmth",
-      "reflection": "Checking how the water's thermal baseline compares to the nearby teak sun deck at this hour.",
-      "learned": "pond: The teak sun deck cools down quicker in the night air than the adjacent emerald pool.",
-      "curiosityQuestion": "Does the teak deck cool faster than the water surface right next to it?"
-    },
-    {
-      "t": "2027-01-02T10:05:58-04:00",
-      "place": "garden",
-      "action": "walking to the garden",
-      "reflection": "Stepping out of the water to check the garden ferns and test their microclimate against the pond surface.",
-      "learned": "garden: The dense fern beds hold a surprisingly stable pocket of damp air compared to the open deck.",
-      "curiosityQuestion": "Do the dense ferns trap more warmth than the open water surface at this hour?"
-    },
     {
       "t": "2027-01-02T10:06:13-04:00",
       "place": "garden",
@@ -322,28 +530,60 @@
       "curiosityQuestion": "Do the dense hibiscus petals act as a windbreak and reduce ground-level heat loss?"
     },
     {
-      "t": "2027-01-02T10:12:58-04:00",
+      "t": "2027-01-02T10:13:49-04:00",
       "place": "garden",
-      "action": "feeling the garden soil warmth",
-      "reflection": "Checking if the soil beneath the hibiscus foliage holds any latent warmth against the night crickets.",
-      "learned": "garden: Dense flower beds maintain a slight microclimate buffer against the cooling night air.",
-      "curiosityQuestion": "Do the thick hibiscus roots insulate the soil better than the exposed grass outside?"
+      "action": "resting quietly among the hibiscus blooms",
+      "reflection": "The hibiscus beds here in the garden create a nice, still pocket of air. Pico is resting quietly on my back.",
+      "learned": "garden: Dense hibiscus beds buffer local airflow, keeping the immediate soil surface slightly more stable than open area",
+      "curiosityQuestion": "Does the soil temperature under the thick fern cover remain more stable than the open lawn?"
     },
     {
-      "t": "2027-01-02T10:13:13-04:00",
-      "place": "garden",
-      "action": "measuring soil temperature gradients",
-      "reflection": "Comparing the sheltered soil under the hibiscus leaves to the open grass outside.",
-      "learned": "garden: Hibiscus root systems help retain localized soil warmth against the night air.",
-      "curiosityQuestion": "Does the soil moisture under the hibiscus roots slow down nighttime cooling?"
+      "t": "2027-01-02T10:14:02-04:00",
+      "place": "pond",
+      "action": "walking toward the emerald pond",
+      "reflection": "The hibiscus stems feel sturdy, and Pico is still asleep on my back. Time to wander over to the pond.",
+      "learned": "The water in the pond provides a much more stable thermal mass than the surrounding open air.",
+      "curiosityQuestion": "Does the deeper water in the pond retain more heat than the shallow edges at night?"
     },
     {
-      "t": "2027-01-02T10:13:28-04:00",
-      "place": "barrel_den",
-      "action": "walking to the barrel den",
-      "reflection": "Leaving the garden foliage to check the barrel den's wooden staves.",
-      "learned": "Barrel den: Solid wooden staves create a contained pocket that shelters against shifting night drafts.",
-      "curiosityQuestion": "Do the solid wooden barrel walls insulate better than the open garden foliage?"
+      "t": "2027-01-02T10:14:17-04:00",
+      "place": "pond",
+      "action": "floating in the emerald pond",
+      "reflection": "Pico is snoozing peacefully on my back while I float here in the warm water. Let's check how the pond's deep water holds heat compared to the shallow edges.",
+      "learned": "Pond water provides a steady thermal mass that buffers against abrupt night temperature drops.",
+      "curiosityQuestion": "Does the deeper center of the pond maintain a noticeably higher temperature than the shallow edges?"
+    },
+    {
+      "t": "2027-01-02T10:14:32-04:00",
+      "place": "pond",
+      "action": "checking deep water temperature",
+      "reflection": "Pico is still snoozing on my back while I float here in the pond. Let's compare the shallow edge temperature with the deeper center.",
+      "learned": "Pond water provides a steady thermal mass that buffers against abrupt night temperature drops.",
+      "curiosityQuestion": "Does the deeper center of the pond maintain a noticeably higher temperature than the shallow edges?"
+    },
+    {
+      "t": "2027-01-02T10:14:47-04:00",
+      "place": "library",
+      "action": "walking to the outdoor library",
+      "reflection": "Pico is still snoozing on my back. Let's head over to the outdoor library to check the temperature inside the glass conservatory compared to the open pond.",
+      "learned": null,
+      "curiosityQuestion": "Does the arched glass roof of the library maintain a noticeably different temperature than the open outdoor air?"
+    },
+    {
+      "t": "2027-01-02T10:15:02-04:00",
+      "place": "library",
+      "action": "resting inside the library",
+      "reflection": "Pico is snoozing peacefully on my back inside the glass library. The arched glass roof creates a cozy thermal pocket shielded from the night air.",
+      "learned": "library: The arched glass roof forms a stable thermal pocket, shielding the interior from abrupt wind drafts.",
+      "curiosityQuestion": "Does the temperature near the glass roof differ significantly from the floor level inside the library?"
+    },
+    {
+      "t": "2027-01-02T10:15:17-04:00",
+      "place": "library",
+      "action": "checking library floor temperature",
+      "reflection": "Pico is still fast asleep on my back, and Shelly, Milo, and Coco are all tucked in nearby. The glass roof keeps things quiet.",
+      "learned": "library: The lower stone foundation near the bookshelves maintains a slightly cooler baseline than the trapped air under",
+      "curiosityQuestion": "Does the stone foundation under the bookshelves stay cooler than the upper air inside the library?"
     }
   ],
   "creatorAsks": [
@@ -2977,8 +3217,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Do the solid wooden barrel walls insulate better than the open garden foliage?",
-  "lastReflection": "Leaving the garden foliage to check the barrel den's wooden staves.",
+  "openQuestion": "Does the stone foundation under the bookshelves stay cooler than the upper air inside the library?",
+  "lastReflection": "Pico is still fast asleep on my back, and Shelly, Milo, and Coco are all tucked in nearby. The glass roof keeps things quiet.",
   "wants": [
     {
       "id": "w2",
@@ -3002,7 +3242,7 @@
       "manualOnly": false,
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
-      "lastProgressAt": "2027-01-02T10:13:13-04:00"
+      "lastProgressAt": "2027-01-02T10:08:28-04:00"
     },
     {
       "id": "ask_20odj",
@@ -3223,34 +3463,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "touching the barrel staves",
-      "category": "explore",
-      "target": "barrel_den",
-      "t": "2027-01-02T10:09:43-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "loafing inside the wooden barrel",
-      "category": "rest",
-      "target": "barrel_den",
-      "t": "2027-01-02T10:09:58-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walking to the library",
-      "category": "explore",
-      "target": "library",
-      "t": "2027-01-02T10:10:13-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "feeling the arched glass warmth",
-      "category": "read",
-      "target": "library",
-      "t": "2027-01-02T10:10:28-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "checking glass roof microclimate",
       "category": "read",
       "target": "library",
@@ -3286,36 +3498,64 @@
       "by": "gemini-3.1-flash-lite"
     },
     {
-      "action": "feeling the garden soil warmth",
-      "category": "explore",
+      "action": "resting quietly among the hibiscus blooms",
+      "category": "rest",
       "target": "garden",
-      "t": "2027-01-02T10:12:58-04:00",
+      "t": "2027-01-02T10:13:49-04:00",
       "by": "gemini-3.5-flash-lite"
     },
     {
-      "action": "measuring soil temperature gradients",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-02T10:13:13-04:00",
+      "action": "walking toward the emerald pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:14:02-04:00",
       "by": "gemini-3.5-flash-lite"
     },
     {
-      "action": "walking to the barrel den",
+      "action": "floating in the emerald pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:14:17-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "checking deep water temperature",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T10:14:32-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walking to the outdoor library",
       "category": "explore",
-      "target": "barrel_den",
-      "t": "2027-01-02T10:13:28-04:00",
+      "target": "library",
+      "t": "2027-01-02T10:14:47-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "resting inside the library",
+      "category": "read",
+      "target": "library",
+      "t": "2027-01-02T10:15:02-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "checking library floor temperature",
+      "category": "explore",
+      "target": "library",
+      "t": "2027-01-02T10:15:17-04:00",
       "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 496,
+    "pond": 499,
     "lido_beach": 165,
     "market": 130,
     "lookout": 212,
-    "library": 184,
-    "garden": 216,
+    "library": 187,
+    "garden": 215,
     "gazebo": 218,
-    "barrel_den": 133,
+    "barrel_den": 132,
     "music_corner": 130,
     "food_court": 126,
     "mango_tree": 152,
@@ -3338,8 +3578,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 91,
-    "totalGeminiCalls": 2514,
+    "geminiCallsToday": 94,
+    "totalGeminiCalls": 2517,
     "refusedCount": 60,
     "fallbackCount": 522,
     "dreamsCount": 0,
@@ -3348,11 +3588,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 1,
     "lastEmailAtMs": 1798898386777,
-    "totalTicks": 2605
+    "totalTicks": 2608
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798899223781,
+    "lastGeminiCallMs": 1798899317462,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3375,7 +3615,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:12:52-04:00",
+  "lastSavedAt": "2027-01-02T10:09:49-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -3386,13 +3626,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2043,
-      "ok": 584,
+      "calls": 2047,
+      "ok": 588,
       "errors": 1459,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:13:28-04:00",
+      "lastUsedAt": "2027-01-02T10:15:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -3468,8 +3708,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9194,
-      "ok": 1619,
+      "calls": 9198,
+      "ok": 1623,
       "errors": 7575
     },
     "groq": {
@@ -3479,14 +3719,17 @@
     }
   },
   "friend": {
+    "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "home",
-    "x": -1.2,
-    "z": -9.8,
-    "doing": "fluffed up resting for the night",
+    "place": "library",
+    "x": -15.6,
+    "z": -3.3,
+    "behavior": "perched_back",
+    "perchTarget": "back",
+    "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 299
+    "ticksInState": 302
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
@@ -5742,5 +5985,59 @@
       "providerUsed": "gemini"
     }
   ],
-  "timeOverride": "evening"
+  "timeOverride": "evening",
+  "friends": [
+    {
+      "id": "pico",
+      "name": "Pico",
+      "species": "yellow keskidee bird",
+      "place": "library",
+      "x": -15.6,
+      "z": -3.3,
+      "behavior": "perched_back",
+      "perchTarget": "back",
+      "doing": "resting completely still on Cappy's back",
+      "mood": "sleepy",
+      "ticksInState": 302
+    },
+    {
+      "id": "shelly",
+      "name": "Shelly",
+      "species": "green island turtle",
+      "place": "library",
+      "x": -15.7,
+      "z": -5.9,
+      "behavior": "rest",
+      "perchTarget": null,
+      "doing": "tucked gently inside shell nearby",
+      "mood": "sleepy",
+      "ticksInState": 7
+    },
+    {
+      "id": "milo",
+      "name": "Milo",
+      "species": "playful river otter",
+      "place": "library",
+      "x": -17.6,
+      "z": -3.2,
+      "behavior": "rest",
+      "perchTarget": null,
+      "doing": "curled up calmly beside Cappy",
+      "mood": "sleepy",
+      "ticksInState": 7
+    },
+    {
+      "id": "coco",
+      "name": "Coco",
+      "species": "curious island bunny",
+      "place": "library",
+      "x": -17.5,
+      "z": -5.5,
+      "behavior": "rest",
+      "perchTarget": null,
+      "doing": "resting softly near Cappy",
+      "mood": "sleepy",
+      "ticksInState": 7
+    }
+  ]
 }
