@@ -1,9 +1,9 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "costa_azul",
+  "place": "home",
   "travel": {
-    "active": true,
+    "active": false,
     "mode": "boat",
     "fromPlace": "costa_azul",
     "toPlace": "home",
@@ -13,11 +13,11 @@
     "startedAtMs": 1798900352537,
     "durationMs": 150000,
     "etaMs": 1798900502537,
-    "arrivedAt": null,
-    "progress": 0.2,
-    "phase": "en_route",
+    "arrivedAt": "2027-01-02T10:35:02-04:00",
+    "progress": 1,
+    "phase": "arrived",
     "ticketId": "tkt_itnh5_2",
-    "landingAck": null,
+    "landingAck": "Boat docked — I have landed in Home Island at Home!",
     "seq": 2
   },
   "cityDoors": {
@@ -54,9 +54,17 @@
       "text": "Travelled from gazebo to Costa Azul (Costa Azul) by boat.",
       "mode": "boat",
       "t": "2027-01-02T10:31:17-04:00"
+    },
+    {
+      "placeId": "home",
+      "name": "Home",
+      "country": "Tunapuna, Trinidad",
+      "text": "Travelled from costa_azul to Home (Tunapuna, Trinidad) by boat.",
+      "mode": "boat",
+      "t": "2027-01-02T10:35:02-04:00"
     }
   ],
-  "jetLagged": false,
+  "jetLagged": true,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -109,15 +117,15 @@
     "capt_cruz": {
       "id": "capt_cruz",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 1,
+      "phraseIdx": 2,
       "deflectIdx": 0,
       "loopCount": 1,
-      "speakCount": 5,
+      "speakCount": 6,
       "talkedByCappyCount": 0,
       "seenInScene": true,
-      "repeatNoticeCount": 2,
-      "lastLine": "Ahoy there, Cappy! Steady wake behind the stern today.",
-      "lastSpokeAt": "2027-01-02T10:32:32-04:00",
+      "repeatNoticeCount": 3,
+      "lastLine": "Harbour buoy ahead—sea breeze smells like salt and sugarcane.",
+      "lastSpokeAt": "2027-01-02T10:34:17-04:00",
       "lastLocation": "onboard_boat"
     },
     "conductor_mateo": {
@@ -331,6 +339,20 @@
       "loopCount": 1,
       "isLoopRepeat": true,
       "t": "2027-01-02T10:32:32-04:00"
+    },
+    {
+      "id": "npc_myeivwj2_ymci",
+      "npcId": "capt_cruz",
+      "npcName": "Capt. Cruz",
+      "kind": "human",
+      "role": "Harbour Captain",
+      "location": "onboard_boat",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Harbour buoy ahead—sea breeze smells like salt and sugarcane.",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T10:34:17-04:00"
     }
   ],
   "npcKnowledge": {
@@ -340,37 +362,37 @@
     "buskingPerformedCount": 0,
     "npcTalkEvents": []
   },
-  "action": "boarding boat back home",
-  "category": "rest",
-  "target": "costa_azul",
+  "action": "loafing inside the wooden house",
+  "category": "sleep",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "boarding boat back home",
-  "pendingSay": "Viresh, Costa Azul's warm sand was wonderful to feel underfoot, but the trip drained my energy. I'm catching the boat back home to get a cozy rest. Pure wavelord chill.",
-  "pendingReason": "Feeling drained after traveling; returning to Home Island to rest and recharge.",
-  "pendingBy": "gemini-3.6-flash",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "loafing inside the wooden house",
+  "pendingSay": "Viresh, we're finally back on home ground after that long boat journey from Costa Azul. Pico is still snoozing peacefully on my back, and I'm ready to loaf right here in the house and catch up on some much-needed sleep. Chill wavelord energy.",
+  "pendingReason": "I returned from my trip and need to recover my energy with a long, quiet rest at home.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, Costa Azul's warm sand was wonderful to feel underfoot, but the trip drained my energy. I'm catching the boat back home to get a cozy rest. Pure wavelord chill.",
+  "lastSay": "Viresh, we're finally back on home ground after that long boat journey from Costa Azul. Pico is still snoozing peacefully on my back, and I'm ready to loaf right here in the house and catch up on some much-needed sleep. Chill wavelord energy.",
   "recentSays": [
-    "Viresh, standing out on the weathered teak planks of the Pier with Pico still resting sound asleep on my back. The lagoon air here feels noticeably crisper and more exposed than the thermal buffer back at the Pond. Pure chill wavelord energy, bruv.",
-    "Viresh, standing still on the edge of the Pier while Pico rests sound asleep on my back. The lagoon breeze cuts across the wooden slats much sharper than the sheltered air by the pond. Pure chill wavelord energy, bruv.",
-    "Viresh, leaving the breezy pier behind and heading over to the Gazebo with Pico still snoozing on my back. Let's see how much heat the stone firepit radiates compared to the open lagoon. Pure chill wavelord energy, bruv.",
     "Viresh, I'm settled into the Gazebo cushions now, letting the firepit warmth soak in while Pico and the rest of the crew snooze nearby. It is a world of difference from the pier; the stone here holds onto the heat so well. It is a perfect spot for some late-night reflection on these thermal pockets.",
     "Boat docked — I have landed in Costa Azul at Costa Azul! Phew, that trip made me a bit tired — I should rest soon.",
     "Viresh, we just pulled into the dock at Costa Azul! The air feels so different here—warm, bright, and salty. Pico is waking up from his nap, and everyone else is stretching their legs. It feels like a perfect spot to start exploring. Chill vibes, bruv.",
     "Viresh, we just touched down in Costa Azul, and the coral sand here feels so soft and warm underfoot. Pico gave a little chirp from my back as we stepped ashore, and Milo is already sniffing around the driftwood. Pure chill wavelord energy, bruv.",
-    "Viresh, Costa Azul's warm sand was wonderful to feel underfoot, but the trip drained my energy. I'm catching the boat back home to get a cozy rest. Pure wavelord chill."
+    "Viresh, Costa Azul's warm sand was wonderful to feel underfoot, but the trip drained my energy. I'm catching the boat back home to get a cozy rest. Pure wavelord chill.",
+    "Viresh, the boat is gliding steadily through the water. Pico is still quiet on my head, and I'm just enjoying the rhythm of the waves while we return to our island. I'm ready for a long, cozy nap in the Barrel Den once we reach the pier.",
+    "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon.",
+    "Viresh, we're finally back on home ground after that long boat journey from Costa Azul. Pico is still snoozing peacefully on my back, and I'm ready to loaf right here in the house and catch up on some much-needed sleep. Chill wavelord energy."
   ],
   "needs": {
-    "hunger": 0.385,
-    "energy": 0.992,
+    "hunger": 0.34,
+    "energy": 1,
     "joy": 0.98,
     "curiosity": 0.976,
-    "chill": 0.9975,
+    "chill": 1,
     "loneliness": 1,
-    "boredom": 0.24
+    "boredom": 0.18
   },
   "interests": [
     "nocturnal soil thermodynamics",
@@ -443,22 +465,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:18:17-04:00",
-      "place": "boat_dock",
-      "action": "listening to turquoise waves",
-      "reflection": "The sea air here is much sharper and more erratic than the pond's stillness. My fur feels the damp salt draft differently.",
-      "learned": "The open sea breeze on the pier dissipates surface heat far more rapidly than the sheltered, stable emerald pond water.",
-      "curiosityQuestion": "I wonder if the thatched roof of the pavilion traps any of this sea heat, or if the breeze flows right through?"
-    },
-    {
-      "t": "2027-01-02T10:19:32-04:00",
-      "place": "boat_dock",
-      "action": "sitting inside the pier pavilion",
-      "reflection": "The sea breeze rushes right through the open teak pavilion without lingering, keeping the air moving crisply across my fur.",
-      "learned": "Open palm-thatch pavilions allow coastal wind to pass freely without accumulating stagnant thermal pockets.",
-      "curiosityQuestion": "I wonder if the thatched roof of the pavilion traps any of this sea heat, or if the breeze flows right through?"
-    },
     {
       "t": "2027-01-02T10:19:47-04:00",
       "place": "mango_tree",
@@ -682,6 +688,22 @@
       "reflection": "Costa Azul's coral sand holds daylight heat beautifully, but my energy is running low after the journey across the water.",
       "learned": "Traveling across regions takes a real toll on my energy, requiring quiet rest back at home.",
       "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T10:33:02-04:00",
+      "place": "costa_azul",
+      "action": "resting onboard the boat",
+      "reflection": "The boat journey is peaceful, and I am glad to be heading back to Home Island to rest after a long day of exploring.",
+      "learned": "Traveling across regions takes a real toll on my energy, requiring quiet rest back at home.",
+      "curiosityQuestion": "I wonder if the thermal insulation of the Barrel Den will feel even more pronounced after being out in the open sea air?"
+    },
+    {
+      "t": "2027-01-02T10:35:17-04:00",
+      "place": "home",
+      "action": "loafing inside the wooden house",
+      "reflection": "Back home after the long boat ride, my energy is low and the cool night air feels inviting. I'll settle down for a good rest.",
+      "learned": "Traveling back and forth across regions takes a real toll on my energy, making a quiet rest at home essential.",
+      "curiosityQuestion": "I wonder how quickly my energy recovers once I settle into the woven mat?"
     }
   ],
   "creatorAsks": [
@@ -3329,8 +3351,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the sand here at Costa Azul hold onto the day's heat longer than the soil back home at the Garden?",
-  "lastReflection": "Costa Azul's coral sand holds daylight heat beautifully, but my energy is running low after the journey across the water.",
+  "openQuestion": "I wonder how quickly my energy recovers once I settle into the woven mat?",
+  "lastReflection": "Back home after the long boat ride, my energy is low and the cool night air feels inviting. I'll settle down for a good rest.",
   "wants": [
     {
       "id": "w2",
@@ -3571,30 +3593,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "watching ripples past the pier pilings",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-02T10:27:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walking toward the warm gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-02T10:27:32-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "loafing by the firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-02T10:27:47-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "look around carefully",
       "category": "explore",
@@ -3657,6 +3658,27 @@
       "target": "costa_azul",
       "t": "2027-01-02T10:32:32-04:00",
       "by": "gemini-3.6-flash"
+    },
+    {
+      "action": "resting onboard the boat",
+      "category": "rest",
+      "target": "costa_azul",
+      "t": "2027-01-02T10:33:02-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "watch turquoise wake",
+      "category": "explore",
+      "target": "costa_azul",
+      "t": "2027-01-02T10:34:17-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "loafing inside the wooden house",
+      "category": "sleep",
+      "target": "home",
+      "t": "2027-01-02T10:35:17-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3672,7 +3694,7 @@
     "food_court": 126,
     "mango_tree": 155,
     "boat_dock": 215,
-    "home": 133,
+    "home": 135,
     "costa_azul": 3
   },
   "seenPairs": {
@@ -3691,21 +3713,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 141,
-    "totalGeminiCalls": 2564,
-    "refusedCount": 60,
-    "fallbackCount": 528,
+    "geminiCallsToday": 143,
+    "totalGeminiCalls": 2566,
+    "refusedCount": 61,
+    "fallbackCount": 529,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2655
+    "totalTicks": 2658
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798900382540,
+    "lastGeminiCallMs": 1798900517553,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3728,74 +3750,74 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:32:08-04:00",
+  "lastSavedAt": "2027-01-02T10:33:47-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.6-flash",
+  "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2087,
-      "ok": 616,
-      "errors": 1471,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T10:32:32-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "gemini-3.8-flash": {
-      "calls": 1471,
-      "ok": 23,
-      "errors": 1448,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:32:32-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "gemini-3.6-flash": {
-      "calls": 1448,
-      "ok": 16,
-      "errors": 1432,
+      "calls": 2090,
+      "ok": 617,
+      "errors": 1473,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:32:32-04:00",
+      "lastUsedAt": "2027-01-02T10:35:17-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "gemini-3.8-flash": {
+      "calls": 1473,
+      "ok": 23,
+      "errors": 1450,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-02T10:34:17-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "gemini-3.6-flash": {
+      "calls": 1450,
+      "ok": 16,
+      "errors": 1434,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-02T10:34:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1445,
+      "calls": 1447,
       "ok": 19,
-      "errors": 1426,
+      "errors": 1428,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:31:02-04:00",
+      "lastUsedAt": "2027-01-02T10:34:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1414,
+      "calls": 1416,
       "ok": 3,
-      "errors": 1411,
+      "errors": 1413,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:31:02-04:00",
+      "lastUsedAt": "2027-01-02T10:34:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1411,
-      "ok": 986,
+      "calls": 1413,
+      "ok": 988,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:31:02-04:00",
+      "lastUsedAt": "2027-01-02T10:34:17-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -3821,9 +3843,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9276,
-      "ok": 1663,
-      "errors": 7613
+      "calls": 9289,
+      "ok": 1666,
+      "errors": 7623
     },
     "groq": {
       "calls": 862,
@@ -3835,14 +3857,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "costa_azul",
-    "x": 0.7,
-    "z": 0.9,
-    "behavior": "perched_head",
-    "perchTarget": "head",
-    "doing": "perched still on Cappy's head onboard the boat",
-    "mood": "curious",
-    "ticksInState": 0
+    "place": "home",
+    "x": 0,
+    "z": -9.3,
+    "behavior": "perched_back",
+    "perchTarget": "back",
+    "doing": "resting completely still on Cappy's back",
+    "mood": "sleepy",
+    "ticksInState": 2
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
@@ -6138,53 +6160,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "costa_azul",
-      "x": 0.7,
-      "z": 0.9,
-      "behavior": "perched_head",
-      "perchTarget": "head",
-      "doing": "perched still on Cappy's head onboard the boat",
-      "mood": "curious",
-      "ticksInState": 0
+      "place": "home",
+      "x": 0,
+      "z": -9.3,
+      "behavior": "perched_back",
+      "perchTarget": "back",
+      "doing": "resting completely still on Cappy's back",
+      "mood": "sleepy",
+      "ticksInState": 2
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "costa_azul",
-      "x": 0.4,
-      "z": -1,
+      "place": "home",
+      "x": -0.1,
+      "z": -11.9,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "tucked gently inside shell nearby",
+      "mood": "sleepy",
+      "ticksInState": 2
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "costa_azul",
-      "x": -0.8,
-      "z": 0.8,
+      "place": "home",
+      "x": -2,
+      "z": -9.2,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "curled up calmly beside Cappy",
+      "mood": "sleepy",
+      "ticksInState": 2
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "costa_azul",
-      "x": -0.8,
-      "z": -0.8,
+      "place": "home",
+      "x": -1.9,
+      "z": -11.5,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "resting softly near Cappy",
+      "mood": "sleepy",
+      "ticksInState": 2
     }
   ]
 }
