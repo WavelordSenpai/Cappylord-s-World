@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "market",
+  "place": "home",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -672,46 +672,28 @@
   "autoRotationIndex": 18,
   "lastAttempts": [
     {
-      "provider": "openrouter",
-      "model": "deepseek/deepseek-chat-v3-0324:free",
-      "keyName": "OPENROUTER_API_KEY",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "keyName": "OPENAI_API_KEY",
       "ok": false,
-      "status": 404,
-      "ms": 55,
-      "error": "http_404: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: deepseek/deepseek-chat-v3-0324\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}"
-    },
-    {
-      "provider": "openrouter",
-      "model": "meta-llama/llama-3.3-70b-instruct:free",
-      "keyName": "OPENROUTER_API_KEY",
-      "ok": false,
-      "status": 404,
-      "ms": 31,
-      "error": "http_404: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta-llama/llama-3.3-70b-instruct\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}"
-    },
-    {
-      "provider": "openrouter",
-      "model": "qwen/qwen3-235b-a22b:free",
-      "keyName": "OPENROUTER_API_KEY",
-      "ok": false,
-      "status": 404,
-      "ms": 28,
-      "error": "http_404: {\"error\":{\"message\":\"Qwen3 235B A22B was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}"
+      "status": 429,
+      "ms": 150,
+      "error": "rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.\", \"type\": \"insufficient_quota\", \"param\": null, \"code\": \"credit_"
     }
   ],
-  "lastFallbackReason": "openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"message\":\"This model is unavailable for free. The) -> fallback o",
-  "lastAnsweredAt": "2027-01-02T12:04:22-04:00",
-  "action": "browse thatched fruit stalls",
-  "category": "explore",
-  "target": "market",
+  "lastFallbackReason": "gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining. Add credits to c)",
+  "lastAnsweredAt": "2027-01-02T12:06:22-04:00",
+  "action": "rest inside Home",
+  "category": "rest",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "browse thatched fruit stalls",
+  "lastAction": "rest inside Home",
   "pendingSay": "...",
-  "pendingReason": "openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"messa",
-  "pendingBy": "fallback (openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"message\":\"This model is u)",
+  "pendingReason": "gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have n",
+  "pendingBy": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -725,13 +707,13 @@
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 0.925,
-    "energy": 0.992,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.99,
-    "loneliness": 0.024,
-    "boredom": 0.68
+    "hunger": 0.955,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.976,
+    "chill": 1,
+    "loneliness": 0.008,
+    "boredom": 0.64
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3969,65 +3951,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "curl up on cushions",
-      "category": "sleep",
-      "target": "barrel_den",
-      "t": "2027-01-02T12:01:34-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "browse thatched fruit stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-02T12:01:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "smell island cooking",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-02T12:02:04-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "tap the hand drum",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:02:19-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "look out window at Pond",
-      "category": "explore",
-      "target": "home",
-      "t": "2027-01-02T12:02:34-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "curl up on cushions",
-      "category": "sleep",
-      "target": "barrel_den",
-      "t": "2027-01-02T12:02:54-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
-    {
-      "action": "pick fresh mango",
-      "category": "eat",
-      "target": "market",
-      "t": "2027-01-02T12:03:07-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
-    {
-      "action": "smell island cooking",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-02T12:03:22-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
     {
       "action": "play soft steel pan",
       "category": "music",
@@ -4055,22 +3981,78 @@
       "target": "market",
       "t": "2027-01-02T12:04:22-04:00",
       "by": "fallback (openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"message\":\"This model is u)"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T12:04:37-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
+    },
+    {
+      "action": "tap the hand drum",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T12:04:52-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
+    },
+    {
+      "action": "look out window at Pond",
+      "category": "explore",
+      "target": "home",
+      "t": "2027-01-02T12:05:07-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-02T12:05:22-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
+    },
+    {
+      "action": "pick fresh mango",
+      "category": "eat",
+      "target": "market",
+      "t": "2027-01-02T12:05:37-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T12:05:52-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
+    },
+    {
+      "action": "play soft steel pan",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T12:06:07-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-02T12:06:22-04:00",
+      "by": "fallback (gpt-4o-mini failed: Tried openai/gpt-4o-mini -> failed status=429 (rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining.)"
     }
   ],
   "placeVisits": {
     "pond": 517,
     "lido_beach": 166,
-    "market": 141,
+    "market": 142,
     "lookout": 218,
     "library": 190,
     "garden": 221,
     "gazebo": 223,
-    "barrel_den": 141,
-    "music_corner": 140,
-    "food_court": 140,
+    "barrel_den": 142,
+    "music_corner": 142,
+    "food_court": 142,
     "mango_tree": 158,
     "boat_dock": 215,
-    "home": 140,
+    "home": 142,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4091,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 417,
-    "totalGeminiCalls": 2840,
+    "geminiCallsToday": 425,
+    "totalGeminiCalls": 2848,
     "refusedCount": 117,
-    "fallbackCount": 764,
+    "fallbackCount": 772,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 2935
+    "totalTicks": 2943
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798905862599,
-    "consecutiveGeminiErrors": 7
+    "lastGeminiCallMs": 1798905982611,
+    "consecutiveGeminiErrors": 15
   },
   "sleep": {
     "isSleeping": false,
@@ -4128,15 +4110,15 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:03:54-04:00",
+  "lastSavedAt": "2027-01-02T12:04:34-04:00",
   "lastSaveOk": true,
-  "lastError": "status=404 [OPENROUTER_API_KEY] openrouter/qwen/qwen3-235b-a22b:free [OPENROUTER_API_KEY] status=404 (28ms): http_404: {\"error\":{\"message\":\"Qwen3 235B A22B was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}",
+  "lastError": "status=429 [OPENAI_API_KEY] openai/gpt-4o-mini [OPENAI_API_KEY] status=429 (150ms): rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.\", \"type\": \"insufficient_quota\", \"param\": null, \"code\": \"credit_",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "gpt-4o-mini",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 0,
+  "forcedFailStreak": 8,
   "modelStats": {
     "openai/gpt-oss-120b": {
       "calls": 113,
@@ -4199,13 +4181,13 @@
       "statsDate": "2027-01-02"
     },
     "gpt-4o-mini": {
-      "calls": 0,
+      "calls": 8,
       "ok": 0,
-      "errors": 0,
+      "errors": 8,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": null,
+      "lastError": "rate_limited_429: { \"error\": { \"message\": \"You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.\", \"type\": \"insufficient_quota\", \"param\": null, \"code\": \"credit_",
+      "lastUsedAt": "2027-01-02T12:06:22-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
@@ -4281,9 +4263,9 @@
       "errors": 6
     },
     "openai": {
-      "calls": 0,
+      "calls": 8,
       "ok": 0,
-      "errors": 0
+      "errors": 8
     },
     "gemini": {
       "calls": 9534,
@@ -4295,14 +4277,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "barrel_den",
-    "x": -8.7,
-    "z": -11.7,
+    "place": "music_corner",
+    "x": 13.3,
+    "z": 13.3,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 44
+    "ticksInState": 52
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6666,53 +6648,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "barrel_den",
-      "x": -8.7,
-      "z": -11.7,
+      "place": "music_corner",
+      "x": 13.3,
+      "z": 13.3,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 44
+      "ticksInState": 52
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "barrel_den",
-      "x": -8.8,
-      "z": -14.3,
+      "place": "music_corner",
+      "x": 13.2,
+      "z": 10.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 44
+      "ticksInState": 52
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "barrel_den",
-      "x": -10.7,
-      "z": -11.6,
+      "place": "music_corner",
+      "x": 11.3,
+      "z": 13.4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 44
+      "ticksInState": 52
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "barrel_den",
-      "x": -10.6,
-      "z": -13.9,
+      "place": "music_corner",
+      "x": 11.4,
+      "z": 11.1,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 44
+      "ticksInState": 52
     }
   ],
   "emergencyMealsUsed": {}
