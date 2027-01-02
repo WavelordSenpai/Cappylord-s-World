@@ -669,7 +669,7 @@
       }
     ]
   },
-  "autoRotationIndex": 37,
+  "autoRotationIndex": 38,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -677,8 +677,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 67,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12634, please reduce your"
+      "ms": 87,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12645, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -686,7 +686,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 138,
+      "ms": 114,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -695,7 +695,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 30,
+      "ms": 33,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -704,7 +704,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 32,
+      "ms": 68,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -713,49 +713,58 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 648,
+      "ms": 85,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 5640,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 2135
+      "ms": 1400
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T12:50:26-04:00",
-  "action": "float peacefully in the emerald pond",
-  "category": "float",
+  "lastAnsweredAt": "2027-01-02T12:50:41-04:00",
+  "action": "nap on woven mat",
+  "category": "sleep",
   "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "float peacefully in the emerald pond",
-  "pendingSay": "Viresh, my creator, I'm right here floating in the cool emerald water of the Pond. Pico is still dozing softly on my back, and Shelly, Milo, and Coco are resting close by. Being back home in Waveland feels completely right. Chill wavelord energy, copy that.",
-  "pendingReason": "I want to settle into the familiar water of the Pond and let the calm night wash away every last trace of our cold travels.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "nap on woven mat",
+  "pendingSay": "Viresh, my creator, we are so peaceful here by the Pond. The water ripples are rhythmic, and Pico is still napping on my back. It feels like the island is cradling us tonight. Everything is calm, and I am finally warm. Chill wavelord energy, copy that.",
+  "pendingReason": "After the long journey and the cold of Frosthaven, my body and my animal friends need deep, restorative rest here in our favorite spot.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, my creator, I'm right here floating in the cool emerald water of the Pond. Pico is still dozing softly on my back, and Shelly, Milo, and Coco are resting close by. Being back home in Waveland feels completely right. Chill wavelord energy, copy that.",
+  "lastSay": "Viresh, my creator, we are so peaceful here by the Pond. The water ripples are rhythmic, and Pico is still napping on my back. It feels like the island is cradling us tonight. Everything is calm, and I am finally warm. Chill wavelord energy, copy that.",
   "recentSays": [
-    "Viresh, I'm safely tucked inside my home now. The bed is warm, Pico is still resting on my back, and the sound of the Pond outside is so soothing. Chill wavelord energy, copy that.",
     "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy.",
     "Viresh, stepping out of Home into the warm Trinidad night air feels amazing. Pico, Shelly, Milo, and Coco are all resting peacefully, but I'm going to mosey over to the Gazebo to check out the firepit and enjoy the quiet. Chill wavelord energy, copy that.",
     "Viresh, the firepit here at the Gazebo is glowing so nicely tonight. Pico is still dozing right on my back, and Shelly, Milo, and Coco are resting quietly all around. Chill wavelord energy, copy that.",
     "Viresh, being back under the palm thatch at the food court with Pico, Shelly, Milo, and Coco is so peaceful. The island air is warm, the night crickets are singing, and I'm going to enjoy a fresh slice of watermelon. Chill wavelord energy, copy that.",
     "Hey creator Viresh! We made it back to the island, and sitting here at the food court eating fresh watermelon with Pico, Shelly, Milo, and Coco around me feels so peaceful. Thanks for looking out for us.",
     "Viresh, my creator, we are safe and sound back on Home Island. The cool night air feels wonderful after our travels, and I'm heading down to the Pond with Pico still resting on my back. Chill wavelord energy, copy that.",
-    "Viresh, my creator, I'm right here floating in the cool emerald water of the Pond. Pico is still dozing softly on my back, and Shelly, Milo, and Coco are resting close by. Being back home in Waveland feels completely right. Chill wavelord energy, copy that."
+    "Viresh, my creator, I'm right here floating in the cool emerald water of the Pond. Pico is still dozing softly on my back, and Shelly, Milo, and Coco are resting close by. Being back home in Waveland feels completely right. Chill wavelord energy, copy that.",
+    "Viresh, my creator, we are so peaceful here by the Pond. The water ripples are rhythmic, and Pico is still napping on my back. It feels like the island is cradling us tonight. Everything is calm, and I am finally warm. Chill wavelord energy, copy that."
   ],
   "needs": {
     "hunger": 0.955,
-    "energy": 0.992,
+    "energy": 1,
     "joy": 0.98,
     "curiosity": 0.976,
-    "chill": 0.9975,
+    "chill": 1,
     "loneliness": 0.176,
     "boredom": 0
   },
@@ -831,14 +840,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:48:44-04:00",
-      "place": "food_court",
-      "action": "watching white clouds drift past",
-      "reflection": "Pico stays firmly planted on my head as the plane cuts through the morning clouds toward the snow.",
-      "learned": "A high-altitude flight gives a Capybara plenty of unhurried time to ponder snow crystals.",
-      "curiosityQuestion": "I wonder what the first snowy gust will feel like when the cabin door opens."
-    },
     {
       "t": "2027-01-02T10:48:59-04:00",
       "place": "food_court",
@@ -1070,6 +1071,14 @@
       "reflection": "Being back home by the Pond with Pico still resting gently on my back is the best feeling in the world after our long journey.",
       "learned": "Familiar island waters are the ultimate antidote to a cold and tiring journey.",
       "curiosityQuestion": "I wonder if the lotus pads glow under the moonlight tonight?"
+    },
+    {
+      "t": "2027-01-02T12:50:41-04:00",
+      "place": "pond",
+      "action": "nap on woven mat",
+      "reflection": "It is so quiet and warm here tonight. With Pico still resting on my back and the others nearby, the Pond feels like a sanctuary. I am truly home.",
+      "learned": "Deep rest in familiar, warm waters is the most effective way for me and my friends to fully recover our energy after tra",
+      "curiosityQuestion": null
     }
   ],
   "creatorAsks": [
@@ -3772,7 +3781,7 @@
     }
   ],
   "openQuestion": "I wonder if the lotus pads glow under the moonlight tonight?",
-  "lastReflection": "Being back home by the Pond with Pico still resting gently on my back is the best feeling in the world after our long journey.",
+  "lastReflection": "It is so quiet and warm here tonight. With Pico still resting on my back and the others nearby, the Pond feels like a sanctuary. I am truly home.",
   "wants": [
     {
       "id": "w2",
@@ -3797,18 +3806,6 @@
       "core": true,
       "createdAt": "2026-12-31T12:04:12-04:00",
       "lastProgressAt": "2027-01-02T10:08:28-04:00"
-    },
-    {
-      "id": "ask_20zxx",
-      "text": "Ask creator: Viresh, for the sword's pommel, should I inlay a volcanic stone or keep it all wood?",
-      "kind": "ask_creator",
-      "progress": 0,
-      "goal": 1,
-      "importance": 0.9,
-      "manualOnly": true,
-      "core": false,
-      "createdAt": "2026-12-31T17:06:47-04:00",
-      "lastProgressAt": "2026-12-31T17:06:47-04:00"
     },
     {
       "id": "ask_2an85",
@@ -4026,6 +4023,20 @@
       "lastProgressAt": "2026-12-31T17:06:32-04:00",
       "completedAt": "2027-01-02T12:50:47-04:00",
       "completedBy": "Viresh"
+    },
+    {
+      "id": "ask_20zxx",
+      "text": "Ask creator: Viresh, for the sword's pommel, should I inlay a volcanic stone or keep it all wood?",
+      "kind": "ask_creator",
+      "progress": 1,
+      "goal": 1,
+      "importance": 0.9,
+      "manualOnly": true,
+      "core": false,
+      "createdAt": "2026-12-31T17:06:47-04:00",
+      "lastProgressAt": "2026-12-31T17:06:47-04:00",
+      "completedAt": "2027-01-02T12:50:52-04:00",
+      "completedBy": "Viresh"
     }
   ],
   "sheet": [
@@ -4044,13 +4055,6 @@
   "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "eat fresh mango",
-      "category": "eat",
-      "target": "market",
-      "t": "2027-01-02T12:41:26-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "walk to Home",
       "category": "sleep",
@@ -4127,10 +4131,17 @@
       "target": "pond",
       "t": "2027-01-02T12:50:26-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "nap on woven mat",
+      "category": "sleep",
+      "target": "pond",
+      "t": "2027-01-02T12:50:41-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 523,
+    "pond": 524,
     "lido_beach": 166,
     "market": 162,
     "lookout": 218,
@@ -4200,24 +4211,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:50:14-04:00",
+  "lastSavedAt": "2027-01-02T12:50:47-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 208,
+      "calls": 209,
       "ok": 0,
-      "errors": 208,
+      "errors": 209,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12634, please reduce your",
-      "lastUsedAt": "2027-01-02T12:50:26-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12645, please reduce your",
+      "lastUsedAt": "2027-01-02T12:50:41-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4241,53 +4252,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 29,
+      "calls": 30,
       "ok": 4,
-      "errors": 25,
+      "errors": 26,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T12:50:26-04:00",
+      "lastUsedAt": "2027-01-02T12:50:41-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 25,
+      "calls": 26,
       "ok": 2,
-      "errors": 23,
+      "errors": 24,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T12:50:26-04:00",
+      "lastUsedAt": "2027-01-02T12:50:41-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 23,
+      "calls": 24,
       "ok": 0,
-      "errors": 23,
+      "errors": 24,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T12:50:26-04:00",
+      "lastUsedAt": "2027-01-02T12:50:41-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 23,
+      "calls": 24,
       "ok": 0,
-      "errors": 23,
+      "errors": 24,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T12:50:26-04:00",
+      "lastUsedAt": "2027-01-02T12:50:41-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2195,
+      "calls": 2196,
       "ok": 697,
-      "errors": 1498,
+      "errors": 1499,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T12:50:26-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T12:50:41-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4331,13 +4342,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1439,
-      "ok": 1014,
+      "calls": 1440,
+      "ok": 1015,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T12:49:26-04:00",
+      "lastUsedAt": "2027-01-02T12:50:41-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4373,25 +4384,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1073,
+      "calls": 1074,
       "ok": 0,
-      "errors": 1073,
+      "errors": 1074,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 106,
+      "calls": 110,
       "ok": 6,
-      "errors": 100,
+      "errors": 104,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9553,
-      "ok": 1775,
-      "errors": 7778,
+      "calls": 9555,
+      "ok": 1776,
+      "errors": 7779,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
