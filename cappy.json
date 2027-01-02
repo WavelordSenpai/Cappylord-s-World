@@ -625,16 +625,8 @@
       }
     ]
   },
-  "autoRotationIndex": 17,
+  "autoRotationIndex": 18,
   "lastAttempts": [
-    {
-      "provider": "gemini",
-      "model": "gemini-3.6-flash",
-      "keyName": "GEMINI_API_KEY",
-      "ok": false,
-      "status": 429,
-      "error": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you"
-    },
     {
       "provider": "gemini",
       "model": "gemini-helium",
@@ -642,25 +634,10 @@
       "ok": false,
       "status": 429,
       "error": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you"
-    },
-    {
-      "provider": "gemini",
-      "model": "gemini-4-hydrogen",
-      "keyName": "GEMINI_API_KEY",
-      "ok": false,
-      "status": 429,
-      "error": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you"
-    },
-    {
-      "provider": "gemini",
-      "model": "gemini-3.1-flash-lite",
-      "keyName": "GEMINI_API_KEY",
-      "ok": true,
-      "status": 200
     }
   ],
-  "lastFallbackReason": "llm_error(refused:must_move_away_from:frosthaven)",
-  "lastAnsweredAt": "2027-01-02T11:06:51-04:00",
+  "lastFallbackReason": "gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded y)",
+  "lastAnsweredAt": "2027-01-02T11:11:36-04:00",
   "action": "grab food",
   "category": "eat",
   "target": "frosthaven",
@@ -670,8 +647,8 @@
   "ticksAtCurrentPlace": 3,
   "lastAction": "grab food",
   "pendingSay": "...",
-  "pendingReason": "llm_error(refused:must_move_away_from:frosthaven): hunger low",
-  "pendingBy": "fallback (llm_error(refused:must_move_away_from:frosthaven))",
+  "pendingReason": "gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\":",
+  "pendingBy": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -685,13 +662,13 @@
     "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work."
   ],
   "needs": {
-    "hunger": 0.17,
-    "energy": 0.896,
-    "joy": 0.98,
-    "curiosity": 0.964,
-    "chill": 0.98,
-    "loneliness": 0.876,
-    "boredom": 0.94
+    "hunger": 0,
+    "energy": 0.76,
+    "joy": 0.81,
+    "curiosity": 0.76,
+    "chill": 0.81,
+    "loneliness": 1,
+    "boredom": 1
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3911,88 +3888,88 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "look around carefully",
-      "category": "explore",
+      "action": "snack on fruit",
+      "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:03:51-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:08:51-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:04:06-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:09:06-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:04:21-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:09:21-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:04:51-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:09:36-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:05:06-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:09:51-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:05:21-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:10:06-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:05:36-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:10:21-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:05:51-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:10:36-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:06:06-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
-    },
-    {
-      "action": "board boat for city",
-      "category": "explore",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:06:21-04:00",
-      "by": "gemini-4-hydrogen"
-    },
-    {
-      "action": "walk to city busker",
-      "category": "music",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:06:36-04:00",
-      "by": "gemini-3.1-flash-lite"
+      "t": "2027-01-02T11:10:51-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     },
     {
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:06:51-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+      "t": "2027-01-02T11:11:06-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:11:21-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:11:36-04:00",
+      "by": "fallback (gemini-helium failed: llm_error(gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"Yo)"
     }
   ],
   "placeVisits": {
@@ -4029,22 +4006,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 219,
-    "totalGeminiCalls": 2642,
-    "refusedCount": 94,
-    "fallbackCount": 565,
+    "geminiCallsToday": 236,
+    "totalGeminiCalls": 2659,
+    "refusedCount": 95,
+    "fallbackCount": 583,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2736
+    "totalTicks": 2753
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798902426391,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798902696408,
+    "consecutiveGeminiErrors": 17
   },
   "sleep": {
     "isSleeping": false,
@@ -4066,15 +4043,15 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:07:16-04:00",
+  "lastSavedAt": "2027-01-02T11:07:27-04:00",
   "lastSaveOk": true,
-  "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:frosthaven",
+  "lastError": "status=429 [GEMINI_API_KEY] gemini/gemini-helium [GEMINI_API_KEY] status=429: rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "gemini-helium",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 0,
+  "forcedFailStreak": 18,
   "modelStats": {
     "gemini-3.5-flash-lite": {
       "calls": 2148,
@@ -4097,53 +4074,53 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1467,
+      "calls": 1468,
       "ok": 17,
-      "errors": 1450,
+      "errors": 1451,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T11:06:51-04:00",
+      "lastUsedAt": "2027-01-02T11:07:06-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1465,
+      "calls": 1483,
       "ok": 19,
-      "errors": 1446,
+      "errors": 1464,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T11:06:51-04:00",
+      "lastUsedAt": "2027-01-02T11:11:36-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1436,
+      "calls": 1437,
       "ok": 4,
-      "errors": 1432,
+      "errors": 1433,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T11:06:51-04:00",
+      "lastUsedAt": "2027-01-02T11:07:06-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1434,
-      "ok": 1009,
+      "calls": 1435,
+      "ok": 1010,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T11:06:51-04:00",
+      "lastUsedAt": "2027-01-02T11:07:06-04:00",
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
-      "calls": 8,
+      "calls": 9,
       "ok": 0,
-      "errors": 8,
+      "errors": 9,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T11:06:36-04:00",
+      "lastUsedAt": "2027-01-02T11:07:06-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4169,14 +4146,14 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9438,
-      "ok": 1737,
-      "errors": 7701
+      "calls": 9459,
+      "ok": 1738,
+      "errors": 7721
     },
     "groq": {
-      "calls": 873,
+      "calls": 874,
       "ok": 0,
-      "errors": 873
+      "errors": 874
     }
   },
   "friend": {
@@ -4190,7 +4167,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 36
+    "ticksInState": 53
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6510,7 +6487,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 36
+      "ticksInState": 53
     },
     {
       "id": "shelly",
@@ -6523,7 +6500,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 36
+      "ticksInState": 53
     },
     {
       "id": "milo",
@@ -6536,7 +6513,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 36
+      "ticksInState": 53
     },
     {
       "id": "coco",
@@ -6549,7 +6526,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 36
+      "ticksInState": 53
     }
   ]
 }
