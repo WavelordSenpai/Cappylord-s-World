@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
+  "place": "market",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -669,7 +669,7 @@
       }
     ]
   },
-  "autoRotationIndex": 20,
+  "autoRotationIndex": 25,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -677,86 +677,50 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 65,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12738, please reduce your"
+      "ms": 70,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12643, please reduce your"
     },
     {
       "provider": "openrouter",
       "model": "openrouter/free",
       "keyName": "OPENROUTER_API_KEY",
-      "ok": false,
-      "status": 200,
-      "ms": 20000,
-      "error": "invalid_api_json: The operation was aborted due to timeout"
-    },
-    {
-      "provider": "openrouter",
-      "model": "google/gemma-4-31b-it:free",
-      "keyName": "OPENROUTER_API_KEY",
-      "ok": false,
-      "status": 429,
-      "ms": 96,
-      "error": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http"
-    },
-    {
-      "provider": "openrouter",
-      "model": "z-ai/glm-5.3:free",
-      "keyName": "OPENROUTER_API_KEY",
-      "ok": false,
-      "status": 429,
-      "ms": 827,
-      "error": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr"
-    },
-    {
-      "provider": "openrouter",
-      "model": "nvidia/nemotron-3.5-lightning:free",
-      "keyName": "OPENROUTER_API_KEY",
-      "ok": false,
-      "status": 200,
-      "ms": 20002,
-      "error": "invalid_api_json: The operation was aborted due to timeout"
-    },
-    {
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 5951
+      "ms": 8259
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T12:37:11-04:00",
-  "action": "have a snack inside",
+  "lastAnsweredAt": "2027-01-02T12:41:11-04:00",
+  "action": "pick fresh mango",
   "category": "eat",
-  "target": "home",
+  "target": "market",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "have a snack inside",
-  "pendingSay": "Viresh, I'm finally back home in Waveland and my paws are completely warm. Pico is still resting right on my back, and Milo, Shelly, and Coco are nearby. My stomach is rumbling after that long freeze in Frosthaven, so I'm going to have a nice quiet snack right from the home bowl. Chill wavelord energy, copy that.",
-  "pendingReason": "My stomach is empty after the long journey from Frosthaven, and the home food bowl is right here.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "lastAction": "pick fresh mango",
+  "pendingSay": "Viresh, my belly's been rumbling since the boat docked and there's a fruit bowl just ahead at the stalls. Pico is still dozing on my back, Shelly and Milo and Coco are curled up nearby, so I'll grab a ripe mango quiet as I can and let the night settle. Chill wavelord energy, copy that.",
+  "pendingReason": "Hunger is at 0.93 and the market fruit bowl sits two metres ahead — grab a mango before settling down for the night.",
+  "pendingBy": "openrouter/free",
   "pendingContent": null,
-  "lastSay": "Viresh, I'm finally back home in Waveland and my paws are completely warm. Pico is still resting right on my back, and Milo, Shelly, and Coco are nearby. My stomach is rumbling after that long freeze in Frosthaven, so I'm going to have a nice quiet snack right from the home bowl. Chill wavelord energy, copy that.",
+  "lastSay": "Viresh, my belly's been rumbling since the boat docked and there's a fruit bowl just ahead at the stalls. Pico is still dozing on my back, Shelly and Milo and Coco are curled up nearby, so I'll grab a ripe mango quiet as I can and let the night settle. Chill wavelord energy, copy that.",
   "recentSays": [
-    "Viresh, Frosthaven is all hushed winter breeze and cozy cabin fires, and Pico, Shelly, Milo, and Coco have all drifted into sleepy mode right beside me. Only slight snag—I checked my pouch and I am sitting at zero coins, not even eight for a boat ticket. I am going to try catching a boat toward Busker Corner in City Life to play some music and earn a few coins, though if the dock turns away an empty pocket I might need a hand.",
-    "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work.",
-    "I need to go home — I am taking the free rescue ride back to Home safely.",
-    "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon.",
-    "Viresh, I made it back to Waveland — the free ride home brought me in safe and my paws are finally warm again. Coins are at zero but nobody's cold and nobody's stuck. Pico, Shelly, Milo and Coco are all curled up sleepy by the market stalls, so I'm heading over to the Pond to float in that emerald water and let the night settle. Chill wavelord energy, copy that. Thank you for coming for me out there.",
     "Viresh, I'm back in Waveland — the free boat ride carried me home safe from Frosthaven. Pico is still curled up sleepy on my back, and Shelly, Milo, and Coco are resting close behind me in the grove. My belly is calling, so I'm going to eat a ripe mango right here under the palms. Chill wavelord energy, copy that.",
     "Viresh, it feels so good to be back in the warmth. The Barrel Den is cozy, but my belly is completely empty. Pico, Shelly, Milo, and Coco are still in sleepy mode, so I'm going to glide over to Home and see what's waiting in the food bowl. Load it, snack time!",
-    "Viresh, I'm finally back home in Waveland and my paws are completely warm. Pico is still resting right on my back, and Milo, Shelly, and Coco are nearby. My stomach is rumbling after that long freeze in Frosthaven, so I'm going to have a nice quiet snack right from the home bowl. Chill wavelord energy, copy that."
+    "Viresh, I'm finally back home in Waveland and my paws are completely warm. Pico is still resting right on my back, and Milo, Shelly, and Coco are nearby. My stomach is rumbling after that long freeze in Frosthaven, so I'm going to have a nice quiet snack right from the home bowl. Chill wavelord energy, copy that.",
+    "I will walk to the Pond to enjoy the water and rest.",
+    "Viresh, floating right here in the emerald Pond feels incredible after the cold bite of Frosthaven. Pico is still dozing right on my back, and the water is warm and calm. Chill wavelord energy, copy that.",
+    "Viresh, the water here at the Pond feels wonderful. Pico is still dozing right on my back, and the night air is warm and still. Chill wavelord energy, copy that.",
+    "Viresh, the emerald water has washed away the Frosthaven chill, and Pico is still comfortably perched on my back like a little yellow anchor. I'm feeling the wavelord energy returning, but my belly is starting to rumble again. I can smell the sweet scents of the market stalls drifting over from the south, so I'm going to mosey over there and see what's ripe. Load it, snack hunt!",
+    "Viresh, my belly's been rumbling since the boat docked and there's a fruit bowl just ahead at the stalls. Pico is still dozing on my back, Shelly and Milo and Coco are curled up nearby, so I'll grab a ripe mango quiet as I can and let the night settle. Chill wavelord energy, copy that."
   ],
   "needs": {
     "hunger": 1,
     "energy": 0.984,
     "joy": 1,
     "curiosity": 0.988,
-    "chill": 0.98,
-    "loneliness": 0.032,
+    "chill": 0.9875,
+    "loneliness": 0.072,
     "boredom": 0
   },
   "interests": [
@@ -831,46 +795,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:40:32-04:00",
-      "place": "garden",
-      "action": "strolling over to the quiet garden beds",
-      "reflection": "Pico is still dozing right on my back as I step out of the pond and head over to the garden to feel the dew on the hibiscus leaves.",
-      "learned": "Stepping out from the pond toward the garden offers a gradual shift from water ripples to cool floral shade.",
-      "curiosityQuestion": "I wonder if the soil moisture near the hibiscus retains any extra heat after the day's sun?"
-    },
-    {
-      "t": "2027-01-02T10:40:47-04:00",
-      "place": "pond",
-      "action": "resting quietly by the hibiscus beds",
-      "reflection": "Pico is still fast asleep on my back as I rest by the garden beds, feeling the cool moisture of the soil against the night breeze.",
-      "learned": "The transition from the garden's soft herbal scent back to the water's edge keeps the night air feeling crisp and clean.",
-      "curiosityQuestion": "I wonder if the night humidity settles heavier right above the lotus pads than it does here in the garden?"
-    },
-    {
-      "t": "2027-01-02T10:41:02-04:00",
-      "place": "pond",
-      "action": "floating in the emerald pond",
-      "reflection": "Pico is still dozing right on my back as I ease back into the pond water. Total stillness tonight.",
-      "learned": "The water's surface reflects the night sky perfectly when the wind dies down completely.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T10:41:17-04:00",
-      "place": "pond",
-      "action": "resting quietly in the cool pool",
-      "reflection": "Pico is still fast asleep on my back as I ease into the cool water. Total stillness across the pond tonight.",
-      "learned": "A steady water surface at night makes an ideal resting pillow for a tired keskidee bird.",
-      "curiosityQuestion": "I wonder if the water's temperature is shifting at all with this gentle breeze?"
-    },
-    {
-      "t": "2027-01-02T10:42:47-04:00",
-      "place": "pond",
-      "action": "riding onboard the train",
-      "reflection": "Riding the train across the causeway with Pico fast asleep on my head. A real train—goal checked off, wavelord energy.",
-      "learned": "A moving train maintains a steady rhythmic momentum that lulls animal companions right to sleep.",
-      "curiosityQuestion": "I wonder what the altitude shift will feel like once we start climbing into the pine ridges."
-    },
     {
       "t": "2027-01-02T10:43:02-04:00",
       "place": "pond",
@@ -1069,6 +993,46 @@
       "action": "have a snack inside",
       "reflection": "Back safe in Home after the snowy ordeal, belly rumbling. Time to enjoy the food bowl waiting right inside.",
       "learned": "A warm home and a full food bowl are the ultimate cure for a long, freezing journey.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T12:38:11-04:00",
+      "place": "pond",
+      "action": "walk to pond",
+      "reflection": "I will walk to the Pond to enjoy the water and rest.",
+      "learned": null,
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T12:38:26-04:00",
+      "place": "pond",
+      "action": "float in emerald water",
+      "reflection": "Being back home at the Pond with Pico resting on my back is the ultimate relief after that frozen journey.",
+      "learned": "Water is the best equalizer for dropping the heavy fatigue of long-distance travel.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T12:39:26-04:00",
+      "place": "pond",
+      "action": "drift across calm water",
+      "reflection": "Back in the familiar warmth of the Pond with Pico resting on my back. The contrast with the freezing snow is still fresh, but the water heals everything.",
+      "learned": "Water is the ultimate equalizer for dropping the heavy fatigue of long-distance travel.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T12:40:41-04:00",
+      "place": "market",
+      "action": "walk to Market",
+      "reflection": "The Pond is peaceful, and my friends are all sleepy beside me. I'm feeling restored, but a bit hungry after the long journey back from the snow.",
+      "learned": null,
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T12:41:11-04:00",
+      "place": "market",
+      "action": "pick fresh mango",
+      "reflection": "Back home on the island, night air warm, hunger still nagging. The market fruit bowl is right ahead and my friends are all dozing.",
+      "learned": null,
       "curiosityQuestion": null
     }
   ],
@@ -3754,7 +3718,7 @@
     }
   ],
   "openQuestion": "What kind of island rhythm draws a crowd at Busker Corner?",
-  "lastReflection": "Back safe in Home after the snowy ordeal, belly rumbling. Time to enjoy the food bowl waiting right inside.",
+  "lastReflection": "Back home on the island, night air warm, hunger still nagging. The market fruit bowl is right ahead and my friends are all dozing.",
   "wants": [
     {
       "id": "w2",
@@ -3995,44 +3959,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "tap the hand drum",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:27:56-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)"
-    },
-    {
-      "action": "rest inside Home",
-      "category": "rest",
-      "target": "home",
-      "t": "2027-01-02T12:28:11-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)"
-    },
-    {
-      "action": "curl up on cushions",
-      "category": "sleep",
-      "target": "barrel_den",
-      "t": "2027-01-02T12:28:26-04:00",
-      "by": "fallback (openrouter failed: OpenRouter (openrouter/free) failed status=200 (invalid_api_json: The operation was aborted due to timeout) -> OpenRouter)"
-    },
-    {
-      "action": "rest under leaning palms",
-      "category": "rest",
-      "target": "mango_tree",
-      "t": "2027-01-02T12:29:41-04:00",
-      "by": "fallback (openrouter failed: OpenRouter (openrouter/free) failed status=200 (invalid_api_json: The operation was aborted due to timeout) -> OpenRouter)"
-    },
-    {
-      "action": "eat a ripe mango",
-      "category": "eat",
-      "target": "mango_tree",
-      "t": "2027-01-02T12:30:26-04:00",
-      "by": "openrouter/free"
-    },
     {
       "action": "browse thatched fruit stalls",
       "category": "explore",
@@ -4081,12 +4010,47 @@
       "target": "home",
       "t": "2027-01-02T12:37:11-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk to pond",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T12:38:11-04:00",
+      "by": "openrouter/free"
+    },
+    {
+      "action": "float in emerald water",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T12:38:26-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "drift across calm water",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T12:39:26-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk to Market",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-02T12:40:41-04:00",
+      "by": "google/gemma-4-31b-it:free"
+    },
+    {
+      "action": "pick fresh mango",
+      "category": "eat",
+      "target": "market",
+      "t": "2027-01-02T12:41:11-04:00",
+      "by": "openrouter/free"
     }
   ],
   "placeVisits": {
-    "pond": 518,
+    "pond": 521,
     "lido_beach": 166,
-    "market": 159,
+    "market": 161,
     "lookout": 218,
     "library": 190,
     "garden": 221,
@@ -4117,8 +4081,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 516,
-    "totalGeminiCalls": 2939,
+    "geminiCallsToday": 521,
+    "totalGeminiCalls": 2944,
     "refusedCount": 117,
     "fallbackCount": 859,
     "dreamsCount": 0,
@@ -4127,11 +4091,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3034
+    "totalTicks": 3039
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798907831962,
+    "lastGeminiCallMs": 1798908071973,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4154,24 +4118,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:36:23-04:00",
+  "lastSavedAt": "2027-01-02T12:37:59-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
-  "lastProvider": "gemini",
+  "lastModel": "openrouter/free",
+  "lastProvider": "openrouter",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 191,
+      "calls": 196,
       "ok": 0,
-      "errors": 191,
+      "errors": 196,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12738, please reduce your",
-      "lastUsedAt": "2027-01-02T12:37:11-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12643, please reduce your",
+      "lastUsedAt": "2027-01-02T12:41:11-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4195,53 +4159,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 12,
-      "ok": 2,
-      "errors": 10,
+      "calls": 17,
+      "ok": 4,
+      "errors": 13,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:37:11-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-02T12:41:11-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 10,
-      "ok": 1,
-      "errors": 9,
+      "calls": 13,
+      "ok": 2,
+      "errors": 11,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http",
-      "lastUsedAt": "2027-01-02T12:37:11-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-02T12:40:41-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 9,
+      "calls": 11,
       "ok": 0,
-      "errors": 9,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr",
-      "lastUsedAt": "2027-01-02T12:37:11-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 9,
-      "ok": 0,
-      "errors": 9,
+      "errors": 11,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:37:11-04:00",
+      "lastUsedAt": "2027-01-02T12:39:26-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "nvidia/nemotron-3.5-lightning:free": {
+      "calls": 11,
+      "ok": 0,
+      "errors": 11,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "invalid_api_json: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-02T12:39:26-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2181,
-      "ok": 687,
+      "calls": 2183,
+      "ok": 689,
       "errors": 1494,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T12:37:11-04:00",
+      "lastUsedAt": "2027-01-02T12:39:26-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4327,24 +4291,24 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1056,
+      "calls": 1061,
       "ok": 0,
-      "errors": 1056,
+      "errors": 1061,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 46,
-      "ok": 3,
-      "errors": 43,
+      "calls": 58,
+      "ok": 6,
+      "errors": 52,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9535,
-      "ok": 1761,
+      "calls": 9537,
+      "ok": 1763,
       "errors": 7774,
       "creditsDisabled": false,
       "disabledReason": null,
@@ -4379,14 +4343,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "home",
-    "x": 0,
-    "z": -9.3,
+    "place": "market",
+    "x": 2.6,
+    "z": 15.6,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 143
+    "ticksInState": 148
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6750,53 +6714,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "home",
-      "x": 0,
-      "z": -9.3,
+      "place": "market",
+      "x": 2.6,
+      "z": 15.6,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 143
+      "ticksInState": 148
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "home",
-      "x": -0.1,
-      "z": -11.9,
+      "place": "market",
+      "x": 2.5,
+      "z": 13,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 143
+      "ticksInState": 148
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "home",
-      "x": -2,
-      "z": -9.2,
+      "place": "market",
+      "x": 0.6,
+      "z": 15.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 143
+      "ticksInState": 148
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "home",
-      "x": -1.9,
-      "z": -11.5,
+      "place": "market",
+      "x": 0.7,
+      "z": 13.4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 143
+      "ticksInState": 148
     }
   ],
   "emergencyMealsUsed": {},
