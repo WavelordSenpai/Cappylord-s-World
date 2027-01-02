@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
+  "place": "market",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -672,28 +672,46 @@
   "autoRotationIndex": 18,
   "lastAttempts": [
     {
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "keyName": "GROQ_API_KEY",
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-chat-v3-0324:free",
+      "keyName": "OPENROUTER_API_KEY",
       "ok": false,
-      "status": 413,
-      "ms": 69,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12746, please reduce your"
+      "status": 404,
+      "ms": 55,
+      "error": "http_404: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: deepseek/deepseek-chat-v3-0324\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}"
+    },
+    {
+      "provider": "openrouter",
+      "model": "meta-llama/llama-3.3-70b-instruct:free",
+      "keyName": "OPENROUTER_API_KEY",
+      "ok": false,
+      "status": 404,
+      "ms": 31,
+      "error": "http_404: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta-llama/llama-3.3-70b-instruct\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}"
+    },
+    {
+      "provider": "openrouter",
+      "model": "qwen/qwen3-235b-a22b:free",
+      "keyName": "OPENROUTER_API_KEY",
+      "ok": false,
+      "status": 404,
+      "ms": 28,
+      "error": "http_404: {\"error\":{\"message\":\"Qwen3 235B A22B was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}"
     }
   ],
-  "lastFallbackReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organi)",
-  "lastAnsweredAt": "2027-01-02T12:03:52-04:00",
-  "action": "rest inside Home",
-  "category": "rest",
-  "target": "home",
+  "lastFallbackReason": "openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"message\":\"This model is unavailable for free. The) -> fallback o",
+  "lastAnsweredAt": "2027-01-02T12:04:22-04:00",
+  "action": "browse thatched fruit stalls",
+  "category": "explore",
+  "target": "market",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "rest inside Home",
+  "lastAction": "browse thatched fruit stalls",
   "pendingSay": "...",
-  "pendingReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request ",
-  "pendingBy": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )",
+  "pendingReason": "openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"messa",
+  "pendingBy": "fallback (openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"message\":\"This model is u)",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -707,13 +725,13 @@
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 0.955,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.008,
-    "boredom": 0.6
+    "hunger": 0.925,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.99,
+    "loneliness": 0.024,
+    "boredom": 0.68
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3951,23 +3969,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "tap the hand drum",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:01:04-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "rest inside Home",
-      "category": "rest",
-      "target": "home",
-      "t": "2027-01-02T12:01:19-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
     {
       "action": "curl up on cushions",
       "category": "sleep",
@@ -4037,17 +4041,31 @@
       "target": "home",
       "t": "2027-01-02T12:03:52-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-02T12:04:07-04:00",
+      "by": "fallback (openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"message\":\"This model is u)"
+    },
+    {
+      "action": "browse thatched fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-02T12:04:22-04:00",
+      "by": "fallback (openrouter failed: Tried openrouter/deepseek/deepseek-chat-v3-0324:free -> failed status=404 (http_404: {\"error\":{\"message\":\"This model is u)"
     }
   ],
   "placeVisits": {
     "pond": 517,
     "lido_beach": 166,
-    "market": 140,
+    "market": 141,
     "lookout": 218,
     "library": 190,
     "garden": 221,
     "gazebo": 223,
-    "barrel_den": 140,
+    "barrel_den": 141,
     "music_corner": 140,
     "food_court": 140,
     "mango_tree": 158,
@@ -4073,22 +4091,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 415,
-    "totalGeminiCalls": 2838,
+    "geminiCallsToday": 417,
+    "totalGeminiCalls": 2840,
     "refusedCount": 117,
-    "fallbackCount": 762,
+    "fallbackCount": 764,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 2933
+    "totalTicks": 2935
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798905832596,
-    "consecutiveGeminiErrors": 5
+    "lastGeminiCallMs": 1798905862599,
+    "consecutiveGeminiErrors": 7
   },
   "sleep": {
     "isSleeping": false,
@@ -4110,12 +4128,12 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:03:07-04:00",
+  "lastSavedAt": "2027-01-02T12:03:54-04:00",
   "lastSaveOk": true,
-  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (69ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12746, please reduce your",
+  "lastError": "status=404 [OPENROUTER_API_KEY] openrouter/qwen/qwen3-235b-a22b:free [OPENROUTER_API_KEY] status=404 (28ms): http_404: {\"error\":{\"message\":\"Qwen3 235B A22B was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "openrouter",
+  "providerMode": "gpt-4o-mini",
   "lastModel": "fallback",
   "lastProvider": "fallback",
   "forcedFailStreak": 0,
@@ -4151,33 +4169,33 @@
       "statsDate": "2027-01-02"
     },
     "deepseek/deepseek-chat-v3-0324:free": {
-      "calls": 0,
+      "calls": 2,
       "ok": 0,
-      "errors": 0,
+      "errors": 2,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": null,
+      "lastError": "http_404: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: deepseek/deepseek-chat-v3-0324\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}",
+      "lastUsedAt": "2027-01-02T12:04:22-04:00",
       "statsDate": "2027-01-02"
     },
     "meta-llama/llama-3.3-70b-instruct:free": {
-      "calls": 0,
+      "calls": 2,
       "ok": 0,
-      "errors": 0,
+      "errors": 2,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": null,
+      "lastError": "http_404: {\"error\":{\"message\":\"This model is unavailable for free. The paid version is available now - use this slug instead: meta-llama/llama-3.3-70b-instruct\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}",
+      "lastUsedAt": "2027-01-02T12:04:22-04:00",
       "statsDate": "2027-01-02"
     },
     "qwen/qwen3-235b-a22b:free": {
-      "calls": 0,
+      "calls": 2,
       "ok": 0,
-      "errors": 0,
+      "errors": 2,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": null,
+      "lastError": "http_404: {\"error\":{\"message\":\"Qwen3 235B A22B was deprecated on Oct 9, 2026. We recommend migrating to Qwen3.7 Plus (openrouter.ai/qwen/qwen3.7-plus).\",\"code\":404},\"user_id\":\"user_3OKtxo0HdhgP5WLsdGR8qRuDRVs\"}",
+      "lastUsedAt": "2027-01-02T12:04:22-04:00",
       "statsDate": "2027-01-02"
     },
     "gpt-4o-mini": {
@@ -4258,9 +4276,9 @@
       "errors": 978
     },
     "openrouter": {
-      "calls": 0,
+      "calls": 6,
       "ok": 0,
-      "errors": 0
+      "errors": 6
     },
     "openai": {
       "calls": 0,
@@ -4277,14 +4295,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "music_corner",
-    "x": 13.3,
-    "z": 13.3,
+    "place": "barrel_den",
+    "x": -8.7,
+    "z": -11.7,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 42
+    "ticksInState": 44
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6648,53 +6666,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "music_corner",
-      "x": 13.3,
-      "z": 13.3,
+      "place": "barrel_den",
+      "x": -8.7,
+      "z": -11.7,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 42
+      "ticksInState": 44
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "music_corner",
-      "x": 13.2,
-      "z": 10.7,
+      "place": "barrel_den",
+      "x": -8.8,
+      "z": -14.3,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 42
+      "ticksInState": 44
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "music_corner",
-      "x": 11.3,
-      "z": 13.4,
+      "place": "barrel_den",
+      "x": -10.7,
+      "z": -11.6,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 42
+      "ticksInState": 44
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "music_corner",
-      "x": 11.4,
-      "z": 11.1,
+      "place": "barrel_den",
+      "x": -10.6,
+      "z": -13.9,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 42
+      "ticksInState": 44
     }
   ],
   "emergencyMealsUsed": {}
