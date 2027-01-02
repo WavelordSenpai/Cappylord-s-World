@@ -759,7 +759,7 @@
       }
     ]
   },
-  "autoRotationIndex": 216,
+  "autoRotationIndex": 220,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -767,8 +767,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 119,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13661, please reduce your"
+      "ms": 105,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13701, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -776,7 +776,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 113,
+      "ms": 261,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -785,7 +785,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 35,
+      "ms": 45,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -794,7 +794,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 37,
+      "ms": 36,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -803,7 +803,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 38,
+      "ms": 41,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -812,7 +812,7 @@
       "keyName": "GEMINI_API_KEY",
       "ok": false,
       "status": 503,
-      "ms": 1220,
+      "ms": 1298,
       "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
     },
     {
@@ -821,41 +821,41 @@
       "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 1281
+      "ms": 9705
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:35:57-04:00",
-  "action": "Resting at the dock",
-  "category": "rest",
+  "lastAnsweredAt": "2027-01-02T13:36:57-04:00",
+  "action": "walk toward boat dock",
+  "category": "explore",
   "target": "boat_dock",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "Resting at the dock",
-  "pendingSay": "Viresh, I am here at the pier with Pico, Shelly, Milo, and Coco. I have zero coins right now, which means I cannot book a ticket to City Streets yet. How would you like me to handle the fare? Should I look for a way to earn them, or is there another way you want me to get to the city gateway?",
-  "pendingReason": "I am currently at zero coins and need to decide how to proceed with the city journey Viresh guided me toward.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walk toward boat dock",
+  "pendingSay": "Viresh, I am heading to the pier now to look for our path to City Streets. Since my coins are at zero, I will see what options are available there.",
+  "pendingReason": "I am heading to the pier to see if I can find a way to the city or check the ticket status again.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, I am here at the pier with Pico, Shelly, Milo, and Coco. I have zero coins right now, which means I cannot book a ticket to City Streets yet. How would you like me to handle the fare? Should I look for a way to earn them, or is there another way you want me to get to the city gateway?",
+  "lastSay": "Viresh, I am heading to the pier now to look for our path to City Streets. Since my coins are at zero, I will see what options are available there.",
   "recentSays": [
-    "Viresh, we just landed back at the boat dock. Pico is still perched right on my back, watching the turquoise waves lap against the teak pilings. Since my coin balance is zero right now, how should we handle the ticket to City Streets? Let me know, creator!",
-    "Viresh, we're back at the dock with Pico still on my back. Since my coins are at zero, how should we handle the ticket fare to get over to City Streets? Let me know!",
-    "Viresh, Pico, Shelly, Milo, and Coco are all resting right here with me in the barrel den. Since my coin balance is currently zero, how should we handle the ticket fare so I can head over to City Streets? Let me know, creator!",
     "Viresh, Pico is still right here on my back while we stand on the warm coral sand. Since my coin balance is zero, how should we secure our ticket fare to head over to City Streets? Let me know, creator!",
     "Viresh, my coin balance is zero and I really want to visit the City Streets as you suggested. How can I earn the coins for the ticket, or should I ask for a free ride to begin our exploration?",
     "Viresh, I'm standing by the beach with Pico, Shelly, Milo, and Coco. Since my coins are at zero, how should we handle the ticket fare so I can head over to City Streets as you suggested?",
     "Viresh, my coin balance is currently zero, so I cannot buy a ticket to City Streets right now. How would you like me to handle the fare so we can start exploring the city together?",
-    "Viresh, I am here at the pier with Pico, Shelly, Milo, and Coco. I have zero coins right now, which means I cannot book a ticket to City Streets yet. How would you like me to handle the fare? Should I look for a way to earn them, or is there another way you want me to get to the city gateway?"
+    "Viresh, I am here at the pier with Pico, Shelly, Milo, and Coco. I have zero coins right now, which means I cannot book a ticket to City Streets yet. How would you like me to handle the fare? Should I look for a way to earn them, or is there another way you want me to get to the city gateway?",
+    "Viresh, I am stepping over toward the garden while Pico rests on my back. Since my coin balance is zero, I am figuring out how we should manage the ticket to City Streets so we can start exploring the city places together.",
+    "Viresh, my coin balance is sitting at zero, so I cannot buy a ticket right now. Since you suggested we start exploring the City Streets together, how should we handle the fare? Let me know your thoughts, creator!",
+    "Viresh, I am heading to the pier now to look for our path to City Streets. Since my coins are at zero, I will see what options are available there."
   ],
   "needs": {
-    "hunger": 0.61,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.428,
+    "hunger": 0.55,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.46,
     "boredom": 0
   },
   "interests": [
@@ -930,38 +930,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T13:28:12-04:00",
-      "place": "food_court",
-      "action": "sit calmly by food court",
-      "reflection": "Pico is snoozing peacefully on my back as we sit by the food court table. Viresh mentioned checking out the unvisited places on our map.",
-      "learned": "Resting with friends after a long journey helps settle the mind for new adventures.",
-      "curiosityQuestion": "Which unvisited place on our map should we travel to first?"
-    },
-    {
-      "t": "2027-01-02T13:28:27-04:00",
-      "place": "food_court",
-      "action": "list known places",
-      "reflection": "I need to prove my knowledge of our Home Island spots so you can guide me to the new, unvisited locations. Pico and friends are resting, and I'm ready for the next step.",
-      "learned": null,
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:28:42-04:00",
-      "place": "garden",
-      "action": "stroll quietly toward the garden",
-      "reflection": "Pico is snoozing peacefully on my back while I stretch my legs toward the garden. Ready for Viresh's next cue.",
-      "learned": "Moving between familiar spots on Home Island keeps our evening walk peaceful and grounded.",
-      "curiosityQuestion": "Which unvisited place will Viresh pick for us to explore next?"
-    },
-    {
-      "t": "2027-01-02T13:28:57-04:00",
-      "place": "garden",
-      "action": "breathe deep in the garden",
-      "reflection": "Pico is resting lightly on my back in the garden. I have our 16 places listed, and I am ready for Viresh's guidance on our next exploration.",
-      "learned": "Quiet moments in the garden help keep our focus clear while waiting for new adventures.",
-      "curiosityQuestion": "Which unvisited place will Viresh guide us to first?"
-    },
     {
       "t": "2027-01-02T13:29:12-04:00",
       "place": "garden",
@@ -1169,6 +1137,38 @@
       "reflection": "I am at the boat dock with my friends but have no coins for travel. I need to figure out how to get to City Streets as Viresh suggested.",
       "learned": "I have zero coins and need to solve this to continue exploring the new places Viresh has built.",
       "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:36:12-04:00",
+      "place": "garden",
+      "action": "walk toward the garden beds",
+      "reflection": "I am at the boat dock with zero coins, wondering how to get to City Streets as Viresh wants.",
+      "learned": "Taking a short walk helps clear my head when figuring out travel logistics with zero coins.",
+      "curiosityQuestion": "How can we secure our ticket fare to travel to City Streets?"
+    },
+    {
+      "t": "2027-01-02T13:36:27-04:00",
+      "place": "garden",
+      "action": "sit quietly beside hibiscus",
+      "reflection": "I am standing by the garden with Pico on my back, having zero coins to pay for a ticket to City Streets.",
+      "learned": "Taking a short walk helps clear my head when figuring out travel logistics with zero coins.",
+      "curiosityQuestion": "How can we obtain coins for travel?"
+    },
+    {
+      "t": "2027-01-02T13:36:42-04:00",
+      "place": "garden",
+      "action": "breathe deep by the garden",
+      "reflection": "I am standing by the garden with Pico on my back, having zero coins to pay for a ticket to City Streets.",
+      "learned": "Taking a short walk helps clear my head when figuring out travel logistics with zero coins.",
+      "curiosityQuestion": "How can we obtain coins for travel?"
+    },
+    {
+      "t": "2027-01-02T13:36:57-04:00",
+      "place": "boat_dock",
+      "action": "walk toward boat dock",
+      "reflection": "I have no coins to pay for a ticket, but I am ready to head to City Streets as you asked, Viresh. I need to figure out how to get there safely.",
+      "learned": "I am heading to the pier to address my coin shortage and start our city exploration.",
+      "curiosityQuestion": "Is there a way for me to earn coins here on the island before I travel?"
     }
   ],
   "creatorAsks": [
@@ -3519,6 +3519,20 @@
       "skippedAt": null,
       "completedAt": null,
       "updatedAt": "2027-01-02T13:35:57-04:00"
+    },
+    {
+      "id": "ask_myepf1v0_4jya",
+      "text": "Viresh, since I have zero coins for the boat, should I try to busk for them or just ask fo",
+      "place": "garden",
+      "t": "2027-01-02T13:36:57-04:00",
+      "status": "pending",
+      "answerText": "",
+      "draftAnswer": "",
+      "answeredBy": null,
+      "answeredAt": null,
+      "skippedAt": null,
+      "completedAt": null,
+      "updatedAt": "2027-01-02T13:36:57-04:00"
     }
   ],
   "talkMessages": [
@@ -4037,8 +4051,8 @@
       "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
-  "openQuestion": "How can we secure our ticket fare to travel to City Streets?",
-  "lastReflection": "I am at the boat dock with my friends but have no coins for travel. I need to figure out how to get to City Streets as Viresh suggested.",
+  "openQuestion": "Is there a way for me to earn coins here on the island before I travel?",
+  "lastReflection": "I have no coins to pay for a ticket, but I am ready to head to City Streets as you asked, Viresh. I need to figure out how to get there safely.",
   "wants": [
     {
       "id": "w2",
@@ -4350,34 +4364,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "sit calmly by the firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-02T13:33:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk toward the boat dock",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-02T13:33:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "watch turquoise lagoon water",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-02T13:33:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "breathe the sea breeze",
-      "category": "rest",
-      "target": "boat_dock",
-      "t": "2027-01-02T13:33:57-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "curl up on cushions",
       "category": "sleep",
       "target": "barrel_den",
@@ -4432,6 +4418,34 @@
       "target": "boat_dock",
       "t": "2027-01-02T13:35:57-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "walk toward the garden beds",
+      "category": "explore",
+      "target": "garden",
+      "t": "2027-01-02T13:36:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "sit quietly beside hibiscus",
+      "category": "rest",
+      "target": "garden",
+      "t": "2027-01-02T13:36:27-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "breathe deep by the garden",
+      "category": "rest",
+      "target": "garden",
+      "t": "2027-01-02T13:36:42-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk toward boat dock",
+      "category": "explore",
+      "target": "boat_dock",
+      "t": "2027-01-02T13:36:57-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -4440,13 +4454,13 @@
     "market": 173,
     "lookout": 218,
     "library": 203,
-    "garden": 230,
+    "garden": 233,
     "gazebo": 255,
     "barrel_den": 171,
     "music_corner": 174,
     "food_court": 171,
     "mango_tree": 180,
-    "boat_dock": 224,
+    "boat_dock": 225,
     "home": 170,
     "costa_azul": 3,
     "andes_ridge": 3,
@@ -4468,8 +4482,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 712,
-    "totalGeminiCalls": 3135,
+    "geminiCallsToday": 716,
+    "totalGeminiCalls": 3139,
     "refusedCount": 132,
     "fallbackCount": 875,
     "dreamsCount": 0,
@@ -4478,11 +4492,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3230
+    "totalTicks": 3234
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798911357113,
+    "lastGeminiCallMs": 1798911417116,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4505,7 +4519,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:35:48-04:00",
+  "lastSavedAt": "2027-01-02T13:36:00-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -4516,13 +4530,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 387,
+      "calls": 391,
       "ok": 0,
-      "errors": 387,
+      "errors": 391,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13661, please reduce your",
-      "lastUsedAt": "2027-01-02T13:35:57-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13701, please reduce your",
+      "lastUsedAt": "2027-01-02T13:36:57-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4546,53 +4560,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 208,
+      "calls": 212,
       "ok": 4,
-      "errors": 204,
+      "errors": 208,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:35:57-04:00",
+      "lastUsedAt": "2027-01-02T13:36:57-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 204,
+      "calls": 208,
       "ok": 2,
-      "errors": 202,
+      "errors": 206,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:35:57-04:00",
+      "lastUsedAt": "2027-01-02T13:36:57-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 202,
+      "calls": 206,
       "ok": 0,
-      "errors": 202,
+      "errors": 206,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:35:57-04:00",
+      "lastUsedAt": "2027-01-02T13:36:57-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 202,
+      "calls": 206,
       "ok": 0,
-      "errors": 202,
+      "errors": 206,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:35:57-04:00",
+      "lastUsedAt": "2027-01-02T13:36:57-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2374,
-      "ok": 822,
-      "errors": 1552,
+      "calls": 2378,
+      "ok": 825,
+      "errors": 1553,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T13:35:57-04:00",
+      "lastUsedAt": "2027-01-02T13:36:57-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4636,13 +4650,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1493,
-      "ok": 1066,
+      "calls": 1494,
+      "ok": 1067,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:35:57-04:00",
+      "lastUsedAt": "2027-01-02T13:36:57-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4678,25 +4692,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1252,
+      "calls": 1256,
       "ok": 0,
-      "errors": 1252,
+      "errors": 1256,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 822,
+      "calls": 838,
       "ok": 6,
-      "errors": 816,
+      "errors": 832,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9791,
-      "ok": 1953,
-      "errors": 7838,
+      "calls": 9796,
+      "ok": 1957,
+      "errors": 7839,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4730,14 +4744,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "boat_dock",
-    "x": 20.4,
-    "z": -6.7,
+    "place": "garden",
+    "x": 9.8,
+    "z": 3.9,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 339
+    "ticksInState": 343
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -7653,6 +7667,23 @@
       "repliedAt": null,
       "replyText": null,
       "providerUsed": "gemini"
+    },
+    {
+      "id": "ask_myepf1v0_4jya",
+      "timestamp": "2027-01-02T17:37:08.652Z",
+      "timestampAst": "2027-01-02T13:36:57-04:00",
+      "sender": "cappy",
+      "senderName": "CAPPYLORD",
+      "kind": "question",
+      "text": "Viresh, since I have zero coins for the boat, should I try to busk for them or just ask fo",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
+      "status": "unread",
+      "readAt": null,
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "gemini"
     }
   ],
   "timeOverride": "evening",
@@ -7661,53 +7692,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "boat_dock",
-      "x": 20.4,
-      "z": -6.7,
+      "place": "garden",
+      "x": 9.8,
+      "z": 3.9,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 339
+      "ticksInState": 343
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "boat_dock",
-      "x": 20.3,
-      "z": -9.3,
+      "place": "garden",
+      "x": 9.7,
+      "z": 1.3,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 339
+      "ticksInState": 343
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "boat_dock",
-      "x": 18.4,
-      "z": -6.6,
+      "place": "garden",
+      "x": 7.8,
+      "z": 4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 339
+      "ticksInState": 343
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "boat_dock",
-      "x": 18.5,
-      "z": -8.9,
+      "place": "garden",
+      "x": 7.9,
+      "z": 1.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 339
+      "ticksInState": 343
     }
   ],
   "emergencyMealsUsed": {},
