@@ -1,36 +1,36 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "gazebo",
-  "action": "sitting by the firepit",
-  "category": "rest",
-  "target": "gazebo",
+  "place": "boat_dock",
+  "action": "walking along the pier boardwalk",
+  "category": "explore",
+  "target": "boat_dock",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "sitting by the firepit",
-  "pendingSay": "The firepit embers keep this corner warm despite the damp night air.",
-  "pendingReason": "Testing the radiant warmth of the stone firepit against the surrounding humidity.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walking along the pier boardwalk",
+  "pendingSay": "Heading over to the pier to catch the cool lagoon breeze, bruv.",
+  "pendingReason": "Moving from the gazebo firepit to the breezy pier to compare the night air temperatures.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "The firepit embers keep this corner warm despite the damp night air.",
+  "lastSay": "Heading over to the pier to catch the cool lagoon breeze, bruv.",
   "recentSays": [
-    "Viresh, the island is so still tonight. Heading to the Cliff to catch those subtle heat rhythms from the moai under the moonlight.",
-    "Viresh, the moai stones are holding onto their slow rhythm tonight under this sea breeze.",
     "Viresh, the sea breeze out here on the cliff is unmatched tonight. Pure wavelord stillness.",
     "Heading down to the garden beds to see how the ferns hold the night chill.",
     "The night dew on these hibiscus petals feels cool and sharp.",
     "The petals stay open, absorbing the heavy night moisture.",
     "Viresh, the garden petals are defiant against the dew. Heading to the gazebo now to check the firepit heat, keep that rhythm steady.",
-    "The firepit embers keep this corner warm despite the damp night air."
+    "The firepit embers keep this corner warm despite the damp night air.",
+    "Viresh, the firepit is doing its job well. The warmth is holding steady here, despite the damp night air.",
+    "Heading over to the pier to catch the cool lagoon breeze, bruv."
   ],
   "needs": {
-    "hunger": 0.88,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
+    "hunger": 0.85,
+    "energy": 0.984,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9875,
     "loneliness": 1,
     "boredom": 0
   },
@@ -105,22 +105,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T09:42:50-04:00",
-      "place": "garden",
-      "action": "touching the garden hibiscus petals",
-      "reflection": "Noticing how the hibiscus petals hold microscopic dew beads under the moonlight.",
-      "learned": "garden: The hibiscus petals trap microscopic dew beads that feel distinctly cooler than the warm teak fence.",
-      "curiosityQuestion": "Do the hibiscus petals trap cooler dew droplets than the surrounding teak structures?"
-    },
-    {
-      "t": "2027-01-02T09:43:05-04:00",
-      "place": "garden",
-      "action": "breathing the cool garden air",
-      "reflection": "Feeling the cool night humidity settle over the lush fern fronds in the garden.",
-      "learned": "The dense ferns in the garden hold a steady, damp pocket of air that resists the shifting night breeze.",
-      "curiosityQuestion": "Do the lower fern fronds hold onto their moisture longer than the upper hibiscus blooms?"
-    },
     {
       "t": "2027-01-02T09:43:20-04:00",
       "place": "gazebo",
@@ -344,6 +328,22 @@
       "reflection": "Checking if the firepit's warmth reaches the teak bench against the night air.",
       "learned": "The stone firepit radiates a steady, localized warmth that cuts through the night chill.",
       "curiosityQuestion": "Does the stone's heat extend all the way to the wooden pillars?"
+    },
+    {
+      "t": "2027-01-02T09:53:50-04:00",
+      "place": "gazebo",
+      "action": "measuring warmth around firepit",
+      "reflection": "The firepit heat is consistent, but I wonder if the damp humidity affects how far the warmth radiates across the teak floor.",
+      "learned": "The stone firepit radiates a steady, localized warmth that cuts through the night chill.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T09:54:50-04:00",
+      "place": "boat_dock",
+      "action": "walking along the pier boardwalk",
+      "reflection": "Leaving the gazebo firepit behind to see how the open night air feels by the lagoon.",
+      "learned": null,
+      "curiosityQuestion": "Does the open sea breeze cool the pier planks faster than the sheltered gazebo floor?"
     }
   ],
   "creatorAsks": [
@@ -2963,8 +2963,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the stone's heat extend all the way to the wooden pillars?",
-  "lastReflection": "Checking if the firepit's warmth reaches the teak bench against the night air.",
+  "openQuestion": "Does the open sea breeze cool the pier planks faster than the sheltered gazebo floor?",
+  "lastReflection": "Leaving the gazebo firepit behind to see how the open night air feels by the lagoon.",
   "wants": [
     {
       "id": "w2",
@@ -3209,20 +3209,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "browsing books under glass",
-      "category": "read",
-      "target": "library",
-      "t": "2027-01-02T09:47:35-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "loafing on plush beanbag",
-      "category": "rest",
-      "target": "library",
-      "t": "2027-01-02T09:47:50-04:00",
-      "by": "gemini-3.8-flash"
-    },
-    {
       "action": "checking home food bowl",
       "category": "eat",
       "target": "home",
@@ -3291,6 +3277,20 @@
       "target": "gazebo",
       "t": "2027-01-02T09:53:35-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "measuring warmth around firepit",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-02T09:53:50-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "walking along the pier boardwalk",
+      "category": "explore",
+      "target": "boat_dock",
+      "t": "2027-01-02T09:54:50-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3300,12 +3300,12 @@
     "lookout": 209,
     "library": 181,
     "garden": 210,
-    "gazebo": 211,
+    "gazebo": 212,
     "barrel_den": 127,
     "music_corner": 130,
     "food_court": 123,
     "mango_tree": 149,
-    "boat_dock": 207,
+    "boat_dock": 208,
     "home": 130
   },
   "seenPairs": {
@@ -3324,8 +3324,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 42,
-    "totalGeminiCalls": 2465,
+    "geminiCallsToday": 44,
+    "totalGeminiCalls": 2467,
     "refusedCount": 60,
     "fallbackCount": 519,
     "dreamsCount": 0,
@@ -3334,11 +3334,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 0,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2556
+    "totalTicks": 2558
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798898015181,
+    "lastGeminiCallMs": 1798898090186,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3361,7 +3361,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T09:50:27-04:00",
+  "lastSavedAt": "2027-01-02T09:53:36-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -3372,63 +3372,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1998,
-      "ok": 547,
-      "errors": 1451,
+      "calls": 2000,
+      "ok": 548,
+      "errors": 1452,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T09:53:35-04:00",
+      "lastUsedAt": "2027-01-02T09:54:50-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1451,
+      "calls": 1452,
       "ok": 19,
-      "errors": 1432,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T09:52:20-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "gemini-3.6-flash": {
-      "calls": 1432,
-      "ok": 8,
-      "errors": 1424,
+      "errors": 1433,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T09:52:20-04:00",
+      "lastUsedAt": "2027-01-02T09:53:50-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "gemini-3.6-flash": {
+      "calls": 1433,
+      "ok": 8,
+      "errors": 1425,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T09:53:50-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1434,
+      "calls": 1435,
       "ok": 19,
-      "errors": 1415,
+      "errors": 1416,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T09:52:20-04:00",
+      "lastUsedAt": "2027-01-02T09:53:50-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1406,
+      "calls": 1407,
       "ok": 3,
-      "errors": 1403,
+      "errors": 1404,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T09:52:20-04:00",
+      "lastUsedAt": "2027-01-02T09:53:50-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1403,
-      "ok": 978,
+      "calls": 1404,
+      "ok": 979,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T09:52:20-04:00",
+      "lastUsedAt": "2027-01-02T09:53:50-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -3454,9 +3454,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9124,
-      "ok": 1574,
-      "errors": 7550
+      "calls": 9131,
+      "ok": 1576,
+      "errors": 7555
     },
     "groq": {
       "calls": 856,
@@ -3467,12 +3467,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "mango_tree",
-    "x": -12.3,
-    "z": 3.6,
+    "place": "home",
+    "x": -0.6,
+    "z": -10.9,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 250
+    "ticksInState": 252
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
