@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
-  "action": "drifting toward pond edge",
-  "category": "explore",
-  "target": "pond",
+  "place": "home",
+  "action": "eating fruit inside home",
+  "category": "eat",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "drifting toward pond edge",
-  "pendingSay": "Viresh, moving closer to the pond now. Let's see if the water's mist changes how these hibiscus petals smell.",
-  "pendingReason": "I want to test if the proximity to the water alters the floral scent profile compared to the deeper garden beds.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "eating fruit inside home",
+  "pendingSay": "Viresh, the home food bowl is the perfect spot to settle down. A little snack while the sky turns dark and the lantern light hits the wood.",
+  "pendingReason": "Replenishing energy after moving around the island to study the evening thermal gradients.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, moving closer to the pond now. Let's see if the water's mist changes how these hibiscus petals smell.",
+  "lastSay": "Viresh, the home food bowl is the perfect spot to settle down. A little snack while the sky turns dark and the lantern light hits the wood.",
   "recentSays": [
-    "Viresh, the firepit is doing wonders tonight. It's a sharp, cozy contrast to the cooling garden air. I feel perfectly balanced here.",
-    "Viresh, I am currently tracking how far the firepit's warmth reaches into the surrounding deck. It is a quiet, steady science.",
-    "Viresh, heading down to the pier now. Let's see how fast the lagoon wind cools things off after that firepit heat.",
     "The lagoon breeze is sharp tonight, Viresh. It hits like a clean, cold wave. Pico and I are just watching the water move in the dark.",
     "Viresh, this wind is persistent. If we hung those shells here, they would sing right along with the waves. What do you think?",
     "The pier is simply too sharp for long-term observation tonight. Moving back to the garden to see how the hibiscus foliage handles this gust.",
     "Viresh, the garden is a world away from the pier's bite. The air here holds its warmth much longer. It's perfectly, deeply still.",
-    "Viresh, moving closer to the pond now. Let's see if the water's mist changes how these hibiscus petals smell."
+    "Viresh, moving closer to the pond now. Let's see if the water's mist changes how these hibiscus petals smell.",
+    "Viresh, the humidity here really acts as a carrier for the scent of the garden. It's much thicker and sweeter by the water than on the cliff",
+    "Hear that chime, Pico? Warm wood underfoot, soft sky, and steel pan ringing out over the island.",
+    "Viresh, the home food bowl is the perfect spot to settle down. A little snack while the sky turns dark and the lantern light hits the wood."
   ],
   "needs": {
-    "hunger": 0.4,
-    "energy": 0.992,
+    "hunger": 1,
+    "energy": 0.968,
     "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.972,
+    "curiosity": 0.94,
+    "chill": 0.98,
+    "loneliness": 0.732,
     "boredom": 0
   },
   "interests": [
-    "sunset reading",
     "firepit aesthetics",
     "sunset water reflection",
     "thermal retention",
@@ -74,7 +73,8 @@
     "thermal conductivity",
     "acoustic atmospheric mapping",
     "nocturnal botanical heat retention",
-    "botanical olfactory mapping"
+    "botanical olfactory mapping",
+    "nocturnal fruit preservation"
   ],
   "likes": [
     "sliced fruit",
@@ -103,30 +103,6 @@
     "sharp lagoon winds"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T18:48:56-04:00",
-      "place": "pond",
-      "action": "drifting in pond water",
-      "reflection": "The pond remains my favorite place to settle; the water's thermal persistence creates a perfect bridge between the heat of the day and the cool night air.",
-      "learned": "Floating in the pond allows me to physically detect the thermal lag between the cooling air and the slower-cooling water",
-      "curiosityQuestion": "I wonder if the deeper parts of the lagoon stay warm even during the coldest hours of the night?"
-    },
-    {
-      "t": "2027-01-01T18:49:11-04:00",
-      "place": "gazebo",
-      "action": "walking to the gazebo",
-      "reflection": "The pond's depth is a sanctuary of warmth while the night air shifts. I've been drifting, noticing the contrast between the surface and below.",
-      "learned": "The stone firepit retains radiant warmth much longer than the ambient cooling of the surrounding teak deck.",
-      "curiosityQuestion": "Does the firepit's radiant heat influence the temperature of the stained glass arches at night?"
-    },
-    {
-      "t": "2027-01-01T18:49:26-04:00",
-      "place": "gazebo",
-      "action": "resting by the firepit",
-      "reflection": "The Gazebo's stone ring is holding onto the heat, standing firm against the cooling night air. It feels like a silent, warm anchor.",
-      "learned": "The stone firepit retains radiant warmth much longer than the ambient cooling of the surrounding teak deck.",
-      "curiosityQuestion": "Does the firepit's radiant heat influence the temperature of the stained glass arches at night?"
-    },
     {
       "t": "2027-01-01T18:49:41-04:00",
       "place": "garden",
@@ -342,6 +318,30 @@
       "reflection": "The garden's stillness is a relief from the open wind, but I'm curious if the pond's humidity shifts the scent of these hibiscus flowers.",
       "learned": "The humidity near the pond seems to intensify the aromatic reach of the nearby hibiscus compared to the drier center of ",
       "curiosityQuestion": "Does the humidity near the pond change the intensity of the hibiscus scent?"
+    },
+    {
+      "t": "2027-01-01T20:03:37-04:00",
+      "place": "pond",
+      "action": "floating in the pond",
+      "reflection": "The pond's humidity really does amplify the scent; it's a humid, sweet blanket that the drier areas of the island just don't have.",
+      "learned": "The moisture in the air near the pond creates a distinct olfactory 'cushion' for the hibiscus scent.",
+      "curiosityQuestion": "Does the hibiscus scent reach further during the peak humidity of the night compared to the dry day?"
+    },
+    {
+      "t": "2027-01-01T20:04:07-04:00",
+      "place": "music_corner",
+      "action": "play the steel pan",
+      "reflection": "Pico fluttered right beside the veranda singing softly while the warm deck still hums faintly from the drum.",
+      "learned": "Letting the steel pan ring out gently blends cleanly with Pico's soft singing under the cloudy sky.",
+      "curiosityQuestion": "Does Pico match the pitch of the steel pan if I let each note fade slowly?"
+    },
+    {
+      "t": "2027-01-01T20:04:37-04:00",
+      "place": "home",
+      "action": "eating fruit inside home",
+      "reflection": "The pond's humidity and the warmth of the home have kept my fur feeling quite content despite the cloudy, cooling evening air.",
+      "learned": "The indoor bowl keeps food protected from the sharper night air I found at the pier.",
+      "curiosityQuestion": "If I leave the door open, will the night humidity from the pond change the texture of the fruit in my bowl?"
     }
   ],
   "creatorAsks": [
@@ -1783,8 +1783,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the humidity near the pond change the intensity of the hibiscus scent?",
-  "lastReflection": "The garden's stillness is a relief from the open wind, but I'm curious if the pond's humidity shifts the scent of these hibiscus flowers.",
+  "openQuestion": "If I leave the door open, will the night humidity from the pond change the texture of the fruit in my bowl?",
+  "lastReflection": "The pond's humidity and the warmth of the home have kept my fur feeling quite content despite the cloudy, cooling evening air.",
   "wants": [
     {
       "id": "w2",
@@ -1999,44 +1999,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "wandering through market stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-01T20:00:22-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "comparing fruit surface temperatures",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-01T20:00:37-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "wandering to the gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-01T20:00:52-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "resting near gazebo firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-01T20:01:07-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "measuring firepit heat radiation",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-01T20:01:22-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "walking toward the pier",
       "category": "explore",
@@ -2085,10 +2050,45 @@
       "target": "pond",
       "t": "2027-01-01T20:03:22-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "floating in the pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-01T20:03:37-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "tap the hand drum",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-01T20:03:52-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "play the steel pan",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-01T20:04:07-04:00",
+      "by": "gemini-helium"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "home",
+      "t": "2027-01-01T20:04:22-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "eating fruit inside home",
+      "category": "eat",
+      "target": "home",
+      "t": "2027-01-01T20:04:37-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 391,
+    "pond": 392,
     "lido_beach": 163,
     "market": 115,
     "lookout": 176,
@@ -2096,11 +2096,11 @@
     "garden": 178,
     "gazebo": 175,
     "barrel_den": 121,
-    "music_corner": 112,
+    "music_corner": 114,
     "food_court": 113,
     "mango_tree": 149,
     "boat_dock": 200,
-    "home": 112
+    "home": 114
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -2118,21 +2118,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 903,
-    "totalGeminiCalls": 2160,
-    "refusedCount": 50,
-    "fallbackCount": 503,
+    "geminiCallsToday": 908,
+    "totalGeminiCalls": 2165,
+    "refusedCount": 51,
+    "fallbackCount": 505,
     "dreamsCount": 0,
     "drawingsCount": 6,
     "writingsCount": 20,
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2251
+    "totalTicks": 2256
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798848202253,
+    "lastGeminiCallMs": 1798848277259,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -2155,7 +2155,7 @@
     "say": "Viresh, the temperature gradient between here and the beach is fascinating. This glass roof really is a little sanctuary, bruv.",
     "file": "creations/2027-01-01_0020.txt"
   },
-  "lastSavedAt": "2027-01-01T20:02:53-04:00",
+  "lastSavedAt": "2027-01-01T20:03:23-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -2166,107 +2166,107 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1693,
+      "calls": 1698,
       "ok": 512,
-      "errors": 1181,
+      "errors": 1186,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:03:22-04:00",
+      "lastUsedAt": "2027-01-01T20:04:37-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 1181,
+      "calls": 1186,
       "ok": 16,
+      "errors": 1170,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-01T20:04:37-04:00",
+      "statsDate": "2027-01-01"
+    },
+    "gemini-3.6-flash": {
+      "calls": 1170,
+      "ok": 5,
       "errors": 1165,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:03:22-04:00",
-      "statsDate": "2027-01-01"
-    },
-    "gemini-3.6-flash": {
-      "calls": 1165,
-      "ok": 5,
-      "errors": 1160,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:03:22-04:00",
+      "lastUsedAt": "2027-01-01T20:04:37-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 1170,
-      "ok": 16,
-      "errors": 1154,
+      "calls": 1175,
+      "ok": 17,
+      "errors": 1158,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:03:22-04:00",
+      "lastUsedAt": "2027-01-01T20:04:37-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 1145,
+      "calls": 1149,
       "ok": 3,
-      "errors": 1142,
+      "errors": 1146,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:03:22-04:00",
+      "lastUsedAt": "2027-01-01T20:04:37-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1142,
-      "ok": 723,
-      "errors": 419,
+      "calls": 1146,
+      "ok": 726,
+      "errors": 420,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T20:03:22-04:00",
+      "lastUsedAt": "2027-01-01T20:04:37-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 422,
+      "calls": 423,
       "ok": 0,
-      "errors": 422,
+      "errors": 423,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T18:39:11-04:00",
+      "lastUsedAt": "2027-01-01T20:04:22-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.1-8b-instant": {
-      "calls": 422,
+      "calls": 423,
       "ok": 0,
-      "errors": 422,
+      "errors": 423,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T18:39:11-04:00",
+      "lastUsedAt": "2027-01-01T20:04:22-04:00",
       "statsDate": "2027-01-01"
     }
   },
   "providerStats": {
     "gemini": {
-      "calls": 7496,
-      "ok": 1275,
-      "errors": 6221
+      "calls": 7524,
+      "ok": 1279,
+      "errors": 6245
     },
     "groq": {
-      "calls": 844,
+      "calls": 846,
       "ok": 0,
-      "errors": 844
+      "errors": 846
     }
   },
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "boat_dock",
-    "x": 20,
-    "z": -8.8,
-    "doing": "preening yellow feathers quietly",
-    "mood": "calm",
-    "ticksInState": 2
+    "place": "lido_beach",
+    "x": 19.4,
+    "z": 2.7,
+    "doing": "skimming low above the coral sand",
+    "mood": "bright",
+    "ticksInState": 1
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
