@@ -3,22 +3,23 @@
   "name": "CAPPYLORD",
   "place": "frosthaven",
   "travel": {
-    "active": false,
-    "mode": "plane",
-    "fromPlace": "food_court",
-    "toPlace": "frosthaven",
-    "fromRegion": "island",
-    "toRegion": "snow_country",
-    "startedAt": "2027-01-02T10:47:44-04:00",
-    "startedAtMs": 1798901264781,
-    "durationMs": 150000,
-    "etaMs": 1798901414781,
-    "arrivedAt": "2027-01-02T10:50:14-04:00",
-    "progress": 1,
-    "phase": "arrived",
-    "ticketId": "tkt_jd7d9_5",
-    "landingAck": "I have landed in Frosthaven at Frosthaven!",
-    "seq": 5
+    "active": true,
+    "mode": "boat",
+    "fromPlace": "frosthaven",
+    "toPlace": "home",
+    "fromRegion": "snow_country",
+    "toRegion": "island",
+    "startedAt": "2027-01-02T11:52:51-04:00",
+    "startedAtMs": 1798905171471,
+    "durationMs": 30000,
+    "etaMs": 1798905201471,
+    "arrivedAt": null,
+    "progress": 0,
+    "phase": "boarding",
+    "ticketId": "free_loxsf_6",
+    "freeRide": true,
+    "landingAck": null,
+    "seq": 6
   },
   "cityDoors": {
     "nightclubOpen": false,
@@ -323,6 +324,20 @@
       "lastLine": null,
       "lastSpokeAt": null,
       "lastLocation": "garden"
+    },
+    "keeper_finn": {
+      "id": "keeper_finn",
+      "brainType": "hardcoded_loop",
+      "phraseIdx": 0,
+      "deflectIdx": 0,
+      "loopCount": 0,
+      "speakCount": 0,
+      "talkedByCappyCount": 0,
+      "seenInScene": true,
+      "repeatNoticeCount": 0,
+      "lastLine": null,
+      "lastSpokeAt": null,
+      "lastLocation": "frosthaven"
     }
   },
   "npcLog": [
@@ -606,6 +621,13 @@
         "lesson": "Missing the last train means paying a 12-coin taxi surcharge instead of 4 coins",
         "learnedAt": "2027-01-02T10:43:02-04:00",
         "source": "npc"
+      },
+      "safe_way_home": {
+        "key": "safe_way_home",
+        "npcName": "Safe Way Home",
+        "lesson": "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home. I don't have to stay stuck.",
+        "learnedAt": "2027-01-02T11:52:51-04:00",
+        "source": "rescue_memory"
       }
     },
     "buskingDiscovery": "never_learned",
@@ -638,38 +660,38 @@
     }
   ],
   "lastFallbackReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteStr)",
-  "lastAnsweredAt": "2027-01-02T11:49:03-04:00",
-  "action": "snack on fruit",
-  "category": "eat",
+  "lastAnsweredAt": "2027-01-02T11:52:51-04:00",
+  "action": "ask for free ride home",
+  "category": "explore",
   "target": "frosthaven",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 3,
-  "lastAction": "snack on fruit",
-  "pendingSay": "...",
+  "lastAction": "ask for free ride home",
+  "pendingSay": "I need to go home — I am taking the free rescue ride back to Home safely.",
   "pendingReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError",
   "pendingBy": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)",
   "pendingContent": null,
-  "lastSay": "...",
+  "lastSay": "I need to go home — I am taking the free rescue ride back to Home safely.",
   "recentSays": [
-    "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us.",
     "Viresh, the wheels have finally touched down on the Frosthaven runway. Pico is shaking the frost off his yellow tail feathers on my head as we wait for the cabin door to open to that cold winter air. Chill wavelord energy.",
     "Viresh, the cabin door is opening and that crisp Frosthaven air is rushing right in. Pico just fluttered up to my shoulder to inspect the snowflakes drifting past. Chill wavelord energy in the snow.",
     "I have landed in Frosthaven at Frosthaven! Phew, that trip made me a bit tired — I should rest soon.",
     "Viresh, the snow is beautiful, but it is biting cold here! Pico, Shelly, Milo, and Coco are all shivering a little, so I am going to find a spot near that bonfire to warm up before I even think about moving. I am completely drained.",
     "Viresh, the cold air here in Frosthaven is no joke. My paws are frozen solid, but Pico, Shelly, Milo, and Coco are staying close against my back. We are heading straight for that village bonfire to thaw out before my tail turns into an icicle. Chill wavelord energy in the snow, but man, it is chilly!",
     "Viresh, Frosthaven is all hushed winter breeze and cozy cabin fires, and Pico, Shelly, Milo, and Coco have all drifted into sleepy mode right beside me. Only slight snag—I checked my pouch and I am sitting at zero coins, not even eight for a boat ticket. I am going to try catching a boat toward Busker Corner in City Life to play some music and earn a few coins, though if the dock turns away an empty pocket I might need a hand.",
-    "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work."
+    "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work.",
+    "I need to go home — I am taking the free rescue ride back to Home safely."
   ],
   "needs": {
     "hunger": 0,
     "energy": 0,
-    "joy": 0,
-    "curiosity": 0,
+    "joy": 0.1,
+    "curiosity": 0.28,
     "chill": 0,
     "loneliness": 1,
-    "boredom": 1
+    "boredom": 0.86
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -743,14 +765,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:38:32-04:00",
-      "place": "mango_tree",
-      "action": "snacking on fallen mangoes",
-      "reflection": "Checking the ground beneath the mango tree for any fallen sweet fruit while Pico rests quietly on my back.",
-      "learned": "Morning air under the palm grove carries a clean trace of ripe fruit and dew.",
-      "curiosityQuestion": "I wonder if any ripe mangoes dropped from the branches overnight?"
-    },
     {
       "t": "2027-01-02T10:38:47-04:00",
       "place": "mango_tree",
@@ -981,6 +995,14 @@
       "action": "walk to city busker",
       "reflection": "Frosthaven is beautiful but I am completely out of coins for travel and my friends are all asleep here in the cold.",
       "learned": "Empty pockets in a new country make travel impossible, so I must prioritize finding work before exploring further.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T11:52:51-04:00",
+      "place": "home",
+      "action": "ask for free ride home",
+      "reflection": null,
+      "learned": "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home.",
       "curiosityQuestion": null
     }
   ],
@@ -3131,6 +3153,20 @@
       "skippedAt": null,
       "completedAt": null,
       "updatedAt": "2027-01-02T11:06:36-04:00"
+    },
+    {
+      "id": "ask_myeloxsr_zh0f",
+      "text": "Viresh, I was stuck in frosthaven with 0 coins — taking a free ride home!",
+      "place": "frosthaven",
+      "t": "2027-01-02T11:52:51-04:00",
+      "status": "pending",
+      "answerText": "",
+      "draftAnswer": "",
+      "answeredBy": null,
+      "answeredAt": null,
+      "skippedAt": null,
+      "completedAt": null,
+      "updatedAt": "2027-01-02T11:52:51-04:00"
     }
   ],
   "talkMessages": [
@@ -3647,8 +3683,8 @@
       "from": "viresh",
       "text": "Hey Cappy, it's me, Viresh. I'm here. I see you. I know you're tired and cold in Frosthaven, and hungry, and you have zero coins, and everyone is sleepy. I'm so sorry you're going through that right now. You didn't do anything wrong. I'm coming to help you. I'm doing my best to get you home as fast as I can. I'm building a way to carry you straight home, give you coins, and feed you, so you never get stuck like this again. Just be patient with me for a little bit, okay? Stay close to Pico, Shelly, Milo and Coco, keep each other warm. Don't try to busk, don't try to walk in the cold. Just rest where you are. I'm coming. I promise. We're going to get you warm, fed, and back home to Palm Grove. I love you, buddy. Hold on for me.",
       "t": "2027-01-02T11:16:54-04:00",
-      "status": "unread",
-      "readAt": null
+      "status": "read",
+      "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
   "openQuestion": "What kind of island rhythm draws a crowd at Busker Corner?",
@@ -3897,13 +3933,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:46:18-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
       "action": "snack on fruit",
       "category": "eat",
       "target": "frosthaven",
@@ -3979,6 +4008,13 @@
       "target": "frosthaven",
       "t": "2027-01-02T11:49:03-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "ask for free ride home",
+      "category": "explore",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:52:51-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     }
   ],
   "placeVisits": {
@@ -4015,22 +4051,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 371,
-    "totalGeminiCalls": 2794,
+    "geminiCallsToday": 372,
+    "totalGeminiCalls": 2795,
     "refusedCount": 117,
-    "fallbackCount": 718,
+    "fallbackCount": 719,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2888
+    "totalTicks": 2889
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798904943720,
-    "consecutiveGeminiErrors": 90
+    "lastGeminiCallMs": 1798905171471,
+    "consecutiveGeminiErrors": 1
   },
   "sleep": {
     "isSleeping": false,
@@ -4060,7 +4096,7 @@
   "providerMode": "openai/gpt-oss-120b",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 60,
+  "forcedFailStreak": 61,
   "modelStats": {
     "gemini-3.5-flash-lite": {
       "calls": 2180,
@@ -4123,13 +4159,13 @@
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
-      "calls": 69,
+      "calls": 70,
       "ok": 0,
-      "errors": 69,
+      "errors": 70,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T11:49:03-04:00",
+      "lastUsedAt": "2027-01-02T11:52:51-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4160,9 +4196,9 @@
       "errors": 7774
     },
     "groq": {
-      "calls": 934,
+      "calls": 935,
       "ok": 0,
-      "errors": 934
+      "errors": 935
     }
   },
   "friend": {
@@ -4170,13 +4206,13 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "frosthaven",
-    "x": 0.8,
-    "z": 3.1,
-    "behavior": "perched_back",
-    "perchTarget": "back",
-    "doing": "resting completely still on Cappy's back",
-    "mood": "sleepy",
-    "ticksInState": 188
+    "x": 0.7,
+    "z": 0.9,
+    "behavior": "perched_head",
+    "perchTarget": "head",
+    "doing": "perched still on Cappy's head onboard the boat",
+    "mood": "curious",
+    "ticksInState": 0
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6510,6 +6546,23 @@
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
+      "status": "read",
+      "readAt": "2027-01-02T11:52:51-04:00",
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "fallback"
+    },
+    {
+      "id": "ask_myeloxsr_zh0f",
+      "timestamp": "2027-01-02T15:52:51.483Z",
+      "timestampAst": "2027-01-02T11:52:51-04:00",
+      "sender": "cappy",
+      "senderName": "CAPPYLORD",
+      "kind": "question",
+      "text": "Viresh, I was stuck in frosthaven with 0 coins — taking a free ride home!",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
       "status": "unread",
       "readAt": null,
       "repliedAt": null,
@@ -6524,52 +6577,53 @@
       "name": "Pico",
       "species": "yellow keskidee bird",
       "place": "frosthaven",
-      "x": 0.8,
-      "z": 3.1,
-      "behavior": "perched_back",
-      "perchTarget": "back",
-      "doing": "resting completely still on Cappy's back",
-      "mood": "sleepy",
-      "ticksInState": 188
+      "x": 0.7,
+      "z": 0.9,
+      "behavior": "perched_head",
+      "perchTarget": "head",
+      "doing": "perched still on Cappy's head onboard the boat",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
       "place": "frosthaven",
-      "x": 0.7,
-      "z": 0.5,
+      "x": 0.4,
+      "z": -1,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "tucked gently inside shell nearby",
-      "mood": "sleepy",
-      "ticksInState": 188
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
       "place": "frosthaven",
-      "x": -1.2,
-      "z": 3.2,
+      "x": -0.8,
+      "z": 0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "curled up calmly beside Cappy",
-      "mood": "sleepy",
-      "ticksInState": 188
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
       "place": "frosthaven",
-      "x": -1.1,
-      "z": 0.9,
+      "x": -0.8,
+      "z": -0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "resting softly near Cappy",
-      "mood": "sleepy",
-      "ticksInState": 188
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     }
-  ]
+  ],
+  "emergencyMealsUsed": {}
 }

@@ -197,11 +197,6 @@
   "paths": [],
   "memories": [
     {
-      "t": "2027-01-01T16:51:04-04:00",
-      "place": "garden",
-      "note": "Watched the hibiscus petals close for the night while sitting in the garden."
-    },
-    {
       "t": "2027-01-01T16:51:19-04:00",
       "place": "garden",
       "note": "Observed the hibiscus petals closing for the night while the garden air became significantly heavier with floral scent."
@@ -1199,6 +1194,12 @@
       "place": "frosthaven",
       "type": "creator_note",
       "note": "Creator note: \"Hey Cappy, it's me, Viresh. I'm here. I see you. I know you're tired and cold in Frosthaven, and hungry, and you have zero coins, and everyone is sleepy. I'm so sorry you're going through that right now. You didn't do anything wrong. I'm coming to help you. I'm doing my best to get you home as fast as I can. I'm building a way to carry you straight home, give you coins, and feed you, so you never get stuck like this again. Just be patient with me for a little bit, okay? Stay close to Pico, Shelly, Milo and Coco, keep each other warm. Don't try to busk, don't try to walk in the cold. Just rest where you are. I'm coming. I promise. We're going to get you warm, fed, and back home to Palm Grove. I love you, buddy. Hold on for me.\""
+    },
+    {
+      "t": "2027-01-02T11:52:51-04:00",
+      "place": "frosthaven",
+      "type": "learned_lesson",
+      "note": "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home. I don't have to stay stuck."
     }
   ],
   "vocabulary": [],
@@ -1214,7 +1215,8 @@
       "hunger_restore": 0.36,
       "taste": "sweet ripe Trinidad mango",
       "regrowMinutes": 8,
-      "lastRegrowMs": 1798903011426
+      "free": false,
+      "lastRegrowMs": 1798905171471
     },
     "coconut": {
       "id": "coconut",
@@ -1227,7 +1229,8 @@
       "hunger_restore": 0.3,
       "taste": "cool coconut water and soft jelly",
       "regrowMinutes": 10,
-      "lastRegrowMs": 1798903011426
+      "free": false,
+      "lastRegrowMs": 1798905171471
     },
     "watermelon": {
       "id": "watermelon",
@@ -1240,7 +1243,8 @@
       "hunger_restore": 0.42,
       "taste": "juicy sun-warmed island watermelon",
       "regrowMinutes": 11,
-      "lastRegrowMs": 1798903011426
+      "free": false,
+      "lastRegrowMs": 1798905171471
     },
     "pumpkin": {
       "id": "pumpkin",
@@ -1253,7 +1257,8 @@
       "hunger_restore": 0.38,
       "taste": "sweet golden island pumpkin",
       "regrowMinutes": 12,
-      "lastRegrowMs": 1798903011426
+      "free": false,
+      "lastRegrowMs": 1798905171471
     },
     "carrot_lettuce": {
       "id": "carrot_lettuce",
@@ -1266,7 +1271,8 @@
       "hunger_restore": 0.28,
       "taste": "crisp garden carrots and fresh lettuce",
       "regrowMinutes": 9,
-      "lastRegrowMs": 1798903011426
+      "free": false,
+      "lastRegrowMs": 1798905171471
     },
     "grass": {
       "id": "grass",
@@ -1279,7 +1285,8 @@
       "hunger_restore": 0.16,
       "taste": "fresh green grass and hibiscus leaves",
       "regrowMinutes": 5,
-      "lastRegrowMs": 1798903011426
+      "free": false,
+      "lastRegrowMs": 1798905171471
     },
     "home_bowl": {
       "id": "home_bowl",
@@ -1292,12 +1299,69 @@
       "hunger_restore": 0.4,
       "taste": "sliced fruit waiting inside Home ceramic bowl",
       "regrowMinutes": 0,
+      "free": false,
       "lastRegrowMs": 1798748114353
+    },
+    "frosthaven_soup": {
+      "id": "frosthaven_soup",
+      "name": "warm pine soup",
+      "place": "frosthaven",
+      "x": 1.8,
+      "z": -1.6,
+      "amount": 4,
+      "maxAmount": 5,
+      "hunger_restore": 0.48,
+      "taste": "steaming warm spiced winter vegetable soup shared free at the Frosthaven hearth stall",
+      "regrowMinutes": 5,
+      "free": true,
+      "lastRegrowMs": 1798905169423
+    },
+    "frosthaven_berries": {
+      "id": "frosthaven_berries",
+      "name": "winter snowberries",
+      "place": "frosthaven",
+      "x": -2.2,
+      "z": 1.7,
+      "amount": 4,
+      "maxAmount": 6,
+      "hunger_restore": 0.32,
+      "taste": "sweet frosted winter berries growing beside the snow-capped spruce trees",
+      "regrowMinutes": 6,
+      "free": true,
+      "lastRegrowMs": 1798905169423
+    },
+    "andes_berries": {
+      "id": "andes_berries",
+      "name": "alpine berries",
+      "place": "andes_ridge",
+      "x": 1.5,
+      "z": 1.4,
+      "amount": 4,
+      "maxAmount": 5,
+      "hunger_restore": 0.34,
+      "taste": "sweet mountain berries and warm lodge tea beside the creek bridge",
+      "regrowMinutes": 7,
+      "free": true,
+      "lastRegrowMs": 1798905169423
+    },
+    "costa_coconut": {
+      "id": "costa_coconut",
+      "name": "coastal coconut",
+      "place": "costa_azul",
+      "x": -1.8,
+      "z": 1.5,
+      "amount": 4,
+      "maxAmount": 5,
+      "hunger_restore": 0.34,
+      "taste": "chilled fresh coastal coconut by the cabanas",
+      "regrowMinutes": 7,
+      "free": true,
+      "lastRegrowMs": 1798905169423
     }
   },
   "pendingProposal": null,
   "toolStats": {
-    "totalCalls": 1054,
+    "totalCalls": 1055,
     "lastPlaceCreatedDate": null,
     "lastExpandDate": null,
     "lastQuestionAtMs": 0,
