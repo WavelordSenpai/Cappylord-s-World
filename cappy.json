@@ -3,22 +3,22 @@
   "name": "CAPPYLORD",
   "place": "andes_ridge",
   "travel": {
-    "active": false,
+    "active": true,
     "mode": "train",
-    "fromPlace": "pond",
-    "toPlace": "andes_ridge",
-    "fromRegion": "island",
-    "toRegion": "mountain_country",
-    "startedAt": "2027-01-02T10:41:32-04:00",
-    "startedAtMs": 1798900892585,
+    "fromPlace": "andes_ridge",
+    "toPlace": "food_court",
+    "fromRegion": "mountain_country",
+    "toRegion": "island",
+    "startedAt": "2027-01-02T10:44:47-04:00",
+    "startedAtMs": 1798901087602,
     "durationMs": 150000,
-    "etaMs": 1798901042585,
-    "arrivedAt": "2027-01-02T10:44:02-04:00",
-    "progress": 1,
-    "phase": "arrived",
-    "ticketId": "tkt_j586h_3",
-    "landingAck": "Train arrived — I have landed in Andes Ridge at Andes Ridge!",
-    "seq": 3
+    "etaMs": 1798901237602,
+    "arrivedAt": null,
+    "progress": 0.2,
+    "phase": "en_route",
+    "ticketId": "tkt_j9enm_4",
+    "landingAck": null,
+    "seq": 4
   },
   "cityDoors": {
     "nightclubOpen": false,
@@ -88,7 +88,7 @@
       "t": "2027-01-02T10:44:02-04:00"
     }
   ],
-  "jetLagged": true,
+  "jetLagged": false,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -122,7 +122,7 @@
     "history": []
   },
   "behaviorChoicesLog": [],
-  "coins": 24,
+  "coins": 14,
   "npcRuntime": {
     "pilot_maya": {
       "id": "pilot_maya",
@@ -155,15 +155,15 @@
     "conductor_mateo": {
       "id": "conductor_mateo",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 3,
+      "phraseIdx": 1,
       "deflectIdx": 0,
-      "loopCount": 0,
-      "speakCount": 4,
+      "loopCount": 1,
+      "speakCount": 6,
       "talkedByCappyCount": 1,
       "seenInScene": true,
-      "repeatNoticeCount": 0,
-      "lastLine": "Watch the water sparkling beside the tracks—best seat on the train!",
-      "lastSpokeAt": "2027-01-02T10:43:47-04:00",
+      "repeatNoticeCount": 2,
+      "lastLine": "Tickets please! Next stop across the causeway—right on time.",
+      "lastSpokeAt": "2027-01-02T10:45:17-04:00",
       "lastLocation": "onboard_train"
     },
     "dj_nova": {
@@ -434,6 +434,34 @@
       "loopCount": 0,
       "isLoopRepeat": false,
       "t": "2027-01-02T10:43:47-04:00"
+    },
+    {
+      "id": "npc_myej9fzx_f85f",
+      "npcId": "conductor_mateo",
+      "npcName": "Conductor Mateo",
+      "kind": "human",
+      "role": "Coastal Rail Conductor",
+      "location": "onboard_train",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Brakes warming up as the city lights come into view!",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T10:44:47-04:00"
+    },
+    {
+      "id": "npc_myeja1u0_83cs",
+      "npcId": "conductor_mateo",
+      "npcName": "Conductor Mateo",
+      "kind": "human",
+      "role": "Coastal Rail Conductor",
+      "location": "onboard_train",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Tickets please! Next stop across the causeway—right on time.",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T10:45:17-04:00"
     }
   ],
   "npcKnowledge": {
@@ -467,40 +495,39 @@
       }
     ]
   },
-  "action": "breathe crisp alpine air",
-  "category": "rest",
+  "action": "listening to rail rhythm",
+  "category": "explore",
   "target": "andes_ridge",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "breathe crisp alpine air",
-  "pendingSay": "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude.",
-  "pendingReason": "Taking a quiet moment on the alpine ridge to adjust to the mountain air.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "listening to rail rhythm",
+  "pendingSay": "Viresh, the train rhythm is so steady tonight. We are moving fast over the water, and even Pico has decided to stay put on my head, completely in tune with the rails. We'll be back at the Food Court soon—I'm looking forward to the smell of the island air again.",
+  "pendingReason": "We are heading back to Home Island, and I am curious if I can catch a whiff of the food court as we roll into the station.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude.",
+  "lastSay": "Viresh, the train rhythm is so steady tonight. We are moving fast over the water, and even Pico has decided to stay put on my head, completely in tune with the rails. We'll be back at the Food Court soon—I'm looking forward to the smell of the island air again.",
   "recentSays": [
-    "Heading back toward the emerald water now, Viresh. Pico is still completely sound asleep right on my back, treating my spine like his own personal hammock. Chill wavelord energy.",
-    "Back in the water, Viresh. Pico hasn't shifted an inch on my back, treating my spine like his private feather hammock. The pond is smooth as glass tonight. Chill wavelord energy.",
-    "Just floating here nice and slow, Viresh. Pico hasn't moved an inch, riding along like a sleepy little feathered crown. Chill wavelord energy.",
     "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up.",
     "Conductor Mateo's calling out the stops over the clackety-clack of the sea bridge. Pico is still balance-resting on my head, and Milo, Shelly, and Coco are enjoying the rail rhythm beside me. Heading straight for Andes Ridge.",
     "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like.",
     "Train arrived — I have landed in Andes Ridge at Andes Ridge! Phew, that trip made me a bit tired — I should rest soon.",
-    "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude."
+    "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude.",
+    "The mountain lodge porch is wonderfully quiet tonight, Viresh. Pico is still snoozing soundly on my back, completely unbothered by the crisp alpine chill. Chill wavelord energy.",
+    "Clackety-clack along the return rails, Viresh! Pico is still sound asleep right on top of my head, lulled by the steady rhythm of the carriage. We're heading right back toward the island.",
+    "Viresh, the train rhythm is so steady tonight. We are moving fast over the water, and even Pico has decided to stay put on my head, completely in tune with the rails. We'll be back at the Food Court soon—I'm looking forward to the smell of the island air again."
   ],
   "needs": {
-    "hunger": 0.34,
-    "energy": 0.984,
-    "joy": 0.98,
-    "curiosity": 0.976,
-    "chill": 1,
+    "hunger": 0.92,
+    "energy": 0.976,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9775,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "acoustic atmospheric mapping",
     "nocturnal botanical heat retention",
     "botanical olfactory mapping",
     "nocturnal fruit preservation",
@@ -539,7 +566,8 @@
     "nocturnal coastal thermal tracking",
     "coastal thermal mapping",
     "train travel",
-    "mountain air"
+    "mountain air",
+    "rhythmic travel"
   ],
   "likes": [
     "sliced fruit",
@@ -570,30 +598,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:27:02-04:00",
-      "place": "boat_dock",
-      "action": "feeling the cool lagoon breeze",
-      "reflection": "The lagoon breeze has a sharper edge out on the wooden planks here at the pier compared to the sheltered pond.",
-      "learned": "The open boardwalk at the Pier exposes you immediately to shifting lagoon drafts.",
-      "curiosityQuestion": "Does the temperature over the open lagoon drop faster than the air above the inland gardens?"
-    },
-    {
-      "t": "2027-01-02T10:27:17-04:00",
-      "place": "boat_dock",
-      "action": "watching ripples past the pier pilings",
-      "reflection": "The open lagoon planks give a very direct read on how fast moving air cools down compared to stagnant water.",
-      "learned": "Pier: Lagoon air sweeps freely across open wooden planks, dropping surface temperatures faster than enclosed areas.",
-      "curiosityQuestion": "Does the water temperature right beneath the pier pilings match the center of the pond?"
-    },
-    {
-      "t": "2027-01-02T10:27:32-04:00",
-      "place": "gazebo",
-      "action": "walking toward the warm gazebo",
-      "reflection": "The pier air is brisk, so heading over to the shelter of the Gazebo will give me a better sense of how the firepit warms the banquette.",
-      "learned": "Gazebo: The stone firepit creates a warm, localized shelter that cuts off the sharp edge of night drafts.",
-      "curiosityQuestion": "Does the Gazebo firepit create a wider thermal pocket than the garden beds?"
-    },
     {
       "t": "2027-01-02T10:27:47-04:00",
       "place": "gazebo",
@@ -809,6 +813,30 @@
       "reflection": "The crisp mountain air fills my lungs while Pico stays nestled fast asleep on my back.",
       "learned": "Mountain air carries a distinct pine scent that makes deep breathing feel effortless.",
       "curiosityQuestion": "I wonder if the pine trees here hold warmth the same way our island palms do."
+    },
+    {
+      "t": "2027-01-02T10:44:32-04:00",
+      "place": "andes_ridge",
+      "action": "resting on alpine timber lodge porch",
+      "reflection": "Pico is still deeply asleep on my back while the mountain air carries a quiet pine scent.",
+      "learned": "Mountain pine shade maintains a remarkably steady thermal baseline under clear night skies.",
+      "curiosityQuestion": "I wonder if the pine needles here hold the evening frost longer than our island palms do."
+    },
+    {
+      "t": "2027-01-02T10:45:02-04:00",
+      "place": "andes_ridge",
+      "action": "riding the train home",
+      "reflection": "The train is rolling back toward Home Island now, rumbling smoothly over the causeway while Pico sleeps right on my head.",
+      "learned": "A moving train maintains a steady rhythmic momentum that lulls animal companions right to sleep.",
+      "curiosityQuestion": "I wonder if the food court smells like roasting mangoes as we pull back into the station."
+    },
+    {
+      "t": "2027-01-02T10:45:17-04:00",
+      "place": "andes_ridge",
+      "action": "listening to rail rhythm",
+      "reflection": "The clackety-clack of the tracks is almost hypnotic. Pico is still dozing right on my head, and I can tell the air is warming up as we leave the mountain chill.",
+      "learned": "A moving train maintains a steady rhythmic momentum that lulls animal companions right to sleep.",
+      "curiosityQuestion": "I wonder if the food court smells like roasting mangoes as we pull back into the station."
     }
   ],
   "creatorAsks": [
@@ -3456,8 +3484,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if the pine trees here hold warmth the same way our island palms do.",
-  "lastReflection": "The crisp mountain air fills my lungs while Pico stays nestled fast asleep on my back.",
+  "openQuestion": "I wonder if the food court smells like roasting mangoes as we pull back into the station.",
+  "lastReflection": "The clackety-clack of the tracks is almost hypnotic. Pico is still dozing right on my head, and I can tell the air is warming up as we leave the mountain chill.",
   "wants": [
     {
       "id": "w2",
@@ -3702,34 +3730,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "floating quietly in pool",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:39:17-04:00",
-      "by": "gemini-3.8-flash"
-    },
-    {
-      "action": "floating in the emerald pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:39:32-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "strolling over to the quiet garden beds",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-02T10:40:32-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "resting quietly by the hibiscus beds",
-      "category": "rest",
-      "target": "pond",
-      "t": "2027-01-02T10:40:47-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "floating in the emerald pond",
       "category": "float",
       "target": "pond",
@@ -3784,6 +3784,34 @@
       "target": "andes_ridge",
       "t": "2027-01-02T10:44:17-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "resting on alpine timber lodge porch",
+      "category": "rest",
+      "target": "andes_ridge",
+      "t": "2027-01-02T10:44:32-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "andes_ridge",
+      "t": "2027-01-02T10:44:47-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "riding the train home",
+      "category": "explore",
+      "target": "andes_ridge",
+      "t": "2027-01-02T10:45:02-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "listening to rail rhythm",
+      "category": "explore",
+      "target": "andes_ridge",
+      "t": "2027-01-02T10:45:17-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3801,7 +3829,7 @@
     "boat_dock": 215,
     "home": 136,
     "costa_azul": 3,
-    "andes_ridge": 2
+    "andes_ridge": 3
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -3819,21 +3847,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 166,
-    "totalGeminiCalls": 2589,
-    "refusedCount": 63,
-    "fallbackCount": 531,
+    "geminiCallsToday": 170,
+    "totalGeminiCalls": 2593,
+    "refusedCount": 64,
+    "fallbackCount": 532,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2682
+    "totalTicks": 2686
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798901057599,
+    "lastGeminiCallMs": 1798901117606,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3856,74 +3884,74 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:43:38-04:00",
+  "lastSavedAt": "2027-01-02T10:44:19-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2113,
-      "ok": 635,
-      "errors": 1478,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T10:44:17-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "gemini-3.8-flash": {
-      "calls": 1478,
-      "ok": 24,
-      "errors": 1454,
+      "calls": 2117,
+      "ok": 638,
+      "errors": 1479,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T10:43:02-04:00",
+      "lastUsedAt": "2027-01-02T10:45:17-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "gemini-3.8-flash": {
+      "calls": 1479,
+      "ok": 24,
+      "errors": 1455,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-02T10:45:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1454,
+      "calls": 1455,
       "ok": 17,
-      "errors": 1437,
+      "errors": 1438,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T10:43:02-04:00",
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-02T10:45:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1450,
+      "calls": 1451,
       "ok": 19,
-      "errors": 1431,
+      "errors": 1432,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:41:32-04:00",
+      "lastUsedAt": "2027-01-02T10:45:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1419,
+      "calls": 1420,
       "ok": 3,
-      "errors": 1416,
+      "errors": 1417,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:41:32-04:00",
+      "lastUsedAt": "2027-01-02T10:45:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1416,
-      "ok": 991,
+      "calls": 1417,
+      "ok": 992,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:41:32-04:00",
+      "lastUsedAt": "2027-01-02T10:45:17-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -3949,9 +3977,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9330,
-      "ok": 1689,
-      "errors": 7641
+      "calls": 9339,
+      "ok": 1693,
+      "errors": 7646
     },
     "groq": {
       "calls": 862,
@@ -3964,13 +3992,13 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "andes_ridge",
-    "x": 0.8,
-    "z": 3.1,
-    "behavior": "perched_back",
-    "perchTarget": "back",
-    "doing": "resting completely still on Cappy's back",
-    "mood": "sleepy",
-    "ticksInState": 2
+    "x": 0.7,
+    "z": 0.9,
+    "behavior": "perched_head",
+    "perchTarget": "head",
+    "doing": "perched still on Cappy's head onboard the train",
+    "mood": "curious",
+    "ticksInState": 0
   },
   "moodTag": "cozy",
   "likesResetToRealV1": true,
@@ -6267,52 +6295,52 @@
       "name": "Pico",
       "species": "yellow keskidee bird",
       "place": "andes_ridge",
-      "x": 0.8,
-      "z": 3.1,
-      "behavior": "perched_back",
-      "perchTarget": "back",
-      "doing": "resting completely still on Cappy's back",
-      "mood": "sleepy",
-      "ticksInState": 2
+      "x": 0.7,
+      "z": 0.9,
+      "behavior": "perched_head",
+      "perchTarget": "head",
+      "doing": "perched still on Cappy's head onboard the train",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
       "place": "andes_ridge",
-      "x": 0.7,
-      "z": 0.5,
+      "x": 0.4,
+      "z": -1,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "tucked gently inside shell nearby",
-      "mood": "sleepy",
-      "ticksInState": 2
+      "doing": "riding calmly onboard the train beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
       "place": "andes_ridge",
-      "x": -1.2,
-      "z": 3.2,
+      "x": -0.8,
+      "z": 0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "curled up calmly beside Cappy",
-      "mood": "sleepy",
-      "ticksInState": 2
+      "doing": "riding calmly onboard the train beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
       "place": "andes_ridge",
-      "x": -1.1,
-      "z": 0.9,
+      "x": -0.8,
+      "z": -0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "resting softly near Cappy",
-      "mood": "sleepy",
-      "ticksInState": 2
+      "doing": "riding calmly onboard the train beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     }
   ]
 }
