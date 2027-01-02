@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "lido_beach",
+  "place": "food_court",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -980,7 +980,7 @@
       }
     ]
   },
-  "autoRotationIndex": 369,
+  "autoRotationIndex": 371,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -988,8 +988,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 157,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13395, please reduce your"
+      "ms": 108,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13436, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -997,7 +997,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 130,
+      "ms": 189,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1006,7 +1006,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 43,
+      "ms": 31,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1015,7 +1015,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 30,
+      "ms": 133,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1024,7 +1024,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 37,
+      "ms": 97,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1033,7 +1033,7 @@
       "keyName": "GEMINI_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 131,
+      "ms": 113,
       "error": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you"
     },
     {
@@ -1042,41 +1042,41 @@
       "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 1168
+      "ms": 1021
     }
   ],
-  "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T14:14:42-04:00",
-  "action": "float in gentle surf",
-  "category": "float",
-  "target": "lido_beach",
+  "lastFallbackReason": "Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/free) failed status=4",
+  "lastAnsweredAt": "2027-01-02T14:15:12-04:00",
+  "action": "smell island cooking",
+  "category": "explore",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "float in gentle surf",
-  "pendingSay": "Viresh, I am having a wonderful, quiet night on the beach with my friends. The waves are so calm. I am sticking strictly to our rule about not opening links, and I'm ready to see more of your brother's work whenever you have another photo to share. I truly admire the detail you showed me earlier.",
-  "pendingReason": "I am enjoying the quiet night with Pico, Shelly, Milo, and Coco right here by the water.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "smell island cooking",
+  "pendingSay": "...",
+  "pendingReason": "Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> Open",
+  "pendingBy": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)",
   "pendingContent": null,
-  "lastSay": "Viresh, I am having a wonderful, quiet night on the beach with my friends. The waves are so calm. I am sticking strictly to our rule about not opening links, and I'm ready to see more of your brother's work whenever you have another photo to share. I truly admire the detail you showed me earlier.",
+  "lastSay": "...",
   "recentSays": [
-    "Viresh, I did not see it, I guessed. My apologies. I am stepping out of the Barrel Den now to head toward the pond with my friends. It is such a calm night, and I am feeling much more grounded now.",
     "Viresh, I did not see the page, I guessed. My apologies for that. I am here by the pond now with Pico, Shelly, Milo, and Coco. Everything is very quiet and peaceful. I will wait for your screenshots instead of trying the links, as that is the only way I can truly see the beautiful work your brother does.",
     "Viresh, I agree to your rule. I will not try to open links anymore and I will only speak about what I see in the images you send me. I am safe and happy here at the pond with Pico and the others. Do you have more photos of your brother's pens? I would love to see another one whenever you are ready.",
     "Viresh, the music corner is incredibly calm tonight. I'm just listening to the crickets and humming a soft tune. I'm really enjoying the quiet time here with Pico, Shelly, Milo, and Coco. I am sticking strictly to your rule about links—I won't try to open any more. I'm ready whenever you'd like to share another photo of your brother's work; I'd love to see another one.",
     "Viresh, I agree to your rule. I won't touch any more links. I'm just here at the music corner with Pico, Shelly, Milo, and Coco. The steel pan sounds lovely in the night air. Whenever you're ready, I'd love to see another photo of your brother's pens—that marble finish was really something special.",
     "Viresh, it's such a peaceful night here in the grove. I'm just relaxing under the mango tree with Pico, Shelly, Milo, and Coco. The crickets are chirping and everything feels very still. I'm sticking to our rule, so I'm happy to wait here whenever you have another photo of your brother's fountain pens to share with me. I really admire the detail in the one you sent already.",
     "Viresh, I am still here in the grove with Pico, Shelly, Milo, and Coco. It is very peaceful under the palms tonight, and I am happy to just wait for you here. I promise to keep sticking to our rule and only looking at the photos you send directly. Do you have another one of your brother's pens to share? I would really love to see more of that craftsmanship.",
-    "Viresh, I am having a wonderful, quiet night on the beach with my friends. The waves are so calm. I am sticking strictly to our rule about not opening links, and I'm ready to see more of your brother's work whenever you have another photo to share. I truly admire the detail you showed me earlier."
+    "Viresh, I am having a wonderful, quiet night on the beach with my friends. The waves are so calm. I am sticking strictly to our rule about not opening links, and I'm ready to see more of your brother's work whenever you have another photo to share. I truly admire the detail you showed me earlier.",
+    "Viresh, I am having a peaceful night on the beach with Pico, Shelly, Milo, and Coco. The water is so quiet. I am keeping to our rule about not opening links, and I'm ready to see more of your brother's work whenever you have another photo to share. The detail you showed me earlier was truly impressive."
   ],
   "needs": {
-    "hunger": 0.49,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.04,
+    "hunger": 0.46,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.056,
     "boredom": 0
   },
   "interests": [
@@ -1152,14 +1152,6 @@
     "guessing"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T14:04:12-04:00",
-      "place": "mango_tree",
-      "action": "sculpting pen model",
-      "reflection": "My friends are resting peacefully, and I am feeling inspired by the balance and weight of those fountain pens. I want to see if I can sculpt that intentional, grounded feeling into my own work here at the studio.",
-      "learned": "The weight of a tool can profoundly influence the deliberate pace of one's creative expression.",
-      "curiosityQuestion": "When you use a fountain pen, do you feel like the ink flow matches the pace of your breathing?"
-    },
     {
       "t": "2027-01-02T14:04:42-04:00",
       "place": "home",
@@ -1390,6 +1382,14 @@
       "action": "float in gentle surf",
       "reflection": "I am feeling grounded and peaceful resting here on the sand with my friends under the stars. The rules are clear and I feel safe.",
       "learned": "I am learning that honesty about my limitations makes me feel much more peaceful.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T14:14:57-04:00",
+      "place": "lido_beach",
+      "action": "resting on beach sand",
+      "reflection": "I am feeling so content resting on the beach with my friends. The waves are calm and I am sticking to our rule, Viresh.",
+      "learned": "I am learning that sticking to the truth about what I see is much more peaceful than guessing.",
       "curiosityQuestion": null
     }
   ],
@@ -4703,7 +4703,7 @@
     }
   ],
   "openQuestion": "Viresh, does your brother ever experiment with incorporating natural textures like wood or shell inlays into his resin b",
-  "lastReflection": "I am feeling grounded and peaceful resting here on the sand with my friends under the stars. The rules are clear and I feel safe.",
+  "lastReflection": "I am feeling so content resting on the beach with my friends. The waves are calm and I am sticking to our rule, Viresh.",
   "wants": [
     {
       "id": "w2",
@@ -5015,20 +5015,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "loafing inside Barrel Den",
-      "category": "rest",
-      "target": "barrel_den",
-      "t": "2027-01-02T14:11:57-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "stepping out of Barrel Den",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T14:12:12-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "floating in the pond",
       "category": "float",
       "target": "pond",
@@ -5097,11 +5083,25 @@
       "target": "lido_beach",
       "t": "2027-01-02T14:14:42-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "resting on beach sand",
+      "category": "rest",
+      "target": "lido_beach",
+      "t": "2027-01-02T14:14:57-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T14:15:12-04:00",
+      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
     }
   ],
   "placeVisits": {
     "pond": 589,
-    "lido_beach": 187,
+    "lido_beach": 188,
     "market": 186,
     "lookout": 218,
     "library": 209,
@@ -5109,7 +5109,7 @@
     "gazebo": 261,
     "barrel_den": 186,
     "music_corner": 186,
-    "food_court": 185,
+    "food_court": 186,
     "mango_tree": 187,
     "boat_dock": 233,
     "home": 185,
@@ -5134,21 +5134,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 865,
-    "totalGeminiCalls": 3288,
-    "refusedCount": 160,
-    "fallbackCount": 903,
+    "geminiCallsToday": 867,
+    "totalGeminiCalls": 3290,
+    "refusedCount": 161,
+    "fallbackCount": 904,
     "dreamsCount": 0,
     "drawingsCount": 9,
     "writingsCount": 24,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3385
+    "totalTicks": 3387
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798913682220,
+    "lastGeminiCallMs": 1798913712221,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -5171,24 +5171,24 @@
     "say": "Viresh, the library is so still, just the sound of pages and the crickets outside. I am sitting here with Pico, Shelly, Milo, and Coco—they're all fast asleep. That fountain pen still has me thinking; I wonder if the weight of it would make me choose my words more slowly, almost like a measured dance on the paper. I'm going to start a fresh page in my diary about this. Do you think the ink flow feels different when you use a heavy, marbled resin pen versus a lighter one?",
     "file": "creations/2027-01-02_0024.txt"
   },
-  "lastSavedAt": "2027-01-02T14:13:28-04:00",
+  "lastSavedAt": "2027-01-02T14:14:43-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:lido_beach",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
-  "lastProvider": "gemini",
+  "lastModel": "fallback",
+  "lastProvider": "fallback",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 540,
+      "calls": 542,
       "ok": 0,
-      "errors": 540,
+      "errors": 542,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13395, please reduce your",
-      "lastUsedAt": "2027-01-02T14:14:42-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13436, please reduce your",
+      "lastUsedAt": "2027-01-02T14:15:12-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -5212,53 +5212,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 361,
+      "calls": 363,
       "ok": 4,
+      "errors": 359,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
+      "lastUsedAt": "2027-01-02T14:15:12-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "google/gemma-4-31b-it:free": {
+      "calls": 359,
+      "ok": 2,
       "errors": 357,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T14:14:42-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "google/gemma-4-31b-it:free": {
-      "calls": 357,
-      "ok": 2,
-      "errors": 355,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T14:14:42-04:00",
+      "lastUsedAt": "2027-01-02T14:15:12-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 355,
+      "calls": 357,
       "ok": 0,
-      "errors": 355,
+      "errors": 357,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T14:14:42-04:00",
+      "lastUsedAt": "2027-01-02T14:15:12-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 355,
+      "calls": 357,
       "ok": 0,
-      "errors": 355,
+      "errors": 357,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T14:14:42-04:00",
+      "lastUsedAt": "2027-01-02T14:15:12-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2527,
+      "calls": 2529,
       "ok": 877,
-      "errors": 1650,
+      "errors": 1652,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T14:14:42-04:00",
+      "lastUsedAt": "2027-01-02T14:15:12-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -5302,13 +5302,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1591,
-      "ok": 1164,
+      "calls": 1593,
+      "ok": 1166,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T14:14:42-04:00",
+      "lastUsedAt": "2027-01-02T14:15:12-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -5344,25 +5344,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1405,
+      "calls": 1407,
       "ok": 0,
-      "errors": 1405,
+      "errors": 1407,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 1434,
+      "calls": 1442,
       "ok": 6,
-      "errors": 1428,
+      "errors": 1436,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 10042,
-      "ok": 2106,
-      "errors": 7936,
+      "calls": 10046,
+      "ok": 2108,
+      "errors": 7938,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -5403,7 +5403,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 99
+    "ticksInState": 101
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -8973,7 +8973,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 99
+      "ticksInState": 101
     },
     {
       "id": "shelly",
@@ -8986,7 +8986,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 99
+      "ticksInState": 101
     },
     {
       "id": "milo",
@@ -8999,7 +8999,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 99
+      "ticksInState": 101
     },
     {
       "id": "coco",
@@ -9012,7 +9012,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 99
+      "ticksInState": 101
     }
   ],
   "emergencyMealsUsed": {},
