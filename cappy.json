@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "market",
+  "place": "home",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -678,19 +678,19 @@
       "ok": false,
       "status": 413,
       "ms": 69,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12690, please reduce your"
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12746, please reduce your"
     }
   ],
   "lastFallbackReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organi)",
-  "lastAnsweredAt": "2027-01-02T12:03:07-04:00",
-  "action": "pick fresh mango",
-  "category": "eat",
-  "target": "market",
+  "lastAnsweredAt": "2027-01-02T12:03:52-04:00",
+  "action": "rest inside Home",
+  "category": "rest",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "pick fresh mango",
+  "lastAction": "rest inside Home",
   "pendingSay": "...",
   "pendingReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request ",
   "pendingBy": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )",
@@ -707,13 +707,13 @@
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 1,
-    "energy": 0.992,
-    "joy": 1,
+    "hunger": 0.955,
+    "energy": 1,
+    "joy": 0.99,
     "curiosity": 0.976,
-    "chill": 0.99,
-    "loneliness": 0.024,
-    "boredom": 0.66
+    "chill": 1,
+    "loneliness": 0.008,
+    "boredom": 0.6
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3951,30 +3951,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "watch mosaic lanterns",
-      "category": "rest",
-      "target": "barrel_den",
-      "t": "2027-01-02T12:00:19-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "pick fresh mango",
-      "category": "eat",
-      "target": "market",
-      "t": "2027-01-02T12:00:34-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "smell island cooking",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-02T12:00:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
     {
       "action": "tap the hand drum",
       "category": "music",
@@ -4037,6 +4016,27 @@
       "target": "market",
       "t": "2027-01-02T12:03:07-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T12:03:22-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
+    },
+    {
+      "action": "play soft steel pan",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T12:03:37-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-02T12:03:52-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     }
   ],
   "placeVisits": {
@@ -4048,11 +4048,11 @@
     "garden": 221,
     "gazebo": 223,
     "barrel_den": 140,
-    "music_corner": 139,
-    "food_court": 139,
+    "music_corner": 140,
+    "food_court": 140,
     "mango_tree": 158,
     "boat_dock": 215,
-    "home": 139,
+    "home": 140,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4073,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 412,
-    "totalGeminiCalls": 2835,
+    "geminiCallsToday": 415,
+    "totalGeminiCalls": 2838,
     "refusedCount": 117,
-    "fallbackCount": 759,
+    "fallbackCount": 762,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 2930
+    "totalTicks": 2933
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798905787591,
-    "consecutiveGeminiErrors": 2
+    "lastGeminiCallMs": 1798905832596,
+    "consecutiveGeminiErrors": 5
   },
   "sleep": {
     "isSleeping": false,
@@ -4110,24 +4110,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:59:19-04:00",
+  "lastSavedAt": "2027-01-02T12:03:07-04:00",
   "lastSaveOk": true,
-  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (69ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12690, please reduce your",
+  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (69ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12746, please reduce your",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "openai/gpt-oss-120b",
+  "providerMode": "openrouter",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 101,
+  "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 110,
+      "calls": 113,
       "ok": 0,
-      "errors": 110,
+      "errors": 113,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12690, please reduce your",
-      "lastUsedAt": "2027-01-02T12:03:07-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12746, please reduce your",
+      "lastUsedAt": "2027-01-02T12:03:52-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4253,9 +4253,9 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 975,
+      "calls": 978,
       "ok": 0,
-      "errors": 975
+      "errors": 978
     },
     "openrouter": {
       "calls": 0,
@@ -4277,14 +4277,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "barrel_den",
-    "x": -8.7,
-    "z": -11.7,
+    "place": "music_corner",
+    "x": 13.3,
+    "z": 13.3,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 39
+    "ticksInState": 42
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6648,53 +6648,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "barrel_den",
-      "x": -8.7,
-      "z": -11.7,
+      "place": "music_corner",
+      "x": 13.3,
+      "z": 13.3,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 39
+      "ticksInState": 42
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "barrel_den",
-      "x": -8.8,
-      "z": -14.3,
+      "place": "music_corner",
+      "x": 13.2,
+      "z": 10.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 39
+      "ticksInState": 42
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "barrel_den",
-      "x": -10.7,
-      "z": -11.6,
+      "place": "music_corner",
+      "x": 11.3,
+      "z": 13.4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 39
+      "ticksInState": 42
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "barrel_den",
-      "x": -10.6,
-      "z": -13.9,
+      "place": "music_corner",
+      "x": 11.4,
+      "z": 11.1,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 39
+      "ticksInState": 42
     }
   ],
   "emergencyMealsUsed": {}
