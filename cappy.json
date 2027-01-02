@@ -1,9 +1,9 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "frosthaven",
+  "place": "music_corner",
   "travel": {
-    "active": true,
+    "active": false,
     "mode": "boat",
     "fromPlace": "frosthaven",
     "toPlace": "home",
@@ -13,12 +13,12 @@
     "startedAtMs": 1798905171471,
     "durationMs": 30000,
     "etaMs": 1798905201471,
-    "arrivedAt": null,
-    "progress": 0,
-    "phase": "boarding",
+    "arrivedAt": "2027-01-02T11:53:34-04:00",
+    "progress": 1,
+    "phase": "arrived",
     "ticketId": "free_loxsf_6",
     "freeRide": true,
-    "landingAck": null,
+    "landingAck": "Boat docked — I have landed in Home Island at Home!",
     "seq": 6
   },
   "cityDoors": {
@@ -119,9 +119,17 @@
       "text": "Travelled from food_court to Frosthaven (Frosthaven) by plane.",
       "mode": "plane",
       "t": "2027-01-02T10:50:14-04:00"
+    },
+    {
+      "placeId": "home",
+      "name": "Home",
+      "country": "Tunapuna, Trinidad",
+      "text": "Travelled from frosthaven to Home (Tunapuna, Trinidad) by boat.",
+      "mode": "boat",
+      "t": "2027-01-02T11:53:34-04:00"
     }
   ],
-  "jetLagged": false,
+  "jetLagged": true,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -174,15 +182,15 @@
     "capt_cruz": {
       "id": "capt_cruz",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 2,
+      "phraseIdx": 3,
       "deflectIdx": 0,
       "loopCount": 1,
-      "speakCount": 6,
+      "speakCount": 7,
       "talkedByCappyCount": 0,
       "seenInScene": true,
-      "repeatNoticeCount": 3,
-      "lastLine": "Harbour buoy ahead—sea breeze smells like salt and sugarcane.",
-      "lastSpokeAt": "2027-01-02T10:34:17-04:00",
+      "repeatNoticeCount": 4,
+      "lastLine": "Keep your balance on deck, sailor! City pier comes up soon.",
+      "lastSpokeAt": "2027-01-02T11:53:04-04:00",
       "lastLocation": "onboard_boat"
     },
     "conductor_mateo": {
@@ -607,6 +615,20 @@
       "loopCount": 1,
       "isLoopRepeat": true,
       "t": "2027-01-02T10:49:59-04:00"
+    },
+    {
+      "id": "npc_myelp7tj_uug8",
+      "npcId": "capt_cruz",
+      "npcName": "Capt. Cruz",
+      "kind": "human",
+      "role": "Harbour Captain",
+      "location": "onboard_boat",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Keep your balance on deck, sailor! City pier comes up soon.",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T11:53:04-04:00"
     }
   ],
   "npcKnowledge": {
@@ -660,38 +682,38 @@
     }
   ],
   "lastFallbackReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteStr)",
-  "lastAnsweredAt": "2027-01-02T11:52:51-04:00",
-  "action": "ask for free ride home",
-  "category": "explore",
-  "target": "frosthaven",
+  "lastAnsweredAt": "2027-01-02T11:56:04-04:00",
+  "action": "play soft steel pan",
+  "category": "music",
+  "target": "music_corner",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "ask for free ride home",
-  "pendingSay": "I need to go home — I am taking the free rescue ride back to Home safely.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "play soft steel pan",
+  "pendingSay": "...",
   "pendingReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError",
   "pendingBy": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)",
   "pendingContent": null,
-  "lastSay": "I need to go home — I am taking the free rescue ride back to Home safely.",
+  "lastSay": "...",
   "recentSays": [
-    "Viresh, the wheels have finally touched down on the Frosthaven runway. Pico is shaking the frost off his yellow tail feathers on my head as we wait for the cabin door to open to that cold winter air. Chill wavelord energy.",
     "Viresh, the cabin door is opening and that crisp Frosthaven air is rushing right in. Pico just fluttered up to my shoulder to inspect the snowflakes drifting past. Chill wavelord energy in the snow.",
     "I have landed in Frosthaven at Frosthaven! Phew, that trip made me a bit tired — I should rest soon.",
     "Viresh, the snow is beautiful, but it is biting cold here! Pico, Shelly, Milo, and Coco are all shivering a little, so I am going to find a spot near that bonfire to warm up before I even think about moving. I am completely drained.",
     "Viresh, the cold air here in Frosthaven is no joke. My paws are frozen solid, but Pico, Shelly, Milo, and Coco are staying close against my back. We are heading straight for that village bonfire to thaw out before my tail turns into an icicle. Chill wavelord energy in the snow, but man, it is chilly!",
     "Viresh, Frosthaven is all hushed winter breeze and cozy cabin fires, and Pico, Shelly, Milo, and Coco have all drifted into sleepy mode right beside me. Only slight snag—I checked my pouch and I am sitting at zero coins, not even eight for a boat ticket. I am going to try catching a boat toward Busker Corner in City Life to play some music and earn a few coins, though if the dock turns away an empty pocket I might need a hand.",
     "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work.",
-    "I need to go home — I am taking the free rescue ride back to Home safely."
+    "I need to go home — I am taking the free rescue ride back to Home safely.",
+    "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 0,
-    "energy": 0,
-    "joy": 0.1,
-    "curiosity": 0.28,
-    "chill": 0,
-    "loneliness": 1,
-    "boredom": 0.86
+    "hunger": 0.705,
+    "energy": 0.542,
+    "joy": 1,
+    "curiosity": 0.988,
+    "chill": 1,
+    "loneliness": 0.744,
+    "boredom": 0.62
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3933,104 +3955,104 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:46:33-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:46:48-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:47:03-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:47:18-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:47:33-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:47:48-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:48:03-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:48:18-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (3ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:48:33-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:48:48-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:49:03-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "ask for free ride home",
+      "action": "watch turquoise wake",
       "category": "explore",
       "target": "frosthaven",
-      "t": "2027-01-02T11:52:51-04:00",
+      "t": "2027-01-02T11:53:04-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "feel sea breeze on deck",
+      "category": "rest",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:53:19-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "food_court",
+      "t": "2027-01-02T11:53:49-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "take a nap",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-02T11:54:04-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "float quietly",
+      "category": "float",
+      "target": "lido_beach",
+      "t": "2027-01-02T11:54:19-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T11:54:34-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "browse thatched fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-02T11:54:49-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "food_court",
+      "t": "2027-01-02T11:55:04-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (38ms): network/timeout: TypeError: Cannot convert ar)"
+    },
+    {
+      "action": "tap the hand drum",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T11:55:19-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "browse thatched fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-02T11:55:34-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T11:55:49-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "play soft steel pan",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T11:56:04-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     }
   ],
   "placeVisits": {
     "pond": 517,
-    "lido_beach": 165,
-    "market": 130,
+    "lido_beach": 166,
+    "market": 132,
     "lookout": 218,
     "library": 190,
     "garden": 221,
     "gazebo": 223,
-    "barrel_den": 135,
-    "music_corner": 130,
-    "food_court": 128,
+    "barrel_den": 136,
+    "music_corner": 132,
+    "food_court": 132,
     "mango_tree": 158,
     "boat_dock": 215,
-    "home": 136,
+    "home": 137,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4051,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 372,
-    "totalGeminiCalls": 2795,
+    "geminiCallsToday": 384,
+    "totalGeminiCalls": 2807,
     "refusedCount": 117,
-    "fallbackCount": 719,
+    "fallbackCount": 731,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2889
+    "totalTicks": 2902
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798905171471,
-    "consecutiveGeminiErrors": 1
+    "lastGeminiCallMs": 1798905364474,
+    "consecutiveGeminiErrors": 13
   },
   "sleep": {
     "isSleeping": false,
@@ -4088,7 +4110,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:46:18-04:00",
+  "lastSavedAt": "2027-01-02T11:52:51-04:00",
   "lastSaveOk": true,
   "lastError": "status=0 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -4096,7 +4118,7 @@
   "providerMode": "openai/gpt-oss-120b",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 61,
+  "forcedFailStreak": 73,
   "modelStats": {
     "gemini-3.5-flash-lite": {
       "calls": 2180,
@@ -4159,13 +4181,13 @@
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
-      "calls": 70,
+      "calls": 82,
       "ok": 0,
-      "errors": 70,
+      "errors": 82,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T11:52:51-04:00",
+      "lastUsedAt": "2027-01-02T11:56:04-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4196,23 +4218,23 @@
       "errors": 7774
     },
     "groq": {
-      "calls": 935,
+      "calls": 947,
       "ok": 0,
-      "errors": 935
+      "errors": 947
     }
   },
   "friend": {
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "frosthaven",
-    "x": 0.7,
-    "z": 0.9,
-    "behavior": "perched_head",
-    "perchTarget": "head",
-    "doing": "perched still on Cappy's head onboard the boat",
-    "mood": "curious",
-    "ticksInState": 0
+    "place": "food_court",
+    "x": -8.2,
+    "z": 13.6,
+    "behavior": "perched_back",
+    "perchTarget": "back",
+    "doing": "resting completely still on Cappy's back",
+    "mood": "sleepy",
+    "ticksInState": 11
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6576,53 +6598,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "frosthaven",
-      "x": 0.7,
-      "z": 0.9,
-      "behavior": "perched_head",
-      "perchTarget": "head",
-      "doing": "perched still on Cappy's head onboard the boat",
-      "mood": "curious",
-      "ticksInState": 0
+      "place": "food_court",
+      "x": -8.2,
+      "z": 13.6,
+      "behavior": "perched_back",
+      "perchTarget": "back",
+      "doing": "resting completely still on Cappy's back",
+      "mood": "sleepy",
+      "ticksInState": 11
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "frosthaven",
-      "x": 0.4,
-      "z": -1,
+      "place": "food_court",
+      "x": -8.3,
+      "z": 11,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "tucked gently inside shell nearby",
+      "mood": "sleepy",
+      "ticksInState": 11
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "frosthaven",
-      "x": -0.8,
-      "z": 0.8,
+      "place": "food_court",
+      "x": -10.2,
+      "z": 13.7,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "curled up calmly beside Cappy",
+      "mood": "sleepy",
+      "ticksInState": 11
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "frosthaven",
-      "x": -0.8,
-      "z": -0.8,
+      "place": "food_court",
+      "x": -10.1,
+      "z": 11.4,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "resting softly near Cappy",
+      "mood": "sleepy",
+      "ticksInState": 11
     }
   ],
   "emergencyMealsUsed": {}
