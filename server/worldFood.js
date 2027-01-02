@@ -99,6 +99,63 @@ export const FOOD_DEFS = Object.freeze([
     taste: 'sliced fruit waiting inside Home ceramic bowl',
     regrowMinutes: 0, // Refilled by Viresh via UI
   },
+  // ── Country & Frosthaven Free / Safe Food Sources ─────────────────────────
+  {
+    id: 'frosthaven_soup',
+    name: 'warm pine soup',
+    label: 'Hearth Warm Pine Soup (Free)',
+    place: 'frosthaven',
+    x: 1.8,
+    z: -1.6,
+    maxAmount: 5,
+    initialAmount: 4,
+    hungerRestore: 0.48,
+    taste: 'steaming warm spiced winter vegetable soup shared free at the Frosthaven hearth stall',
+    regrowMinutes: 5,
+    free: true,
+  },
+  {
+    id: 'frosthaven_berries',
+    name: 'winter snowberries',
+    label: 'Winter Snowberries (Free)',
+    place: 'frosthaven',
+    x: -2.2,
+    z: 1.7,
+    maxAmount: 6,
+    initialAmount: 4,
+    hungerRestore: 0.32,
+    taste: 'sweet frosted winter berries growing beside the snow-capped spruce trees',
+    regrowMinutes: 6,
+    free: true,
+  },
+  {
+    id: 'andes_berries',
+    name: 'alpine berries',
+    label: 'Alpine Lodge Berries (Free)',
+    place: 'andes_ridge',
+    x: 1.5,
+    z: 1.4,
+    maxAmount: 5,
+    initialAmount: 4,
+    hungerRestore: 0.34,
+    taste: 'sweet mountain berries and warm lodge tea beside the creek bridge',
+    regrowMinutes: 7,
+    free: true,
+  },
+  {
+    id: 'costa_coconut',
+    name: 'coastal coconut',
+    label: 'Costa Azul Coconuts (Free)',
+    place: 'costa_azul',
+    x: -1.8,
+    z: 1.5,
+    maxAmount: 5,
+    initialAmount: 4,
+    hungerRestore: 0.34,
+    taste: 'chilled fresh coastal coconut by the cabanas',
+    regrowMinutes: 7,
+    free: true,
+  },
 ]);
 
 export function createInitialFoods(nowMs = Date.now()) {
@@ -115,6 +172,7 @@ export function createInitialFoods(nowMs = Date.now()) {
       hunger_restore: def.hungerRestore,
       taste: def.taste,
       regrowMinutes: def.regrowMinutes,
+      free: Boolean(def.free),
       lastRegrowMs: nowMs,
     };
   }
@@ -161,7 +219,17 @@ export function findFoodItem(foods, query, cappyPlace = 'pond') {
   if (!foods || typeof foods !== 'object') return null;
   const q = String(query || '').trim().toLowerCase();
   const list = Object.values(foods);
+  const localFoods = list.filter((f) => f && f.place === cappyPlace && f.amount > 0);
   if (q) {
+    // 1. Prefer exact or partial matches right at Cappy's current place first!
+    const localMatch = localFoods.find(
+      (f) => f.id === q || f.name.toLowerCase() === q || f.id.includes(q) || f.name.toLowerCase().includes(q) || q.includes(f.id)
+    );
+    if (localMatch) return localMatch;
+    if (localFoods.length > 0 && /food|eat|meal|snack|soup|warm|berry|berries|fruit|stew|emergency|free/.test(q)) {
+      return localFoods[0];
+    }
+
     const exact = list.find(
       (f) => f.id === q || f.name.toLowerCase() === q
     );
@@ -170,6 +238,12 @@ export function findFoodItem(foods, query, cappyPlace = 'pond') {
       (f) => (f.id.includes(q) || f.name.toLowerCase().includes(q) || q.includes(f.id)) && f.amount > 0
     );
     if (partial) return partial;
+    if (q.includes('soup') && foods.frosthaven_soup?.amount > 0 && cappyPlace === 'frosthaven') {
+      return foods.frosthaven_soup;
+    }
+    if (q.includes('berr') && foods.frosthaven_berries?.amount > 0 && cappyPlace === 'frosthaven') {
+      return foods.frosthaven_berries;
+    }
     if (q.includes('carrot') || q.includes('lettuce') || q.includes('veggie')) {
       if (foods.carrot_lettuce?.amount > 0) return foods.carrot_lettuce;
     }
@@ -181,8 +255,7 @@ export function findFoodItem(foods, query, cappyPlace = 'pond') {
     }
   }
   // Fallback ONLY if already at a place with available food (never force a random tele-eat)
-  const atPlace = list.find((f) => f.place === cappyPlace && f.amount > 0);
-  if (atPlace) return atPlace;
+  if (localFoods.length > 0) return localFoods[0];
   if (cappyPlace === 'market' || cappyPlace === 'food_court') {
     return {
       id: cappyPlace === 'market' ? 'mango' : 'fruit_plate',
@@ -205,24 +278,32 @@ export function getNearbyFoodForPrompt(foods, cappyX, cappyZ, cappyPlace) {
       name: f.name,
       id: f.id,
       place: f.place,
-      distance_m: dist,
+      distance_m: f.place === cappyPlace ? Math.min(dist, 5) : dist,
       amount: f.amount,
+      cost_coins: 0,
+      free: true,
       hunger_restore: f.hunger_restore,
       taste: f.taste,
     };
   });
-  list.sort((a, b) => a.distance_m - b.distance_m);
-  // Show available foods nearby + place summary
+  // Always surface food at Cappy's current place first, then sort by distance
+  list.sort((a, b) => {
+    const aHere = a.place === cappyPlace ? 0 : 1;
+    const bHere = b.place === cappyPlace ? 0 : 1;
+    if (aHere !== bHere) return aHere - bHere;
+    return a.distance_m - b.distance_m;
+  });
   const near = list.filter((f) => f.amount > 0 && (f.place === cappyPlace || f.distance_m <= 16));
   return (near.length > 0 ? near : list.filter((f) => f.amount > 0)).slice(0, 6);
 }
 
 export function getFoodSummaryCounts(foods) {
   if (!foods || typeof foods !== 'object') {
-    return { mangoes: 0, coconuts: 0, gardenReady: 0, melonPatch: 0, homeBowl: 0 };
+    return { mangoes: 0, coconuts: 0, gardenReady: 0, melonPatch: 0, homeBowl: 0, frosthavenFood: 0 };
   }
   const garden = foods.carrot_lettuce?.amount ?? 0;
   const melon = (foods.watermelon?.amount ?? 0) + (foods.pumpkin?.amount ?? 0);
+  const frosthavenFood = (foods.frosthaven_soup?.amount ?? 0) + (foods.frosthaven_berries?.amount ?? 0);
   return {
     mangoes: foods.mango?.amount ?? 0,
     coconuts: foods.coconut?.amount ?? 0,
@@ -230,6 +311,7 @@ export function getFoodSummaryCounts(foods) {
     melonPatch: melon,
     homeBowl: foods.home_bowl?.amount ?? 0,
     grass: foods.grass?.amount ?? 0,
+    frosthavenFood,
   };
 }
 

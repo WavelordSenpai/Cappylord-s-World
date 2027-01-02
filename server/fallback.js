@@ -5,7 +5,14 @@
 // Never emails. Never invents text (always say = "...").
 // ============================================================================
 
-import { getAllowedMovePlaces, getBannedPairs, getRecommendedTravelMode, normalizeActionLabel, pairKey } from './needs.js';
+import {
+  getAllowedMovePlaces,
+  getBannedPairs,
+  getRecommendedTravelMode,
+  getTravelPlaceRegion,
+  normalizeActionLabel,
+  pairKey,
+} from './needs.js';
 
 function pickLeastVisitedPlace(state, candidates) {
   const visits = state.placeVisits || {};
@@ -39,22 +46,25 @@ function pickNonRepeatingAction(options, lastAction, bannedPairs = new Set()) {
 export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMove = false, customPlaces = [] } = {}) {
   const needs = state.needs || {};
   const lastAction = state.lastAction || '';
+  const coinsNow = Number.isFinite(Number(state.coins)) ? Math.max(0, Number(state.coins)) : 50;
+  const curRegion = getTravelPlaceRegion(state.place || 'pond');
 
   const make = (opt, why) => ({
     action: opt.action,
     category: opt.category,
     target: opt.target,
-    travelMode: state.travel?.active ? state.travel.mode : getRecommendedTravelMode(state.place, opt.target),
+    travelMode: opt.travelMode || (state.travel?.active ? state.travel.mode : getRecommendedTravelMode(state.place, opt.target)),
     reason: `${reasonPrefix}: ${why}`.slice(0, 120),
-    say: '...',
+    say: opt.say || '...',
     content: null,
     reflection: null,
-    learned: null,
+    learned: opt.learned || null,
     curiosityQuestion: null,
     newInterest: null,
     newLike: null,
     newDislike: null,
-    askCreator: null,
+    askCreator: opt.askCreator || null,
+    toolCall: opt.toolCall || null,
     goalUpdate: null,
     by: 'fallback',
   });
@@ -85,12 +95,60 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     return make(pickNonRepeatingAction(transitPool, lastAction, getBannedPairs(state)), `onboard ${mode}`);
   }
 
+  // SAFE WAY HOME / FREE RETURN when away from Home Island and stuck broke/cold/hungry or mustMove in a 1-place country
+  const awayFromHome = curRegion !== 'island';
+  const stuckTicks = Number(state.ticksAtCurrentPlace) || 0;
+  const coldOrHungry =
+    curRegion === 'snow_country' ||
+    (needs.hunger ?? 0.5) < 0.35 ||
+    (needs.energy ?? 0.5) < 0.35 ||
+    Boolean(state.jetLagged);
+  const hungryCritical = (needs.hunger ?? 0.5) < 0.35;
+
+  // If in Frosthaven and critically hungry first tick, grab free warm pine soup locally before sailing home!
+  if (curRegion === 'snow_country' && hungryCritical && stuckTicks < 3 && lastAction !== 'eat warm pine soup') {
+    return make(
+      {
+        action: 'eat warm pine soup',
+        category: 'eat',
+        target: 'frosthaven',
+        toolCall: { name: 'eat', args: { food: 'warm pine soup' } },
+        say: 'I found free warm pine soup at Frosthaven Hearth to fill my belly.',
+      },
+      'frosthaven free food'
+    );
+  }
+
+  if (awayFromHome && coinsNow < 8 && (mustMove || stuckTicks >= 3 || coldOrHungry)) {
+    return make(
+      {
+        action: 'ask for free ride home',
+        category: 'explore',
+        target: 'home',
+        travelMode: 'boat',
+        toolCall: {
+          name: 'ask_free_ride_home',
+          args: {
+            place: 'home',
+            note: `Stuck in ${state.place} with ${coinsNow} coins — asking for free ride home`,
+          },
+        },
+        learned: "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home.",
+        askCreator: `Viresh, I was stuck in ${state.place} with ${coinsNow} coins — taking a free ride home!`,
+        say: `I need to go home — I am taking the free rescue ride back to Home safely.`,
+      },
+      'safe free ride home'
+    );
+  }
+
   // Keep local region places during normal walk fallbacks so fallback never abruptly changes countries
-  const curRegion = (state.place || '').startsWith('city_') ? 'city' : 'island';
-  const regionAllowed = getAllowedMovePlaces(state, { mustMove, customPlaces }).filter((id) => {
-    const isCity = String(id).startsWith('city_');
-    return curRegion === 'city' ? isCity : !isCity;
-  });
+  const singleCountry = curRegion !== 'island' && curRegion !== 'city';
+  const regionAllowed = singleCountry
+    ? [state.place]
+    : getAllowedMovePlaces(state, { mustMove, customPlaces }).filter((id) => {
+        const isCity = String(id).startsWith('city_');
+        return curRegion === 'city' ? isCity : !isCity && !['costa_azul', 'andes_ridge', 'frosthaven'].includes(id);
+      });
   const allowedTargets = regionAllowed.length > 0 ? regionAllowed : getAllowedMovePlaces(state, { mustMove, customPlaces });
   const bannedPairs = getBannedPairs(state);
 
@@ -105,6 +163,8 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     const target =
       curRegion === 'city'
         ? pickTarget(['city_restaurant', 'city_cafe', 'city_shops'])
+        : singleCountry
+        ? state.place
         : pickTarget(['food_court', 'market', 'mango_tree', 'home']);
     const opt = pickNonRepeatingAction(
       [
@@ -123,6 +183,8 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     const target =
       curRegion === 'city'
         ? pickTarget(['city_cafe', 'city_restaurant', 'city_streets'])
+        : singleCountry
+        ? state.place
         : pickTarget(['home', 'barrel_den', 'mango_tree', 'pond', 'lido_beach']);
     const opt = pickNonRepeatingAction(
       [
@@ -140,6 +202,8 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     const target =
       curRegion === 'city'
         ? pickTarget(['city_cafe', 'city_streets'])
+        : singleCountry
+        ? state.place
         : pickTarget(['pond', 'lido_beach', 'boat_dock']);
     const opt = pickNonRepeatingAction(
       [
@@ -230,6 +294,19 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     city_taxi: [
       { action: 'watch taxis at the stand', category: 'explore', target },
       { action: 'wave to Driver Sam', category: 'play', target },
+    ],
+    frosthaven: [
+      { action: 'warm up by bonfire', category: 'rest', target },
+      { action: 'eat warm pine soup', category: 'eat', target },
+      { action: 'ask Finn about rescue boat', category: 'explore', target },
+    ],
+    costa_azul: [
+      { action: 'float in turquoise surf', category: 'float', target },
+      { action: 'drink coastal coconut', category: 'eat', target },
+    ],
+    andes_ridge: [
+      { action: 'rest on timber porch', category: 'rest', target },
+      { action: 'eat alpine berries', category: 'eat', target },
     ],
   };
 

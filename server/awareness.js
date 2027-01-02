@@ -541,12 +541,24 @@ export function buildSpatialAwareness({
   else if (groundType === 'inside_home') bodyState.push('sheltered indoors inside Home');
   const coins = Number.isFinite(Number(state?.coins)) ? Math.max(0, Number(state.coins)) : ECONOMY.STARTING_COINS;
   const slowedDown = Number(state?.slowUntilMs || 0) > Date.now();
+  const regionNow = state?.travel?.active ? 'transit' : getTravelPlaceRegion(state.place);
+  const awayFromHome = regionNow !== 'island' && regionNow !== 'transit';
+  const isColdPlace = regionNow === 'snow_country' || (regionNow === 'mountain_country' && Boolean(env?.isNight));
+  const hungryNow = (state?.needs?.hunger ?? 0.5) < 0.35;
+  const tiredNow = Boolean(state?.jetLagged) || (state?.needs?.energy ?? 0.5) < 0.3;
+  if (isColdPlace) bodyState.push('feeling chilly in the mountain/snow air (stay near the bonfire or warm up inside)');
   if (state?.jetLagged) bodyState.push('feeling tired and drained (needs sleep or rest)');
   if (state?.fullBelly) bodyState.push('belly feels overly full and heavy — moving slower and sleepy');
   if (state?.missedLastTrain) bodyState.push('missed the last train earlier and had to pay extra taxi coins');
   if (slowedDown && !state?.fullBelly && !state?.jetLagged) bodyState.push('feeling sluggish and slower right now');
   if (coins < ECONOMY.TICKET_COST.boat) {
-    bodyState.push(`very low on coins (${coins}) — not enough for a ticket home (boat costs ${ECONOMY.TICKET_COST.boat}; can earn coins playing music at Busker Corner)`);
+    if (regionNow === 'city') {
+      bodyState.push(`very low on coins (${coins}) — not enough for a ticket home (boat costs ${ECONOMY.TICKET_COST.boat}; can earn coins playing music at Busker Corner or take Free Return home)`);
+    } else if (awayFromHome) {
+      bodyState.push(`very low on coins (${coins}) — short for an ${ECONOMY.TICKET_COST.boat}-coin ticket home, but Free Return ('ask_free_ride_home' -> target 'home') or asking Viresh is ALWAYS allowed with 0 coins`);
+    } else {
+      bodyState.push(`coins=${coins}`);
+    }
   } else {
     bodyState.push(`coins=${coins}`);
   }
@@ -670,11 +682,34 @@ export function buildSpatialAwareness({
     nearby_people_and_crew: npcSummary.nearby_people_and_crew,
     npc_lessons_learned: npcSummary.learned_from_people,
     knows_busking: npcSummary.knows_busking,
-    low_coins_note:
-      coins < 10 && getTravelPlaceRegion(state.place) === 'city'
-        ? npcSummary.knows_busking
-          ? `You are low on coins (${coins}; boat ticket is 8). You remember you can play a song at Busker Corner (+6 coins) to earn enough for a ticket home.`
-          : `You are low on coins (${coins}; boat ticket is 8). You can talk to people nearby or ask Viresh for help.`
+    low_coins_note: (() => {
+      const stuckTicks = Number(state?.ticksAtCurrentPlace) || 0;
+      const usedEmergencyHere = Boolean(state?.emergencyMealsUsed?.[state.place]);
+      if (!awayFromHome || coins >= ECONOMY.TICKET_COST.boat) return null;
+      if (regionNow === 'city') {
+        if (npcSummary.knows_busking) {
+          return `Low on coins (${coins}; boat ticket is 8). Play music at Busker Corner (+6 coins), or if tired/cold/hungry you can always choose ask_free_ride_home (0 coins, safe return) or ask_viresh_rescue.`;
+        }
+        return `Low on coins (${coins}; boat ticket is 8). Talk to people nearby, ask Viresh for help, or choose ask_free_ride_home (0 coins, safe return) if stuck cold/hungry.`;
+      }
+      if (stuckTicks >= 3 || isColdPlace || hungryNow || tiredNow) {
+        return (
+          `I need to go home, I can ask Viresh, or busk, or find free food, or take free return. ` +
+          `FREE RETURN ALLOWED: Choose tool ask_free_ride_home (Ask for free ride home -> target 'home') or ask_viresh_rescue — 0 coins, no shame, safe return. ` +
+          `${hungryNow && coins === 0 && !usedEmergencyHere ? 'You can also eat free local food here or get 1 free emergency meal! ' : ''}` +
+          `Lesson: "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home. I don't have to stay stuck."`
+        );
+      }
+      return `Low on coins (${coins}). Free food is nearby here, and Free Return (ask_free_ride_home -> home) is always allowed if you want to go home safely.`;
+    })(),
+    cold: isColdPlace,
+    hungry_critical: hungryNow,
+    free_return_available: awayFromHome && (coins < ECONOMY.TICKET_COST.boat || isColdPlace || hungryNow || tiredNow),
+    emergency_free_meal_available: hungryNow && coins <= 0 && !state?.emergencyMealsUsed?.[state.place],
+    stuck_far_from_home_ticks: awayFromHome ? Number(state?.ticksAtCurrentPlace) || 0 : 0,
+    escape_thought:
+      awayFromHome && (isColdPlace || hungryNow || coins <= 0) && (Number(state?.ticksAtCurrentPlace) || 0) >= 3
+        ? 'I need to go home, I can ask Viresh, or busk, or find free food, or take free return'
         : null,
     recent_npc_dialogue: npcSummary.recent_dialogue_heard,
     friend: primaryPico

@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { PendingBigProposal } from './LearningAndTalkPanels';
 
+declare const __BUILD_TIME__: string | undefined;
+const RESCUE_BUILD_STAMP = `rescue-v1 - ${typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : '2027-01-02 15:30 UTC'}`;
+
 export interface CreatorLogEntry {
   id: string;
   timestamp: string;
@@ -143,6 +146,11 @@ interface AdminPanelProps {
   behaviorChoicesLog?: BehaviorChoiceEntry[];
   moderationTrend?: ModerationTrendSummary | null;
   coins?: number;
+  currentPlace?: string;
+  hunger?: number;
+  energy?: number;
+  inTransit?: boolean;
+  jetLagged?: boolean;
   artPieces?: ArtPieceEntry[];
   npcDiscovery?: NpcDiscoverySummary | null;
   pendingProposal: PendingBigProposal | null;
@@ -153,6 +161,10 @@ interface AdminPanelProps {
   onSearchCreatorLog?: (params: { q: string; kind: string; status: string }) => Promise<CreatorLogEntry[]>;
   onProposalAction: (decision: 'yes' | 'no') => void;
   onAdminReset: (scope: 'guest_chat' | 'needs') => Promise<void>;
+  onRescueCarryHome?: () => Promise<void>;
+  onRescueGiveCoins?: (amount: number, reason: string) => Promise<void>;
+  onRescueFeed?: () => Promise<void>;
+  onRescueWarmRest?: () => Promise<void>;
   lastBackup?: CleanSlateBackupResult | null;
   onCreateCleanSlateBackup?: () => Promise<CleanSlateBackupResult | null>;
   onRestoreCleanSlateBackup?: (backupPath: string) => Promise<{ ok: boolean; error?: string | null } | null>;
@@ -234,6 +246,11 @@ export function AdminPanel({
   behaviorChoicesLog = [],
   moderationTrend = null,
   coins = 50,
+  currentPlace = 'pond',
+  hunger = 0.8,
+  energy = 0.8,
+  inTransit = false,
+  jetLagged = false,
   artPieces = [],
   npcDiscovery = null,
   pendingProposal,
@@ -244,12 +261,19 @@ export function AdminPanel({
   onSearchCreatorLog,
   onProposalAction,
   onAdminReset,
+  onRescueCarryHome,
+  onRescueGiveCoins,
+  onRescueFeed,
+  onRescueWarmRest,
   lastBackup = null,
   onCreateCleanSlateBackup,
   onRestoreCleanSlateBackup,
 }: AdminPanelProps) {
   const [confirmScope, setConfirmScope] = useState<'guest_chat' | 'needs' | null>(null);
   const [switchingModel, setSwitchingModel] = useState(false);
+  const [coinReason, setCoinReason] = useState('');
+  const [rescueBusy, setRescueBusy] = useState<string | null>(null);
+  const [rescueMsg, setRescueMsg] = useState<string | null>(null);
   const [creatingBackup, setCreatingBackup] = useState(false);
   const [restoringBackup, setRestoringBackup] = useState(false);
   const [confirmRestorePath, setConfirmRestorePath] = useState<string | null>(null);
@@ -323,8 +347,11 @@ export function AdminPanel({
     <div className="space-y-3 text-xs pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[#94b3d6]/12">
         <div>
-          <div className="font-semibold text-[#eef3f8] text-[13px]">
-            Admin Settings · Creator Viresh
+          <div className="font-semibold text-[#eef3f8] text-[13px] flex flex-wrap items-center gap-2">
+            <span>Admin Settings · Creator Viresh</span>
+            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">
+              rescue-v1
+            </span>
           </div>
           <div className="text-[11px] text-[#8ea4bc]">
             {isLive ? 'Live passport verified' : 'Local preview (connect LIVE to sync changes to Render)'}
@@ -356,6 +383,111 @@ export function AdminPanel({
               </button>
             )}
           </div>
+        )}
+      </div>
+
+      {/* ADMIN RESCUE — Always visible at top of Admin Panel */}
+      <div className="rounded-xl border border-emerald-400/45 bg-emerald-950/30 p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-300">
+            Admin Rescue · Instant Care
+          </div>
+          <div className="font-mono text-[10.5px] text-emerald-100/90">
+            Place: {currentPlace} · Coins: {coins} · Hunger: {Math.round(hunger * 100)}% · Energy: {Math.round(energy * 100)}%
+            {inTransit ? ' · In transit' : ''}
+            {jetLagged ? ' · Tired/JetLag' : ''}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            disabled={!isLive || rescueBusy !== null || !onRescueCarryHome}
+            onClick={async () => {
+              if (!onRescueCarryHome) return;
+              setRescueBusy('carry');
+              setRescueMsg(null);
+              try {
+                await onRescueCarryHome();
+                setRescueMsg('Carried Cappy & friends safely home.');
+              } finally {
+                setRescueBusy(null);
+              }
+            }}
+            className="min-h-[34px] px-3 rounded-lg bg-emerald-400 text-[#07111d] font-bold cursor-pointer whitespace-nowrap disabled:opacity-45"
+          >
+            {rescueBusy === 'carry' ? 'Carrying Home...' : 'Carry Cappy Home'}
+          </button>
+          <button
+            type="button"
+            disabled={!isLive || rescueBusy !== null || !onRescueFeed}
+            onClick={async () => {
+              if (!onRescueFeed) return;
+              setRescueBusy('feed');
+              setRescueMsg(null);
+              try {
+                await onRescueFeed();
+                setRescueMsg('Fed Cappy (full hunger + energy boost).');
+              } finally {
+                setRescueBusy(null);
+              }
+            }}
+            className="min-h-[34px] px-3 rounded-lg border border-amber-400/55 bg-amber-500/20 text-[#eef3f8] font-semibold cursor-pointer whitespace-nowrap disabled:opacity-45"
+          >
+            {rescueBusy === 'feed' ? 'Feeding...' : 'Feed Cappy'}
+          </button>
+          <button
+            type="button"
+            disabled={!isLive || rescueBusy !== null || !onRescueWarmRest}
+            onClick={async () => {
+              if (!onRescueWarmRest) return;
+              setRescueBusy('warm');
+              setRescueMsg(null);
+              try {
+                await onRescueWarmRest();
+                setRescueMsg('Warmed & rested Cappy (cold/tired cleared).');
+              } finally {
+                setRescueBusy(null);
+              }
+            }}
+            className="min-h-[34px] px-3 rounded-lg border border-sky-400/55 bg-sky-500/20 text-[#eef3f8] font-semibold cursor-pointer whitespace-nowrap disabled:opacity-45"
+          >
+            {rescueBusy === 'warm' ? 'Warming...' : 'Warm Up / Rest'}
+          </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="text-[11px] font-semibold text-[#d7e3f0]">Give Coins:</span>
+          {[10, 20, 50].map((amt) => (
+            <button
+              key={amt}
+              type="button"
+              disabled={!isLive || rescueBusy !== null || !onRescueGiveCoins}
+              onClick={async () => {
+                if (!onRescueGiveCoins) return;
+                setRescueBusy(`coins_${amt}`);
+                setRescueMsg(null);
+                try {
+                  await onRescueGiveCoins(amt, coinReason.trim() || 'rescue allowance');
+                  setRescueMsg(`Gave +${amt} coins.`);
+                } finally {
+                  setRescueBusy(null);
+                }
+              }}
+              className="min-h-[30px] px-2.5 rounded-lg border border-[#c97f4c]/55 bg-[#c97f4c]/20 text-[#eef3f8] font-mono font-semibold cursor-pointer disabled:opacity-45"
+            >
+              +{amt}
+            </button>
+          ))}
+          <input
+            type="text"
+            value={coinReason}
+            onChange={(e) => setCoinReason(e.target.value)}
+            placeholder="Reason (optional, e.g. boat ticket rescue)"
+            maxLength={100}
+            className="flex-1 min-w-[160px] min-h-[30px] px-2 rounded-lg border border-[#94b3d6]/25 bg-[#07111d] text-[11px] text-[#eef3f8]"
+          />
+        </div>
+        {rescueMsg && (
+          <div className="text-[11px] font-medium text-emerald-200">{rescueMsg}</div>
         )}
       </div>
 
@@ -1128,6 +1260,12 @@ export function AdminPanel({
           )}
         </div>
       )}
+
+      {/* Build version stamp so Admin can verify deployed Netlify frontend build */}
+      <div className="pt-2 border-t border-[#94b3d6]/12 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono text-[#8ea4bc]">
+        <span>Build: {RESCUE_BUILD_STAMP}</span>
+        <span>Rescue Controls: Always visible</span>
+      </div>
     </div>
   );
 }

@@ -664,6 +664,48 @@ app.post('/api/admin/reset', requireAdmin, async (req, res) => {
   res.json(result);
 });
 
+// ADMIN RESCUE: Carry Cappy + all friends home immediately (never fails on coins/tickets/mid-travel)
+app.post('/api/admin/rescue/carry-home', requireAdmin, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ ok: false, error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  const result = await brain.adminCarryHome();
+  res.json(result);
+});
+
+// ADMIN RESCUE: Give 10 / 20 / 50 coins instantly with optional reason
+app.post('/api/admin/rescue/give-coins', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ ok: false, error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  const amount = Number(req.body?.amount) || 10;
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason : '';
+  const result = await brain.adminGiveCoins({ amount, reason });
+  res.json(result);
+});
+
+// ADMIN RESCUE: Feed Cappy immediately (fills hunger + boosts energy)
+app.post('/api/admin/rescue/feed', requireAdmin, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ ok: false, error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  const result = await brain.adminFeedCappy();
+  res.json(result);
+});
+
+// ADMIN RESCUE: Warm Up + Rest Cappy immediately (clears cold, tired, jet lag)
+app.post('/api/admin/rescue/warm-rest', requireAdmin, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ ok: false, error: 'CAPPYLORD not ready yet.' });
+  }
+  brain.markCreatorSeen();
+  const result = await brain.adminWarmAndRest();
+  res.json(result);
+});
+
 // ADMIN ONLY: test notification email to Viresh
 app.post('/api/admin/test-email', requireAdmin, async (_req, res) => {
   if (!brain.ready) {

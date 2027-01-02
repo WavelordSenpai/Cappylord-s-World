@@ -233,6 +233,32 @@ export const NPC_DEFS = Object.freeze([
       'Just six strings, an open case, and whoever stops to listen!',
     ],
   },
+  {
+    id: 'keeper_finn',
+    name: 'Hearth Keeper Finn',
+    kind: 'human',
+    role: 'Frosthaven Hearth Keeper',
+    homeRegion: 'snow_country',
+    homePlace: 'frosthaven',
+    brainType: 'hardcoded_loop',
+    x: 1.8,
+    z: -1.6,
+    shirtColor: '#7f1d1d',
+    accentColor: '#fde68a',
+    phrases: [
+      'Step close to the bonfire, Cappy! There is free warm pine soup in the kettle for chilly travellers.',
+      'Fresh snowberries grow right beside the spruce trees if you want a sweet bite—always free.',
+      'Cold fingers? Warm pine soup costs zero coins here at Frosthaven Hearth.',
+    ],
+    teachKey: 'safe_way_home',
+    teachLabel: "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home. I don't have to stay stuck.",
+    teachLine: "Never freeze out here broke or hungry, buddy! Help yourself to free pine soup, and remember: you can always ask Viresh for help or take the free rescue boat home — no coins needed, no shame.",
+    lowCoinsLine: "Looks like you're shivering and short on coins! Have free warm pine soup here, and ask for a free rescue ride home anytime — nobody stays stuck in Frosthaven.",
+    questionDeflects: [
+      "Free pine soup's always simmering, and the harbour rescue boat takes stranded pals home free — no coins needed!",
+      'Keep warm by the firepit, and never feel shy to ask Viresh or ask for a free ride home!',
+    ],
+  },
 
   // ── Animal Friends (conversational mirror; 3D physics remain in awareness.js) ──
   {
@@ -468,6 +494,27 @@ export function getActiveNpcsAtCurrentScene(state) {
       continue;
     }
 
+    if (region === 'snow_country' && def.homeRegion === 'snow_country') {
+      const hereWithCappy = def.homePlace === state?.place;
+      if (hereWithCappy && rtMap[def.id]) rtMap[def.id].seenInScene = true;
+      active.push({
+        id: def.id,
+        name: def.name,
+        kind: def.kind,
+        role: def.role,
+        brainType: rtMap[def.id]?.brainType || def.brainType,
+        location: def.homePlace,
+        presentNow: hereWithCappy,
+        x: def.x,
+        z: def.z,
+        shirtColor: def.shirtColor,
+        accentColor: def.accentColor,
+        lastLine: rtMap[def.id]?.lastLine || null,
+        loopCount: rtMap[def.id]?.loopCount || 0,
+        talkedByCappy: (rtMap[def.id]?.talkedByCappyCount || 0) > 0,
+      });
+    }
+
     if (region === 'city' && def.homeRegion === 'city') {
       const hereWithCappy =
         def.homePlace === state?.place ||
@@ -536,12 +583,12 @@ export function stepCityAndTransitNpcs(state, tr = getTrinidadNow()) {
   }
 
   const region = getTravelPlaceRegion(state?.place || 'pond');
-  if (region !== 'city') return null;
+  if (region !== 'city' && region !== 'snow_country') return null;
 
-  // In City Life Island, nearby resident greets Cappy on arrival or every ~2 ticks
+  // In City Life Island or Frosthaven, nearby resident greets Cappy on arrival or every ~2 ticks
   const localDef = NPC_DEFS.find(
     (d) =>
-      d.homeRegion === 'city' &&
+      d.homeRegion === region &&
       (d.homePlace === state.place ||
         (d.homePlace === 'city_restaurant' && state.place === 'city_cafe') ||
         (d.homePlace === 'city_taxi' && state.place === 'city_streets'))
@@ -604,7 +651,27 @@ export function talkToNpc({
   // Special Busker Leo discovery dialogue:
   // - Low coins (<10) in City -> gentle stronger nudge
   // - First talk / asking about music or coins -> casual hint planting the idea
-  if (def.id === 'busker_leo' && coinsNow < 10 && getTravelPlaceRegion(state?.place || '') === 'city' && def.lowCoinsLine) {
+  if (def.id === 'keeper_finn' && coinsNow < 8 && getTravelPlaceRegion(state?.place || '') === 'snow_country' && def.lowCoinsLine) {
+    out = {
+      text: def.lowCoinsLine,
+      heardQuestion: looksLikeQuestion,
+      loopCount: rt.loopCount,
+      isLoopRepeat: false,
+    };
+    rt.speakCount += 1;
+    rt.lastLine = out.text;
+    if (isCappy && !alreadyLearned) {
+      newlyLearned = {
+        key: def.teachKey,
+        npcId: def.id,
+        npcName: def.name,
+        lesson: def.teachLabel,
+        learnedAt: tr.iso,
+        source: 'npc',
+      };
+      knowledge.learnedLessons[def.teachKey] = newlyLearned;
+    }
+  } else if (def.id === 'busker_leo' && coinsNow < 10 && getTravelPlaceRegion(state?.place || '') === 'city' && def.lowCoinsLine) {
     out = {
       text: def.lowCoinsLine,
       heardQuestion: looksLikeQuestion,

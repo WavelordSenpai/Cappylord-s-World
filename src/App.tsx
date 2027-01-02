@@ -1144,6 +1144,46 @@ export default function App() {
     }
   };
 
+  const runRescueEndpoint = async (endpoint: string, busyMsg: string, okMsg: string, body?: Record<string, unknown>) => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return;
+    setActionMsg(busyMsg);
+    try {
+      const res = await fetch(`${backendUrl}${endpoint}`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', body ? { 'Content-Type': 'application/json' } : undefined),
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (res.status === 401) {
+        setConnectError('Admin passport required');
+        setConnectOpen(true);
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; state?: BackendState; message?: string };
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      if (data.state) {
+        setLiveState(data.state);
+      }
+      setActionMsg(data.message || okMsg);
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+    } catch (err) {
+      setActionMsg(err instanceof Error ? err.message : 'Rescue action failed.');
+    }
+  };
+
+  const handleRescueCarryHome = () =>
+    runRescueEndpoint('/api/admin/rescue/carry-home', 'Carrying Cappy & friends home...', 'Viresh carried Cappy home!');
+
+  const handleRescueGiveCoins = (amount: number, reason: string) =>
+    runRescueEndpoint('/api/admin/rescue/give-coins', `Giving +${amount} coins...`, `Gave +${amount} coins.`, { amount, reason });
+
+  const handleRescueFeed = () =>
+    runRescueEndpoint('/api/admin/rescue/feed', 'Feeding Cappy...', 'Viresh fed Cappy!');
+
+  const handleRescueWarmRest = () =>
+    runRescueEndpoint('/api/admin/rescue/warm-rest', 'Warming & resting Cappy...', 'Cappy is warm and rested.');
+
   const handleCreateCleanSlateBackup = async (): Promise<CleanSlateBackupResult | null> => {
     if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return null;
     setActionMsg('Creating clean-slate backup on GitHub memory branch...');
@@ -3946,6 +3986,11 @@ export default function App() {
                 behaviorChoicesLog={liveState?.behaviorChoicesLog || []}
                 moderationTrend={liveState?.moderationTrend || null}
                 coins={liveState?.coins ?? 50}
+                currentPlace={activePlaceName}
+                hunger={activeNeeds.hunger}
+                energy={activeNeeds.energy}
+                inTransit={Boolean(liveState?.travel?.active)}
+                jetLagged={Boolean(liveState?.jetLagged)}
                 artPieces={liveState?.artPieces || []}
                 npcDiscovery={liveState?.npcDiscovery || null}
                 onSwitchProvider={handleSwitchProvider}
@@ -3955,6 +4000,10 @@ export default function App() {
                 onSearchCreatorLog={handleSearchCreatorLog}
                 onProposalAction={(d) => void handleProposalAction(d)}
                 onAdminReset={handleAdminReset}
+                onRescueCarryHome={handleRescueCarryHome}
+                onRescueGiveCoins={handleRescueGiveCoins}
+                onRescueFeed={handleRescueFeed}
+                onRescueWarmRest={handleRescueWarmRest}
                 lastBackup={lastBackup}
                 onCreateCleanSlateBackup={handleCreateCleanSlateBackup}
                 onRestoreCleanSlateBackup={handleRestoreCleanSlateBackup}

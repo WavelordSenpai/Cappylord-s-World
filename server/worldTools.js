@@ -51,6 +51,8 @@ export const WORLD_TOOL_NAMES = Object.freeze([
   'busk_music',
   'create_art',
   'place_art',
+  'ask_free_ride_home',
+  'ask_viresh_rescue',
 ]);
 
 export const BIG_WORLD_TOOLS = Object.freeze(['create_place', 'expand_map']);
@@ -1234,6 +1236,36 @@ export async function executeWorldTool({
       worldChanged: false,
       buskNow: true,
       log: 'Playing music at Busker Corner to earn coins',
+    };
+  }
+
+  if (name === 'ask_free_ride_home') {
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      freeRideHome: true,
+      moveTo: 'home',
+      travelMode: 'boat',
+      log: 'Asked for a free rescue ride home (0 coins, safe return)',
+    };
+  }
+
+  if (name === 'ask_viresh_rescue') {
+    const note =
+      args.note ||
+      args.description ||
+      `Viresh, I'm stuck at ${state.place} with ${Math.max(0, Number(state.coins) || 0)} coins — asking for help or a free ride home!`;
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      freeRideHome: true,
+      rescueAsk: true,
+      askQuestionText: note,
+      moveTo: 'home',
+      travelMode: 'boat',
+      log: 'Asked Viresh for help and boarded a free rescue ride home',
     };
   }
 

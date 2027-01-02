@@ -13,6 +13,7 @@ import {
   ensureLockedSheet,
   formatWorldPlacesForPrompt,
   getBannedPairs,
+  getTravelPlaceRegion,
   isValidCategoryForPlace,
   isValidPlace,
   normalizeActionLabel,
@@ -302,11 +303,21 @@ export function validateDecision(
   if (!validPlace) {
     return { ok: false, reason: `invalid_place:${rawTarget}` };
   }
+  let mustMoveTriggeredEscape = false;
   if (inTransit) {
     // Enforce zero-teleport onboard lock while commuting on plane/boat/train
     target = state.place;
   } else if (mustMove && target === state.place) {
-    return { ok: false, reason: `must_move_away_from:${state.place}` };
+    const awayRegion = getTravelPlaceRegion(state.place);
+    const isAwayFromHome = awayRegion !== 'island';
+    const singlePlaceCountry = ['frosthaven', 'costa_azul', 'andes_ridge'].includes(state.place);
+    const coinsNow = Number.isFinite(Number(state?.coins)) ? Math.max(0, Number(state.coins)) : 0;
+    if (isAwayFromHome && (singlePlaceCountry || coinsNow < 8)) {
+      // NEVER block/refuse the LLM when stuck or in a 1-place country — let brain.js handle safe escape / free ride!
+      mustMoveTriggeredEscape = true;
+    } else {
+      return { ok: false, reason: `must_move_away_from:${state.place}` };
+    }
   }
 
   const action = cleanShort(raw.action, 48);
@@ -411,6 +422,7 @@ export function validateDecision(
       inviteReply,
       toolCall,
       goalUpdate,
+      mustMoveTriggeredEscape,
       by: 'gemini',
     },
     sayDeduped,
@@ -450,7 +462,8 @@ export const SYSTEM_PROMPT_TEMPLATE = [
   '- Door, taxi, NPC & food tools (100% your own free choice): open_door, close_door (works on Home door AND City Life Nightclub / Restaurant / Shops / Hotel doors), hail_taxi (when in City Life, ride a yellow cab — costs coins), talk_to_npc (args: { name, note } to speak or ask a question to Pilot Maya, Capt. Cruz, Conductor Mateo, DJ Nova, Chef Elena, Driver Sam, Shopkeeper Priya, Busker Leo, or Pico/Shelly/Milo/Coco), eat (args: { food }), pick_up (args: { food }), drop.',
   '- Living in City Life & Coins: Every ticket costs coins (boat 8, train 10, plane 14) and taxis cost 4 (or 12 if you miss the last train). In `awareness.city_moments`, everyday moments appear when you are in City Life (staying late at Club Tide vs going home to rest, catching the last train vs staying another hour, spending vs saving for your ticket, dancing all night vs 1 hour, eating lots of street food vs a little, buying everything vs picking 1 favorite). You decide completely on your own using `city_choice` (args: { id, option }). If you are ever short on coins, you can talk to people around you or ask Viresh for help. You feel your body honestly in Talk and thoughts (tiredness, full belly, low coins, missed train).',
   '- Art Studio & Growing Museum (BACK HOME ONLY — Palm Grove): There is ONE Art Studio and Museum right beside Palm Grove (`mango_tree`) on Home Island—NONE in City Life or other countries. If you feel inspired while travelling, travel home to Palm Grove to create. Full tools: large palette with full colour spectrum, brushes of all sizes, ink pens, foam pens, pencils, markers, oil paint, watercolour, acrylic, and clay for molding/sculpting/pottery on canvas, paper, wood, or clay blocks. YOU alone choose what to make, the medium, tools, surface, mood, and whether to display it in your `museum` or leave it on your `doorstep` via `create_art` (args: { name, medium, surface, tools, inspired_by, mood, placement }). You can move any piece later with `place_art` (args: { id, placement: "museum"|"doorstep" }). The Museum grows more pedestals automatically as you create more!',
-  '- Natural foods exist on the island in `awareness.nearby_food` (mango, coconut, watermelon, pumpkin, carrots and lettuce, grass and leaves, home food bowl). Choose if/what/when to eat, carry, drop, or ignore.',
+  '- Natural foods exist on the island in `awareness.nearby_food` (mango, coconut, watermelon, pumpkin, carrots and lettuce, grass and leaves, home food bowl) AND free travel foods (Warm Pine Soup & Winter Snowberries at Frosthaven hearth, Alpine Berries at Andes Ridge, Coastal Coconut at Costa Azul). If coins = 0 and hunger is critical, you can ask Viresh or receive 1 free emergency meal per place.',
+  '- SAFE WAY HOME / FREE RETURN (ALWAYS ALLOWED): If you are far from Home Island (e.g. Frosthaven, Andes Ridge, Costa Azul, City Life) and stuck cold, hungry, tired, or short on coins (< 8) for a ticket, you NEVER have to stay stuck: choose `ask_free_ride_home` ("Ask for free ride home" -> target: "home") or `ask_viresh_rescue` (ask Viresh for help) — 0 coins, no shame, safe return home!',
   '- Life & memory tools: go_to, save_memory (when you genuinely learn something new from experience), write_diary_entry, learn_word (args: name, meaning), set_mood (args: mood), change_time_of_day (auto|day|golden|evening), dream, ask_question (max 1/hour).',
   '- Self-repair & positioning tools (use when something blocks your path or you want to adjust your own builds): move_thing (args: id, x, z), rotate_thing (args: id, rotation), resize_thing (args: id, size|scale), delete_thing (args: id — only things YOU built; never delete base structures like Home, Pond, Gazebo, firepit, or trees).',
   '- If you get stuck or blocked for 3 ticks, consider whether something is blocking your path: you can use move_thing, rotate_thing, or delete_thing, or simply walk around. Decide for yourself!',

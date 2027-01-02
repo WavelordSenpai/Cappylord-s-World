@@ -5,7 +5,11 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const buildTimeUtc = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
   return {
+    define: {
+      __BUILD_TIME__: JSON.stringify(buildTimeUtc),
+    },
     plugins: [
       react(),
       tailwindcss(),

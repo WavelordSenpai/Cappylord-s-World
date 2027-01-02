@@ -332,6 +332,10 @@ export class CappyBrain {
               }
             : ensureNpcKnowledge({}),
         coins: Number.isFinite(Number(loaded.state.coins)) ? Math.max(0, Number(loaded.state.coins)) : 50,
+        emergencyMealsUsed:
+          loaded.state.emergencyMealsUsed && typeof loaded.state.emergencyMealsUsed === 'object'
+            ? { ...loaded.state.emergencyMealsUsed }
+            : {},
       };
       // Migrate legacy target place IDs cleanly while preserving Cappy's custom places
       if (this.state.target && !findAnyPlace(this.state.target, this.world)) {
@@ -358,6 +362,7 @@ export class CappyBrain {
       this.state.allowedUrls = [];
       this.state.studioSongs = { cappy: [], visitor: [] };
       this.state.creatorLog = [];
+      this.state.emergencyMealsUsed = {};
       this.dirty = true;
     }
 
@@ -560,12 +565,21 @@ export class CappyBrain {
     return { ok: true, pendingInvite: this.state.pendingInvite };
   }
 
-  beginRealTransit({ fromPlace, toPlace, mode, initiatedBy = 'viresh', tr = getTrinidadNow(), nowMs = Date.now() }) {
+  beginRealTransit({
+    fromPlace,
+    toPlace,
+    mode,
+    initiatedBy = 'viresh',
+    durationMs = CONFIG.travelDurationMs,
+    freeRide = false,
+    tr = getTrinidadNow(),
+    nowMs = Date.now(),
+  }) {
     const prevRegion = getTravelPlaceRegion(fromPlace);
     const nextRegion = getTravelPlaceRegion(toPlace);
-    const durationMs = CONFIG.travelDurationMs;
+    const rideDurationMs = Math.max(5_000, Number(durationMs) || CONFIG.travelDurationMs);
     const prevSeq = Number(this.state.travel?.seq) || 0;
-    const ticketId = `tkt_${nowMs.toString(36).slice(-5)}_${prevSeq + 1}`;
+    const ticketId = `${freeRide ? 'free' : 'tkt'}_${nowMs.toString(36).slice(-5)}_${prevSeq + 1}`;
 
     this.state.travel = {
       active: true,
@@ -576,12 +590,13 @@ export class CappyBrain {
       toRegion: nextRegion,
       startedAt: tr.iso,
       startedAtMs: nowMs,
-      durationMs,
-      etaMs: nowMs + durationMs,
+      durationMs: rideDurationMs,
+      etaMs: nowMs + rideDurationMs,
       arrivedAt: null,
       progress: 0,
       phase: 'boarding',
       ticketId,
+      freeRide: Boolean(freeRide),
       landingAck: null,
       seq: prevSeq + 1,
     };
@@ -598,21 +613,34 @@ export class CappyBrain {
 
     const destObj = findAnyPlace(toPlace, this.world);
     const destLabel = destObj?.name || toPlace;
-    const minsLabel = `${Math.max(1, Math.round(durationMs / 60_000 * 10) / 10)}m`;
-    this.state.action = `boarding ${mode} to ${destLabel}`.slice(0, 46);
+    const secs = Math.round(rideDurationMs / 1000);
+    const minsLabel = secs < 60 ? `${secs}s` : `${Math.max(1, Math.round((rideDurationMs / 60_000) * 10) / 10)}m`;
+    this.state.action = freeRide
+      ? `free rescue ${mode} to ${destLabel}`.slice(0, 46)
+      : `boarding ${mode} to ${destLabel}`.slice(0, 46);
     this.state.category = 'explore';
     this.state.target = fromPlace;
     this.state.insideHome = false;
-    this.state.pendingReason = `Ticket ${ticketId} booked (${mode}, ~${minsLabel} journey)`;
-    this.state.lastSay = `All aboard the ${mode}! Bound for ${destLabel}.`;
+    this.state.pendingReason = freeRide
+      ? `Free rescue ${mode} ${ticketId} (0 coins, ~${minsLabel} ride home)`
+      : `Ticket ${ticketId} booked (${mode}, ~${minsLabel} journey)`;
+    this.state.lastSay = freeRide
+      ? `Heading safely home on the free rescue ${mode} (0 coins)!`
+      : `All aboard the ${mode}! Bound for ${destLabel}.`;
     this.state.pendingSay = this.state.lastSay;
     this.dirty = true;
-    this.logEvent(`Booked ${mode} ticket ${fromPlace} -> ${toPlace} (${minsLabel})`);
+    this.logEvent(
+      freeRide
+        ? `Free rescue ride ${fromPlace} -> ${toPlace} (${mode}, 0 coins, ${minsLabel})`
+        : `Booked ${mode} ticket ${fromPlace} -> ${toPlace} (${minsLabel})`
+    );
     this.pushDiary(tr, {
       place: fromPlace,
-      action: `ticket_${mode}`,
-      reason: `${initiatedBy} booked ${mode} ticket to ${destLabel} (~${minsLabel})`,
-      say: `All aboard the ${mode}! Heading to ${destLabel}.`,
+      action: freeRide ? 'free_ride_home' : `ticket_${mode}`,
+      reason: freeRide
+        ? `${initiatedBy} arranged free rescue ${mode} to ${destLabel} (0 coins, ~${minsLabel})`
+        : `${initiatedBy} booked ${mode} ticket to ${destLabel} (~${minsLabel})`,
+      say: this.state.lastSay,
       by: initiatedBy,
     });
     return this.state.travel;
@@ -1701,6 +1729,213 @@ export class CappyBrain {
     return { ok: true, scope: 'guest_chat' };
   }
 
+  ensureSafeWayHomeLesson(tr = getTrinidadNow()) {
+    const lesson =
+      "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home. I don't have to stay stuck.";
+    const k = ensureNpcKnowledge(this.state);
+    let added = false;
+    if (!k.learnedLessons.safe_way_home) {
+      k.learnedLessons.safe_way_home = {
+        key: 'safe_way_home',
+        npcName: 'Safe Way Home',
+        lesson,
+        learnedAt: tr.iso,
+        source: 'rescue_memory',
+      };
+      added = true;
+    }
+    if (this.world) {
+      this.world.memories = Array.isArray(this.world.memories) ? this.world.memories : [];
+      const alreadyMem = this.world.memories.some(
+        (m) => m && String(m.note || '').includes("ask Viresh for rescue or take free ride home")
+      );
+      if (!alreadyMem) {
+        this.world.memories.push({
+          t: tr.iso,
+          place: this.state?.place || 'home',
+          type: 'learned_lesson',
+          note: lesson,
+        });
+        if (this.world.memories.length > 200) this.world.memories = this.world.memories.slice(-200);
+        this.dirtyWorld = true;
+        added = true;
+      }
+    }
+    if (added) {
+      this.dirty = true;
+      this.logEvent('Saved Safe Way Home lesson to memory');
+    }
+    return added;
+  }
+
+  async adminCarryHome() {
+    const tr = getTrinidadNow();
+    const prevPlace = this.state?.place || 'unknown';
+    const wasInTransit = Boolean(this.state?.travel?.active);
+
+    // End any active travel immediately (Admin rescue never fails mid-travel or on 0 coins)
+    this.state.travel = {
+      ...(this.state.travel || {}),
+      active: false,
+      mode: this.state.travel?.mode || 'rescue',
+      fromPlace: prevPlace,
+      toPlace: 'home',
+      fromRegion: getTravelPlaceRegion(prevPlace),
+      toRegion: 'island',
+      arrivedAt: tr.iso,
+      progress: 1,
+      phase: 'arrived',
+      freeRide: true,
+      landingAck: `Viresh carried Cappy home from ${prevPlace} - rescue`,
+    };
+
+    this.state.place = 'home';
+    this.state.target = 'home';
+    this.state.homeDoorOpen = true;
+    this.state.insideHome = true;
+    this.state.ticksAtCurrentPlace = 1;
+    this.state.placeVisits = this.state.placeVisits || {};
+    this.state.placeVisits.home = (this.state.placeVisits.home || 0) + 1;
+    this.state.jetLagged = false;
+    this.state.missedLastTrain = false;
+    this.state.slowUntilMs = 0;
+    this.state.lastError = null;
+
+    const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+    const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+    this.friends = stepFriendsNpc(this.friends, 'home', allPlacesNow, envNow, this.state).map((f) => ({
+      ...f,
+      place: 'home',
+      ticksInState: 0,
+      mood: 'calm',
+      doing: f.id === 'pico' ? "resting safely on Cappy's head back home" : 'resting safely beside Cappy back at Pond Home',
+    }));
+    this.state.friends = this.friends;
+    this.friend = this.friends[0];
+    this.state.friend = this.friend;
+
+    const diaryText = `Viresh carried Cappy home from ${prevPlace} - rescue`;
+    this.state.action = 'carried home by Viresh';
+    this.state.lastAction = 'carried home by Viresh';
+    this.state.category = 'rest';
+    this.state.pendingReason = diaryText;
+    this.state.lastSay = `Thank you Viresh! You carried me and all my friends safely home from ${prevPlace}.`;
+    this.state.pendingSay = this.state.lastSay;
+    this.state.pendingBy = 'viresh';
+    this.recordSay(this.state.lastSay);
+    this.ensureSafeWayHomeLesson(tr);
+
+    this.pushDiary(tr, {
+      place: 'home',
+      action: 'admin_carry_home',
+      reason: diaryText,
+      say: diaryText,
+      by: 'viresh',
+    });
+    this.logEvent(`${diaryText}${wasInTransit ? ' (ended mid-travel)' : ''}`);
+    this.dirty = true;
+    await this.flushMemory(`admin: carry home rescue from ${prevPlace}`);
+    return {
+      ok: true,
+      fromPlace: prevPlace,
+      place: 'home',
+      friends: this.friends,
+      message: diaryText,
+      state: this.getPublicState('admin'),
+    };
+  }
+
+  async adminGiveCoins({ amount = 10, reason = '' } = {}) {
+    const tr = getTrinidadNow();
+    const cleanAmt = Math.max(1, Math.min(1000, Math.round(Number(amount) || 10)));
+    const cleanReason = typeof reason === 'string' ? reason.trim().slice(0, 120) : '';
+    const before = Number.isFinite(Number(this.state?.coins)) ? Math.max(0, Number(this.state.coins)) : 0;
+    this.state.coins = before + cleanAmt;
+    const msg = `Viresh gave +${cleanAmt} coins${cleanReason ? `: ${cleanReason}` : ''}`;
+    this.state.lastSay = `Thank you Viresh! +${cleanAmt} coins${cleanReason ? ` (${cleanReason})` : ''} — now I have ${this.state.coins} coins.`;
+    this.recordSay(this.state.lastSay);
+    this.pushDiary(tr, {
+      place: this.state?.place || 'home',
+      action: 'admin_give_coins',
+      reason: msg,
+      say: this.state.lastSay,
+      by: 'viresh',
+    });
+    this.logEvent(`${msg} (${before} -> ${this.state.coins})`);
+    this.dirty = true;
+    await this.flushMemory(`admin: give ${cleanAmt} coins`);
+    return {
+      ok: true,
+      amount: cleanAmt,
+      coinsBefore: before,
+      coins: this.state.coins,
+      message: msg,
+      state: this.getPublicState('admin'),
+    };
+  }
+
+  async adminFeedCappy() {
+    const tr = getTrinidadNow();
+    this.state.needs = {
+      ...(this.state.needs || {}),
+      hunger: 1.0,
+      energy: Math.min(1, Math.round(((this.state.needs?.energy ?? 0.5) + 0.35) * 10000) / 10000),
+      joy: Math.min(1, Math.round(((this.state.needs?.joy ?? 0.5) + 0.12) * 10000) / 10000),
+    };
+    this.state.lastError = null;
+    this.state.lastSay = 'Viresh fed me! My tummy is full and I feel stronger already.';
+    this.recordSay(this.state.lastSay);
+    this.pushDiary(tr, {
+      place: this.state?.place || 'home',
+      action: 'admin_feed',
+      reason: 'Viresh fed Cappy',
+      say: 'Viresh fed Cappy',
+      by: 'viresh',
+    });
+    this.logEvent('Viresh fed Cappy (hunger=1.00, +energy)');
+    this.dirty = true;
+    await this.flushMemory('admin: feed Cappy');
+    return {
+      ok: true,
+      needs: this.state.needs,
+      message: 'Viresh fed Cappy',
+      state: this.getPublicState('admin'),
+    };
+  }
+
+  async adminWarmAndRest() {
+    const tr = getTrinidadNow();
+    this.state.jetLagged = false;
+    this.state.missedLastTrain = false;
+    this.state.slowUntilMs = 0;
+    this.state.lastError = null;
+    this.state.needs = {
+      ...(this.state.needs || {}),
+      energy: 1.0,
+      chill: Math.max(0.92, Number(this.state.needs?.chill ?? 0.5)),
+      joy: Math.min(1, Math.round(((this.state.needs?.joy ?? 0.5) + 0.15) * 10000) / 10000),
+    };
+    this.state.lastSay = 'So warm and rested now! Cold and tiredness are gone — thank you Viresh.';
+    this.recordSay(this.state.lastSay);
+    this.pushDiary(tr, {
+      place: this.state?.place || 'home',
+      action: 'admin_warm_rest',
+      reason: 'Viresh warmed and rested Cappy (cleared cold/tired/jet lag)',
+      say: 'Viresh warmed and rested Cappy',
+      by: 'viresh',
+    });
+    this.logEvent('Viresh warmed & rested Cappy (energy=1.00, cleared cold/jet lag)');
+    this.dirty = true;
+    await this.flushMemory('admin: warm & rest Cappy');
+    return {
+      ok: true,
+      needs: this.state.needs,
+      jetLagged: false,
+      message: 'Viresh warmed and rested Cappy',
+      state: this.getPublicState('admin'),
+    };
+  }
+
   async refillHomeBowl() {
     if (!this.world || !this.world.foods || !this.world.foods.home_bowl) {
       return { ok: false, error: 'home_bowl_unavailable' };
@@ -2620,12 +2855,53 @@ export class CappyBrain {
       console.log(`[CAPPYLORD] gemini skipped | trigger=${triggerReason} | reason=${gate.reason}`);
     }
 
+    // Auto-record the Safe Way Home lesson if Cappy is stuck cold/hungry/broke away from home
+    const curRegionForMove = getTravelPlaceRegion(this.state.place);
+    const awayFromHomeForMove = !this.state.travel?.active && curRegionForMove !== 'island';
+    const singleCountryForMove = curRegionForMove !== 'island' && curRegionForMove !== 'city';
+    const coinsForMove = Number.isFinite(Number(this.state.coins)) ? Math.max(0, Number(this.state.coins)) : ECONOMY.STARTING_COINS;
+    const isColdOrHungryNow =
+      curRegionForMove === 'snow_country' ||
+      (this.state.needs?.hunger ?? 0.5) < 0.35 ||
+      (this.state.needs?.energy ?? 0.5) < 0.35 ||
+      Boolean(this.state.jetLagged);
+    if (awayFromHomeForMove && coinsForMove < ECONOMY.TICKET_COST.boat && isColdOrHungryNow && (this.state.ticksAtCurrentPlace || 0) >= 3) {
+      this.ensureSafeWayHomeLesson(tr);
+    }
+
+    // If mustMove fired in a stuck remote country and the model kept target === state.place without eating/talking,
+    // convert must_move_away cleanly into a free rescue ride home instead of blocking or failing!
+    if (
+      decision &&
+      decision.mustMoveTriggeredEscape &&
+      (!decision.toolCall || !['eat', 'talk_to_npc', 'ask_free_ride_home', 'ask_viresh_rescue'].includes(decision.toolCall.name))
+    ) {
+      decision.target = 'home';
+      decision.travelMode = 'boat';
+      decision.action = 'ask for free ride home';
+      decision.toolCall = {
+        name: 'ask_free_ride_home',
+        args: { place: 'home', note: `Stuck in ${this.state.place} with ${coinsForMove} coins — taking free ride home` },
+      };
+      decision.learned =
+        decision.learned ||
+        "If I'm stuck cold/hungry/broke far from home, I can ask Viresh for rescue or take free ride home.";
+      decision.askCreator =
+        decision.askCreator ||
+        `Viresh, I was stuck in ${this.state.place} with ${coinsForMove} coins — taking a free rescue ride home!`;
+      if (!decision.say || decision.say === '...') {
+        decision.say = `I need to go home — I am taking a free rescue ride back to Home safely.`;
+      }
+    }
+
     // Safety fallback if LLM skipped, failed, or violated mustMove / non-repeat rules
     const repeatedLast =
       decision &&
       this.state.lastAction &&
       normalizeActionLabel(decision.action) === normalizeActionLabel(this.state.lastAction);
-    const stayedWhenForced = decision && mustMove && decision.target === this.state.place;
+    const stuckEscapeBypass =
+      awayFromHomeForMove && (singleCountryForMove || coinsForMove < ECONOMY.TICKET_COST.boat);
+    const stayedWhenForced = decision && mustMove && decision.target === this.state.place && !stuckEscapeBypass;
     const validTarget = decision && Boolean(findAnyPlace(decision.target, this.world) || isValidPlace(decision.target));
 
     if (!decision || !validTarget || repeatedLast || stayedWhenForced) {
@@ -2965,10 +3241,37 @@ export class CappyBrain {
         'boat';
       const ticketCost = getTicketCost(chosenMode);
       const coinsNow = Number.isFinite(Number(this.state.coins)) ? Math.max(0, Number(this.state.coins)) : ECONOMY.STARTING_COINS;
-      if (coinsNow < ticketCost) {
+      const goingHomeRegion = nextRegion === 'island' || decision.target === 'home' || decision.target === 'pond' || Boolean(toolRes?.freeRideHome);
+      const isColdOrHungryStuck =
+        prevRegion === 'snow_country' ||
+        (this.state.needs?.hunger ?? 0.5) < 0.35 ||
+        (this.state.needs?.energy ?? 0.5) < 0.35 ||
+        Boolean(this.state.jetLagged) ||
+        (this.state.ticksAtCurrentPlace || 0) >= CONFIG.maxTicksAtPlace;
+      const allowFreeReturn =
+        prevRegion !== 'island' &&
+        goingHomeRegion &&
+        (Boolean(toolRes?.freeRideHome) || Boolean(toolRes?.rescueAsk) || (coinsNow < ticketCost && (mustMove || isColdOrHungryStuck)));
+
+      if (allowFreeReturn) {
+        const rescueDest = nextRegion === 'island' && decision.target !== prevPlace ? decision.target : 'home';
+        this.ensureSafeWayHomeLesson(tr);
+        this.beginRealTransit({
+          fromPlace: prevPlace,
+          toPlace: rescueDest,
+          mode: chosenMode || 'boat',
+          initiatedBy: toolRes?.rescueAsk ? 'viresh_rescue' : 'free_return',
+          durationMs: Math.min(CONFIG.travelDurationMs, 30_000),
+          freeRide: true,
+          tr,
+          nowMs,
+        });
         decision.target = prevPlace;
-        this.state.lastSay = `I only have ${coinsNow} coins right now — a ${chosenMode} ticket costs ${ticketCost}. I need to save or earn more coins first.`.slice(0, 600);
-        this.logEvent(`Travel blocked: need ${ticketCost} coins for ${chosenMode}, have ${coinsNow}`);
+        decision.travelMode = chosenMode || 'boat';
+      } else if (coinsNow < ticketCost) {
+        decision.target = prevPlace;
+        this.state.lastSay = `I only have ${coinsNow} coins right now — a ${chosenMode} ticket costs ${ticketCost}. I can take a free rescue ride home or ask Viresh for help!`.slice(0, 600);
+        this.logEvent(`Travel blocked: need ${ticketCost} coins for ${chosenMode}, have ${coinsNow} (free return home available)`);
       } else {
         this.state.coins = coinsNow - ticketCost;
         this.beginRealTransit({
@@ -2999,6 +3302,8 @@ export class CappyBrain {
     let creationFlushed = false;
     let eatenFoodNote = null;
     const wantsToEat = !this.state.travel?.active && (toolRes?.tool === 'eat' || decision.category === 'eat');
+    const coinsAtEat = Number.isFinite(Number(this.state.coins)) ? Math.max(0, Number(this.state.coins)) : ECONOMY.STARTING_COINS;
+    const criticalHunger = (this.state.needs?.hunger ?? 0.5) < 0.35;
     if (wantsToEat) {
       const q = toolRes?.foodQuery || decision.action;
       let chosenFood = null;
@@ -3019,6 +3324,31 @@ export class CappyBrain {
         }
         this.state.needs = applySpecificFoodHunger(this.state.needs, chosenFood.hunger_restore);
         eatenFoodNote = `Cappy ate ${chosenFood.name}`;
+      } else if (coinsAtEat === 0 && criticalHunger) {
+        const mealPlace = decision.target || prevPlace || 'home';
+        this.state.emergencyMealsUsed = this.state.emergencyMealsUsed || {};
+        if (!this.state.emergencyMealsUsed[mealPlace]) {
+          this.state.emergencyMealsUsed[mealPlace] = tr.iso;
+          this.state.needs = applySpecificFoodHunger(this.state.needs, 0.48);
+          this.state.needs.energy = Math.min(1, Math.round(((this.state.needs.energy ?? 0.4) + 0.12) * 10000) / 10000);
+          eatenFoodNote = `Emergency free meal at ${mealPlace} (0 coins, critical hunger)`;
+          this.logEvent(eatenFoodNote);
+          this.dirty = true;
+        }
+      }
+    } else if (!this.state.travel?.active && coinsAtEat === 0 && criticalHunger && prevRegion !== 'island') {
+      // Even if model didn't use 'eat' while starving with 0 coins away from home, grant 1 free emergency meal once per place if hungry < 0.25
+      if ((this.state.needs?.hunger ?? 0.5) < 0.25) {
+        const mealPlace = this.state.place || prevPlace || 'home';
+        this.state.emergencyMealsUsed = this.state.emergencyMealsUsed || {};
+        if (!this.state.emergencyMealsUsed[mealPlace]) {
+          this.state.emergencyMealsUsed[mealPlace] = tr.iso;
+          this.state.needs = applySpecificFoodHunger(this.state.needs, 0.48);
+          this.state.needs.energy = Math.min(1, Math.round(((this.state.needs.energy ?? 0.4) + 0.1) * 10000) / 10000);
+          eatenFoodNote = `Emergency free meal at ${mealPlace} (0 coins, critical hunger)`;
+          this.logEvent(eatenFoodNote);
+          this.dirty = true;
+        }
       }
     } else if (decision.category === 'email_viresh') {
       if (emailGate.allowed && decision.content && decision.by && decision.by !== 'fallback') {
