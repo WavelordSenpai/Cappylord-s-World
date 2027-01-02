@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
+  "place": "barrel_den",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -682,15 +682,15 @@
     }
   ],
   "lastFallbackReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteStr)",
-  "lastAnsweredAt": "2027-01-02T12:02:34-04:00",
-  "action": "look out window at Pond",
-  "category": "explore",
-  "target": "home",
+  "lastAnsweredAt": "2027-01-02T12:02:49-04:00",
+  "action": "curl up on cushions",
+  "category": "sleep",
+  "target": "barrel_den",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "look out window at Pond",
+  "lastAction": "curl up on cushions",
   "pendingSay": "...",
   "pendingReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError",
   "pendingBy": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)",
@@ -707,13 +707,13 @@
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 0.88,
-    "energy": 0.968,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.99,
-    "loneliness": 0.008,
-    "boredom": 0.58
+    "hunger": 0.865,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 1,
+    "loneliness": 0.016,
+    "boredom": 0.8
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3951,16 +3951,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "sit under thatch roof",
-      "category": "rest",
-      "target": "food_court",
-      "t": "2027-01-02T11:59:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
     {
       "action": "tap the hand drum",
       "category": "music",
@@ -4037,6 +4030,13 @@
       "target": "home",
       "t": "2027-01-02T12:02:34-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-02T12:02:49-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     }
   ],
   "placeVisits": {
@@ -4047,7 +4047,7 @@
     "library": 190,
     "garden": 221,
     "gazebo": 223,
-    "barrel_den": 139,
+    "barrel_den": 140,
     "music_corner": 139,
     "food_court": 139,
     "mango_tree": 158,
@@ -4073,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 410,
-    "totalGeminiCalls": 2833,
+    "geminiCallsToday": 411,
+    "totalGeminiCalls": 2834,
     "refusedCount": 117,
-    "fallbackCount": 757,
+    "fallbackCount": 758,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 2928
+    "totalTicks": 2929
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798905754488,
-    "consecutiveGeminiErrors": 39
+    "lastGeminiCallMs": 1798905769488,
+    "consecutiveGeminiErrors": 40
   },
   "sleep": {
     "isSleeping": false,
@@ -4110,7 +4110,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:59:19-04:00",
+  "lastSavedAt": "2027-01-02T12:02:34-04:00",
   "lastSaveOk": true,
   "lastError": "status=0 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -4118,7 +4118,7 @@
   "providerMode": "openai/gpt-oss-120b",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 99,
+  "forcedFailStreak": 100,
   "modelStats": {
     "gemini-3.5-flash-lite": {
       "calls": 2180,
@@ -4181,13 +4181,13 @@
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
-      "calls": 108,
+      "calls": 109,
       "ok": 0,
-      "errors": 108,
+      "errors": 109,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T12:02:34-04:00",
+      "lastUsedAt": "2027-01-02T12:02:49-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4218,23 +4218,23 @@
       "errors": 7774
     },
     "groq": {
-      "calls": 973,
+      "calls": 974,
       "ok": 0,
-      "errors": 973
+      "errors": 974
     }
   },
   "friend": {
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "music_corner",
-    "x": 13.3,
-    "z": 13.3,
+    "place": "home",
+    "x": 0,
+    "z": -9.3,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 37
+    "ticksInState": 38
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6598,53 +6598,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "music_corner",
-      "x": 13.3,
-      "z": 13.3,
+      "place": "home",
+      "x": 0,
+      "z": -9.3,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 37
+      "ticksInState": 38
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "music_corner",
-      "x": 13.2,
-      "z": 10.7,
+      "place": "home",
+      "x": -0.1,
+      "z": -11.9,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 37
+      "ticksInState": 38
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "music_corner",
-      "x": 11.3,
-      "z": 13.4,
+      "place": "home",
+      "x": -2,
+      "z": -9.2,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 37
+      "ticksInState": 38
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "music_corner",
-      "x": 11.4,
-      "z": 11.1,
+      "place": "home",
+      "x": -1.9,
+      "z": -11.5,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 37
+      "ticksInState": 38
     }
   ],
   "emergencyMealsUsed": {}
