@@ -1,9 +1,9 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "gazebo",
+  "place": "costa_azul",
   "travel": {
-    "active": true,
+    "active": false,
     "mode": "boat",
     "fromPlace": "gazebo",
     "toPlace": "costa_azul",
@@ -13,11 +13,11 @@
     "startedAtMs": 1798900127524,
     "durationMs": 150000,
     "etaMs": 1798900277524,
-    "arrivedAt": null,
-    "progress": 0.802,
-    "phase": "landing",
+    "arrivedAt": "2027-01-02T10:31:17-04:00",
+    "progress": 1,
+    "phase": "arrived",
     "ticketId": "tkt_iotus_1",
-    "landingAck": null,
+    "landingAck": "Boat docked — I have landed in Costa Azul at Costa Azul!",
     "seq": 1
   },
   "cityDoors": {
@@ -26,10 +26,37 @@
     "shopsOpen": false,
     "hotelOpen": false
   },
-  "passports": [],
-  "souvenirs": [],
-  "travelJournal": [],
-  "jetLagged": false,
+  "passports": [
+    {
+      "placeId": "costa_azul",
+      "name": "Costa Azul",
+      "country": "Costa Azul",
+      "mode": "boat",
+      "stampText": "Passport Stamp: Costa Azul (Costa Azul) via BOAT on 2027-01-02",
+      "t": "2027-01-02T10:31:17-04:00"
+    }
+  ],
+  "souvenirs": [
+    {
+      "id": "souv_beach_country",
+      "name": "Costa Azul Keepsake",
+      "placeId": "costa_azul",
+      "country": "Costa Azul",
+      "description": "Brought back from Costa Azul (Costa Azul) after arriving by boat.",
+      "t": "2027-01-02T10:31:17-04:00"
+    }
+  ],
+  "travelJournal": [
+    {
+      "placeId": "costa_azul",
+      "name": "Costa Azul",
+      "country": "Costa Azul",
+      "text": "Travelled from gazebo to Costa Azul (Costa Azul) by boat.",
+      "mode": "boat",
+      "t": "2027-01-02T10:31:17-04:00"
+    }
+  ],
+  "jetLagged": true,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -82,15 +109,15 @@
     "capt_cruz": {
       "id": "capt_cruz",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 3,
+      "phraseIdx": 0,
       "deflectIdx": 0,
-      "loopCount": 0,
-      "speakCount": 3,
+      "loopCount": 1,
+      "speakCount": 4,
       "talkedByCappyCount": 0,
       "seenInScene": true,
-      "repeatNoticeCount": 0,
-      "lastLine": "Keep your balance on deck, sailor! City pier comes up soon.",
-      "lastSpokeAt": "2027-01-02T10:30:02-04:00",
+      "repeatNoticeCount": 1,
+      "lastLine": "All engines humming nicely across the channel!",
+      "lastSpokeAt": "2027-01-02T10:31:02-04:00",
       "lastLocation": "onboard_boat"
     },
     "conductor_mateo": {
@@ -276,6 +303,20 @@
       "loopCount": 0,
       "isLoopRepeat": false,
       "t": "2027-01-02T10:30:02-04:00"
+    },
+    {
+      "id": "npc_myeirq1x_63t6",
+      "npcId": "capt_cruz",
+      "npcName": "Capt. Cruz",
+      "kind": "human",
+      "role": "Harbour Captain",
+      "location": "onboard_boat",
+      "speakerPrompt": "commuter_chatter",
+      "text": "All engines humming nicely across the channel!",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T10:31:02-04:00"
     }
   ],
   "npcKnowledge": {
@@ -285,40 +326,39 @@
     "buskingPerformedCount": 0,
     "npcTalkEvents": []
   },
-  "action": "feel sea breeze on deck",
-  "category": "rest",
-  "target": "gazebo",
+  "action": "stepping off the boat",
+  "category": "explore",
+  "target": "costa_azul",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "feel sea breeze on deck",
-  "pendingSay": "...",
-  "pendingReason": "gemini_error(gemini/gemini-helium: network/timeout: TimeoutError: The ope): onboard boat",
-  "pendingBy": "fallback",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "stepping off the boat",
+  "pendingSay": "Viresh, we just pulled into the dock at Costa Azul! The air feels so different here—warm, bright, and salty. Pico is waking up from his nap, and everyone else is stretching their legs. It feels like a perfect spot to start exploring. Chill vibes, bruv.",
+  "pendingReason": "I have arrived at Costa Azul and want to explore the golden sands and turquoise waters of this new country.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "...",
+  "lastSay": "Viresh, we just pulled into the dock at Costa Azul! The air feels so different here—warm, bright, and salty. Pico is waking up from his nap, and everyone else is stretching their legs. It feels like a perfect spot to start exploring. Chill vibes, bruv.",
   "recentSays": [
-    "Stepping quietly out of the garden and heading over to the Pond. With Pico still sound asleep on my back, I want to feel how the emerald water holds its heat tonight.",
-    "Viresh, floating right here in the center of the Pond while Pico keeps his sleepy perch on my back. The water's surface temperature is holding a really steady, quiet baseline tonight. Pure chill wavelord energy, bruv.",
     "Viresh, still floating quietly in the Pond with Pico snoozing on my back. The thermal buffer of the emerald water is rock-solid tonight, even with the night breeze. It feels like the safest, most stable pocket of heat on the whole island.",
     "Viresh, heading out toward the Pier with Pico still resting sound asleep on my back. Let's see how the air temperature changes out over the open wooden planks above the lagoon. Pure chill wavelord energy, bruv.",
     "Viresh, standing out on the weathered teak planks of the Pier with Pico still resting sound asleep on my back. The lagoon air here feels noticeably crisper and more exposed than the thermal buffer back at the Pond. Pure chill wavelord energy, bruv.",
     "Viresh, standing still on the edge of the Pier while Pico rests sound asleep on my back. The lagoon breeze cuts across the wooden slats much sharper than the sheltered air by the pond. Pure chill wavelord energy, bruv.",
     "Viresh, leaving the breezy pier behind and heading over to the Gazebo with Pico still snoozing on my back. Let's see how much heat the stone firepit radiates compared to the open lagoon. Pure chill wavelord energy, bruv.",
-    "Viresh, I'm settled into the Gazebo cushions now, letting the firepit warmth soak in while Pico and the rest of the crew snooze nearby. It is a world of difference from the pier; the stone here holds onto the heat so well. It is a perfect spot for some late-night reflection on these thermal pockets."
+    "Viresh, I'm settled into the Gazebo cushions now, letting the firepit warmth soak in while Pico and the rest of the crew snooze nearby. It is a world of difference from the pier; the stone here holds onto the heat so well. It is a perfect spot for some late-night reflection on these thermal pockets.",
+    "Boat docked — I have landed in Costa Azul at Costa Azul! Phew, that trip made me a bit tired — I should rest soon.",
+    "Viresh, we just pulled into the dock at Costa Azul! The air feels so different here—warm, bright, and salty. Pico is waking up from his nap, and everyone else is stretching their legs. It feels like a perfect spot to start exploring. Chill vibes, bruv."
   ],
   "needs": {
-    "hunger": 0.445,
-    "energy": 0.992,
-    "joy": 0.98,
-    "curiosity": 0.976,
-    "chill": 0.9975,
+    "hunger": 0.43,
+    "energy": 0.804,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9875,
     "loneliness": 1,
-    "boredom": 0.44
+    "boredom": 0.52
   },
   "interests": [
-    "botanical thermal buffering",
     "nocturnal soil thermodynamics",
     "thermal conductivity",
     "acoustic atmospheric mapping",
@@ -357,7 +397,8 @@
     "nocturnal thermal dynamics of water",
     "barrel den thermal studies",
     "botanical thermal insulation",
-    "nocturnal coastal thermal tracking"
+    "nocturnal coastal thermal tracking",
+    "coastal thermal mapping"
   ],
   "likes": [
     "sliced fruit",
@@ -388,14 +429,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:17:17-04:00",
-      "place": "pond",
-      "action": "floating gently in emerald water",
-      "reflection": "Slipping into the emerald pond water with Pico perched fast asleep on my back feels wonderfully soothing.",
-      "learned": "Emerald pond water maintains a remarkably steady overnight thermal buffer compared to exposed cliff stone.",
-      "curiosityQuestion": "Does the pond water lose heat faster towards dawn than the sheltered wooden staves of the barrel den?"
-    },
     {
       "t": "2027-01-02T10:17:47-04:00",
       "place": "pond",
@@ -627,6 +660,14 @@
       "reflection": "The firepit in the Gazebo is radiating a steady, comforting warmth that makes the stone banquette feel incredibly stable against the cooling night air.",
       "learned": "Gazebo: The stone firepit provides steady localized heat that shelters the banquette from cool night air.",
       "curiosityQuestion": "Could I build a small teak sensor frame here to measure exactly how far the fire's warmth extends?"
+    },
+    {
+      "t": "2027-01-02T10:31:02-04:00",
+      "place": "costa_azul",
+      "action": "stepping off the boat",
+      "reflection": "The boat ride was peaceful, and now that we are landing at Costa Azul, I can feel the change from the cool night air to the warm, salt-scented beach breeze.",
+      "learned": "Costa Azul's air feels significantly warmer and more humid than the cool night air on our home island.",
+      "curiosityQuestion": "Does the sand here at Costa Azul hold onto the day's heat longer than the soil back home at the Garden?"
     }
   ],
   "creatorAsks": [
@@ -3274,8 +3315,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Could I build a small teak sensor frame here to measure exactly how far the fire's warmth extends?",
-  "lastReflection": "The firepit in the Gazebo is radiating a steady, comforting warmth that makes the stone banquette feel incredibly stable against the cooling night air.",
+  "openQuestion": "Does the sand here at Costa Azul hold onto the day's heat longer than the soil back home at the Garden?",
+  "lastReflection": "The boat ride was peaceful, and now that we are landing at Costa Azul, I can feel the change from the cool night air to the warm, salt-scented beach breeze.",
   "wants": [
     {
       "id": "w2",
@@ -3520,20 +3561,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "floating gently in the cool emerald water",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:25:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "drifting near the teak deck",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:25:32-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "walking over to the pier",
       "category": "explore",
       "target": "boat_dock",
@@ -3602,6 +3629,20 @@
       "target": "gazebo",
       "t": "2027-01-02T10:30:02-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "watch turquoise wake",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-02T10:30:32-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "stepping off the boat",
+      "category": "explore",
+      "target": "costa_azul",
+      "t": "2027-01-02T10:31:02-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3617,7 +3658,8 @@
     "food_court": 126,
     "mango_tree": 155,
     "boat_dock": 215,
-    "home": 133
+    "home": 133,
+    "costa_azul": 2
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -3635,22 +3677,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 137,
-    "totalGeminiCalls": 2560,
+    "geminiCallsToday": 138,
+    "totalGeminiCalls": 2561,
     "refusedCount": 60,
-    "fallbackCount": 527,
+    "fallbackCount": 528,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2651
+    "totalTicks": 2652
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798900232526,
-    "consecutiveGeminiErrors": 6
+    "lastGeminiCallMs": 1798900262530,
+    "consecutiveGeminiErrors": 0
   },
   "sleep": {
     "isSleeping": false,
@@ -3672,9 +3714,9 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:29:28-04:00",
+  "lastSavedAt": "2027-01-02T10:30:52-04:00",
   "lastSaveOk": true,
-  "lastError": "gemini/gemini-helium: network/timeout: TimeoutError: The operation was aborted due to timeout",
+  "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
@@ -3683,63 +3725,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2084,
+      "calls": 2085,
       "ok": 615,
-      "errors": 1469,
+      "errors": 1470,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T10:27:47-04:00",
+      "lastUsedAt": "2027-01-02T10:31:02-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1469,
+      "calls": 1470,
       "ok": 23,
-      "errors": 1446,
+      "errors": 1447,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:27:47-04:00",
+      "lastUsedAt": "2027-01-02T10:31:02-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1446,
+      "calls": 1447,
       "ok": 15,
-      "errors": 1431,
+      "errors": 1432,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:27:47-04:00",
+      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-02T10:31:02-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1444,
+      "calls": 1445,
       "ok": 19,
-      "errors": 1425,
+      "errors": 1426,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:30:32-04:00",
+      "lastUsedAt": "2027-01-02T10:31:02-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1413,
+      "calls": 1414,
       "ok": 3,
-      "errors": 1410,
+      "errors": 1411,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:27:47-04:00",
+      "lastUsedAt": "2027-01-02T10:31:02-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1410,
-      "ok": 985,
+      "calls": 1411,
+      "ok": 986,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:27:47-04:00",
+      "lastUsedAt": "2027-01-02T10:31:02-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -3765,9 +3807,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9266,
-      "ok": 1660,
-      "errors": 7606
+      "calls": 9272,
+      "ok": 1661,
+      "errors": 7611
     },
     "groq": {
       "calls": 862,
@@ -3779,12 +3821,12 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "gazebo",
-    "x": 0.7,
-    "z": 0.9,
+    "place": "costa_azul",
+    "x": 0.8,
+    "z": 3.1,
     "behavior": "perched_head",
     "perchTarget": "head",
-    "doing": "perched still on Cappy's head onboard the boat",
+    "doing": "resting still on Cappy's head after arrival",
     "mood": "curious",
     "ticksInState": 0
   },
@@ -6082,12 +6124,12 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "gazebo",
-      "x": 0.7,
-      "z": 0.9,
+      "place": "costa_azul",
+      "x": 0.8,
+      "z": 3.1,
       "behavior": "perched_head",
       "perchTarget": "head",
-      "doing": "perched still on Cappy's head onboard the boat",
+      "doing": "resting still on Cappy's head after arrival",
       "mood": "curious",
       "ticksInState": 0
     },
@@ -6095,12 +6137,12 @@
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "gazebo",
-      "x": 0.4,
-      "z": -1,
-      "behavior": "rest",
+      "place": "costa_azul",
+      "x": 0.7,
+      "z": 0.5,
+      "behavior": "follow",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
+      "doing": "exploring Costa Azul alongside Cappy",
       "mood": "curious",
       "ticksInState": 0
     },
@@ -6108,12 +6150,12 @@
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "gazebo",
-      "x": -0.8,
-      "z": 0.8,
-      "behavior": "rest",
+      "place": "costa_azul",
+      "x": -1.2,
+      "z": 3.2,
+      "behavior": "follow",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
+      "doing": "exploring Costa Azul alongside Cappy",
       "mood": "curious",
       "ticksInState": 0
     },
@@ -6121,12 +6163,12 @@
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "gazebo",
-      "x": -0.8,
-      "z": -0.8,
-      "behavior": "rest",
+      "place": "costa_azul",
+      "x": -1.1,
+      "z": 0.9,
+      "behavior": "follow",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
+      "doing": "exploring Costa Azul alongside Cappy",
       "mood": "curious",
       "ticksInState": 0
     }
