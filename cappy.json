@@ -14,8 +14,8 @@
     "durationMs": 150000,
     "etaMs": 1798901042585,
     "arrivedAt": null,
-    "progress": 0.5,
-    "phase": "en_route",
+    "progress": 0.8,
+    "phase": "landing",
     "ticketId": "tkt_j586h_3",
     "landingAck": null,
     "seq": 3
@@ -131,15 +131,15 @@
     "conductor_mateo": {
       "id": "conductor_mateo",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 1,
+      "phraseIdx": 2,
       "deflectIdx": 0,
       "loopCount": 0,
-      "speakCount": 1,
-      "talkedByCappyCount": 0,
+      "speakCount": 3,
+      "talkedByCappyCount": 1,
       "seenInScene": true,
       "repeatNoticeCount": 0,
-      "lastLine": "Tickets please! Next stop across the causeway—right on time.",
-      "lastSpokeAt": "2027-01-02T10:41:32-04:00",
+      "lastLine": "Keep an eye on the clock! If you miss the last train home, the late taxi costs 12 coins instead of 4.",
+      "lastSpokeAt": "2027-01-02T10:43:02-04:00",
       "lastLocation": "onboard_train"
     },
     "dj_nova": {
@@ -367,49 +367,101 @@
       "loopCount": 0,
       "isLoopRepeat": false,
       "t": "2027-01-02T10:41:32-04:00"
+    },
+    {
+      "id": "npc_myej75nq_kyl5",
+      "npcId": "conductor_mateo",
+      "npcName": "Conductor Mateo",
+      "kind": "human",
+      "role": "Coastal Rail Conductor",
+      "location": "onboard_train",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Clackety-clack over the sea bridge! Love that rail rhythm.",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:43:02-04:00"
+    },
+    {
+      "id": "npc_myej7imy_amxk",
+      "npcId": "conductor_mateo",
+      "npcName": "Conductor Mateo",
+      "kind": "human",
+      "role": "Coastal Rail Conductor",
+      "location": "onboard_train",
+      "speakerPrompt": "CAPPYLORD: Enjoying the causeway rail rhythm, Conductor Mateo!",
+      "text": "Keep an eye on the clock! If you miss the last train home, the late taxi costs 12 coins instead of 4.",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "newlyLearned": "Missing the last train means paying a 12-coin taxi surcharge instead of 4 coins",
+      "t": "2027-01-02T10:43:02-04:00"
     }
   ],
   "npcKnowledge": {
-    "talkedNpcIds": [],
-    "learnedLessons": {},
+    "talkedNpcIds": [
+      "conductor_mateo"
+    ],
+    "learnedLessons": {
+      "last_train_surcharge": {
+        "key": "last_train_surcharge",
+        "npcId": "conductor_mateo",
+        "npcName": "Conductor Mateo",
+        "lesson": "Missing the last train means paying a 12-coin taxi surcharge instead of 4 coins",
+        "learnedAt": "2027-01-02T10:43:02-04:00",
+        "source": "npc"
+      }
+    },
     "buskingDiscovery": "never_learned",
     "buskingPerformedCount": 0,
-    "npcTalkEvents": []
+    "npcTalkEvents": [
+      {
+        "id": "npt_myej7imy",
+        "npcId": "conductor_mateo",
+        "npcName": "Conductor Mateo",
+        "role": "Coastal Rail Conductor",
+        "location": "onboard_train",
+        "message": "Enjoying the causeway rail rhythm, Conductor Mateo!",
+        "reply": "Keep an eye on the clock! If you miss the last train home, the late taxi costs 12 coins instead of 4.",
+        "learnedKey": "last_train_surcharge",
+        "learnedLesson": "Missing the last train means paying a 12-coin taxi surcharge instead of 4 coins",
+        "t": "2027-01-02T10:43:02-04:00"
+      }
+    ]
   },
-  "action": "riding onboard the train",
+  "action": "stepping off the train onto the alpine platform",
   "category": "explore",
   "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "riding onboard the train",
-  "pendingSay": "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up.",
-  "pendingReason": "Currently en route on the train towards Andes Ridge, observing the tracks and listening to Conductor Mateo.",
+  "lastAction": "stepping off the train onto the alpine platform",
+  "pendingSay": "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like.",
+  "pendingReason": "Arriving at Andes Ridge after the train ride across the mountains.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up.",
+  "lastSay": "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like.",
   "recentSays": [
-    "Heading back to the emerald water, Viresh. Pico is still dozing right on my back, completely unbothered by the short stroll. Chill wavelord energy.",
-    "Easing down into the water real smooth so Pico doesn't even stir. Smooth surface tonight, quiet ripples all around.",
     "The water is like glass tonight, Viresh. Milo and Coco are curled up so soundly nearby, and Pico hasn't stirred from my back at all. It is that perfect kind of stillness where even the crickets seem to be whispering. Chill wavelord energy.",
     "Strolling over to the garden now, Viresh. Pico hasn't stirred an inch from my back, riding along like a little feathered captain. Let's see how the hibiscus leaves feel in the night air. Chill wavelord energy.",
     "Heading back toward the emerald water now, Viresh. Pico is still completely sound asleep right on my back, treating my spine like his own personal hammock. Chill wavelord energy.",
     "Back in the water, Viresh. Pico hasn't shifted an inch on my back, treating my spine like his private feather hammock. The pond is smooth as glass tonight. Chill wavelord energy.",
     "Just floating here nice and slow, Viresh. Pico hasn't moved an inch, riding along like a sleepy little feathered crown. Chill wavelord energy.",
-    "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up."
+    "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up.",
+    "Conductor Mateo's calling out the stops over the clackety-clack of the sea bridge. Pico is still balance-resting on my head, and Milo, Shelly, and Coco are enjoying the rail rhythm beside me. Heading straight for Andes Ridge.",
+    "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like."
   ],
   "needs": {
-    "hunger": 0.415,
-    "energy": 0.984,
+    "hunger": 0.385,
+    "energy": 0.968,
     "joy": 1,
     "curiosity": 1,
-    "chill": 0.9875,
+    "chill": 0.9675,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "thermal conductivity",
     "acoustic atmospheric mapping",
     "nocturnal botanical heat retention",
     "botanical olfactory mapping",
@@ -448,7 +500,8 @@
     "botanical thermal insulation",
     "nocturnal coastal thermal tracking",
     "coastal thermal mapping",
-    "train travel"
+    "train travel",
+    "mountain air"
   ],
   "likes": [
     "sliced fruit",
@@ -479,22 +532,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:25:17-04:00",
-      "place": "pond",
-      "action": "floating gently in the cool emerald water",
-      "reflection": "Pico is still snoozing on my back as I float gently in the cool emerald pond water, testing how the surface holds heat.",
-      "learned": "pond: The emerald pond water provides a remarkably stable thermal buffer that resists late-night cooling.",
-      "curiosityQuestion": "Does the thermal stability of the pond surface stay completely level until dawn?"
-    },
-    {
-      "t": "2027-01-02T10:25:32-04:00",
-      "place": "pond",
-      "action": "drifting near the teak deck",
-      "reflection": "The pond remains the most consistent thermal anchor on the island tonight, shielding me from the crisp drafts that hit the open lawn.",
-      "learned": "The emerald pond water provides a remarkably stable thermal buffer that resists late-night cooling.",
-      "curiosityQuestion": "Does the pond's thermal depth change if I move toward the Pier's shadow?"
-    },
     {
       "t": "2027-01-02T10:26:47-04:00",
       "place": "boat_dock",
@@ -718,6 +755,22 @@
       "reflection": "Riding the train across the causeway with Pico fast asleep on my head. A real train—goal checked off, wavelord energy.",
       "learned": "A moving train maintains a steady rhythmic momentum that lulls animal companions right to sleep.",
       "curiosityQuestion": "I wonder what the altitude shift will feel like once we start climbing into the pine ridges."
+    },
+    {
+      "t": "2027-01-02T10:43:02-04:00",
+      "place": "pond",
+      "action": "listening to rail rhythm",
+      "reflection": "The rhythm of the steel wheels against the causeway rails feels incredibly grounding as we head toward mountain country.",
+      "learned": "Coastal rail causeways carry a rhythmic cadence that keeps everyone calm en route.",
+      "curiosityQuestion": "I wonder if the air will grow noticeably cooler as the train approaches the mountain base."
+    },
+    {
+      "t": "2027-01-02T10:43:32-04:00",
+      "place": "pond",
+      "action": "stepping off the train onto the alpine platform",
+      "reflection": "The train brakes hiss softly as we glide into the mountain station, and the crisp alpine air starts to filter through the carriage.",
+      "learned": "Mountain air carries a crisp pine scent that feels noticeably lighter than coastal humidity.",
+      "curiosityQuestion": "I wonder how the pine scent compares to the salt breeze back on the island."
     }
   ],
   "creatorAsks": [
@@ -3365,8 +3418,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder what the altitude shift will feel like once we start climbing into the pine ridges.",
-  "lastReflection": "Riding the train across the causeway with Pico fast asleep on my head. A real train—goal checked off, wavelord energy.",
+  "openQuestion": "I wonder how the pine scent compares to the salt breeze back on the island.",
+  "lastReflection": "The train brakes hiss softly as we glide into the mountain station, and the crisp alpine air starts to filter through the carriage.",
   "wants": [
     {
       "id": "w2",
@@ -3611,20 +3664,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walking over to Palm Grove",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2027-01-02T10:38:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "snacking on fallen mangoes",
-      "category": "eat",
-      "target": "mango_tree",
-      "t": "2027-01-02T10:38:32-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "inspecting the ground for mangoes",
       "category": "explore",
       "target": "mango_tree",
@@ -3693,6 +3732,20 @@
       "target": "pond",
       "t": "2027-01-02T10:42:47-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "listening to rail rhythm",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T10:43:02-04:00",
+      "by": "gemini-3.6-flash"
+    },
+    {
+      "action": "stepping off the train onto the alpine platform",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T10:43:32-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3727,8 +3780,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 162,
-    "totalGeminiCalls": 2585,
+    "geminiCallsToday": 164,
+    "totalGeminiCalls": 2587,
     "refusedCount": 62,
     "fallbackCount": 530,
     "dreamsCount": 0,
@@ -3737,11 +3790,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2677
+    "totalTicks": 2679
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798900967592,
+    "lastGeminiCallMs": 1798901012595,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3764,7 +3817,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:38:38-04:00",
+  "lastSavedAt": "2027-01-02T10:42:54-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -3775,33 +3828,33 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2109,
-      "ok": 632,
-      "errors": 1477,
+      "calls": 2111,
+      "ok": 633,
+      "errors": 1478,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:42:47-04:00",
+      "lastUsedAt": "2027-01-02T10:43:32-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1477,
+      "calls": 1478,
       "ok": 24,
-      "errors": 1453,
+      "errors": 1454,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:41:32-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T10:43:02-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1453,
-      "ok": 16,
+      "calls": 1454,
+      "ok": 17,
       "errors": 1437,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:41:32-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-02T10:43:02-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
@@ -3857,9 +3910,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9324,
-      "ok": 1685,
-      "errors": 7639
+      "calls": 9328,
+      "ok": 1687,
+      "errors": 7641
     },
     "groq": {
       "calls": 862,
