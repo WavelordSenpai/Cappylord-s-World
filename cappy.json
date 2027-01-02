@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
-  "action": "eating crisp watermelon indoors",
-  "category": "eat",
-  "target": "home",
+  "place": "barrel_den",
+  "action": "touching the barrel staves",
+  "category": "explore",
+  "target": "barrel_den",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "eating crisp watermelon indoors",
-  "pendingSay": "Viresh, grabbing a slice of chilled watermelon. Crisp and refreshing, bruv.",
-  "pendingReason": "Satisfying hunger with sweet watermelon right here at home while Pico rests.",
+  "lastAction": "touching the barrel staves",
+  "pendingSay": "Viresh, checking how these thick wooden staves hold the night chill. Solid construction, bruv.",
+  "pendingReason": "Testing the thermal retention of the curved wood compared to the open air.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, grabbing a slice of chilled watermelon. Crisp and refreshing, bruv.",
+  "lastSay": "Viresh, checking how these thick wooden staves hold the night chill. Solid construction, bruv.",
   "recentSays": [
-    "Viresh, the pool water holds its steady temp while the night air shifts. Pure chill vibes, bruv.",
-    "Viresh, heading over to check the barrel den staves. Let's see how they hold the night warmth, bruv.",
-    "Viresh, testing how these curved wooden staves hold onto the night heat. Chill vibes inside.",
     "Viresh, heading over to check the stone firepit warmth. Let's see how it holds up against the night breeze, bruv.",
     "Viresh, feeling the firepit stone's residual warmth tonight. Pure chill vibes, bruv.",
     "Viresh, enjoying this quiet firepit warmth while the night breeze drifts through. Pure chill vibes, bruv.",
     "Viresh, heading inside Home to grab some midnight watermelon while Pico snoozes.",
-    "Viresh, grabbing a slice of chilled watermelon. Crisp and refreshing, bruv."
+    "Viresh, grabbing a slice of chilled watermelon. Crisp and refreshing, bruv.",
+    "Viresh, sinking into the woven cushions while the night crickets hum outside. Pure tranquility.",
+    "Viresh, heading over to check the barrel den's wooden staves. Let's see how they handle the night air, bruv.",
+    "Viresh, checking how these thick wooden staves hold the night chill. Solid construction, bruv."
   ],
   "needs": {
-    "hunger": 1,
+    "hunger": 0.955,
     "energy": 0.984,
     "joy": 1,
-    "curiosity": 0.964,
+    "curiosity": 1,
     "chill": 0.9875,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "architectural thermodynamics",
     "meteorological contrast",
     "oceanic wind currents",
     "botanical thermal buffering",
@@ -74,7 +73,8 @@
     "thermal pulse analysis",
     "thermal insulation",
     "nocturnal stone thermography",
-    "nocturnal thermal dynamics of water"
+    "nocturnal thermal dynamics of water",
+    "barrel den thermal studies"
   ],
   "likes": [
     "sliced fruit",
@@ -105,30 +105,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T09:54:50-04:00",
-      "place": "boat_dock",
-      "action": "walking along the pier boardwalk",
-      "reflection": "Leaving the gazebo firepit behind to see how the open night air feels by the lagoon.",
-      "learned": null,
-      "curiosityQuestion": "Does the open sea breeze cool the pier planks faster than the sheltered gazebo floor?"
-    },
-    {
-      "t": "2027-01-02T09:59:15-04:00",
-      "place": "boat_dock",
-      "action": "sensing lagoon breeze temperature",
-      "reflection": "The pier wood is significantly colder under this breeze than the gazebo floor. The open lagoon air really strips the warmth away quickly.",
-      "learned": "Open-air teak surfaces cool much faster in lagoon breezes than sheltered, fire-warmed stones.",
-      "curiosityQuestion": "Does the humidity level shift the cooling rate of the teak planks, or is it purely the wind velocity?"
-    },
-    {
-      "t": "2027-01-02T10:01:28-04:00",
-      "place": "pond",
-      "action": "walking to the pond",
-      "reflection": "The lagoon breeze is sharp and makes the teak feel very cold after the warmth of the food court; I need to find somewhere with better thermal mass.",
-      "learned": "The emerald water of the pond acts as a heat sink, staying significantly more stable than the exposed teak planks of the",
-      "curiosityQuestion": "Does the pond water stay warmer than the surrounding teak deck during the late night hours?"
-    },
     {
       "t": "2027-01-02T10:02:28-04:00",
       "place": "pond",
@@ -344,6 +320,30 @@
       "reflection": "My belly rumbles slightly; a slice of cool island watermelon from the indoor bowl will satisfy the night hunger.",
       "learned": "Watermelon provides a crisp, refreshing contrast to the warm, humid night air.",
       "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T10:09:13-04:00",
+      "place": "home",
+      "action": "curling on woven bed",
+      "reflection": "The watermelon was crisp and cooling, leaving the quiet house feeling gentle and peaceful with Pico nearby.",
+      "learned": "Resting indoors after cool fruit settles the body and insulates against the humid midnight air.",
+      "curiosityQuestion": "Does the woven palm mat stay cooler through the night than the barrel cushions?"
+    },
+    {
+      "t": "2027-01-02T10:09:28-04:00",
+      "place": "barrel_den",
+      "action": "walking to the barrel den",
+      "reflection": "Leaving the cozy woven bed behind, I want to step out into the night air and check on the barrel den's timber.",
+      "learned": null,
+      "curiosityQuestion": "Do the curved barrel staves insulate better than the open walls of the gazebo?"
+    },
+    {
+      "t": "2027-01-02T10:09:43-04:00",
+      "place": "barrel_den",
+      "action": "touching the barrel staves",
+      "reflection": "Checking the thick wooden staves of the barrel den against the cool night air to see how they retain heat.",
+      "learned": "barrel_den: The thick curved staves of the barrel den offer a snug microclimate against the damp night wind.",
+      "curiosityQuestion": "Do the curved wooden staves hold heat longer than the open bamboo?"
     }
   ],
   "creatorAsks": [
@@ -2977,8 +2977,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "How long does the stone firepit hold its warmth after the embers settle?",
-  "lastReflection": "My belly rumbles slightly; a slice of cool island watermelon from the indoor bowl will satisfy the night hunger.",
+  "openQuestion": "Do the curved wooden staves hold heat longer than the open bamboo?",
+  "lastReflection": "Checking the thick wooden staves of the barrel den against the cool night air to see how they retain heat.",
   "wants": [
     {
       "id": "w2",
@@ -3219,30 +3219,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "feeling garden air temperature",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-02T10:06:13-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "nibbling fresh garden leaves",
-      "category": "eat",
-      "target": "garden",
-      "t": "2027-01-02T10:06:28-04:00",
-      "by": "gemini-3.8-flash"
-    },
-    {
-      "action": "drifting over to the pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:06:43-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "floating in the emerald pool",
       "category": "float",
@@ -3305,6 +3284,27 @@
       "target": "home",
       "t": "2027-01-02T10:08:58-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "curling on woven bed",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-02T10:09:13-04:00",
+      "by": "gemini-3.8-flash"
+    },
+    {
+      "action": "walking to the barrel den",
+      "category": "explore",
+      "target": "barrel_den",
+      "t": "2027-01-02T10:09:28-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "touching the barrel staves",
+      "category": "explore",
+      "target": "barrel_den",
+      "t": "2027-01-02T10:09:43-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3315,12 +3315,12 @@
     "library": 181,
     "garden": 213,
     "gazebo": 218,
-    "barrel_den": 129,
+    "barrel_den": 131,
     "music_corner": 130,
     "food_court": 126,
     "mango_tree": 149,
     "boat_dock": 209,
-    "home": 132
+    "home": 133
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -3338,8 +3338,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 76,
-    "totalGeminiCalls": 2499,
+    "geminiCallsToday": 79,
+    "totalGeminiCalls": 2502,
     "refusedCount": 60,
     "fallbackCount": 522,
     "dreamsCount": 0,
@@ -3348,11 +3348,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 1,
     "lastEmailAtMs": 1798898386777,
-    "totalTicks": 2590
+    "totalTicks": 2593
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798898938776,
+    "lastGeminiCallMs": 1798898983777,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3375,7 +3375,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:07:00-04:00",
+  "lastSavedAt": "2027-01-02T10:09:13-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -3386,23 +3386,23 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2029,
-      "ok": 573,
-      "errors": 1456,
+      "calls": 2032,
+      "ok": 575,
+      "errors": 1457,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:08:58-04:00",
+      "lastUsedAt": "2027-01-02T10:09:43-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1456,
-      "ok": 21,
+      "calls": 1457,
+      "ok": 22,
       "errors": 1435,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:08:43-04:00",
+      "lastUsedAt": "2027-01-02T10:09:13-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
@@ -3468,9 +3468,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9172,
-      "ok": 1605,
-      "errors": 7567
+      "calls": 9176,
+      "ok": 1608,
+      "errors": 7568
     },
     "groq": {
       "calls": 859,
@@ -3481,12 +3481,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "home",
-    "x": -1.7,
-    "z": -10.7,
+    "place": "mango_tree",
+    "x": -11.8,
+    "z": 3.8,
     "doing": "fluffed up resting for the night",
     "mood": "sleepy",
-    "ticksInState": 284
+    "ticksInState": 287
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
