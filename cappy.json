@@ -1,9 +1,9 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "food_court",
+  "place": "frosthaven",
   "travel": {
-    "active": true,
+    "active": false,
     "mode": "plane",
     "fromPlace": "food_court",
     "toPlace": "frosthaven",
@@ -13,11 +13,11 @@
     "startedAtMs": 1798901264781,
     "durationMs": 150000,
     "etaMs": 1798901414781,
-    "arrivedAt": null,
-    "progress": 0.6,
-    "phase": "en_route",
+    "arrivedAt": "2027-01-02T10:50:14-04:00",
+    "progress": 1,
+    "phase": "arrived",
     "ticketId": "tkt_jd7d9_5",
-    "landingAck": null,
+    "landingAck": "I have landed in Frosthaven at Frosthaven!",
     "seq": 5
   },
   "cityDoors": {
@@ -42,6 +42,14 @@
       "mode": "train",
       "stampText": "Passport Stamp: Andes Ridge (Andes Ridge) via TRAIN on 2027-01-02",
       "t": "2027-01-02T10:44:02-04:00"
+    },
+    {
+      "placeId": "frosthaven",
+      "name": "Frosthaven",
+      "country": "Frosthaven",
+      "mode": "plane",
+      "stampText": "Passport Stamp: Frosthaven (Frosthaven) via PLANE on 2027-01-02",
+      "t": "2027-01-02T10:50:14-04:00"
     }
   ],
   "souvenirs": [
@@ -60,6 +68,14 @@
       "country": "Andes Ridge",
       "description": "Brought back from Andes Ridge (Andes Ridge) after arriving by train.",
       "t": "2027-01-02T10:44:02-04:00"
+    },
+    {
+      "id": "souv_snow_country",
+      "name": "Frosthaven Keepsake",
+      "placeId": "frosthaven",
+      "country": "Frosthaven",
+      "description": "Brought back from Frosthaven (Frosthaven) after arriving by plane.",
+      "t": "2027-01-02T10:50:14-04:00"
     }
   ],
   "travelJournal": [
@@ -94,6 +110,14 @@
       "text": "Travelled from andes_ridge to Food Court (Tunapuna, Trinidad) by train.",
       "mode": "train",
       "t": "2027-01-02T10:47:19-04:00"
+    },
+    {
+      "placeId": "frosthaven",
+      "name": "Frosthaven",
+      "country": "Frosthaven",
+      "text": "Travelled from food_court to Frosthaven (Frosthaven) by plane.",
+      "mode": "plane",
+      "t": "2027-01-02T10:50:14-04:00"
     }
   ],
   "jetLagged": false,
@@ -135,15 +159,15 @@
     "pilot_maya": {
       "id": "pilot_maya",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 0,
+      "phraseIdx": 1,
       "deflectIdx": 0,
       "loopCount": 1,
-      "speakCount": 4,
+      "speakCount": 5,
       "talkedByCappyCount": 0,
       "seenInScene": true,
-      "repeatNoticeCount": 1,
-      "lastLine": "Flaps set, gear down—enjoy the view from the cockpit window!",
-      "lastSpokeAt": "2027-01-02T10:49:14-04:00",
+      "repeatNoticeCount": 2,
+      "lastLine": "Good day, Captain Cappy! Seatbelts fastened—smooth skies over the channel.",
+      "lastSpokeAt": "2027-01-02T10:49:59-04:00",
       "lastLocation": "onboard_plane"
     },
     "capt_cruz": {
@@ -554,6 +578,20 @@
       "loopCount": 1,
       "isLoopRepeat": true,
       "t": "2027-01-02T10:49:14-04:00"
+    },
+    {
+      "id": "npc_myejg3ke_a307",
+      "npcId": "pilot_maya",
+      "npcName": "Pilot Maya",
+      "kind": "human",
+      "role": "Skyline Pilot",
+      "location": "onboard_plane",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Good day, Captain Cappy! Seatbelts fastened—smooth skies over the channel.",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T10:49:59-04:00"
     }
   ],
   "npcKnowledge": {
@@ -587,35 +625,35 @@
       }
     ]
   },
-  "action": "preparing for snowy arrival",
-  "category": "explore",
-  "target": "food_court",
+  "action": "walk toward village bonfire",
+  "category": "rest",
+  "target": "frosthaven",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "preparing for snowy arrival",
-  "pendingSay": "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us.",
-  "pendingReason": "I am nearing the landing for my trip to Frosthaven and am ready to see the snow.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "walk toward village bonfire",
+  "pendingSay": "Viresh, the cold air here in Frosthaven is no joke. My paws are frozen solid, but Pico, Shelly, Milo, and Coco are staying close against my back. We are heading straight for that village bonfire to thaw out before my tail turns into an icicle. Chill wavelord energy in the snow, but man, it is chilly!",
+  "pendingReason": "Moving closer to the burning timber fire to shield everyone from the sharp winter wind.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us.",
+  "lastSay": "Viresh, the cold air here in Frosthaven is no joke. My paws are frozen solid, but Pico, Shelly, Milo, and Coco are staying close against my back. We are heading straight for that village bonfire to thaw out before my tail turns into an icicle. Chill wavelord energy in the snow, but man, it is chilly!",
   "recentSays": [
-    "We are pulling right into the station now, Viresh. Pico just fluttered his wings on my head, waking up as the sea air greets us. Load it—we're back home.",
-    "We made it back, Viresh! The train doors just slid open, and Pico is giving a happy little stretch on my head as the warm Trinidad air greets us.",
-    "Train arrived — I have landed in Home Island at Food Court! Phew, that trip made me a bit tired — I should rest soon.",
-    "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy.",
-    "Copy that, Viresh. Pico is still tucked in fast asleep on my head as our plane climbs over the clouds toward Frosthaven. Smooth skies and chill wavelord energy all around.",
     "Viresh, we are still cruising high above the clouds toward Frosthaven. Pico hasn't moved an inch from my head, treating my ears like a warm landing pad while the propellers hum on. Chill wavelord energy in the skies.",
     "Copy that, Viresh. Pico is still dozing right on my head as the propeller hums us closer to the snow. Chill wavelord energy in the clouds.",
-    "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us."
+    "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us.",
+    "Viresh, the wheels have finally touched down on the Frosthaven runway. Pico is shaking the frost off his yellow tail feathers on my head as we wait for the cabin door to open to that cold winter air. Chill wavelord energy.",
+    "Viresh, the cabin door is opening and that crisp Frosthaven air is rushing right in. Pico just fluttered up to my shoulder to inspect the snowflakes drifting past. Chill wavelord energy in the snow.",
+    "I have landed in Frosthaven at Frosthaven! Phew, that trip made me a bit tired — I should rest soon.",
+    "Viresh, the snow is beautiful, but it is biting cold here! Pico, Shelly, Milo, and Coco are all shivering a little, so I am going to find a spot near that bonfire to warm up before I even think about moving. I am completely drained.",
+    "Viresh, the cold air here in Frosthaven is no joke. My paws are frozen solid, but Pico, Shelly, Milo, and Coco are staying close against my back. We are heading straight for that village bonfire to thaw out before my tail turns into an icicle. Chill wavelord energy in the snow, but man, it is chilly!"
   ],
   "needs": {
-    "hunger": 0.74,
-    "energy": 0.968,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9675,
+    "hunger": 0.665,
+    "energy": 1,
+    "joy": 0.97,
+    "curiosity": 0.964,
+    "chill": 1,
     "loneliness": 1,
     "boredom": 0
   },
@@ -690,38 +728,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:37:02-04:00",
-      "place": "pond",
-      "action": "floating calmly in emerald water",
-      "reflection": "Back in the pond with Pico still resting on my back. The water temperature is steady and grounding after the long voyage.",
-      "learned": null,
-      "curiosityQuestion": "I wonder if the lotus pads have shifted since yesterday's tide?"
-    },
-    {
-      "t": "2027-01-02T10:37:17-04:00",
-      "place": "pond",
-      "action": "resting on woven sleeping mat",
-      "reflection": "Drifting quietly in the pond with Pico resting on my back. The emerald water feels cool and stabilizing after the long sea voyage.",
-      "learned": "The quiet pond water provides an immediate thermal anchor after long hours on the open sea.",
-      "curiosityQuestion": "I wonder if the water temperature shifts at all when the moon reaches its highest point?"
-    },
-    {
-      "t": "2027-01-02T10:37:32-04:00",
-      "place": "library",
-      "action": "walking to the library",
-      "reflection": "Drifting in the pond with Pico on my back feels grounding, but it's time to stretch my legs and check the library shelves.",
-      "learned": "Shifting my position from the water to the library helps break up the morning stillness without losing the chill.",
-      "curiosityQuestion": "I wonder if any new titles or field notes were left on the teak shelves overnight?"
-    },
-    {
-      "t": "2027-01-02T10:37:47-04:00",
-      "place": "library",
-      "action": "browsing colorful library books",
-      "reflection": "Checking the library shelves under the glass roof while Pico rests on my back. A quiet morning drift.",
-      "learned": "Shifting position from the water to the open library helps break up the morning stillness without losing the chill.",
-      "curiosityQuestion": "I wonder if any new titles or field notes were left on the teak shelves overnight?"
-    },
     {
       "t": "2027-01-02T10:38:02-04:00",
       "place": "library",
@@ -929,6 +935,38 @@
       "reflection": "The engine hum is fading as the plane begins its descent; the change in air pressure feels like a quiet promise of cold air.",
       "learned": "High-altitude flights offer a quiet, rhythmic space to ponder the transition between island heat and mountain chill.",
       "curiosityQuestion": "I wonder what the first snowy gust will feel like when the cabin door opens."
+    },
+    {
+      "t": "2027-01-02T10:49:44-04:00",
+      "place": "food_court",
+      "action": "feeling the plane touch down",
+      "reflection": "The cabin wheels touch down with a soft puff of frosty smoke; the air outside looks pure and white.",
+      "learned": "A long flight across the sea brings a capybara straight from tropical heat into a quiet world of snow.",
+      "curiosityQuestion": "I wonder how cold the snow will feel on my paws when we step outside."
+    },
+    {
+      "t": "2027-01-02T10:49:59-04:00",
+      "place": "food_court",
+      "action": "stepping out into snowy air",
+      "reflection": "The cabin wheels touch down with a soft puff of frosty smoke; the air outside looks pure and white.",
+      "learned": "Stepping from the plane directly into snow brings an instant, crisp clarity to the senses.",
+      "curiosityQuestion": "I wonder how cold the snow will feel on my paws when we step outside."
+    },
+    {
+      "t": "2027-01-02T10:50:29-04:00",
+      "place": "frosthaven",
+      "action": "shiver and huddle together",
+      "reflection": "The transition from the warm, humid air of the flight to this crisp, silent winter is intense. Pico, Shelly, Milo, and Coco are all bundled up in the snow with me.",
+      "learned": "The sudden shift from island humidity to freezing snow creates a distinct physical shock that makes warmth a necessity.",
+      "curiosityQuestion": "I wonder if the frozen pond will crack if I step onto it tonight?"
+    },
+    {
+      "t": "2027-01-02T10:50:59-04:00",
+      "place": "frosthaven",
+      "action": "walk toward village bonfire",
+      "reflection": "The cold here is immediate and absolute. Pico is tucked snugly against my back along with Shelly, Milo, and Coco, all of us seeking shelter.",
+      "learned": "A freezing winter wind drops skin temperature instantly, making radiant heat from a bonfire an absolute necessity.",
+      "curiosityQuestion": "I wonder how long the bonfire coals stay warm after the flames die down?"
     }
   ],
   "creatorAsks": [
@@ -3576,8 +3614,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder what the first snowy gust will feel like when the cabin door opens.",
-  "lastReflection": "The engine hum is fading as the plane begins its descent; the change in air pressure feels like a quiet promise of cold air.",
+  "openQuestion": "I wonder how long the bonfire coals stay warm after the flames die down?",
+  "lastReflection": "The cold here is immediate and absolute. Pico is tucked snugly against my back along with Shelly, Milo, and Coco, all of us seeking shelter.",
   "wants": [
     {
       "id": "w2",
@@ -3822,34 +3860,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "listening to rail rhythm",
-      "category": "explore",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:45:17-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "watching coastal waves from train",
-      "category": "explore",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:46:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "stepping off the train",
-      "category": "explore",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:47:01-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "stepping off the train onto the platform",
-      "category": "explore",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:47:14-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "resting at food court table",
       "category": "sleep",
       "target": "food_court",
@@ -3904,6 +3914,34 @@
       "target": "food_court",
       "t": "2027-01-02T10:49:14-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "feeling the plane touch down",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:49:44-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stepping out into snowy air",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:49:59-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "shiver and huddle together",
+      "category": "sleep",
+      "target": "frosthaven",
+      "t": "2027-01-02T10:50:29-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "walk toward village bonfire",
+      "category": "rest",
+      "target": "frosthaven",
+      "t": "2027-01-02T10:50:59-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3921,7 +3959,8 @@
     "boat_dock": 215,
     "home": 136,
     "costa_azul": 3,
-    "andes_ridge": 3
+    "andes_ridge": 3,
+    "frosthaven": 3
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -3939,8 +3978,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 182,
-    "totalGeminiCalls": 2605,
+    "geminiCallsToday": 186,
+    "totalGeminiCalls": 2609,
     "refusedCount": 64,
     "fallbackCount": 535,
     "dreamsCount": 0,
@@ -3949,11 +3988,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2698
+    "totalTicks": 2703
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798901354786,
+    "lastGeminiCallMs": 1798901459792,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3976,74 +4015,74 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:48:14-04:00",
+  "lastSavedAt": "2027-01-02T10:49:37-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
+  "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2125,
-      "ok": 645,
-      "errors": 1480,
+      "calls": 2129,
+      "ok": 648,
+      "errors": 1481,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T10:49:14-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-02T10:50:59-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1480,
+      "calls": 1481,
       "ok": 24,
-      "errors": 1456,
+      "errors": 1457,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:49:14-04:00",
+      "lastUsedAt": "2027-01-02T10:50:29-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1456,
+      "calls": 1457,
       "ok": 17,
-      "errors": 1439,
+      "errors": 1440,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:49:14-04:00",
+      "lastUsedAt": "2027-01-02T10:50:29-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1452,
+      "calls": 1453,
       "ok": 19,
-      "errors": 1433,
+      "errors": 1434,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:49:14-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T10:50:29-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1421,
+      "calls": 1422,
       "ok": 3,
-      "errors": 1418,
+      "errors": 1419,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:49:14-04:00",
+      "lastUsedAt": "2027-01-02T10:50:29-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1418,
-      "ok": 993,
+      "calls": 1419,
+      "ok": 994,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:49:14-04:00",
+      "lastUsedAt": "2027-01-02T10:50:29-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4069,9 +4108,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9352,
-      "ok": 1701,
-      "errors": 7651
+      "calls": 9361,
+      "ok": 1705,
+      "errors": 7656
     },
     "groq": {
       "calls": 865,
@@ -4083,16 +4122,16 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "food_court",
-    "x": 0.7,
-    "z": 0.9,
-    "behavior": "perched_head",
-    "perchTarget": "head",
-    "doing": "perched still on Cappy's head onboard the plane",
-    "mood": "curious",
-    "ticksInState": 0
+    "place": "frosthaven",
+    "x": 0.8,
+    "z": 3.1,
+    "behavior": "perched_back",
+    "perchTarget": "back",
+    "doing": "resting completely still on Cappy's back",
+    "mood": "sleepy",
+    "ticksInState": 3
   },
-  "moodTag": "sleepy",
+  "moodTag": "tired and cold",
   "likesResetToRealV1": true,
   "allowedUrls": [
     "https://pinos.world/"
@@ -6386,53 +6425,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "food_court",
-      "x": 0.7,
-      "z": 0.9,
-      "behavior": "perched_head",
-      "perchTarget": "head",
-      "doing": "perched still on Cappy's head onboard the plane",
-      "mood": "curious",
-      "ticksInState": 0
+      "place": "frosthaven",
+      "x": 0.8,
+      "z": 3.1,
+      "behavior": "perched_back",
+      "perchTarget": "back",
+      "doing": "resting completely still on Cappy's back",
+      "mood": "sleepy",
+      "ticksInState": 3
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "food_court",
-      "x": 0.4,
-      "z": -1,
+      "place": "frosthaven",
+      "x": 0.7,
+      "z": 0.5,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the plane beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "tucked gently inside shell nearby",
+      "mood": "sleepy",
+      "ticksInState": 3
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "food_court",
-      "x": -0.8,
-      "z": 0.8,
+      "place": "frosthaven",
+      "x": -1.2,
+      "z": 3.2,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the plane beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "curled up calmly beside Cappy",
+      "mood": "sleepy",
+      "ticksInState": 3
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "food_court",
-      "x": -0.8,
-      "z": -0.8,
+      "place": "frosthaven",
+      "x": -1.1,
+      "z": 0.9,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the plane beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "resting softly near Cappy",
+      "mood": "sleepy",
+      "ticksInState": 3
     }
   ]
 }
