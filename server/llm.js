@@ -1,22 +1,35 @@
 // ============================================================================
 // CAPPYLORD V1 — server/llm.js
 // Multi-provider LLM rotation engine:
-//   - Groq       (GROQ_API_KEY):       default auto model is openai/gpt-oss-120b ONLY;
-//                                      llama-3.3-70b-versatile & llama-3.1-8b-instant
-//                                      are manual-selection options only.
-//   - OpenRouter (OPENROUTER_API_KEY): 3 FREE ($0) models in order:
-//                                      1. deepseek/deepseek-chat-v3-0324:free
-//                                      2. meta-llama/llama-3.3-70b-instruct:free
-//                                      3. qwen/qwen3-235b-a22b:free
-//   - OpenAI     (OPENAI_API_KEY):     gpt-4o-mini
-//   - Gemini     (GEMINI_API_KEY):     rotates across GEMINI_AUTO_MODELS / GEMINI_MODELS
-//   - Grok       (xAI, GROK_API_KEY / XAI_API_KEY): separate provider; unavailable unless key set.
+//   LIVE AUTO ROTATION ORDER (Mistral = LAST RESORT ONLY; Cerebras DISCONNECTED):
+//     1. Groq        (GROQ_API_KEY)       -> openai/gpt-oss-120b
+//     2. OpenRouter  (OPENROUTER_API_KEY) -> live $0 free models
+//     3. Gemini Low  (GEMINI_API_KEY)     -> gemini-3.5-flash-lite, gemini-3.1-flash-lite
+//     4. Gemini High (GEMINI_API_KEY)     -> gemini-helium, gemini-3.8-flash, gemini-3.6-flash, gemini-4-hydrogen
+//     5. Mistral     (MISTRAL_API_KEY)    -> mistral-small-latest (LAST RESORT ONLY — only if Groq/OpenRouter/Gemini all fail)
 //
-// Auto rotation order: Groq -> OpenRouter -> OpenAI -> Gemini -> Groq -> OpenRouter -> OpenAI -> Gemini
-// No cap, no cooldown, no throttle. Never hardcodes API keys.
+//   DISCONNECTED BY DEFAULT (setup + key kept, NEVER called until reconnected):
+//     - Cerebras (CEREBRAS_API_KEY) -> llama-3.3-70b
+//
+//   - NEVER use Mistral if Groq / OpenRouter / Gemini worked.
+//   - NEVER fall back to Cerebras while disconnected.
+//   - NEVER use OpenAI gpt-4o-mini in Auto rotation ($0 credits, always 429s).
+//   - Grok (xAI, GROK_API_KEY / XAI_API_KEY): separate provider; unavailable unless key set.
 // ============================================================================
 
 import { CONFIG } from './needs.js';
+
+export const GEMINI_LOW_MODELS = Object.freeze([
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+]);
+
+export const GEMINI_HIGH_MODELS = Object.freeze([
+  'gemini-helium',
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-4-hydrogen',
+]);
 
 export const GEMINI_MODELS = Object.freeze([
   'gemini-3.5-flash-lite',
@@ -27,11 +40,8 @@ export const GEMINI_MODELS = Object.freeze([
   'gemini-3.1-flash-lite',
 ]);
 
-// Live-verified FAST working Gemini models for Auto rotation:
-export const GEMINI_AUTO_MODELS = Object.freeze([
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-]);
+// Live-verified FAST working Gemini models for Low-tier priority:
+export const GEMINI_AUTO_MODELS = GEMINI_LOW_MODELS;
 
 // Auto rotation uses GPT-OSS 120B on Groq exclusively (never llama-3.3-70b-versatile).
 export const GROQ_AUTO_MODELS = Object.freeze([
@@ -45,33 +55,71 @@ export const GROQ_MODELS = Object.freeze([
   'llama-3.1-8b-instant',
 ]);
 
-// OpenRouter FREE ($0) models in exact failover priority order:
+// OpenRouter FREE ($0) models verified live on OpenRouter /api/v1/models (dead 404 slugs removed):
 export const OPENROUTER_MODELS = Object.freeze([
-  'deepseek/deepseek-chat-v3-0324:free',
-  'meta-llama/llama-3.3-70b-instruct:free',
-  'qwen/qwen3-235b-a22b:free',
+  'openrouter/free',
+  'google/gemma-4-31b-it:free',
+  'z-ai/glm-5.3:free',
+  'nvidia/nemotron-3.5-lightning:free',
 ]);
 export const OPENROUTER_AUTO_MODELS = OPENROUTER_MODELS;
 
-// OpenAI:
+// OpenAI (manual ONLY — NEVER used in Auto rotation because $0 credits always 429):
 export const OPENAI_MODELS = Object.freeze([
   'gpt-4o-mini',
 ]);
 export const OPENAI_AUTO_MODELS = OPENAI_MODELS;
 
-export const AUTO_PROVIDER_ORDER = Object.freeze(['groq', 'openrouter', 'openai', 'gemini']);
+// Credit-based providers: Mistral CONNECTED (last resort only), Cerebras DISCONNECTED (setup kept)
+export const CEREBRAS_MODELS = Object.freeze(['llama-3.3-70b']);
+export const MISTRAL_MODELS = Object.freeze(['mistral-small-latest']);
+export const LAST_RESORT_PROVIDERS = Object.freeze(['cerebras', 'mistral']);
+export const DEFAULT_PROVIDER_CONNECTIONS = Object.freeze({
+  cerebras: false,
+  mistral: true,
+});
 
-export const VALID_PROVIDERS = Object.freeze(['auto', 'groq', 'openrouter', 'openai', 'gemini']);
+export function normalizeProviderConnections(existing) {
+  return {
+    cerebras: Boolean(existing && typeof existing === 'object' && existing.cerebras === true),
+    mistral:
+      existing && typeof existing === 'object' && typeof existing.mistral === 'boolean'
+        ? existing.mistral
+        : true,
+  };
+}
+
+// Active Auto order: Groq -> OpenRouter -> Gemini Low -> Gemini High -> Mistral (last resort)
+export const AUTO_PROVIDER_ORDER = Object.freeze([
+  'groq',
+  'openrouter',
+  'gemini',
+  'mistral',
+]);
+
+export const VALID_PROVIDERS = Object.freeze([
+  'auto',
+  'groq',
+  'openrouter',
+  'gemini',
+  'cerebras',
+  'mistral',
+  'openai',
+]);
 export const VALID_PROVIDER_MODES = Object.freeze([
   'auto',
   'groq',
   'openrouter',
-  'openai',
   'gemini',
+  'cerebras',
+  'mistral',
+  'openai',
   ...GROQ_MODELS,
   ...OPENROUTER_MODELS,
-  ...OPENAI_MODELS,
   ...GEMINI_MODELS,
+  ...CEREBRAS_MODELS,
+  ...MISTRAL_MODELS,
+  ...OPENAI_MODELS,
 ]);
 
 export function isValidProvider(provider) {
@@ -94,6 +142,14 @@ export function hasOpenRouterApiKey() {
   return String(process.env.OPENROUTER_API_KEY || '').trim().length > 0;
 }
 
+export function hasCerebrasApiKey() {
+  return String(process.env.CEREBRAS_API_KEY || '').trim().length > 0;
+}
+
+export function hasMistralApiKey() {
+  return String(process.env.MISTRAL_API_KEY || '').trim().length > 0;
+}
+
 export function hasOpenAiApiKey() {
   return String(process.env.OPENAI_API_KEY || '').trim().length > 0;
 }
@@ -107,8 +163,10 @@ export function getPresentKeyNames() {
   const names = [];
   if (hasGroqApiKey()) names.push('GROQ_API_KEY');
   if (hasOpenRouterApiKey()) names.push('OPENROUTER_API_KEY');
-  if (hasOpenAiApiKey()) names.push('OPENAI_API_KEY');
   if (hasGeminiApiKey()) names.push('GEMINI_API_KEY');
+  if (hasCerebrasApiKey()) names.push('CEREBRAS_API_KEY');
+  if (hasMistralApiKey()) names.push('MISTRAL_API_KEY');
+  if (hasOpenAiApiKey()) names.push('OPENAI_API_KEY');
   if (String(process.env.GROK_API_KEY || '').trim().length > 0) names.push('GROK_API_KEY');
   if (String(process.env.XAI_API_KEY || '').trim().length > 0) names.push('XAI_API_KEY');
   return names;
@@ -124,6 +182,14 @@ function getGroqApiKey() {
 
 function getOpenRouterApiKey() {
   return String(process.env.OPENROUTER_API_KEY || '').trim();
+}
+
+function getCerebrasApiKey() {
+  return String(process.env.CEREBRAS_API_KEY || '').trim();
+}
+
+function getMistralApiKey() {
+  return String(process.env.MISTRAL_API_KEY || '').trim();
 }
 
 function getOpenAiApiKey() {
@@ -142,36 +208,58 @@ export function getProviderForMode(mode) {
   const m = String(mode || '').trim();
   if (m === 'groq' || GROQ_MODELS.includes(m)) return 'groq';
   if (m === 'openrouter' || OPENROUTER_MODELS.includes(m)) return 'openrouter';
-  if (m === 'openai' || OPENAI_MODELS.includes(m)) return 'openai';
   if (m === 'gemini' || GEMINI_MODELS.includes(m)) return 'gemini';
+  if (m === 'cerebras' || CEREBRAS_MODELS.includes(m)) return 'cerebras';
+  if (m === 'mistral' || MISTRAL_MODELS.includes(m)) return 'mistral';
+  if (m === 'openai' || OPENAI_MODELS.includes(m)) return 'openai';
   return 'auto';
+}
+
+export function isNoCreditsError(status, errorText = '') {
+  if (status === 402) return true;
+  if (status !== 429) return false;
+  return /insufficient_quota|exceeded.*quota|no credits|credits?\s*remaining|billing|payment required|out of credits/i.test(
+    String(errorText || '')
+  );
 }
 
 export function createInitialProviderStats() {
   return {
-    groq: { calls: 0, ok: 0, errors: 0 },
-    openrouter: { calls: 0, ok: 0, errors: 0 },
-    openai: { calls: 0, ok: 0, errors: 0 },
-    gemini: { calls: 0, ok: 0, errors: 0 },
+    groq: { calls: 0, ok: 0, errors: 0, creditsDisabled: false, disabledReason: null, disabledAt: null },
+    openrouter: { calls: 0, ok: 0, errors: 0, creditsDisabled: false, disabledReason: null, disabledAt: null },
+    gemini: { calls: 0, ok: 0, errors: 0, creditsDisabled: false, disabledReason: null, disabledAt: null },
+    cerebras: { calls: 0, ok: 0, errors: 0, creditsDisabled: false, disabledReason: null, disabledAt: null },
+    mistral: { calls: 0, ok: 0, errors: 0, creditsDisabled: false, disabledReason: null, disabledAt: null },
+    openai: { calls: 0, ok: 0, errors: 0, creditsDisabled: true, disabledReason: 'Excluded from Auto ($0 credits)', disabledAt: null },
   };
 }
 
 export function normalizeProviderStats(existing) {
   const base = createInitialProviderStats();
   if (!existing || typeof existing !== 'object') return base;
-  for (const p of ['groq', 'openrouter', 'openai', 'gemini']) {
+  for (const p of ['groq', 'openrouter', 'gemini', 'cerebras', 'mistral', 'openai']) {
     const prev = existing[p];
     if (!prev || typeof prev !== 'object') continue;
     base[p] = {
       calls: Number(prev.calls) || 0,
       ok: Number(prev.ok) || 0,
       errors: Number(prev.errors) || 0,
+      creditsDisabled: Boolean(prev.creditsDisabled),
+      disabledReason: typeof prev.disabledReason === 'string' ? prev.disabledReason : null,
+      disabledAt: typeof prev.disabledAt === 'string' ? prev.disabledAt : null,
     };
   }
   return base;
 }
 
-const ALL_KNOWN_MODELS = [...GROQ_MODELS, ...OPENROUTER_MODELS, ...OPENAI_MODELS, ...GEMINI_MODELS];
+const ALL_KNOWN_MODELS = [
+  ...GROQ_MODELS,
+  ...OPENROUTER_MODELS,
+  ...GEMINI_MODELS,
+  ...CEREBRAS_MODELS,
+  ...MISTRAL_MODELS,
+  ...OPENAI_MODELS,
+];
 
 export function createInitialModelStats(date = '') {
   const stats = {};
@@ -276,55 +364,53 @@ function rotateArray(arr, offset) {
 }
 
 /**
- * Builds the interleaved 4-provider Auto rotation plan:
- *   Groq -> OpenRouter -> OpenAI -> Gemini -> Groq -> OpenRouter -> OpenAI -> Gemini
- * Starts at the provider corresponding to rotIdx (so consecutive ticks rotate across ALL available providers),
- * and every tick contains ALL configured providers/models as failover hops (never Gemini-only, never fallback-only).
+ * Builds the STRICT Auto rotation plan (SAVE CREDITS!):
+ *   Groq -> OpenRouter -> Gemini Low -> Gemini High -> Cerebras (last resort) -> Mistral (last resort)
+ * - NEVER uses OpenAI (gpt-4o-mini has $0 credits).
+ * - NEVER tries Cerebras or Mistral if Groq / OpenRouter / Gemini Low / Gemini High succeeds.
  */
 export function buildInterleavedAutoPlan({
   groqModels = GROQ_AUTO_MODELS,
   openRouterModels = OPENROUTER_AUTO_MODELS,
-  openAiModels = OPENAI_AUTO_MODELS,
-  geminiModels = GEMINI_AUTO_MODELS,
+  geminiLowModels = GEMINI_LOW_MODELS,
+  geminiHighModels = GEMINI_HIGH_MODELS,
+  geminiModels = null,
+  cerebrasModels = CEREBRAS_MODELS,
+  mistralModels = MISTRAL_MODELS,
   hasGroq = false,
   hasOpenRouter = false,
-  hasOpenAi = false,
   hasGemini = false,
-  rotIdx = 0,
+  hasCerebras = false,
+  hasMistral = false,
+  cerebrasConnected = false,
+  mistralConnected = true,
 }) {
-  const byProvider = {
-    groq: hasGroq ? [...(groqModels || [])] : [],
-    openrouter: hasOpenRouter ? [...(openRouterModels || [])] : [],
-    openai: hasOpenAi ? [...(openAiModels || [])] : [],
-    gemini: hasGemini ? [...(geminiModels || [])] : [],
-  };
-
-  const activeProviders = AUTO_PROVIDER_ORDER.filter((p) => byProvider[p].length > 0);
-  if (activeProviders.length === 0) return [];
-
-  // Interleave across providers:
-  // Round 0: Groq[0] -> OpenRouter[0] -> OpenAI[0] -> Gemini[0]
-  // Round 1: Groq[0] -> OpenRouter[1] -> OpenAI[0] -> Gemini[1]
-  // Round 2: OpenRouter[2]
-  const maxDepth = Math.max(...activeProviders.map((p) => byProvider[p].length));
-  const rawCycle = [];
-  for (let depth = 0; depth < maxDepth; depth += 1) {
-    for (const p of activeProviders) {
-      const list = byProvider[p];
-      const model = list[depth % list.length];
-      rawCycle.push({ provider: p, model });
+  const rawSteps = [];
+  if (hasGroq) {
+    for (const model of groqModels || []) rawSteps.push({ provider: 'groq', model });
+  }
+  if (hasOpenRouter) {
+    for (const model of openRouterModels || []) rawSteps.push({ provider: 'openrouter', model });
+  }
+  if (hasGemini) {
+    if (Array.isArray(geminiModels) && geminiModels.length > 0 && !geminiLowModels && !geminiHighModels) {
+      for (const model of geminiModels) rawSteps.push({ provider: 'gemini', model });
+    } else {
+      for (const model of geminiLowModels || []) rawSteps.push({ provider: 'gemini', model });
+      for (const model of geminiHighModels || []) rawSteps.push({ provider: 'gemini', model });
     }
   }
+  // CREDIT-BASED LAST RESORT ONLY — NEVER included when disconnected (default: disconnected):
+  if (hasCerebras && cerebrasConnected) {
+    for (const model of cerebrasModels || []) rawSteps.push({ provider: 'cerebras', model, lastResort: true });
+  }
+  if (hasMistral && mistralConnected) {
+    for (const model of mistralModels || []) rawSteps.push({ provider: 'mistral', model, lastResort: true });
+  }
 
-  // Rotate starting hop across ticks so Auto rotates evenly across providers:
-  // tick 0 starts on Groq (idx 0), tick 1 on OpenRouter (idx 1), tick 2 on OpenAI (idx 2), tick 3 on Gemini (idx 3), etc.
-  const shift = ((Number(rotIdx) || 0) % activeProviders.length + activeProviders.length) % activeProviders.length;
-  const rotated = rotateArray(rawCycle, shift);
-
-  // Deduplicate within a single tick's failover plan so a failed provider/model isn't retried in a loop.
   const seen = new Set();
   const deduped = [];
-  for (const step of rotated) {
+  for (const step of rawSteps) {
     const key = `${step.provider}:${step.model}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -335,21 +421,35 @@ export function buildInterleavedAutoPlan({
 
 export function formatRotationTrail(attempts) {
   if (!Array.isArray(attempts) || attempts.length === 0) return '';
+  const providerTag = (p) => {
+    if (p === 'groq') return 'Groq';
+    if (p === 'openrouter') return 'OpenRouter';
+    if (p === 'gemini') return 'Gemini';
+    if (p === 'cerebras') return 'Cerebras';
+    if (p === 'mistral') return 'Mistral';
+    if (p === 'openai') return 'OpenAI';
+    return p;
+  };
   if (attempts.length === 1) {
     const a = attempts[0];
+    const isLR = a.provider === 'cerebras' || a.provider === 'mistral';
     return a.ok
-      ? `${a.provider}/${a.model} (OK${a.ms != null ? `, ${a.ms}ms` : ''})`
-      : `Tried ${a.provider}/${a.model} -> failed status=${a.status ?? 0} (${String(a.error || 'error').slice(0, 90)})`;
+      ? `${isLR ? 'using ' : ''}${a.provider}/${a.model}${isLR ? ' last resort' : ''} (OK${a.ms != null ? `, ${a.ms}ms` : ''})`
+      : `${providerTag(a.provider)} (${a.model}) failed status=${a.status ?? 0} (${String(a.error || 'error').slice(0, 90)})`;
   }
   const parts = [];
   for (let i = 0; i < attempts.length; i += 1) {
     const a = attempts[i];
+    const isLR = a.provider === 'cerebras' || a.provider === 'mistral';
     if (a.ok) {
-      parts.push(`fallback ${a.provider}/${a.model} (OK${a.ms != null ? `, ${a.ms}ms` : ''})`);
-    } else {
-      const prefix = i === 0 ? 'Tried ' : 'fallback ';
       parts.push(
-        `${prefix}${a.provider}/${a.model} -> failed status=${a.status ?? 0} (${String(a.error || 'error').slice(0, 70)})`
+        isLR
+          ? `using ${providerTag(a.provider)} (${a.model}) last resort (OK${a.ms != null ? `, ${a.ms}ms` : ''})`
+          : `fallback ${providerTag(a.provider)} (${a.model}) (OK${a.ms != null ? `, ${a.ms}ms` : ''})`
+      );
+    } else {
+      parts.push(
+        `${providerTag(a.provider)} (${a.model})${isLR ? ' last resort' : ''} failed status=${a.status ?? 0} (${String(a.error || 'error').slice(0, 65)})`
       );
     }
   }
@@ -613,6 +713,32 @@ async function callSingleOpenRouterModel({ model, apiKey, systemText, userPayloa
   });
 }
 
+async function callSingleCerebrasModel({ model, apiKey, systemText, userPayload, kind }) {
+  return callOpenAiCompatibleChat({
+    provider: 'cerebras',
+    keyName: 'CEREBRAS_API_KEY',
+    endpointUrl: 'https://api.cerebras.ai/v1/chat/completions',
+    model,
+    apiKey,
+    systemText,
+    userPayload,
+    kind,
+  });
+}
+
+async function callSingleMistralModel({ model, apiKey, systemText, userPayload, kind }) {
+  return callOpenAiCompatibleChat({
+    provider: 'mistral',
+    keyName: 'MISTRAL_API_KEY',
+    endpointUrl: 'https://api.mistral.ai/v1/chat/completions',
+    model,
+    apiKey,
+    systemText,
+    userPayload,
+    kind,
+  });
+}
+
 async function callSingleOpenAiModel({ model, apiKey, systemText, userPayload, kind }) {
   return callOpenAiCompatibleChat({
     provider: 'openai',
@@ -627,13 +753,10 @@ async function callSingleOpenAiModel({ model, apiKey, systemText, userPayload, k
 }
 
 /**
- * Multi-provider LLM router with REAL Auto rotation:
- * - auto:       Rotates across Groq -> OpenRouter -> OpenAI -> Gemini (all configured keys).
- * - groq:       Groq GPT-OSS (openai/gpt-oss-120b) only.
- * - openrouter: OpenRouter FREE ($0) models in order (deepseek -> llama -> qwen).
- * - openai:     OpenAI gpt-4o-mini only.
- * - gemini:     Gemini auto models only.
- * - exact model string: that exact model only.
+ * Multi-provider LLM router with strict cost-saving order:
+ *   Groq -> OpenRouter -> Gemini Low -> Gemini High -> Cerebras (last resort) -> Mistral (last resort)
+ * - NEVER uses Cerebras or Mistral if Groq / OpenRouter / Gemini worked.
+ * - NEVER uses OpenAI gpt-4o-mini in Auto rotation ($0 credits, always 429s).
  */
 export async function callGeminiWithRotation({
   systemText,
@@ -644,16 +767,20 @@ export async function callGeminiWithRotation({
   autoRotationIndex = 0,
   modelStats = null,
   providerStats = null,
+  providerConnections = null,
   trinidadDate = '',
   trinidadIso = '',
   inlineImages = [],
 }) {
   const stats = resetDailyModelRetirements(modelStats, trinidadDate);
   const pStats = normalizeProviderStats(providerStats);
+  const conns = normalizeProviderConnections(providerConnections);
   const mode = isValidProviderMode(providerMode) ? providerMode.trim() : 'auto';
   const geminiKey = getGeminiApiKey();
   const groqKey = getGroqApiKey();
   const openRouterKey = getOpenRouterApiKey();
+  const cerebrasKey = getCerebrasApiKey();
+  const mistralKey = getMistralApiKey();
   const openAiKey = getOpenAiApiKey();
   const rotIdx = Math.max(0, Number(autoRotationIndex) || 0);
   const nextAutoRotationIndex = mode === 'auto' ? (rotIdx + 1) % 1_000_000 : rotIdx;
@@ -661,40 +788,46 @@ export async function callGeminiWithRotation({
   const keyForProvider = (provider) => {
     if (provider === 'groq') return { apiKey: groqKey, keyName: 'GROQ_API_KEY' };
     if (provider === 'openrouter') return { apiKey: openRouterKey, keyName: 'OPENROUTER_API_KEY' };
+    if (provider === 'cerebras') return { apiKey: cerebrasKey, keyName: 'CEREBRAS_API_KEY' };
+    if (provider === 'mistral') return { apiKey: mistralKey, keyName: 'MISTRAL_API_KEY' };
     if (provider === 'openai') return { apiKey: openAiKey, keyName: 'OPENAI_API_KEY' };
     return { apiKey: geminiKey, keyName: 'GEMINI_API_KEY' };
   };
 
-  const getGeminiCandidates = (sourceList = GEMINI_AUTO_MODELS) => {
-    let gCandidates = sourceList.filter((m) => stats[m]?.retiredDate !== trinidadDate);
-    if (gCandidates.length === 0) {
-      console.warn('[CAPPYLORD] llm all active Gemini auto models retired for today — retrying full list');
+  const getProviderModelCandidates = (sourceList, label) => {
+    let candidates = sourceList.filter((m) => stats[m]?.retiredDate !== trinidadDate);
+    if (candidates.length === 0) {
+      console.warn(`[CAPPYLORD] llm all active ${label} models retired for today — retrying full list`);
       for (const m of sourceList) {
         if (stats[m]) {
           stats[m].retiredDate = null;
           stats[m].notFoundCount = 0;
         }
       }
-      gCandidates = [...sourceList];
+      candidates = [...sourceList];
     }
-    return gCandidates;
+    return candidates;
   };
 
   const plan = [];
 
   if (mode === 'auto') {
-    const interleaved = buildInterleavedAutoPlan({
+    const ordered = buildInterleavedAutoPlan({
       groqModels: GROQ_AUTO_MODELS,
-      openRouterModels: OPENROUTER_AUTO_MODELS,
-      openAiModels: OPENAI_AUTO_MODELS,
-      geminiModels: getGeminiCandidates(GEMINI_AUTO_MODELS),
+      openRouterModels: getProviderModelCandidates(OPENROUTER_AUTO_MODELS, 'OpenRouter'),
+      geminiLowModels: getProviderModelCandidates(GEMINI_LOW_MODELS, 'Gemini Low'),
+      geminiHighModels: getProviderModelCandidates(GEMINI_HIGH_MODELS, 'Gemini High'),
+      cerebrasModels: CEREBRAS_MODELS,
+      mistralModels: MISTRAL_MODELS,
       hasGroq: Boolean(groqKey),
       hasOpenRouter: Boolean(openRouterKey),
-      hasOpenAi: Boolean(openAiKey),
       hasGemini: Boolean(geminiKey),
-      rotIdx,
+      hasCerebras: Boolean(cerebrasKey),
+      hasMistral: Boolean(mistralKey),
+      cerebrasConnected: conns.cerebras,
+      mistralConnected: conns.mistral,
     });
-    for (const step of interleaved) {
+    for (const step of ordered) {
       const { apiKey, keyName } = keyForProvider(step.provider);
       plan.push({ provider: step.provider, model: step.model, apiKey, keyName });
     }
@@ -706,8 +839,28 @@ export async function callGeminiWithRotation({
     }
   } else if (mode === 'openrouter') {
     if (openRouterKey) {
-      for (const model of OPENROUTER_AUTO_MODELS) {
+      for (const model of getProviderModelCandidates(OPENROUTER_AUTO_MODELS, 'OpenRouter')) {
         plan.push({ provider: 'openrouter', model, apiKey: openRouterKey, keyName: 'OPENROUTER_API_KEY' });
+      }
+    }
+  } else if (mode === 'gemini') {
+    if (geminiKey) {
+      const gemLow = getProviderModelCandidates(GEMINI_LOW_MODELS, 'Gemini Low');
+      const gemHigh = getProviderModelCandidates(GEMINI_HIGH_MODELS, 'Gemini High');
+      for (const model of [...gemLow, ...gemHigh]) {
+        plan.push({ provider: 'gemini', model, apiKey: geminiKey, keyName: 'GEMINI_API_KEY' });
+      }
+    }
+  } else if (mode === 'cerebras') {
+    if (cerebrasKey && conns.cerebras) {
+      for (const model of CEREBRAS_MODELS) {
+        plan.push({ provider: 'cerebras', model, apiKey: cerebrasKey, keyName: 'CEREBRAS_API_KEY' });
+      }
+    }
+  } else if (mode === 'mistral') {
+    if (mistralKey && conns.mistral) {
+      for (const model of MISTRAL_MODELS) {
+        plan.push({ provider: 'mistral', model, apiKey: mistralKey, keyName: 'MISTRAL_API_KEY' });
       }
     }
   } else if (mode === 'openai') {
@@ -716,21 +869,22 @@ export async function callGeminiWithRotation({
         plan.push({ provider: 'openai', model, apiKey: openAiKey, keyName: 'OPENAI_API_KEY' });
       }
     }
-  } else if (mode === 'gemini') {
-    if (geminiKey) {
-      const rotatedGemini = rotateArray(getGeminiCandidates(GEMINI_AUTO_MODELS), rotIdx);
-      for (const model of rotatedGemini) {
-        plan.push({ provider: 'gemini', model, apiKey: geminiKey, keyName: 'GEMINI_API_KEY' });
-      }
-    }
   } else if (GROQ_MODELS.includes(mode)) {
     if (groqKey) plan.push({ provider: 'groq', model: mode, apiKey: groqKey, keyName: 'GROQ_API_KEY' });
   } else if (OPENROUTER_MODELS.includes(mode)) {
     if (openRouterKey) plan.push({ provider: 'openrouter', model: mode, apiKey: openRouterKey, keyName: 'OPENROUTER_API_KEY' });
-  } else if (OPENAI_MODELS.includes(mode)) {
-    if (openAiKey) plan.push({ provider: 'openai', model: mode, apiKey: openAiKey, keyName: 'OPENAI_API_KEY' });
   } else if (GEMINI_MODELS.includes(mode)) {
     if (geminiKey) plan.push({ provider: 'gemini', model: mode, apiKey: geminiKey, keyName: 'GEMINI_API_KEY' });
+  } else if (CEREBRAS_MODELS.includes(mode)) {
+    if (cerebrasKey && conns.cerebras) {
+      plan.push({ provider: 'cerebras', model: mode, apiKey: cerebrasKey, keyName: 'CEREBRAS_API_KEY' });
+    }
+  } else if (MISTRAL_MODELS.includes(mode)) {
+    if (mistralKey && conns.mistral) {
+      plan.push({ provider: 'mistral', model: mode, apiKey: mistralKey, keyName: 'MISTRAL_API_KEY' });
+    }
+  } else if (OPENAI_MODELS.includes(mode)) {
+    if (openAiKey) plan.push({ provider: 'openai', model: mode, apiKey: openAiKey, keyName: 'OPENAI_API_KEY' });
   }
 
   if (plan.length === 0) {
@@ -738,9 +892,27 @@ export async function callGeminiWithRotation({
     const missingMap = {
       groq: { keyName: 'GROQ_API_KEY', model: GROQ_AUTO_MODELS[0], err: 'GROQ_API_KEY missing (cannot call Groq GPT-OSS)' },
       openrouter: { keyName: 'OPENROUTER_API_KEY', model: OPENROUTER_AUTO_MODELS[0], err: 'OPENROUTER_API_KEY missing (cannot call OpenRouter)' },
-      openai: { keyName: 'OPENAI_API_KEY', model: OPENAI_AUTO_MODELS[0], err: 'OPENAI_API_KEY missing (cannot call OpenAI)' },
       gemini: { keyName: 'GEMINI_API_KEY', model: GEMINI_MODELS[0], err: 'GEMINI_API_KEY missing (cannot call Gemini)' },
-      auto: { keyName: 'LLM_API_KEYS', model: GROQ_AUTO_MODELS[0], err: 'No LLM API keys present (need GROQ_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY)' },
+      cerebras: {
+        keyName: 'CEREBRAS_API_KEY',
+        model: CEREBRAS_MODELS[0],
+        err: !conns.cerebras
+          ? 'Cerebras - Disconnected - Setup kept (click Reconnect in Admin to use)'
+          : 'CEREBRAS_API_KEY missing (cannot call Cerebras)',
+      },
+      mistral: {
+        keyName: 'MISTRAL_API_KEY',
+        model: MISTRAL_MODELS[0],
+        err: !conns.mistral
+          ? 'Mistral - Disconnected - Setup kept (click Reconnect in Admin to use)'
+          : 'MISTRAL_API_KEY missing (cannot call Mistral)',
+      },
+      openai: { keyName: 'OPENAI_API_KEY', model: OPENAI_AUTO_MODELS[0], err: 'OPENAI_API_KEY missing (cannot call OpenAI)' },
+      auto: {
+        keyName: 'LLM_API_KEYS',
+        model: GROQ_AUTO_MODELS[0],
+        err: 'No connected LLM API keys present (need GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY)',
+      },
     };
     const mInfo = missingMap[inferredProvider] || missingMap.auto;
     console.error(`[CAPPYLORD] llm SKIPPED (${kind}): ${mInfo.err}`);
@@ -750,7 +922,7 @@ export async function callGeminiWithRotation({
       keyName: mInfo.keyName,
       error: mInfo.err,
       attempts: [{ provider: inferredProvider === 'auto' ? 'groq' : inferredProvider, model: mInfo.model, keyName: mInfo.keyName, ok: false, status: 0, error: mInfo.err }],
-      rotationTrail: `Tried ${inferredProvider} -> failed (${mInfo.err})`,
+      rotationTrail: `${inferredProvider} failed (${mInfo.err})`,
       nextAutoRotationIndex,
       modelStats: stats,
       providerStats: pStats,
@@ -771,6 +943,11 @@ export async function callGeminiWithRotation({
     pStats[provider] = pStats[provider] || { calls: 0, ok: 0, errors: 0 };
     pStats[provider].calls += 1;
 
+    const isLastResort = provider === 'cerebras' || provider === 'mistral';
+    if (isLastResort && mode === 'auto') {
+      console.warn(`[CAPPYLORD] llm LAST RESORT | All free providers failed — using ${provider}/${model} (credit-based)`);
+    }
+
     const t0 = Date.now();
     let res;
     if (provider === 'gemini') {
@@ -785,6 +962,22 @@ export async function callGeminiWithRotation({
       });
     } else if (provider === 'openrouter') {
       res = await callSingleOpenRouterModel({
+        model,
+        apiKey,
+        systemText,
+        userPayload,
+        kind,
+      });
+    } else if (provider === 'cerebras') {
+      res = await callSingleCerebrasModel({
+        model,
+        apiKey,
+        systemText,
+        userPayload,
+        kind,
+      });
+    } else if (provider === 'mistral') {
+      res = await callSingleMistralModel({
         model,
         apiKey,
         systemText,
@@ -815,9 +1008,14 @@ export async function callGeminiWithRotation({
       rec.notFoundCount = 0;
       rec.lastError = null;
       pStats[provider].ok += 1;
+      if (provider !== 'openai' && pStats[provider].creditsDisabled) {
+        pStats[provider].creditsDisabled = false;
+        pStats[provider].disabledReason = null;
+        pStats[provider].disabledAt = null;
+      }
       attempts.push({ provider, model, keyName, ok: true, status: res.status, ms: elapsedMs });
       const rotationTrail = formatRotationTrail(attempts);
-      if (attempts.length > 1) {
+      if (attempts.length > 1 || isLastResort) {
         console.log(`[CAPPYLORD] llm ROTATION TRAIL | ${rotationTrail}`);
       } else {
         console.log(`[CAPPYLORD] llm OK | ${rotationTrail}`);
@@ -841,17 +1039,23 @@ export async function callGeminiWithRotation({
     rec.errors += 1;
     rec.lastError = res.error;
     pStats[provider].errors += 1;
+    if (provider === 'openai' && isNoCreditsError(res.status, res.error)) {
+      pStats.openai.creditsDisabled = true;
+      pStats.openai.disabledReason = 'OpenAI 429: no credits remaining (excluded from Auto)';
+      pStats.openai.disabledAt = trinidadIso || new Date().toISOString();
+    }
     lastError = `${provider}/${model} [${keyName}] status=${res.status || 0} (${elapsedMs}ms): ${res.error}`;
     lastStatus = res.status || 0;
     lastKeyName = keyName;
     attempts.push({ provider, model, keyName, ok: false, status: res.status || 0, ms: elapsedMs, error: res.error });
 
-    if (provider === 'gemini' && res.status === 404) {
+    if (res.status === 404 && (provider === 'gemini' || provider === 'openrouter')) {
       rec.notFoundCount += 1;
-      if (rec.notFoundCount >= 2) {
+      const threshold = provider === 'openrouter' ? 1 : 2;
+      if (rec.notFoundCount >= threshold) {
         rec.retiredDate = trinidadDate;
         console.warn(
-          `[CAPPYLORD] llm RETIRED for today (${trinidadDate}) | provider=gemini | model=${model} | reason=404 x${rec.notFoundCount}`
+          `[CAPPYLORD] llm RETIRED for today (${trinidadDate}) | provider=${provider} | model=${model} | reason=404 x${rec.notFoundCount}`
         );
       }
     }

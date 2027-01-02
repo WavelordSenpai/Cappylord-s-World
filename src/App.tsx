@@ -173,11 +173,18 @@ interface BackendState {
     gemini?: { calls?: number; ok?: number; errors?: number };
     groq?: { calls?: number; ok?: number; errors?: number };
     openrouter?: { calls?: number; ok?: number; errors?: number };
-    openai?: { calls?: number; ok?: number; errors?: number };
+    cerebras?: { calls?: number; ok?: number; errors?: number };
+    mistral?: { calls?: number; ok?: number; errors?: number };
+    openai?: { calls?: number; ok?: number; errors?: number; creditsDisabled?: boolean; disabledReason?: string | null };
   };
+  providerConnections?: { cerebras?: boolean; mistral?: boolean };
+  openAiCreditsDisabled?: boolean;
+  openAiDisabledReason?: string | null;
   hasGeminiKey?: boolean;
   hasGroqKey?: boolean;
   hasOpenRouterKey?: boolean;
+  hasCerebrasKey?: boolean;
+  hasMistralKey?: boolean;
   hasOpenAiKey?: boolean;
   hasGrokKey?: boolean;
   keyNamesPresent?: string[];
@@ -192,6 +199,8 @@ interface BackendState {
   autoGroqModels?: string[];
   availableOpenRouterModels?: string[];
   autoOpenRouterModels?: string[];
+  availableCerebrasModels?: string[];
+  availableMistralModels?: string[];
   availableOpenAiModels?: string[];
   autoOpenAiModels?: string[];
   emailsToday?: number;
@@ -280,10 +289,15 @@ const GROQ_MODEL_OPTIONS = [
 ];
 
 const OPENROUTER_MODEL_OPTIONS = [
-  'deepseek/deepseek-chat-v3-0324:free',
-  'meta-llama/llama-3.3-70b-instruct:free',
-  'qwen/qwen3-235b-a22b:free',
+  'openrouter/free',
+  'google/gemma-4-31b-it:free',
+  'z-ai/glm-5.3:free',
+  'nvidia/nemotron-3.5-lightning:free',
 ];
+
+const CEREBRAS_MODEL_OPTIONS = ['llama-3.3-70b'];
+
+const MISTRAL_MODEL_OPTIONS = ['mistral-small-latest'];
 
 const OPENAI_MODEL_OPTIONS = ['gpt-4o-mini'];
 
@@ -474,6 +488,10 @@ export default function App() {
   const [drawingImgStage, setDrawingImgStage] = useState<'svg' | 'cappy_png' | 'emoji'>('svg');
   const [highlightedBuildId, setHighlightedBuildId] = useState<string | null>(null);
   const [previewProviderMode, setPreviewProviderMode] = useState<string>(() => readStorage('cappy_preview_model') || 'auto');
+  const [previewProviderConnections, setPreviewProviderConnections] = useState<{ cerebras: boolean; mistral: boolean }>({
+    cerebras: false,
+    mistral: true,
+  });
 
   // Music Studio state (separate Cappy vs Visitor saves + shareable ?song= links)
   const [studioOpen, setStudioOpen] = useState(false);
@@ -1595,11 +1613,19 @@ export default function App() {
     const openRouterModels = liveState?.availableOpenRouterModels?.length
       ? liveState.availableOpenRouterModels
       : OPENROUTER_MODEL_OPTIONS;
+    const cerebrasModels = liveState?.availableCerebrasModels?.length
+      ? liveState.availableCerebrasModels
+      : CEREBRAS_MODEL_OPTIONS;
+    const mistralModels = liveState?.availableMistralModels?.length
+      ? liveState.availableMistralModels
+      : MISTRAL_MODEL_OPTIONS;
     const openAiModels = liveState?.availableOpenAiModels?.length
       ? liveState.availableOpenAiModels
       : OPENAI_MODEL_OPTIONS;
     const wantsGroq = target === 'groq' || groqModels.includes(target);
     const wantsOpenRouter = target === 'openrouter' || openRouterModels.includes(target);
+    const wantsCerebras = target === 'cerebras' || cerebrasModels.includes(target);
+    const wantsMistral = target === 'mistral' || mistralModels.includes(target);
     const wantsOpenAi = target === 'openai' || openAiModels.includes(target);
     if (mode !== 'live' || !backendUrl) {
       setPreviewProviderMode(target);
@@ -1613,6 +1639,22 @@ export default function App() {
     }
     if (wantsOpenRouter && liveState?.hasOpenRouterKey === false) {
       setActionMsg('No OPENROUTER_API_KEY in Render');
+      return;
+    }
+    if (wantsCerebras && !(liveState?.providerConnections?.cerebras)) {
+      setActionMsg('Cerebras - Disconnected - Setup kept (click Reconnect first).');
+      return;
+    }
+    if (wantsCerebras && liveState?.hasCerebrasKey === false) {
+      setActionMsg('No CEREBRAS_API_KEY in Render');
+      return;
+    }
+    if (wantsMistral && (liveState?.providerConnections?.mistral ?? true) === false) {
+      setActionMsg('Mistral - Disconnected - Setup kept (click Reconnect first).');
+      return;
+    }
+    if (wantsMistral && liveState?.hasMistralKey === false) {
+      setActionMsg('No MISTRAL_API_KEY in Render');
       return;
     }
     if (wantsOpenAi && liveState?.hasOpenAiKey === false) {
@@ -1648,6 +1690,8 @@ export default function App() {
         hasGeminiKey?: boolean;
         hasGroqKey?: boolean;
         hasOpenRouterKey?: boolean;
+        hasCerebrasKey?: boolean;
+        hasMistralKey?: boolean;
         hasOpenAiKey?: boolean;
         hasGrokKey?: boolean;
         keyNamesPresent?: string[];
@@ -1661,6 +1705,10 @@ export default function App() {
               hasGroqKey: typeof switchData.hasGroqKey === 'boolean' ? switchData.hasGroqKey : prev.hasGroqKey,
               hasOpenRouterKey:
                 typeof switchData.hasOpenRouterKey === 'boolean' ? switchData.hasOpenRouterKey : prev.hasOpenRouterKey,
+              hasCerebrasKey:
+                typeof switchData.hasCerebrasKey === 'boolean' ? switchData.hasCerebrasKey : prev.hasCerebrasKey,
+              hasMistralKey:
+                typeof switchData.hasMistralKey === 'boolean' ? switchData.hasMistralKey : prev.hasMistralKey,
               hasOpenAiKey: typeof switchData.hasOpenAiKey === 'boolean' ? switchData.hasOpenAiKey : prev.hasOpenAiKey,
               hasGrokKey: typeof switchData.hasGrokKey === 'boolean' ? switchData.hasGrokKey : prev.hasGrokKey,
               keyNamesPresent: Array.isArray(switchData.keyNamesPresent) ? switchData.keyNamesPresent : prev.keyNamesPresent,
@@ -1673,6 +1721,53 @@ export default function App() {
       await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
       setActionMsg('Failed to switch provider.');
+    }
+  };
+
+  const handleToggleProviderConnection = async (provider: 'cerebras' | 'mistral', connected: boolean) => {
+    if (authRole !== 'admin') return;
+    if (mode !== 'live' || !backendUrl) {
+      setPreviewProviderConnections((prev) => ({ ...prev, [provider]: connected }));
+      setActionMsg(`${provider === 'cerebras' ? 'Cerebras' : 'Mistral'} ${connected ? 'reconnected' : 'disconnected — setup kept'} (preview).`);
+      return;
+    }
+    try {
+      const res = await fetch(`${backendUrl}/api/provider/connection`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ provider, connected }),
+      });
+      if (res.status === 401) {
+        setConnectError('Admin passport required');
+        setConnectOpen(true);
+        return;
+      }
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+        setActionMsg(errJson?.error || `HTTP ${res.status}`);
+        return;
+      }
+      const data = (await res.json().catch(() => ({}))) as {
+        providerConnections?: { cerebras?: boolean; mistral?: boolean };
+        providerMode?: string;
+      };
+      setLiveState((prev) =>
+        prev
+          ? {
+              ...prev,
+              providerConnections: data.providerConnections || prev.providerConnections,
+              providerMode: data.providerMode || prev.providerMode,
+            }
+          : prev
+      );
+      setActionMsg(
+        connected
+          ? `${provider === 'cerebras' ? 'Cerebras' : 'Mistral'} reconnected (last resort).`
+          : `${provider === 'cerebras' ? 'Cerebras' : 'Mistral'} disconnected — setup kept.`
+      );
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+    } catch {
+      setActionMsg('Failed to update provider connection.');
     }
   };
 
@@ -2476,6 +2571,12 @@ export default function App() {
   const openRouterModelsList = liveState?.availableOpenRouterModels?.length
     ? liveState.availableOpenRouterModels
     : OPENROUTER_MODEL_OPTIONS;
+  const cerebrasModelsList = liveState?.availableCerebrasModels?.length
+    ? liveState.availableCerebrasModels
+    : CEREBRAS_MODEL_OPTIONS;
+  const mistralModelsList = liveState?.availableMistralModels?.length
+    ? liveState.availableMistralModels
+    : MISTRAL_MODEL_OPTIONS;
   const openAiModelsList = liveState?.availableOpenAiModels?.length
     ? liveState.availableOpenAiModels
     : OPENAI_MODEL_OPTIONS;
@@ -2488,6 +2589,10 @@ export default function App() {
       ? 'groq'
       : rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
       ? 'openrouter'
+      : rawProviderMode === 'cerebras' || cerebrasModelsList.includes(rawProviderMode)
+      ? 'cerebras'
+      : rawProviderMode === 'mistral' || mistralModelsList.includes(rawProviderMode)
+      ? 'mistral'
       : rawProviderMode === 'openai' || openAiModelsList.includes(rawProviderMode)
       ? 'openai'
       : 'gemini';
@@ -2500,6 +2605,10 @@ export default function App() {
       ? 'Groq'
       : activeProviderKey === 'openrouter'
       ? 'OpenRouter'
+      : activeProviderKey === 'cerebras'
+      ? 'Cerebras'
+      : activeProviderKey === 'mistral'
+      ? 'Mistral'
       : activeProviderKey === 'openai'
       ? 'OpenAI'
       : activeProviderKey === 'fallback'
@@ -2512,6 +2621,10 @@ export default function App() {
          ? groqModelsList[0]
          : activeProviderKey === 'openrouter'
          ? openRouterModelsList[0]
+         : activeProviderKey === 'cerebras'
+         ? cerebrasModelsList[0]
+         : activeProviderKey === 'mistral'
+         ? mistralModelsList[0]
          : activeProviderKey === 'openai'
          ? openAiModelsList[0]
          : activeProviderKey === 'fallback'
@@ -2520,12 +2633,18 @@ export default function App() {
     : (geminiModelsList.includes(rawProviderMode) ||
        groqModelsList.includes(rawProviderMode) ||
        openRouterModelsList.includes(rawProviderMode) ||
+       cerebrasModelsList.includes(rawProviderMode) ||
+       mistralModelsList.includes(rawProviderMode) ||
        openAiModelsList.includes(rawProviderMode)
        ? rawProviderMode
        : (activeProviderKey === 'groq'
           ? groqModelsList[0]
           : activeProviderKey === 'openrouter'
           ? openRouterModelsList[0]
+          : activeProviderKey === 'cerebras'
+          ? cerebrasModelsList[0]
+          : activeProviderKey === 'mistral'
+          ? mistralModelsList[0]
           : activeProviderKey === 'openai'
           ? openAiModelsList[0]
           : geminiModelsList[0]));
@@ -2553,6 +2672,10 @@ export default function App() {
       ? 'groq'
       : rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
       ? 'openrouter'
+      : rawProviderMode === 'cerebras' || cerebrasModelsList.includes(rawProviderMode)
+      ? 'cerebras'
+      : rawProviderMode === 'mistral' || mistralModelsList.includes(rawProviderMode)
+      ? 'mistral'
       : rawProviderMode === 'openai' || openAiModelsList.includes(rawProviderMode)
       ? 'openai'
       : 'auto';
@@ -2560,6 +2683,8 @@ export default function App() {
     geminiModelsList.includes(rawProviderMode) ||
     groqModelsList.includes(rawProviderMode) ||
     openRouterModelsList.includes(rawProviderMode) ||
+    cerebrasModelsList.includes(rawProviderMode) ||
+    mistralModelsList.includes(rawProviderMode) ||
     openAiModelsList.includes(rawProviderMode)
       ? rawProviderMode
       : 'auto';
@@ -4044,7 +4169,15 @@ export default function App() {
                 hasGeminiKey={liveState?.hasGeminiKey}
                 hasGroqKey={liveState?.hasGroqKey}
                 hasOpenRouterKey={liveState?.hasOpenRouterKey}
+                hasCerebrasKey={liveState?.hasCerebrasKey}
+                hasMistralKey={liveState?.hasMistralKey}
                 hasOpenAiKey={liveState?.hasOpenAiKey}
+                openAiCreditsDisabled={Boolean(
+                  liveState?.openAiCreditsDisabled ?? liveState?.providerStats?.openai?.creditsDisabled
+                )}
+                openAiDisabledReason={
+                  liveState?.openAiDisabledReason ?? liveState?.providerStats?.openai?.disabledReason ?? null
+                }
                 hasGrokKey={liveState?.hasGrokKey}
                 keyNamesPresent={liveState?.keyNamesPresent || []}
                 lastProvider={liveState?.lastProvider || null}
@@ -4054,7 +4187,17 @@ export default function App() {
                 geminiModelsList={geminiModelsList}
                 groqModelsList={groqModelsList}
                 openRouterModelsList={openRouterModelsList}
+                cerebrasModelsList={cerebrasModelsList}
+                mistralModelsList={mistralModelsList}
                 openAiModelsList={openAiModelsList}
+                providerConnections={
+                  isLive
+                    ? {
+                        cerebras: Boolean(liveState?.providerConnections?.cerebras),
+                        mistral: liveState?.providerConnections?.mistral ?? true,
+                      }
+                    : previewProviderConnections
+                }
                 callsToday={liveState?.callsToday}
                 callsCap={liveState?.callsCap}
                 emailsToday={liveState?.emailsToday}
@@ -4077,6 +4220,7 @@ export default function App() {
                 artPieces={liveState?.artPieces || []}
                 npcDiscovery={liveState?.npcDiscovery || null}
                 onSwitchProvider={handleSwitchProvider}
+                onToggleProviderConnection={handleToggleProviderConnection}
                 onRefillBowl={handleRefillBowl}
                 onSaveNow={handleSaveNow}
                 onTestEmail={handleTestEmail}

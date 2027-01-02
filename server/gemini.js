@@ -21,18 +21,24 @@ import {
 } from './needs.js';
 import {
   AUTO_PROVIDER_ORDER,
+  CEREBRAS_MODELS,
+  DEFAULT_PROVIDER_CONNECTIONS,
   GEMINI_MODELS,
   GROQ_MODELS,
+  MISTRAL_MODELS,
   OPENAI_MODELS,
   OPENROUTER_MODELS,
   callGeminiWithRotation,
   getGeminiModelName,
+  hasCerebrasApiKey,
   hasGeminiApiKey,
   hasGroqApiKey,
+  hasMistralApiKey,
   hasOpenAiApiKey,
   hasOpenRouterApiKey,
   isValidProvider,
   isValidProviderMode,
+  normalizeProviderConnections,
 } from './llm.js';
 import {
   ALLOWED_DECOR_KINDS,
@@ -51,17 +57,23 @@ import { splitLongTextIntoChunks } from './linkViewer.js';
 
 export {
   AUTO_PROVIDER_ORDER,
+  CEREBRAS_MODELS,
+  DEFAULT_PROVIDER_CONNECTIONS,
   GEMINI_MODELS,
   GROQ_MODELS,
+  MISTRAL_MODELS,
   OPENAI_MODELS,
   OPENROUTER_MODELS,
   getGeminiModelName,
+  hasCerebrasApiKey,
   hasGeminiApiKey,
   hasGroqApiKey,
+  hasMistralApiKey,
   hasOpenAiApiKey,
   hasOpenRouterApiKey,
   isValidProvider,
   isValidProviderMode,
+  normalizeProviderConnections,
 };
 const CATEGORY_KEYS = Object.keys(CONFIG.categories);
 
@@ -513,6 +525,7 @@ export async function decideWithGemini({
   autoRotationIndex = 0,
   modelStats = null,
   providerStats = null,
+  providerConnections = null,
 }) {
   const allPlaces = getAllPlaces(world);
   const unvisitedPlaces = allPlaces
@@ -751,6 +764,7 @@ export async function decideWithGemini({
     autoRotationIndex,
     modelStats,
     providerStats,
+    providerConnections,
     trinidadDate: trinidadNow.date,
     trinidadIso: trinidadNow.iso,
     inlineImages,
@@ -826,6 +840,7 @@ export async function dreamWithGemini({
   autoRotationIndex = 0,
   modelStats = null,
   providerStats = null,
+  providerConnections = null,
 }) {
   const systemText = [
     'You are CAPPYLORD waking from 02:00-05:00 night sleep in Tunapuna, Trinidad.',
@@ -876,6 +891,7 @@ export async function dreamWithGemini({
     autoRotationIndex,
     modelStats,
     providerStats,
+    providerConnections,
     trinidadDate: trinidadNow.date,
     trinidadIso: trinidadNow.iso,
   });
