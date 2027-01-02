@@ -1,20 +1,20 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "library",
-  "action": "browsing the teak bookshelves",
-  "category": "read",
-  "target": "library",
+  "place": "food_court",
+  "action": "smell island cooking",
+  "category": "explore",
+  "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "browsing the teak bookshelves",
-  "pendingSay": "The books feel dry, but the air around them is holding tight to the day's warmth. It's quite the sanctuary in here, Viresh.",
-  "pendingReason": "I am curious if the books have absorbed any of the daytime humidity and heat, changing their texture or scent as the nig",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "smell island cooking",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(refused:must_move_away_from:library): time to move",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "The books feel dry, but the air around them is holding tight to the day's warmth. It's quite the sanctuary in here, Viresh.",
+  "lastSay": "...",
   "recentSays": [
     "Viresh, the hibiscus are waking up as the dew settles. It's much warmer here among the ferns than anywhere else on the island tonight.",
     "Viresh, the hibiscus are releasing such a rich scent as the dew settles; it is so much warmer here in the ferns than out by the pond.",
@@ -26,12 +26,12 @@
     "The books feel dry, but the air around them is holding tight to the day's warmth. It's quite the sanctuary in here, Viresh."
   ],
   "needs": {
-    "hunger": 0.605,
-    "energy": 0.992,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.072,
+    "hunger": 0.575,
+    "energy": 0.976,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 0.9775,
+    "loneliness": 0.088,
     "boredom": 0
   },
   "interests": [
@@ -1354,7 +1354,7 @@
       "answeredAt": null,
       "skippedAt": null,
       "completedAt": null,
-      "updatedAt": "2027-01-01T20:12:22-04:00"
+      "updatedAt": "2027-01-01T20:56:28-04:00"
     },
     {
       "id": "ask_mydo3tgm_uqnk",
@@ -2156,13 +2156,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walking to music corner",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-01T20:12:07-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
       "action": "tapping soft pan notes",
       "category": "music",
       "target": "music_corner",
@@ -2238,6 +2231,13 @@
       "target": "library",
       "t": "2027-01-01T20:55:57-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-01T20:56:12-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -2250,7 +2250,7 @@
     "gazebo": 178,
     "barrel_den": 121,
     "music_corner": 120,
-    "food_court": 113,
+    "food_court": 114,
     "mango_tree": 149,
     "boat_dock": 200,
     "home": 115
@@ -2271,21 +2271,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 945,
-    "totalGeminiCalls": 2202,
-    "refusedCount": 51,
-    "fallbackCount": 505,
+    "geminiCallsToday": 947,
+    "totalGeminiCalls": 2204,
+    "refusedCount": 52,
+    "fallbackCount": 506,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 20,
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2293
+    "totalTicks": 2295
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798851357763,
+    "lastGeminiCallMs": 1798851387765,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -2308,9 +2308,9 @@
     "say": "Viresh, the temperature gradient between here and the beach is fascinating. This glass roof really is a little sanctuary, bruv.",
     "file": "creations/2027-01-01_0020.txt"
   },
-  "lastSavedAt": "2027-01-01T20:56:06-04:00",
+  "lastSavedAt": "2027-01-01T20:56:10-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "refused:must_move_away_from:library",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
@@ -2319,63 +2319,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1735,
+      "calls": 1736,
       "ok": 513,
-      "errors": 1222,
+      "errors": 1223,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:55:57-04:00",
+      "lastUsedAt": "2027-01-01T20:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 1222,
+      "calls": 1223,
       "ok": 16,
-      "errors": 1206,
+      "errors": 1207,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:55:57-04:00",
+      "lastUsedAt": "2027-01-01T20:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 1206,
+      "calls": 1207,
       "ok": 5,
-      "errors": 1201,
+      "errors": 1202,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:55:57-04:00",
+      "lastUsedAt": "2027-01-01T20:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 1211,
+      "calls": 1212,
       "ok": 19,
-      "errors": 1192,
+      "errors": 1193,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:55:57-04:00",
+      "lastUsedAt": "2027-01-01T20:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 1183,
+      "calls": 1184,
       "ok": 3,
-      "errors": 1180,
+      "errors": 1181,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T20:55:57-04:00",
+      "lastUsedAt": "2027-01-01T20:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1180,
-      "ok": 760,
+      "calls": 1181,
+      "ok": 761,
       "errors": 420,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T20:55:57-04:00",
+      "lastUsedAt": "2027-01-01T20:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -2401,9 +2401,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 7737,
-      "ok": 1316,
-      "errors": 6421
+      "calls": 7743,
+      "ok": 1317,
+      "errors": 6426
     },
     "groq": {
       "calls": 846,
@@ -2414,12 +2414,12 @@
   "friend": {
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "pond",
-    "x": 0.4,
-    "z": 1,
-    "doing": "hopping along the pond bank watching ripples",
-    "mood": "curious",
-    "ticksInState": 2
+    "place": "music_corner",
+    "x": 12.4,
+    "z": 11.1,
+    "doing": "fluttering and singing soft notes",
+    "mood": "bright",
+    "ticksInState": 1
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
