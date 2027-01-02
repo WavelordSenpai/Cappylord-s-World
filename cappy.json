@@ -3,22 +3,22 @@
   "name": "CAPPYLORD",
   "place": "gazebo",
   "travel": {
-    "active": false,
-    "mode": null,
-    "fromPlace": "pond",
-    "toPlace": "pond",
+    "active": true,
+    "mode": "boat",
+    "fromPlace": "gazebo",
+    "toPlace": "costa_azul",
     "fromRegion": "island",
-    "toRegion": "island",
-    "startedAt": null,
-    "startedAtMs": null,
+    "toRegion": "beach_country",
+    "startedAt": "2027-01-02T10:28:47-04:00",
+    "startedAtMs": 1798900127524,
     "durationMs": 150000,
-    "etaMs": null,
+    "etaMs": 1798900277524,
     "arrivedAt": null,
-    "progress": 0,
-    "phase": "idle",
-    "ticketId": null,
+    "progress": 0.2,
+    "phase": "en_route",
+    "ticketId": "tkt_iotus_1",
     "landingAck": null,
-    "seq": 0
+    "seq": 1
   },
   "cityDoors": {
     "nightclubOpen": false,
@@ -63,7 +63,7 @@
     "history": []
   },
   "behaviorChoicesLog": [],
-  "coins": 50,
+  "coins": 42,
   "npcRuntime": {
     "pilot_maya": {
       "id": "pilot_maya",
@@ -82,16 +82,16 @@
     "capt_cruz": {
       "id": "capt_cruz",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 0,
+      "phraseIdx": 2,
       "deflectIdx": 0,
       "loopCount": 0,
-      "speakCount": 0,
+      "speakCount": 2,
       "talkedByCappyCount": 0,
-      "seenInScene": false,
+      "seenInScene": true,
       "repeatNoticeCount": 0,
-      "lastLine": null,
-      "lastSpokeAt": null,
-      "lastLocation": "boat"
+      "lastLine": "Harbour buoy ahead—sea breeze smells like salt and sugarcane.",
+      "lastSpokeAt": "2027-01-02T10:29:17-04:00",
+      "lastLocation": "onboard_boat"
     },
     "conductor_mateo": {
       "id": "conductor_mateo",
@@ -234,7 +234,36 @@
       "lastLocation": "garden"
     }
   },
-  "npcLog": [],
+  "npcLog": [
+    {
+      "id": "npc_myeiotvx_wcyt",
+      "npcId": "capt_cruz",
+      "npcName": "Capt. Cruz",
+      "kind": "human",
+      "role": "Harbour Captain",
+      "location": "onboard_boat",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Ahoy there, Cappy! Steady wake behind the stern today.",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:28:47-04:00"
+    },
+    {
+      "id": "npc_myeiph13_az7h",
+      "npcId": "capt_cruz",
+      "npcName": "Capt. Cruz",
+      "kind": "human",
+      "role": "Harbour Captain",
+      "location": "onboard_boat",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Harbour buoy ahead—sea breeze smells like salt and sugarcane.",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:29:17-04:00"
+    }
+  ],
   "npcKnowledge": {
     "talkedNpcIds": [],
     "learnedLessons": {},
@@ -242,35 +271,35 @@
     "buskingPerformedCount": 0,
     "npcTalkEvents": []
   },
-  "action": "walking toward the warm gazebo",
+  "action": "watch turquoise wake",
   "category": "explore",
   "target": "gazebo",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "walking toward the warm gazebo",
-  "pendingSay": "Viresh, leaving the breezy pier behind and heading over to the Gazebo with Pico still snoozing on my back. Let's see how much heat the stone firepit radiates compared to the open lagoon. Pure chill wavelord energy, bruv.",
-  "pendingReason": "Moving from the breezy pier to the sheltered gazebo firepit to test temperature differences.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "lastAction": "watch turquoise wake",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(groq/llama-3.3-70b-versatile: network/timeout: TypeError: Ca): onboard boat",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Viresh, leaving the breezy pier behind and heading over to the Gazebo with Pico still snoozing on my back. Let's see how much heat the stone firepit radiates compared to the open lagoon. Pure chill wavelord energy, bruv.",
+  "lastSay": "...",
   "recentSays": [
-    "Viresh, testing the moist soil underneath the garden's hibiscus bed with Pico still snoozing on my back. The enclosed teak fence keeps the air right around the plants surprisingly steady. Pure chill wavelord energy, bruv.",
     "Stepping quietly out of the garden and heading over to the Pond. With Pico still sound asleep on my back, I want to feel how the emerald water holds its heat tonight.",
     "Viresh, floating right here in the center of the Pond while Pico keeps his sleepy perch on my back. The water's surface temperature is holding a really steady, quiet baseline tonight. Pure chill wavelord energy, bruv.",
     "Viresh, still floating quietly in the Pond with Pico snoozing on my back. The thermal buffer of the emerald water is rock-solid tonight, even with the night breeze. It feels like the safest, most stable pocket of heat on the whole island.",
     "Viresh, heading out toward the Pier with Pico still resting sound asleep on my back. Let's see how the air temperature changes out over the open wooden planks above the lagoon. Pure chill wavelord energy, bruv.",
     "Viresh, standing out on the weathered teak planks of the Pier with Pico still resting sound asleep on my back. The lagoon air here feels noticeably crisper and more exposed than the thermal buffer back at the Pond. Pure chill wavelord energy, bruv.",
     "Viresh, standing still on the edge of the Pier while Pico rests sound asleep on my back. The lagoon breeze cuts across the wooden slats much sharper than the sheltered air by the pond. Pure chill wavelord energy, bruv.",
-    "Viresh, leaving the breezy pier behind and heading over to the Gazebo with Pico still snoozing on my back. Let's see how much heat the stone firepit radiates compared to the open lagoon. Pure chill wavelord energy, bruv."
+    "Viresh, leaving the breezy pier behind and heading over to the Gazebo with Pico still snoozing on my back. Let's see how much heat the stone firepit radiates compared to the open lagoon. Pure chill wavelord energy, bruv.",
+    "Viresh, I'm settled into the Gazebo cushions now, letting the firepit warmth soak in while Pico and the rest of the crew snooze nearby. It is a world of difference from the pier; the stone here holds onto the heat so well. It is a perfect spot for some late-night reflection on these thermal pockets."
   ],
   "needs": {
-    "hunger": 0.535,
-    "energy": 0.96,
+    "hunger": 0.49,
+    "energy": 0.976,
     "joy": 0.99,
     "curiosity": 0.988,
-    "chill": 0.9575,
+    "chill": 0.9775,
     "loneliness": 1,
     "boredom": 0
   },
@@ -345,14 +374,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:17:02-04:00",
-      "place": "pond",
-      "action": "walking down toward the pond",
-      "reflection": "Pico is still asleep on my back as we head down from the cliff toward the calm emerald waters of the pond.",
-      "learned": "lookout: Transitioning from the cliff to the pond lets us compare air-exposed stone thermal mass against water buoyancy.",
-      "curiosityQuestion": "Does the pond water hold a more stable temperature overnight than the stone platform at the cliff?"
-    },
     {
       "t": "2027-01-02T10:17:17-04:00",
       "place": "pond",
@@ -584,6 +605,14 @@
       "reflection": "The pier air is brisk, so heading over to the shelter of the Gazebo will give me a better sense of how the firepit warms the banquette.",
       "learned": "Gazebo: The stone firepit creates a warm, localized shelter that cuts off the sharp edge of night drafts.",
       "curiosityQuestion": "Does the Gazebo firepit create a wider thermal pocket than the garden beds?"
+    },
+    {
+      "t": "2027-01-02T10:27:47-04:00",
+      "place": "gazebo",
+      "action": "loafing by the firepit",
+      "reflection": "The firepit in the Gazebo is radiating a steady, comforting warmth that makes the stone banquette feel incredibly stable against the cooling night air.",
+      "learned": "Gazebo: The stone firepit provides steady localized heat that shelters the banquette from cool night air.",
+      "curiosityQuestion": "Could I build a small teak sensor frame here to measure exactly how far the fire's warmth extends?"
     }
   ],
   "creatorAsks": [
@@ -2723,15 +2752,6 @@
   ],
   "talkMessages": [
     {
-      "id": "msg_myc1ivzk",
-      "from": "viresh",
-      "speaker": "creator_Viresh (admin)",
-      "senderName": "Viresh",
-      "text": "Hey can u build me a sword and leave it outside for me to see ...stay nesr it a bit",
-      "t": "2026-12-31T16:52:44-04:00",
-      "seenByCappy": true
-    },
-    {
       "id": "rep_myc1lvx4",
       "from": "cappy",
       "speaker": "cappy",
@@ -3207,7 +3227,17 @@
       "senderName": "Viresh",
       "text": "Hey Cappy, it's me, Viresh. Just wanted to catch you up, because we built a lot for you while you were chilling. You don't have to do any of this right now, it's all up to you, but I wanted you to know it's there: We built you new places to explore. You're not just stuck in Palm Grove anymore. There's City Life Island - streets, shops, a cafe, Harbour Bistro restaurant, Club Tide nightclub, taxi s",
       "t": "2027-01-02T10:28:09-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
+    },
+    {
+      "id": "rep_myeiok3a",
+      "from": "cappy",
+      "speaker": "cappy",
+      "text": "Viresh, I'm settled into the Gazebo cushions now, letting the firepit warmth soak in while Pico and the rest of the crew snooze nearby. It is a world of difference from the pier; the stone here holds onto the heat so well. It is a perfect spot for some late-night reflection on these thermal pockets.",
+      "t": "2027-01-02T10:27:47-04:00",
+      "replyToId": "msg_myeio0ug",
+      "replyToSpeaker": "creator_Viresh (admin)",
+      "replyToName": "Viresh"
     }
   ],
   "creatorNotes": [
@@ -3230,8 +3260,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "Does the Gazebo firepit create a wider thermal pocket than the garden beds?",
-  "lastReflection": "The pier air is brisk, so heading over to the shelter of the Gazebo will give me a better sense of how the firepit warms the banquette.",
+  "openQuestion": "Could I build a small teak sensor frame here to measure exactly how far the fire's warmth extends?",
+  "lastReflection": "The firepit in the Gazebo is radiating a steady, comforting warmth that makes the stone banquette feel incredibly stable against the cooling night air.",
   "wants": [
     {
       "id": "w2",
@@ -3476,27 +3506,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "walking down toward the gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-02T10:23:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "resting near the firepit",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-02T10:23:32-04:00",
-      "by": "gemini-3.6-flash"
-    },
-    {
-      "action": "stoking the glowing embers softly",
-      "category": "rest",
-      "target": "gazebo",
-      "t": "2027-01-02T10:23:47-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "strolling toward the garden",
       "category": "explore",
       "target": "garden",
@@ -3558,6 +3567,27 @@
       "target": "gazebo",
       "t": "2027-01-02T10:27:32-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "loafing by the firepit",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2027-01-02T10:27:47-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "look around carefully",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-02T10:28:47-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "watch turquoise wake",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-02T10:29:02-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -3567,7 +3597,7 @@
     "lookout": 218,
     "library": 187,
     "garden": 220,
-    "gazebo": 222,
+    "gazebo": 223,
     "barrel_den": 135,
     "music_corner": 130,
     "food_court": 126,
@@ -3591,22 +3621,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 131,
-    "totalGeminiCalls": 2554,
+    "geminiCallsToday": 134,
+    "totalGeminiCalls": 2557,
     "refusedCount": 60,
-    "fallbackCount": 522,
+    "fallbackCount": 524,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2645
+    "totalTicks": 2648
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798900067521,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798900157524,
+    "consecutiveGeminiErrors": 3
   },
   "sleep": {
     "isSleeping": false,
@@ -3628,84 +3658,84 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:28:09-04:00",
+  "lastSavedAt": "2027-01-02T10:28:25-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "groq/llama-3.3-70b-versatile: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "llama-3.3-70b-versatile",
-  "lastModel": "gemini-3.5-flash-lite",
+  "providerMode": "auto",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2083,
+      "calls": 2084,
       "ok": 615,
-      "errors": 1468,
+      "errors": 1469,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T10:27:32-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T10:27:47-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1468,
+      "calls": 1469,
       "ok": 23,
-      "errors": 1445,
+      "errors": 1446,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:25:32-04:00",
+      "lastUsedAt": "2027-01-02T10:27:47-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1445,
+      "calls": 1446,
       "ok": 15,
-      "errors": 1430,
+      "errors": 1431,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:25:32-04:00",
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-02T10:27:47-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1440,
+      "calls": 1441,
       "ok": 19,
-      "errors": 1421,
+      "errors": 1422,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:25:32-04:00",
+      "lastUsedAt": "2027-01-02T10:27:47-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1412,
+      "calls": 1413,
       "ok": 3,
-      "errors": 1409,
+      "errors": 1410,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:25:32-04:00",
+      "lastUsedAt": "2027-01-02T10:27:47-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1409,
-      "ok": 984,
+      "calls": 1410,
+      "ok": 985,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:25:32-04:00",
+      "lastUsedAt": "2027-01-02T10:27:47-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 431,
+      "calls": 434,
       "ok": 0,
-      "errors": 431,
+      "errors": 434,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T10:01:13-04:00",
+      "lastUsedAt": "2027-01-02T10:29:17-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.1-8b-instant": {
@@ -3721,14 +3751,14 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9257,
-      "ok": 1659,
-      "errors": 7598
+      "calls": 9263,
+      "ok": 1660,
+      "errors": 7603
     },
     "groq": {
-      "calls": 859,
+      "calls": 862,
       "ok": 0,
-      "errors": 859
+      "errors": 862
     }
   },
   "friend": {
@@ -3736,13 +3766,13 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "gazebo",
-    "x": 10.6,
-    "z": -11.5,
-    "behavior": "perched_back",
-    "perchTarget": "back",
-    "doing": "resting completely still on Cappy's back",
-    "mood": "sleepy",
-    "ticksInState": 339
+    "x": 0.7,
+    "z": 0.9,
+    "behavior": "perched_head",
+    "perchTarget": "head",
+    "doing": "perched still on Cappy's head onboard the boat",
+    "mood": "curious",
+    "ticksInState": 0
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
@@ -6025,10 +6055,10 @@
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
-      "status": "unread",
-      "readAt": null,
-      "repliedAt": null,
-      "replyText": null,
+      "status": "read",
+      "readAt": "2027-01-02T10:27:47-04:00",
+      "repliedAt": "2027-01-02T10:27:47-04:00",
+      "replyText": "Viresh, I'm settled into the Gazebo cushions now, letting the firepit warmth soak in while Pico and the rest of the crew snooze nearby. It is a world of difference from the pier; the stone here holds onto the heat so well. It is a perfect spot for some late-night reflection on these thermal pockets.",
       "providerUsed": "gemini"
     }
   ],
@@ -6039,52 +6069,52 @@
       "name": "Pico",
       "species": "yellow keskidee bird",
       "place": "gazebo",
-      "x": 10.6,
-      "z": -11.5,
-      "behavior": "perched_back",
-      "perchTarget": "back",
-      "doing": "resting completely still on Cappy's back",
-      "mood": "sleepy",
-      "ticksInState": 339
+      "x": 0.7,
+      "z": 0.9,
+      "behavior": "perched_head",
+      "perchTarget": "head",
+      "doing": "perched still on Cappy's head onboard the boat",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
       "place": "gazebo",
-      "x": 10.5,
-      "z": -14.1,
+      "x": 0.4,
+      "z": -1,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "tucked gently inside shell nearby",
-      "mood": "sleepy",
-      "ticksInState": 44
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
       "place": "gazebo",
-      "x": 8.6,
-      "z": -11.4,
+      "x": -0.8,
+      "z": 0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "curled up calmly beside Cappy",
-      "mood": "sleepy",
-      "ticksInState": 44
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
       "place": "gazebo",
-      "x": 8.7,
-      "z": -13.7,
+      "x": -0.8,
+      "z": -0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "resting softly near Cappy",
-      "mood": "sleepy",
-      "ticksInState": 44
+      "doing": "riding calmly onboard the boat beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     }
   ]
 }
