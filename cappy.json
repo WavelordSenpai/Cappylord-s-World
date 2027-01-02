@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "food_court",
+  "place": "home",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -677,20 +677,20 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 75,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12664, please reduce your"
+      "ms": 67,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12704, please reduce your"
     }
   ],
   "lastFallbackReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organi)",
-  "lastAnsweredAt": "2027-01-02T12:09:37-04:00",
-  "action": "sit under thatch roof",
+  "lastAnsweredAt": "2027-01-02T12:12:37-04:00",
+  "action": "rest inside Home",
   "category": "rest",
-  "target": "food_court",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "sit under thatch roof",
+  "lastAction": "rest inside Home",
   "pendingSay": "...",
   "pendingReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request ",
   "pendingBy": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )",
@@ -707,13 +707,13 @@
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 0.91,
+    "hunger": 0.88,
     "energy": 1,
     "joy": 0.99,
-    "curiosity": 0.988,
+    "curiosity": 0.976,
     "chill": 1,
-    "loneliness": 0.032,
-    "boredom": 0.62
+    "loneliness": 0.008,
+    "boredom": 0.74
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3951,108 +3951,108 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "browse thatched fruit stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-02T12:06:52-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
-    {
-      "action": "sit under thatch roof",
-      "category": "rest",
-      "target": "food_court",
-      "t": "2027-01-02T12:07:07-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
     {
       "action": "tap the hand drum",
       "category": "music",
       "target": "music_corner",
-      "t": "2027-01-02T12:07:22-04:00",
+      "t": "2027-01-02T12:09:52-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
       "action": "rest inside Home",
       "category": "rest",
       "target": "home",
-      "t": "2027-01-02T12:07:37-04:00",
+      "t": "2027-01-02T12:10:07-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
       "action": "curl up on cushions",
       "category": "sleep",
       "target": "barrel_den",
-      "t": "2027-01-02T12:07:52-04:00",
+      "t": "2027-01-02T12:10:22-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
       "action": "pick fresh mango",
       "category": "eat",
       "target": "market",
-      "t": "2027-01-02T12:08:07-04:00",
+      "t": "2027-01-02T12:10:37-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
       "action": "smell island cooking",
       "category": "explore",
       "target": "food_court",
-      "t": "2027-01-02T12:08:22-04:00",
+      "t": "2027-01-02T12:10:52-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
       "action": "tap the hand drum",
       "category": "music",
       "target": "music_corner",
-      "t": "2027-01-02T12:08:37-04:00",
+      "t": "2027-01-02T12:11:07-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
       "action": "look out window at Pond",
       "category": "explore",
       "target": "home",
-      "t": "2027-01-02T12:08:52-04:00",
+      "t": "2027-01-02T12:11:22-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
-      "action": "curl up on cushions",
-      "category": "sleep",
+      "action": "watch mosaic lanterns",
+      "category": "rest",
       "target": "barrel_den",
-      "t": "2027-01-02T12:09:07-04:00",
+      "t": "2027-01-02T12:11:37-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
       "action": "browse thatched fruit stalls",
       "category": "explore",
       "target": "market",
-      "t": "2027-01-02T12:09:22-04:00",
+      "t": "2027-01-02T12:11:52-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     },
     {
-      "action": "sit under thatch roof",
-      "category": "rest",
+      "action": "smell island cooking",
+      "category": "explore",
       "target": "food_court",
-      "t": "2027-01-02T12:09:37-04:00",
+      "t": "2027-01-02T12:12:07-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
+    },
+    {
+      "action": "tap the hand drum",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T12:12:22-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-02T12:12:37-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     }
   ],
   "placeVisits": {
     "pond": 517,
     "lido_beach": 166,
-    "market": 145,
+    "market": 147,
     "lookout": 218,
     "library": 190,
     "garden": 221,
     "gazebo": 223,
-    "barrel_den": 145,
-    "music_corner": 144,
-    "food_court": 145,
+    "barrel_den": 147,
+    "music_corner": 147,
+    "food_court": 147,
     "mango_tree": 158,
     "boat_dock": 215,
-    "home": 144,
+    "home": 147,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4073,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 438,
-    "totalGeminiCalls": 2861,
+    "geminiCallsToday": 450,
+    "totalGeminiCalls": 2873,
     "refusedCount": 117,
-    "fallbackCount": 785,
+    "fallbackCount": 797,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 2956
+    "totalTicks": 2968
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798906177633,
-    "consecutiveGeminiErrors": 28
+    "lastGeminiCallMs": 1798906357654,
+    "consecutiveGeminiErrors": 40
   },
   "sleep": {
     "isSleeping": false,
@@ -4110,24 +4110,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:06:27-04:00",
+  "lastSavedAt": "2027-01-02T12:09:37-04:00",
   "lastSaveOk": true,
-  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (75ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12664, please reduce your",
+  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (67ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12704, please reduce your",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "openai/gpt-oss-120b",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 13,
+  "forcedFailStreak": 25,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 126,
+      "calls": 138,
       "ok": 0,
-      "errors": 126,
+      "errors": 138,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12664, please reduce your",
-      "lastUsedAt": "2027-01-02T12:09:37-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12704, please reduce your",
+      "lastUsedAt": "2027-01-02T12:12:37-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4253,9 +4253,9 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 991,
+      "calls": 1003,
       "ok": 0,
-      "errors": 991
+      "errors": 1003
     },
     "openrouter": {
       "calls": 6,
@@ -4277,14 +4277,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "market",
-    "x": 2.6,
-    "z": 15.6,
+    "place": "music_corner",
+    "x": 13.3,
+    "z": 13.3,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 65
+    "ticksInState": 77
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6648,53 +6648,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "market",
-      "x": 2.6,
-      "z": 15.6,
+      "place": "music_corner",
+      "x": 13.3,
+      "z": 13.3,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 65
+      "ticksInState": 77
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "market",
-      "x": 2.5,
-      "z": 13,
+      "place": "music_corner",
+      "x": 13.2,
+      "z": 10.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 65
+      "ticksInState": 77
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "market",
-      "x": 0.6,
-      "z": 15.7,
+      "place": "music_corner",
+      "x": 11.3,
+      "z": 13.4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 65
+      "ticksInState": 77
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "market",
-      "x": 0.7,
-      "z": 13.4,
+      "place": "music_corner",
+      "x": 11.4,
+      "z": 11.1,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 65
+      "ticksInState": 77
     }
   ],
   "emergencyMealsUsed": {}
