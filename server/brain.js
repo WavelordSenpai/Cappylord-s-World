@@ -10,6 +10,7 @@
 import {
   CONFIG,
   GENTLE_VISIT_PROMPTS,
+  TRAVEL_MODES,
   WORLD_PLACES,
   applyActionCompletionNeeds,
   applyActionSelectionNeeds,
@@ -17,6 +18,8 @@ import {
   createInitialState,
   ensureLockedSheet,
   getMoodLabel,
+  getRecommendedTravelMode,
+  getTravelPlaceRegion,
   getTrinidadNow,
   isSleepTime,
   isValidPlace,
@@ -67,8 +70,25 @@ import { ingestMediaPayload } from './mediaPipeline.js';
 import {
   buildSpatialAwareness,
   createInitialFriend,
+  createInitialFriends,
   stepFriendNpc,
+  stepFriendsNpc,
 } from './awareness.js';
+import {
+  ensureNpcKnowledge,
+  ensureNpcState,
+  getActiveNpcsAtCurrentScene,
+  getNpcDiscoverySummary,
+  stepCityAndTransitNpcs,
+  talkToNpc,
+} from './npcEngine.js';
+import {
+  ECONOMY,
+  applyCityChoice,
+  computeModerationTrend,
+  earnCoinsAtBusker,
+  getTicketCost,
+} from './cityChoices.js';
 import {
   getCachedEnvSnapshot,
   getRealTrinidadWeather,
@@ -112,7 +132,8 @@ export class CappyBrain {
     this.saveTimer = null;
     this.ready = false;
     this.lastBootError = null;
-    this.friend = createInitialFriend('mango_tree');
+    this.friends = createInitialFriends('pond');
+    this.friend = this.friends[0] || createInitialFriend('mango_tree');
     this.telemetry = null;
     this.lastStuckLogMs = 0;
     this.lastCreatorSeenMs = 0;
@@ -227,6 +248,62 @@ export class CappyBrain {
               ...loaded.state.creatorLog.filter((e) => e && e.kind !== 'question').slice(-1000),
             ].sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')))
           : [],
+        passports: Array.isArray(loaded.state.passports) ? loaded.state.passports : [],
+        souvenirs: Array.isArray(loaded.state.souvenirs) ? loaded.state.souvenirs : [],
+        travelJournal: Array.isArray(loaded.state.travelJournal) ? loaded.state.travelJournal : [],
+        jetLagged: Boolean(loaded.state.jetLagged),
+        fullBelly: Boolean(loaded.state.fullBelly),
+        missedLastTrain: Boolean(loaded.state.missedLastTrain),
+        slowUntilMs: Number.isFinite(Number(loaded.state.slowUntilMs)) ? Number(loaded.state.slowUntilMs) : 0,
+        lastBuskAtMs: Number.isFinite(Number(loaded.state.lastBuskAtMs)) ? Number(loaded.state.lastBuskAtMs) : 0,
+        artStudio:
+          loaded.state.artStudio && typeof loaded.state.artStudio === 'object'
+            ? { ...defaults.artStudio, ...loaded.state.artStudio, location: 'mango_tree' }
+            : defaults.artStudio,
+        artPieces: Array.isArray(loaded.state.artPieces) ? loaded.state.artPieces : [],
+        museumGallery:
+          loaded.state.museumGallery && typeof loaded.state.museumGallery === 'object'
+            ? {
+                shelvesCount: Math.max(4, Number(loaded.state.museumGallery.shelvesCount) || 4),
+                items: Array.isArray(loaded.state.museumGallery.items)
+                  ? loaded.state.museumGallery.items
+                  : [],
+              }
+            : defaults.museumGallery,
+        cityChoices:
+          loaded.state.cityChoices && typeof loaded.state.cityChoices === 'object'
+            ? {
+                activeChoice: loaded.state.cityChoices.activeChoice || null,
+                history: Array.isArray(loaded.state.cityChoices.history)
+                  ? loaded.state.cityChoices.history.slice(-100)
+                  : [],
+              }
+            : defaults.cityChoices,
+        behaviorChoicesLog: Array.isArray(loaded.state.behaviorChoicesLog)
+          ? loaded.state.behaviorChoicesLog.slice(-200)
+          : [],
+        npcKnowledge:
+          loaded.state.npcKnowledge && typeof loaded.state.npcKnowledge === 'object'
+            ? {
+                talkedNpcIds: Array.isArray(loaded.state.npcKnowledge.talkedNpcIds)
+                  ? loaded.state.npcKnowledge.talkedNpcIds
+                  : [],
+                learnedLessons:
+                  loaded.state.npcKnowledge.learnedLessons && typeof loaded.state.npcKnowledge.learnedLessons === 'object'
+                    ? loaded.state.npcKnowledge.learnedLessons
+                    : {},
+                buskingDiscovery: ['never_learned', 'learned_from_busker', 'learned_on_own'].includes(
+                  loaded.state.npcKnowledge.buskingDiscovery
+                )
+                  ? loaded.state.npcKnowledge.buskingDiscovery
+                  : 'never_learned',
+                buskingPerformedCount: Math.max(0, Number(loaded.state.npcKnowledge.buskingPerformedCount) || 0),
+                npcTalkEvents: Array.isArray(loaded.state.npcKnowledge.npcTalkEvents)
+                  ? loaded.state.npcKnowledge.npcTalkEvents.slice(-100)
+                  : [],
+              }
+            : ensureNpcKnowledge({}),
+        coins: Number.isFinite(Number(loaded.state.coins)) ? Math.max(0, Number(loaded.state.coins)) : 50,
       };
       // Migrate legacy target place IDs cleanly while preserving Cappy's custom places
       if (this.state.target && !findAnyPlace(this.state.target, this.world)) {
@@ -252,12 +329,55 @@ export class CappyBrain {
       this.dirty = true;
     }
 
+    if (!this.state.cityDoors || typeof this.state.cityDoors !== 'object') {
+      this.state.cityDoors = { nightclubOpen: false, restaurantOpen: false, shopsOpen: false, hotelOpen: false };
+    } else {
+      this.state.cityDoors = {
+        nightclubOpen: Boolean(this.state.cityDoors.nightclubOpen),
+        restaurantOpen: Boolean(this.state.cityDoors.restaurantOpen),
+        shopsOpen: Boolean(this.state.cityDoors.shopsOpen),
+        hotelOpen: Boolean(this.state.cityDoors.hotelOpen),
+      };
+    }
+    ensureNpcState(this.state);
+
     this.summaryText =
       loaded.summaryText ||
-      'CAPPYLORD just woke up in Tunapuna, Trinidad. Viresh Singh (The.Wavelord) is his creator.\nHe has 13 real places to explore and has not discovered his own hobbies yet.';
+      'CAPPYLORD just woke up in Tunapuna, Trinidad. Viresh Singh (The.Wavelord) is his creator.\nHe has 13 island places plus boats, planes, and trains to City Life Island, and 4 animal friends.';
     this.diaryByDate.set(tr.date, (loaded.diaryEntries || []).slice(-CONFIG.maxDiaryInRam));
-    if (loaded.state?.friend && typeof loaded.state.friend === 'object') {
-      this.friend = loaded.state.friend;
+    if (Array.isArray(loaded.state?.friends) && loaded.state.friends.length >= 4) {
+      this.friends = loaded.state.friends;
+    } else {
+      this.friends = createInitialFriends(this.state.place);
+      if (loaded.state?.friend && typeof loaded.state.friend === 'object') {
+        this.friends[0] = { ...this.friends[0], ...loaded.state.friend, id: 'pico', name: 'Pico' };
+      }
+    }
+    this.friend = this.friends[0];
+    this.state.friends = this.friends;
+    this.state.friend = this.friend;
+    if (!this.state.travel || typeof this.state.travel !== 'object') {
+      this.state.travel = {
+        active: false,
+        mode: null,
+        fromPlace: this.state.place,
+        toPlace: this.state.place,
+        fromRegion: getTravelPlaceRegion(this.state.place),
+        toRegion: getTravelPlaceRegion(this.state.place),
+        startedAt: null,
+        startedAtMs: null,
+        durationMs: CONFIG.travelDurationMs,
+        etaMs: null,
+        arrivedAt: null,
+        progress: 0,
+        phase: 'idle',
+        ticketId: null,
+        landingAck: null,
+        seq: 0,
+      };
+    } else {
+      // Complete any overdue transit (or legacy instant-active state missing etaMs) on boot
+      this.syncTravelProgress(Date.now(), tr);
     }
     await getRealTrinidadWeather(tr, true);
 
@@ -400,6 +520,427 @@ export class CappyBrain {
       by: 'viresh',
     });
     return { ok: true, pendingInvite: this.state.pendingInvite };
+  }
+
+  beginRealTransit({ fromPlace, toPlace, mode, initiatedBy = 'viresh', tr = getTrinidadNow(), nowMs = Date.now() }) {
+    const prevRegion = getTravelPlaceRegion(fromPlace);
+    const nextRegion = getTravelPlaceRegion(toPlace);
+    const durationMs = CONFIG.travelDurationMs;
+    const prevSeq = Number(this.state.travel?.seq) || 0;
+    const ticketId = `tkt_${nowMs.toString(36).slice(-5)}_${prevSeq + 1}`;
+
+    this.state.travel = {
+      active: true,
+      mode,
+      fromPlace,
+      toPlace,
+      fromRegion: prevRegion,
+      toRegion: nextRegion,
+      startedAt: tr.iso,
+      startedAtMs: nowMs,
+      durationMs,
+      etaMs: nowMs + durationMs,
+      arrivedAt: null,
+      progress: 0,
+      phase: 'boarding',
+      ticketId,
+      landingAck: null,
+      seq: prevSeq + 1,
+    };
+
+    const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+    const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+    this.friends = stepFriendsNpc(this.friends, fromPlace, allPlacesNow, envNow, this.state);
+    this.state.friends = this.friends;
+    this.friend = this.friends[0];
+    this.state.friend = this.friend;
+
+    // Immediate onboard crew greeting when ticket starts
+    stepCityAndTransitNpcs(this.state, tr);
+
+    const destObj = findAnyPlace(toPlace, this.world);
+    const destLabel = destObj?.name || toPlace;
+    const minsLabel = `${Math.max(1, Math.round(durationMs / 60_000 * 10) / 10)}m`;
+    this.state.action = `boarding ${mode} to ${destLabel}`.slice(0, 46);
+    this.state.category = 'explore';
+    this.state.target = fromPlace;
+    this.state.insideHome = false;
+    this.state.pendingReason = `Ticket ${ticketId} booked (${mode}, ~${minsLabel} journey)`;
+    this.state.lastSay = `All aboard the ${mode}! Bound for ${destLabel}.`;
+    this.state.pendingSay = this.state.lastSay;
+    this.dirty = true;
+    this.logEvent(`Booked ${mode} ticket ${fromPlace} -> ${toPlace} (${minsLabel})`);
+    this.pushDiary(tr, {
+      place: fromPlace,
+      action: `ticket_${mode}`,
+      reason: `${initiatedBy} booked ${mode} ticket to ${destLabel} (~${minsLabel})`,
+      say: `All aboard the ${mode}! Heading to ${destLabel}.`,
+      by: initiatedBy,
+    });
+    return this.state.travel;
+  }
+
+  completeTravelArrival(tr = getTrinidadNow(), nowMs = Date.now()) {
+    const tState = this.state?.travel;
+    if (!tState || !tState.active) return false;
+    const destObj = findAnyPlace(tState.toPlace, this.world) || WORLD_PLACES[0];
+    const destId = destObj.id;
+    const destRegion = getTravelPlaceRegion(destId);
+    const mode = tState.mode || 'boat';
+    const destWorldLabel =
+      destRegion === 'city'
+        ? 'City Life Island'
+        : destRegion === 'beach_country'
+        ? 'Costa Azul'
+        : destRegion === 'mountain_country'
+        ? 'Andes Ridge'
+        : destRegion === 'snow_country'
+        ? 'Frosthaven'
+        : 'Home Island';
+    const countryName = destObj.country || (destRegion === 'island' ? 'Tunapuna, Trinidad' : destWorldLabel);
+    const ackLine =
+      mode === 'plane'
+        ? `I have landed in ${destWorldLabel} at ${destObj.name}!`
+        : mode === 'train'
+        ? `Train arrived — I have landed in ${destWorldLabel} at ${destObj.name}!`
+        : `Boat docked — I have landed in ${destWorldLabel} at ${destObj.name}!`;
+
+    this.state.place = destId;
+    this.state.target = destId;
+    this.state.insideHome = destId === 'home' && Boolean(this.state.homeDoorOpen);
+    this.state.ticksAtCurrentPlace = 1;
+    this.state.placeVisits = this.state.placeVisits || {};
+    this.state.placeVisits[destId] = (this.state.placeVisits[destId] || 0) + 1;
+
+    const fromRegion = tState.fromRegion || getTravelPlaceRegion(tState.fromPlace);
+    const crossedRegion = fromRegion !== destRegion;
+
+    // 1. Passport + stamps (only when arriving in a region outside Home Island)
+    this.state.passports = Array.isArray(this.state.passports) ? this.state.passports : [];
+    if (destRegion !== 'island' && !this.state.passports.some((p) => p.placeId === destId)) {
+      this.state.passports.push({
+        placeId: destId,
+        name: destObj.name,
+        country: countryName,
+        mode,
+        stampText: `Passport Stamp: ${destObj.name} (${countryName}) via ${mode.toUpperCase()} on ${tr.date}`,
+        t: tr.iso,
+      });
+    }
+
+    // 2. Souvenirs (max 1 souvenir per visited destination country/region, never Home Island)
+    this.state.souvenirs = Array.isArray(this.state.souvenirs) ? this.state.souvenirs : [];
+    if (destRegion !== 'island' && !this.state.souvenirs.some((s) => s.country === countryName)) {
+      this.state.souvenirs.push({
+        id: `souv_${destRegion}`,
+        name: `${countryName} Keepsake`,
+        placeId: destId,
+        country: countryName,
+        description: `Brought back from ${destObj.name} (${countryName}) after arriving by ${mode}.`,
+        t: tr.iso,
+      });
+    }
+
+    // 3. Travel Journal (recorded cleanly on cross-region trips)
+    this.state.travelJournal = Array.isArray(this.state.travelJournal) ? this.state.travelJournal : [];
+    if (crossedRegion) {
+      const journalText = `Travelled from ${tState.fromPlace} to ${destObj.name} (${countryName}) by ${mode}.`;
+      this.state.travelJournal.push({
+        placeId: destId,
+        name: destObj.name,
+        country: countryName,
+        text: journalText,
+        mode,
+        t: tr.iso,
+      });
+      if (this.state.travelJournal.length > 100) {
+        this.state.travelJournal = this.state.travelJournal.slice(-100);
+      }
+    }
+
+    // 4. Jet lag / tiredness only after real cross-region journey
+    if (crossedRegion) {
+      this.state.jetLagged = true;
+      this.state.needs = this.state.needs || {};
+      this.state.needs.energy = Math.max(0.1, (this.state.needs.energy || 0.8) - 0.18);
+    }
+
+    // 5. Stamp real got-home time on recent unresolved City Life choice logs (Admin-only record)
+    if (destRegion === 'island' && Array.isArray(this.state.behaviorChoicesLog)) {
+      for (let i = this.state.behaviorChoicesLog.length - 1; i >= 0; i--) {
+        const entry = this.state.behaviorChoicesLog[i];
+        if (!entry) continue;
+        if (entry.gotHomeTime === 'Still in City Life' || String(entry.gotHomeTime || '').startsWith('Heading home')) {
+          entry.gotHomeTime = tr.displayTime || tr.iso;
+          break;
+        }
+      }
+      this.state.missedLastTrain = false;
+    }
+
+    this.state.travel = {
+      ...tState,
+      active: false,
+      arrivedAt: tr.iso,
+      progress: 1,
+      phase: 'arrived',
+      landingAck: ackLine,
+    };
+
+    const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+    const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+    this.friends = stepFriendsNpc(this.friends, destId, allPlacesNow, envNow, this.state);
+    this.state.friends = this.friends;
+    this.friend = this.friends[0];
+    this.state.friend = this.friend;
+
+    // Trigger city local NPC greeting cleanly on arrival in City Life
+    stepCityAndTransitNpcs(this.state, tr);
+
+    if (this.world?.memories) {
+      this.world.memories.push({
+        t: tr.iso,
+        place: destId,
+        note: `${ackLine} (${mode} from ${tState.fromPlace})`.slice(0, 180),
+      });
+      if (this.world.memories.length > 200) this.world.memories = this.world.memories.slice(-200);
+      this.dirtyWorld = true;
+    }
+
+    const arrivalSay = crossedRegion
+      ? `${ackLine} Phew, that trip made me a bit tired — I should rest soon.`
+      : ackLine;
+    this.state.action = crossedRegion
+      ? `landed at ${destObj.name} (tired)`.slice(0, 46)
+      : `landed at ${destObj.name}`.slice(0, 46);
+    this.state.lastAction = this.state.action;
+    this.state.category = 'explore';
+    this.state.pendingReason = `Landed at ${destObj.name} via ${mode}`;
+    this.state.lastSay = arrivalSay;
+    this.state.pendingSay = arrivalSay;
+    this.recordSay(arrivalSay);
+    this.dirty = true;
+    this.logEvent(`Landed via ${mode} at ${destObj.name}${crossedRegion ? ' [Jet-lagged]' : ''}`);
+    this.pushDiary(tr, {
+      place: destId,
+      action: crossedRegion ? `landed_${mode}_jetlag` : `landed_${mode}`,
+      reason: `Completed ${mode} journey from ${tState.fromPlace} -> ${destId}`,
+      say: arrivalSay,
+      by: 'system',
+    });
+    return true;
+  }
+
+  syncTravelProgress(nowMs = Date.now(), tr = getTrinidadNow(new Date(nowMs))) {
+    const tState = this.state?.travel;
+    if (!tState || !tState.active) return { inTransit: false, arrivedJustNow: false };
+
+    if (!Number.isFinite(tState.etaMs) || !Number.isFinite(tState.startedAtMs)) {
+      this.completeTravelArrival(tr, nowMs);
+      return { inTransit: false, arrivedJustNow: true };
+    }
+
+    const dur = Math.max(1000, Number(tState.durationMs) || CONFIG.travelDurationMs);
+    const rawProg = (nowMs - tState.startedAtMs) / dur;
+    const progress = Math.max(0, Math.min(1, Math.round(rawProg * 1000) / 1000));
+    tState.progress = progress;
+    tState.phase =
+      progress < 0.14 ? 'boarding' : progress < 0.80 ? 'en_route' : progress < 1 ? 'landing' : 'arrived';
+
+    if (nowMs >= tState.etaMs) {
+      this.completeTravelArrival(tr, nowMs);
+      return { inTransit: false, arrivedJustNow: true };
+    }
+    return { inTransit: true, arrivedJustNow: false };
+  }
+
+  async travelToPlace(placeInput, modeInput = null) {
+    const nowMs = Date.now();
+    const tr = getTrinidadNow(new Date(nowMs));
+    this.syncTravelProgress(nowMs, tr);
+
+    if (this.state.travel?.active) {
+      const remSec = Math.max(1, Math.ceil((this.state.travel.etaMs - nowMs) / 1000));
+      return {
+        ok: false,
+        error: `Already in transit by ${this.state.travel.mode} (${remSec}s left). No teleporting or skipping mid-journey!`,
+      };
+    }
+
+    const matched = findAnyPlace(placeInput, this.world);
+    if (!matched) {
+      return { ok: false, error: 'invalid_place' };
+    }
+    const prevPlace = this.state.place;
+    const prevRegion = getTravelPlaceRegion(prevPlace);
+    const nextRegion = getTravelPlaceRegion(matched.id);
+    const chosenMode =
+      TRAVEL_MODES.includes(String(modeInput || '').trim().toLowerCase())
+        ? String(modeInput).trim().toLowerCase()
+        : getRecommendedTravelMode(prevPlace, matched.id) || (prevRegion !== nextRegion ? 'boat' : null);
+
+    if (prevRegion !== nextRegion) {
+      const modeFinal = chosenMode || 'boat';
+      const ticketCost = getTicketCost(modeFinal);
+      const coinsNow = Number.isFinite(Number(this.state.coins)) ? Math.max(0, Number(this.state.coins)) : ECONOMY.STARTING_COINS;
+      if (coinsNow < ticketCost) {
+        return {
+          ok: false,
+          error: `Need ${ticketCost} coins for a ${modeFinal} ticket (have ${coinsNow}). Save coins or play music at Busker Corner (+${ECONOMY.BUSK_REWARD} coins).`,
+          coins: coinsNow,
+          ticketCost,
+        };
+      }
+      this.state.coins = coinsNow - ticketCost;
+      const travelRecord = this.beginRealTransit({
+        fromPlace: prevPlace,
+        toPlace: matched.id,
+        mode: modeFinal,
+        initiatedBy: 'viresh',
+        tr,
+        nowMs,
+      });
+      await this.flushMemory(`ticket: ${modeFinal} to ${matched.id} (-${ticketCost} coins)`);
+      return {
+        ok: true,
+        inTransit: true,
+        ticketCost,
+        coins: this.state.coins,
+        place: this.state.place,
+        travel: travelRecord,
+        friends: this.friends,
+        state: this.getPublicState('admin'),
+      };
+    }
+
+    // Same-region local walk (Island <-> Island OR City <-> City)
+    this.state.place = matched.id;
+    this.state.target = matched.id;
+    this.state.insideHome = matched.id === 'home' && Boolean(this.state.homeDoorOpen);
+    this.state.ticksAtCurrentPlace = 1;
+    this.state.placeVisits = this.state.placeVisits || {};
+    this.state.placeVisits[matched.id] = (this.state.placeVisits[matched.id] || 0) + 1;
+
+    const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+    const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+    this.friends = stepFriendsNpc(this.friends, matched.id, allPlacesNow, envNow, this.state);
+    this.state.friends = this.friends;
+    this.friend = this.friends[0];
+    this.state.friend = this.friend;
+    if (nextRegion === 'city') stepCityAndTransitNpcs(this.state, tr);
+
+    this.state.action = `walk to ${matched.name}`.slice(0, 46);
+    this.state.category = 'explore';
+    this.state.pendingReason = `Viresh guided walk to ${matched.name}`;
+    this.state.lastError = null;
+    this.dirty = true;
+    this.logEvent(`Walked locally to ${matched.name}`);
+    this.pushDiary(tr, {
+      place: matched.id,
+      action: 'go_to',
+      reason: `Walked from ${prevPlace} -> ${matched.id}`,
+      say: `Arrived at ${matched.name}.`,
+      by: 'viresh',
+    });
+
+    await this.flushMemory(`walk: ${matched.id}`);
+    return {
+      ok: true,
+      inTransit: false,
+      place: matched.id,
+      travel: this.state.travel,
+      friends: this.friends,
+      state: this.getPublicState('admin'),
+    };
+  }
+
+  async talkToWorldNpc(npcId, message = '', { role = 'guest', guestName = 'Friend' } = {}) {
+    if (!this.state) return { ok: false, error: 'not_ready' };
+    const tr = getTrinidadNow();
+    const speaker = role === 'admin' ? 'Viresh' : this.sanitizeGuestName(guestName);
+    const res = talkToNpc({ state: this.state, npcId, message, speaker, tr });
+    if (!res.ok) return res;
+    this.dirty = true;
+    this.logEvent(`NPC ${res.npc.name}: "${res.reply.text.slice(0, 70)}"`);
+    return {
+      ...res,
+      npcs: getActiveNpcsAtCurrentScene(this.state),
+      recentNpcDialogue: (this.state.npcLog || []).slice(-20).reverse(),
+    };
+  }
+
+  async setCityDoor(doorKey, openState = null) {
+    if (!this.state) return { ok: false, error: 'not_ready' };
+    if (!['nightclubOpen', 'restaurantOpen', 'shopsOpen', 'hotelOpen'].includes(doorKey)) {
+      return { ok: false, error: 'invalid_city_door' };
+    }
+    if (!this.state.cityDoors || typeof this.state.cityDoors !== 'object') {
+      this.state.cityDoors = { nightclubOpen: false, restaurantOpen: false, shopsOpen: false, hotelOpen: false };
+    }
+    const nextVal = typeof openState === 'boolean' ? openState : !Boolean(this.state.cityDoors[doorKey]);
+    this.state.cityDoors[doorKey] = nextVal;
+    this.dirty = true;
+    const tr = getTrinidadNow();
+    this.pushDiary(tr, {
+      place: this.state.place,
+      action: nextVal ? 'open_city_door' : 'close_city_door',
+      reason: `Door ${doorKey} set to ${nextVal ? 'open' : 'closed'}`,
+      say: nextVal ? 'door clicked open' : 'door clicked shut',
+      by: 'system',
+    });
+    return { ok: true, cityDoors: this.state.cityDoors };
+  }
+
+  async rideCityTaxi(destPlaceInput) {
+    if (!this.state) return { ok: false, error: 'not_ready' };
+    if (this.state.travel?.active) {
+      return { ok: false, error: 'Cannot hail taxi while travelling across the sea!' };
+    }
+    if (getTravelPlaceRegion(this.state.place) !== 'city') {
+      return { ok: false, error: 'Yellow taxis only operate inside City Life Island.' };
+    }
+    const matched = findAnyPlace(destPlaceInput, this.world);
+    if (!matched || getTravelPlaceRegion(matched.id) !== 'city') {
+      return { ok: false, error: 'Choose a destination on City Life Island.' };
+    }
+    const taxiCost = this.state.missedLastTrain ? ECONOMY.MISSED_TRAIN_TAXI_SURCHARGE : ECONOMY.TAXI_COST;
+    const coinsNow = Number.isFinite(Number(this.state.coins)) ? Math.max(0, Number(this.state.coins)) : ECONOMY.STARTING_COINS;
+    if (coinsNow < taxiCost) {
+      return {
+        ok: false,
+        error: `Need ${taxiCost} coins for a yellow taxi (have ${coinsNow}). Walk or play music at Busker Corner (+${ECONOMY.BUSK_REWARD} coins).`,
+        coins: coinsNow,
+      };
+    }
+    this.state.coins = coinsNow - taxiCost;
+    const tr = getTrinidadNow();
+    const prev = this.state.place;
+    this.state.place = matched.id;
+    this.state.target = matched.id;
+    this.state.ticksAtCurrentPlace = 1;
+    this.state.placeVisits = this.state.placeVisits || {};
+    this.state.placeVisits[matched.id] = (this.state.placeVisits[matched.id] || 0) + 1;
+
+    const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
+    const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
+    this.friends = stepFriendsNpc(this.friends, matched.id, allPlacesNow, envNow, this.state);
+    this.state.friends = this.friends;
+    this.friend = this.friends[0];
+    this.state.friend = this.friend;
+    talkToNpc({ state: this.state, npcId: 'driver_sam', message: `Take us to ${matched.name}!`, speaker: 'taxi', tr });
+
+    this.state.action = `taxi to ${matched.name}`.slice(0, 46);
+    this.state.category = 'explore';
+    this.state.lastSay = `Hopped in a yellow cab to ${matched.name} (-${taxiCost} coins, ${this.state.coins} left)!`;
+    this.dirty = true;
+    this.logEvent(`Taxi ride: ${prev} -> ${matched.id} (-${taxiCost} coins)`);
+    return {
+      ok: true,
+      place: matched.id,
+      coins: this.state.coins,
+      taxiCost,
+      state: this.getPublicState('admin'),
+    };
   }
 
   async respondToProposal(decisionInput) {
@@ -1780,7 +2321,7 @@ export class CappyBrain {
 
   async chooseAndExecuteNext(tr, nowMs, triggerReason) {
     const emailGate = canSendEmail(this.state, tr, nowMs);
-    const mustMove = (this.state.ticksAtCurrentPlace || 0) >= CONFIG.maxTicksAtPlace;
+    const mustMove = !this.state.travel?.active && (this.state.ticksAtCurrentPlace || 0) >= CONFIG.maxTicksAtPlace;
     let decision = null;
     let fallbackReason = null;
 
@@ -1797,6 +2338,7 @@ export class CappyBrain {
         world: this.world,
         env: envNow,
         friend: this.friend,
+        friends: this.friends,
         telemetry: this.telemetry,
         allPlaces: allPlacesNow,
       });
@@ -2024,14 +2566,104 @@ export class CappyBrain {
         if (toolRes.askQuestionText) {
           this.recordCreatorAsk(toolRes.askQuestionText, tr);
         }
-        if (toolRes.doorAction === 'open') {
-          this.state.homeDoorOpen = true;
-          this.dirty = true;
-        } else if (toolRes.doorAction === 'close') {
-          this.state.homeDoorOpen = false;
+        if (toolRes.doorAction === 'open' || toolRes.doorAction === 'close') {
+          const isOpen = toolRes.doorAction === 'open';
+          if (toolRes.doorTarget === 'nightclub') {
+            this.state.cityDoors.nightclubOpen = isOpen;
+          } else if (toolRes.doorTarget === 'restaurant') {
+            this.state.cityDoors.restaurantOpen = isOpen;
+          } else if (toolRes.doorTarget === 'shops') {
+            this.state.cityDoors.shopsOpen = isOpen;
+          } else if (toolRes.doorTarget === 'hotel') {
+            this.state.cityDoors.hotelOpen = isOpen;
+          } else {
+            this.state.homeDoorOpen = isOpen;
+          }
           this.dirty = true;
         }
-        if (toolRes.moveTo && findAnyPlace(toolRes.moveTo, this.world)) {
+        if (toolRes.tool === 'talk_to_npc') {
+          const activeList = getActiveNpcsAtCurrentScene(this.state);
+          const pickNpc =
+            (toolRes.talkNpcTarget &&
+              activeList.find(
+                (n) =>
+                  n.id === toolRes.talkNpcTarget.toLowerCase() ||
+                  n.name.toLowerCase().includes(toolRes.talkNpcTarget.toLowerCase())
+              )) ||
+            activeList.find((n) => n.kind === 'human' && n.presentNow) ||
+            activeList[0];
+          if (pickNpc) {
+            const npcRes = talkToNpc({
+              state: this.state,
+              npcId: pickNpc.id,
+              message: toolRes.talkNpcNote || 'hello!',
+              speaker: 'CAPPYLORD',
+              tr,
+            });
+            if (npcRes.ok) {
+              this.dirty = true;
+              if (npcRes.newlyLearned) {
+                toolRes.log = `${npcRes.npc.name} said: "${npcRes.reply.text}" [Learned: ${npcRes.newlyLearned.lesson}]`;
+                this.logEvent(`Learned from ${npcRes.npc.name}: ${npcRes.newlyLearned.lesson}`);
+              } else {
+                toolRes.log = `${npcRes.npc.name} said: "${npcRes.reply.text}"`;
+              }
+            }
+          }
+        }
+        if (toolRes.tool === 'city_choice') {
+          const choiceRes = applyCityChoice({
+            state: this.state,
+            choiceId: toolRes.cityChoiceId,
+            optionId: toolRes.cityChoiceOption,
+            tr,
+            nowMs,
+            friends: this.friends,
+          });
+          if (choiceRes.ok) {
+            toolRes.log = choiceRes.feelingNote;
+            this.dirty = true;
+            this.logEvent(`City choice: ${choiceRes.entry.choiceMade} (coins ${choiceRes.coinsBefore}->${choiceRes.coinsAfter})`);
+            if (choiceRes.headHomeReady) {
+              decision.target = 'pond';
+              decision.travelMode = 'train';
+            }
+          } else {
+            toolRes.log = choiceRes.error || 'could not apply choice';
+          }
+        }
+        if (toolRes.tool === 'busk_music') {
+          const buskRes = earnCoinsAtBusker({ state: this.state, tr, nowMs });
+          if (buskRes.ok) {
+            toolRes.log = buskRes.log;
+            this.dirty = true;
+            this.logEvent(buskRes.log);
+          } else {
+            toolRes.log = buskRes.error || 'cannot busk right now';
+          }
+        }
+        if (toolRes.tool === 'create_art' && toolRes.artCreate) {
+          const artRes = this.recordArtPiece(toolRes.artCreate, tr);
+          if (artRes.ok) {
+            decision.target = 'mango_tree';
+            toolRes.log = `Created "${artRes.piece.title}" (${artRes.piece.medium} on ${artRes.piece.surface}) -> ${artRes.piece.placement}`;
+            this.dirty = true;
+            this.logEvent(toolRes.log);
+          } else {
+            toolRes.log = artRes.error || 'Art Studio is only at Palm Grove on Home Island.';
+          }
+        }
+        if (toolRes.tool === 'place_art' && toolRes.artPlace) {
+          const moveRes = this.moveArtPiece(toolRes.artPlace.ref, toolRes.artPlace.placement, tr);
+          if (moveRes.ok) {
+            toolRes.log = `Placed "${moveRes.piece.title}" in ${moveRes.piece.placement}`;
+            this.dirty = true;
+            this.logEvent(toolRes.log);
+          } else {
+            toolRes.log = moveRes.error || 'could not find that artwork';
+          }
+        }
+        if (toolRes.moveTo && findAnyPlace(toolRes.moveTo, this.world) && !this.state.travel?.active) {
           decision.target = toolRes.moveTo;
         }
       } else if (toolRes.reason && toolRes.reason !== 'no_tool') {
@@ -2158,23 +2790,58 @@ export class CappyBrain {
       }
     }
 
-    // Move if target changed (respect Home door for Home transitions when closed — wait outside cleanly)
-    const moved = decision.target !== this.state.place;
+    // Move if target changed — if cross-region, BOOK REAL 2.5m TICKET (ZERO teleport!)
     const prevPlace = this.state.place;
-    this.state.place = decision.target;
-    this.state.insideHome = decision.target === 'home' && Boolean(this.state.homeDoorOpen);
-    this.state.ticksAtCurrentPlace = moved ? 1 : (this.state.ticksAtCurrentPlace || 0) + 1;
-    this.state.placeVisits = this.state.placeVisits || {};
-    this.state.placeVisits[decision.target] = (this.state.placeVisits[decision.target] || 0) + 1;
-    if (moved) {
-      console.log(`[CAPPYLORD] moved ${prevPlace} -> ${decision.target}`);
+    const prevRegion = getTravelPlaceRegion(prevPlace);
+    const nextRegion = getTravelPlaceRegion(decision.target);
+    let moved = false;
+
+    if (this.state.travel?.active) {
+      // Strictly locked onboard vehicle until etaMs arrives
+      decision.target = prevPlace;
+      this.state.ticksAtCurrentPlace = 1;
+    } else if (decision.target !== prevPlace && prevRegion !== nextRegion) {
+      const chosenMode =
+        decision.travelMode ||
+        toolRes?.travelMode ||
+        getRecommendedTravelMode(prevPlace, decision.target) ||
+        'boat';
+      const ticketCost = getTicketCost(chosenMode);
+      const coinsNow = Number.isFinite(Number(this.state.coins)) ? Math.max(0, Number(this.state.coins)) : ECONOMY.STARTING_COINS;
+      if (coinsNow < ticketCost) {
+        decision.target = prevPlace;
+        this.state.lastSay = `I only have ${coinsNow} coins right now — a ${chosenMode} ticket costs ${ticketCost}. I need to save or earn more coins first.`.slice(0, 600);
+        this.logEvent(`Travel blocked: need ${ticketCost} coins for ${chosenMode}, have ${coinsNow}`);
+      } else {
+        this.state.coins = coinsNow - ticketCost;
+        this.beginRealTransit({
+          fromPlace: prevPlace,
+          toPlace: decision.target,
+          mode: chosenMode,
+          initiatedBy: 'cappy',
+          tr,
+          nowMs,
+        });
+        decision.target = prevPlace; // Stays at departure/onboard until real landing completes!
+        decision.travelMode = chosenMode;
+      }
+    } else {
+      moved = decision.target !== prevPlace;
+      this.state.place = decision.target;
+      this.state.insideHome = decision.target === 'home' && Boolean(this.state.homeDoorOpen);
+      this.state.ticksAtCurrentPlace = moved ? 1 : (this.state.ticksAtCurrentPlace || 0) + 1;
+      this.state.placeVisits = this.state.placeVisits || {};
+      this.state.placeVisits[decision.target] = (this.state.placeVisits[decision.target] || 0) + 1;
+      if (moved) {
+        console.log(`[CAPPYLORD] moved ${prevPlace} -> ${decision.target}`);
+      }
     }
 
-    // Apply action effects & side effects (ZERO auto-feed: eat ONLY restores hunger if food exists!)
+    // Apply action effects & side effects (ZERO auto-feed; food interactions disabled mid-transit)
     let mailFlushed = false;
     let creationFlushed = false;
     let eatenFoodNote = null;
-    const wantsToEat = toolRes?.tool === 'eat' || decision.category === 'eat';
+    const wantsToEat = !this.state.travel?.active && (toolRes?.tool === 'eat' || decision.category === 'eat');
     if (wantsToEat) {
       const q = toolRes?.foodQuery || decision.action;
       let chosenFood = null;
@@ -2370,13 +3037,21 @@ export class CappyBrain {
         return;
       }
 
-      // Refresh real Tunapuna, Trinidad weather (cached every 15m) & step Pico NPC factually
+      // Advance active real-time travel (2-3 min commute -> runway/harbour/station arrival & landing ack!)
+      const transitSync = this.syncTravelProgress(nowMs, tr);
+
+      // Refresh real Tunapuna, Trinidad weather (cached every 15m) & step Animal Friends factually
       await getRealTrinidadWeather(tr);
       const envNow = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
       const allPlacesNow = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
-      // NOTE: stepFriendNpc NEVER alters Cappy's needs — Cappy chooses his own reactions!
-      this.friend = stepFriendNpc(this.friend, this.state.place, allPlacesNow, envNow);
+      // NOTE: stepFriendsNpc NEVER alters Cappy's needs — Cappy chooses his own reactions!
+      this.friends = stepFriendsNpc(this.friends, this.state.place, allPlacesNow, envNow, this.state);
+      this.state.friends = this.friends;
+      this.friend = this.friends[0];
       this.state.friend = this.friend;
+
+      // Step commuter / City Life NPC hardcoded dialogue loops
+      stepCityAndTransitNpcs(this.state, tr);
 
       // Execute any approved big world creation (create_place / expand_map) right on this tick!
       await this.executeApprovedProposalIfReady(tr);
@@ -2388,16 +3063,35 @@ export class CappyBrain {
 
       // Deterministic decay (ONLY Cappy's own actions change needs — no proximity bonuses)
       this.state.needs = applyTickDecay(this.state.needs, this.state.category);
+      // Clear jet lag / full belly naturally once Cappy rests or time passes
+      if (this.state.jetLagged && (this.state.category === 'sleep' || this.state.category === 'rest') && this.state.needs.energy >= 0.72) {
+        this.state.jetLagged = false;
+        if (Array.isArray(this.state.behaviorChoicesLog) && this.state.behaviorChoicesLog.length > 0) {
+          const latest = this.state.behaviorChoicesLog[this.state.behaviorChoicesLog.length - 1];
+          if (latest) latest.energyNextMorning = Math.round(this.state.needs.energy * 100) / 100;
+        }
+        this.logEvent('Recovered from jet lag after resting');
+      }
+      if (this.state.fullBelly && nowMs >= (Number(this.state.slowUntilMs) || 0)) {
+        this.state.fullBelly = false;
+        this.logEvent('Full belly feeling passed naturally');
+      }
       this.dirty = true;
 
-      const trigger =
-        (this.state.ticksAtCurrentPlace || 0) >= CONFIG.maxTicksAtPlace
-          ? 'must_move_explore'
-          : this.state.needs.hunger < CONFIG.interruptLow
-          ? 'hunger_low'
-          : this.state.needs.energy < CONFIG.interruptLow
-          ? 'energy_low'
-          : 'next_emergent_step';
+      if (transitSync.arrivedJustNow) {
+        console.log(`[CAPPYLORD] landed cleanly at ${this.state.place}: "${this.state.lastSay}"`);
+        return;
+      }
+
+      const trigger = this.state.travel?.active
+        ? 'in_transit'
+        : (this.state.ticksAtCurrentPlace || 0) >= CONFIG.maxTicksAtPlace
+        ? 'must_move_explore'
+        : this.state.needs.hunger < CONFIG.interruptLow
+        ? 'hunger_low'
+        : this.state.needs.energy < CONFIG.interruptLow
+        ? 'energy_low'
+        : 'next_emergent_step';
 
       await this.chooseAndExecuteNext(tr, nowMs, trigger);
     } catch (err) {
@@ -2707,9 +3401,75 @@ export class CappyBrain {
     return { ok: true, songs: this.getStudioSongs() };
   }
 
+  syncMuseumGallery() {
+    this.state.artPieces = Array.isArray(this.state.artPieces) ? this.state.artPieces : [];
+    const museumItems = this.state.artPieces.filter((p) => p && p.placement !== 'doorstep');
+    this.state.museumGallery = {
+      shelvesCount: Math.max(4, Math.ceil(museumItems.length / 2) * 2),
+      items: museumItems,
+    };
+    return this.state.museumGallery;
+  }
+
+  recordArtPiece({ title, medium, surface, tools, inspiredBy, mood, placement = 'museum' }, tr = getTrinidadNow()) {
+    // Art Studio exists exclusively back home at Palm Grove (mango_tree) on Home Island
+    const homePlaces = new Set([
+      'pond', 'mango_tree', 'home', 'garden', 'library', 'gazebo',
+      'barrel_den', 'lido_beach', 'market', 'food_court', 'music_corner', 'boat_dock', 'lookout',
+    ]);
+    if (this.state.travel?.active || !homePlaces.has(String(this.state.place || ''))) {
+      return { ok: false, error: 'Art Studio is only at Palm Grove on Home Island. Travel home to create.' };
+    }
+    this.state.artPieces = Array.isArray(this.state.artPieces) ? this.state.artPieces : [];
+    const cleanPlacement = placement === 'doorstep' ? 'doorstep' : 'museum';
+    const cleanTools = Array.isArray(tools) && tools.length > 0
+      ? tools.slice(0, 8).map((t) => String(t).trim()).filter(Boolean)
+      : ['large_palette', 'brushes'];
+    const piece = {
+      id: `art_${Date.now().toString(36)}_${this.state.artPieces.length + 1}`,
+      title: String(title || 'Untitled Study').slice(0, 80),
+      medium: String(medium || 'acrylic').slice(0, 40),
+      surface: String(surface || 'canvas').slice(0, 40),
+      tools: cleanTools,
+      inspiredBy: String(inspiredBy || 'island life').slice(0, 160),
+      placeId: 'mango_tree',
+      mood: String(mood || '').slice(0, 60),
+      placement: cleanPlacement,
+      t: tr.iso,
+    };
+    this.state.artPieces.push(piece);
+    if (this.state.place !== 'mango_tree') {
+      this.state.place = 'mango_tree';
+    }
+    this.syncMuseumGallery();
+    this.dirty = true;
+    return { ok: true, piece, museumGallery: this.state.museumGallery };
+  }
+
+  moveArtPiece(ref, placement = 'museum', tr = getTrinidadNow()) {
+    this.state.artPieces = Array.isArray(this.state.artPieces) ? this.state.artPieces : [];
+    const query = String(ref || '').trim().toLowerCase();
+    if (!query) return { ok: false, error: 'Missing artwork id or title.' };
+    const piece =
+      this.state.artPieces.find((p) => String(p.id || '').toLowerCase() === query) ||
+      this.state.artPieces.find((p) => String(p.title || '').toLowerCase() === query) ||
+      this.state.artPieces.find((p) => String(p.title || '').toLowerCase().includes(query));
+    if (!piece) return { ok: false, error: `No artwork found matching "${ref}".` };
+    piece.placement = placement === 'doorstep' ? 'doorstep' : 'museum';
+    piece.movedAt = tr.iso;
+    this.syncMuseumGallery();
+    this.dirty = true;
+    return { ok: true, piece, museumGallery: this.state.museumGallery };
+  }
+
   getPublicState(role = 'guest') {
     const isAdmin = role === 'admin';
-    const tr = getTrinidadNow();
+    const nowMs = Date.now();
+    const tr = getTrinidadNow(new Date(nowMs));
+    // Always evaluate real-time transit progress/arrival cleanly on read so landing is instant at etaMs
+    if (this.state?.travel?.active) {
+      this.syncTravelProgress(nowMs, tr);
+    }
     const todayDiary = this.getDiaryList(tr.date);
     const env = getCachedEnvSnapshot(tr, this.state.timeOverride || 'auto');
     const allPlaces = this.world ? getAllPlaces(this.world) : WORLD_PLACES;
@@ -2718,6 +3478,7 @@ export class CappyBrain {
       world: this.world,
       env,
       friend: this.friend,
+      friends: this.friends,
       telemetry: this.telemetry,
       allPlaces,
     });
@@ -2757,9 +3518,28 @@ export class CappyBrain {
       name: CONFIG.identity.name,
       viewerRole: isAdmin ? 'admin' : 'guest',
       trinidadTime: tr.iso,
+      artStudio: this.state.artStudio || { built: true, location: 'mango_tree', tools: [] },
+      artPieces: this.state.artPieces || [],
+      museumGallery: this.state.museumGallery || { shelvesCount: 4, items: [] },
+      passports: this.state.passports || [],
+      souvenirs: this.state.souvenirs || [],
+      travelJournal: (this.state.travelJournal || []).slice(-50),
+      jetLagged: Boolean(this.state.jetLagged),
+      fullBelly: Boolean(this.state.fullBelly),
+      missedLastTrain: Boolean(this.state.missedLastTrain),
+      coins: Number.isFinite(Number(this.state.coins)) ? Number(this.state.coins) : 50,
+      behaviorChoicesLog: isAdmin ? (this.state.behaviorChoicesLog || []) : undefined,
+      moderationTrend: isAdmin ? computeModerationTrend(this.state.behaviorChoicesLog || []) : undefined,
+      npcDiscovery: isAdmin ? getNpcDiscoverySummary(this.state) : undefined,
       env,
       awareness,
       friend: awareness.friend,
+      friends: awareness.friends || [],
+      npcs: getActiveNpcsAtCurrentScene(this.state),
+      recentNpcDialogue: (this.state.npcLog || []).slice(-20).reverse(),
+      cityDoors: this.state.cityDoors || { nightclubOpen: false, restaurantOpen: false, shopsOpen: false, hotelOpen: false },
+      travel: this.state.travel || null,
+      travelModes: TRAVEL_MODES,
       homeDoor: awareness.home_door,
       homeDoorOpen: Boolean(this.state.homeDoorOpen),
       insideHome: Boolean(this.state.insideHome),

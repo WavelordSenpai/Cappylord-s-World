@@ -19,7 +19,26 @@ export type CoreWorldPlaceId =
   | 'lookout'
   | 'home';
 
-export type WorldPlaceId = CoreWorldPlaceId | (string & {});
+export type TravelPlaceId =
+  | 'city_streets'
+  | 'city_shops'
+  | 'city_cafe'
+  | 'city_restaurant'
+  | 'city_nightclub'
+  | 'city_taxi'
+  | 'city_street_food'
+  | 'city_photo_booth'
+  | 'city_busker'
+  | 'city_souvenir_shop'
+  | 'city_hotel'
+  | 'costa_azul'
+  | 'andes_ridge'
+  | 'frosthaven';
+
+export type TravelMode = 'boat' | 'plane' | 'train';
+export type WorldRegion = 'island' | 'city' | 'beach_country' | 'mountain_country' | 'snow_country';
+
+export type WorldPlaceId = CoreWorldPlaceId | TravelPlaceId | (string & {});
 
 export interface DynamicPlaceData {
   id: string;
@@ -138,7 +157,7 @@ export interface FoodSummaryCounts {
 }
 
 export interface WorldPlaceDef {
-  id: CoreWorldPlaceId;
+  id: CoreWorldPlaceId | TravelPlaceId;
   label: string;
   purpose: string;
   x: number;
@@ -151,6 +170,10 @@ export interface WorldPlaceDef {
   waterZ?: number;
   /** Camera inspect distance */
   camDist: number;
+  region?: WorldRegion;
+  country?: string;
+  travelModes?: TravelMode[];
+  defaultMode?: TravelMode;
 }
 
 export const WATER_LEVEL = 0.08;
@@ -314,6 +337,207 @@ export const WORLD_PLACE_LIST: WorldPlaceDef[] = [
   },
 ];
 
+export const TRAVEL_PLACE_LIST: WorldPlaceDef[] = [
+  {
+    id: 'city_streets',
+    label: 'City Streets',
+    purpose: 'Stroll lit boulevards, crosswalks, circling yellow taxis & the central plaza fountain',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: 2.5,
+    spotX: 0,
+    spotZ: 2.6,
+    camDist: 12.2,
+  },
+  {
+    id: 'city_shops',
+    label: 'City Shops',
+    purpose: 'Push open Marina Boutique doors, browse bright windows & meet Shopkeeper Priya',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: -11.5,
+    z: -4.5,
+    spotX: -10.8,
+    spotZ: -3.2,
+    camDist: 11.4,
+  },
+  {
+    id: 'city_cafe',
+    label: 'City Cafe',
+    purpose: 'Relax under striped terrace parasols with warm pastries & soft acoustic melodies',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 11.5,
+    z: -4.5,
+    spotX: 10.6,
+    spotZ: -2.0,
+    camDist: 11.0,
+  },
+  {
+    id: 'city_restaurant',
+    label: 'Harbour Bistro',
+    purpose: 'Open the bistro door, dine under warm pendant lamps & meet Chef Elena',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['boat', 'plane', 'train'],
+    defaultMode: 'boat',
+    x: 11.5,
+    z: 9.5,
+    spotX: 11.2,
+    spotZ: 7.4,
+    camDist: 11.6,
+  },
+  {
+    id: 'city_nightclub',
+    label: 'Club Tide Nightclub',
+    purpose: 'Push open Club Tide double doors, dance under the mirror ball & hear DJ Nova',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['plane', 'boat', 'train'],
+    defaultMode: 'plane',
+    x: -11.5,
+    z: 9.5,
+    spotX: -11.5,
+    spotZ: 7.4,
+    camDist: 12.0,
+  },
+  {
+    id: 'city_taxi',
+    label: 'Taxi Stand',
+    purpose: 'Hail a yellow cab around City Life Island & chat with Taxi Driver Sam',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: 12.5,
+    spotX: 0,
+    spotZ: 11.8,
+    camDist: 11.6,
+  },
+  {
+    id: 'city_street_food',
+    label: 'Street Food Stall',
+    purpose: 'Warm grilled snacks & lantern-lit stools by the central plaza',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: -4.8,
+    z: 10.6,
+    spotX: -4.8,
+    spotZ: 9.0,
+    camDist: 9.6,
+  },
+  {
+    id: 'city_photo_booth',
+    label: 'Photo Booth',
+    purpose: 'Retro striped booth beside the plaza for fun snapshot strips',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 4.8,
+    z: 10.6,
+    spotX: 4.8,
+    spotZ: 9.0,
+    camDist: 9.6,
+  },
+  {
+    id: 'city_busker',
+    label: 'Busker Corner',
+    purpose: 'Live acoustic guitar & warm string lights on the promenade',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: -2.2,
+    spotX: 0,
+    spotZ: -0.4,
+    camDist: 10.0,
+  },
+  {
+    id: 'city_souvenir_shop',
+    label: 'Souvenir Shop',
+    purpose: 'Browse postcards, keepsakes & snow globes on the north row',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: -1.6,
+    z: -9.2,
+    spotX: -1.6,
+    spotZ: -5.4,
+    camDist: 10.2,
+  },
+  {
+    id: 'city_hotel',
+    label: 'Harbour Hotel',
+    purpose: 'Boutique overnight hotel with lit windows & hinged lobby door',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 4.2,
+    z: -9.6,
+    spotX: 4.2,
+    spotZ: -5.4,
+    camDist: 11.4,
+  },
+  {
+    id: 'costa_azul',
+    label: 'Costa Azul',
+    purpose: 'Sunny beach country with turquoise surf, cabanas & sunset firepit',
+    region: 'beach_country',
+    country: 'Costa Azul',
+    travelModes: ['boat', 'plane', 'train'],
+    defaultMode: 'boat',
+    x: 0,
+    z: 2.0,
+    spotX: 0,
+    spotZ: 3.5,
+    camDist: 13.8,
+  },
+  {
+    id: 'andes_ridge',
+    label: 'Andes Ridge',
+    purpose: 'Crisp mountain country with pine peaks, creek bridge & timber lodge',
+    region: 'mountain_country',
+    country: 'Andes Ridge',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: 2.0,
+    spotX: 0,
+    spotZ: 4.0,
+    camDist: 14.5,
+  },
+  {
+    id: 'frosthaven',
+    label: 'Frosthaven',
+    purpose: 'Snowy village with falling snow, frozen pond, cabins & snowman',
+    region: 'snow_country',
+    country: 'Frosthaven',
+    travelModes: ['plane', 'train', 'boat'],
+    defaultMode: 'plane',
+    x: 0,
+    z: 2.0,
+    spotX: 0,
+    spotZ: 4.2,
+    camDist: 14.0,
+  },
+];
+
+export const ALL_WORLD_PLACE_LIST: WorldPlaceDef[] = [...WORLD_PLACE_LIST, ...TRAVEL_PLACE_LIST];
+
 export const HOME_BOUNDS = {
   cx: -0.8,
   cz: -10.4,
@@ -342,18 +566,87 @@ export type GroundType =
   | 'wood_deck'
   | 'stone'
   | 'sand'
-  | 'grass';
+  | 'grass'
+  | 'pavement'
+  | 'cafe_terrace'
+  | 'dance_floor'
+  | 'bistro_floor'
+  | 'plane_cabin'
+  | 'train_car'
+  | 'boat_deck';
 
 export interface FriendStateData {
+  id?: 'pico' | 'shelly' | 'milo' | 'coco' | string;
   name: string;
   species?: string;
   place: string;
   x?: number;
   z?: number;
+  behavior?: 'follow' | 'wander' | 'play' | 'party' | 'rest' | 'perched_head' | 'perched_back' | string;
+  perchTarget?: 'head' | 'back' | null;
   distance?: number | null;
   direction?: string | null;
   doing?: string;
   mood?: string;
+}
+
+export interface CityDoorsState {
+  nightclubOpen?: boolean;
+  restaurantOpen?: boolean;
+  shopsOpen?: boolean;
+  hotelOpen?: boolean;
+}
+
+export interface NpcAgentData {
+  id: string;
+  name: string;
+  kind: 'human' | 'animal' | string;
+  role: string;
+  brainType?: string;
+  location: string;
+  presentNow: boolean;
+  x?: number;
+  z?: number;
+  shirtColor?: string;
+  accentColor?: string;
+  lastLine?: string | null;
+  loopCount?: number;
+  talkedByCappy?: boolean;
+  doing?: string;
+}
+
+export interface NpcDialogueLine {
+  id: string;
+  npcId: string;
+  npcName: string;
+  kind: string;
+  role: string;
+  location: string;
+  speakerPrompt?: string;
+  text: string;
+  heardQuestion?: boolean;
+  loopCount?: number;
+  isLoopRepeat?: boolean;
+  t: string;
+}
+
+export interface TravelStateData {
+  active?: boolean;
+  mode?: TravelMode | null;
+  fromPlace?: string;
+  toPlace?: string;
+  fromRegion?: WorldRegion;
+  toRegion?: WorldRegion;
+  startedAt?: string | null;
+  startedAtMs?: number | null;
+  durationMs?: number;
+  etaMs?: number | null;
+  arrivedAt?: string | null;
+  progress?: number;
+  phase?: 'idle' | 'boarding' | 'en_route' | 'landing' | 'arrived' | string;
+  ticketId?: string | null;
+  landingAck?: string | null;
+  seq?: number;
 }
 
 export interface WorldEnvData {
@@ -451,15 +744,70 @@ export function getGroundSpeedFactor(ground: GroundType): number {
   }
 }
 
-export const WORLD_PLACE_MAP: Record<CoreWorldPlaceId, WorldPlaceDef> = Object.fromEntries(
-  WORLD_PLACE_LIST.map((p) => [p.id, p])
-) as Record<CoreWorldPlaceId, WorldPlaceDef>;
+export const WORLD_PLACE_MAP: Record<CoreWorldPlaceId | TravelPlaceId, WorldPlaceDef> = Object.fromEntries(
+  ALL_WORLD_PLACE_LIST.map((p) => [p.id, p])
+) as Record<CoreWorldPlaceId | TravelPlaceId, WorldPlaceDef>;
+
+export function getWorldRegionForPlace(placeId?: string | null): WorldRegion {
+  if (!placeId) return 'island';
+  const def = WORLD_PLACE_MAP[placeId as CoreWorldPlaceId | TravelPlaceId];
+  return def?.region || 'island';
+}
+
+export function isTravelPlaceId(placeId?: string | null): boolean {
+  return getWorldRegionForPlace(placeId) !== 'island';
+}
+
+export function getRegionGroundTypeAt(x: number, z: number, region: WorldRegion): GroundType {
+  if (region === 'island') return getGroundTypeAt(x, z);
+  if (region === 'city') {
+    if (x > 6.5 && z < 0.5) return 'cafe_terrace';
+    if (x < -6.5 && z > 6.2) return 'dance_floor';
+    if (x > 6.5 && z > 6.2) return 'bistro_floor';
+    return 'pavement';
+  }
+  if (region === 'beach_country') {
+    return Math.hypot(x, z) > 15.8 ? 'water' : 'sand';
+  }
+  if (region === 'mountain_country') {
+    return Math.hypot(x, z - 2) < 3.6 ? 'stone' : 'grass';
+  }
+  if (region === 'snow_country') {
+    return Math.hypot(x + 4.5, z - 1.5) < 4.4 ? 'water' : 'stone';
+  }
+  return 'grass';
+}
+
+export function getRegionSupportHeight(x: number, z: number, region: WorldRegion): { y: number; inWater: boolean; surfaceY: number } {
+  if (region === 'city') {
+    const inFountain = Math.hypot(x, z - 7.5) <= 1.85;
+    if (inFountain) return { y: 0.25, inWater: false, surfaceY: 0.45 };
+    const onCafeDeck = x >= 7.5 && x <= 16.0 && z >= -6.2 && z <= -0.9;
+    const onClubFloor = x >= -15.4 && x <= -7.6 && z >= 6.4 && z <= 13.6;
+    const onBistroDeck = x >= 7.6 && x <= 15.4 && z >= 6.4 && z <= 13.6;
+    const onEastPier = x >= 18.2 && x <= 25.4 && z >= -6.4 && z <= -3.6;
+    if (onEastPier) return { y: 0.62, inWater: false, surfaceY: 0.62 };
+    if (onCafeDeck || onClubFloor || onBistroDeck) return { y: 0.5, inWater: false, surfaceY: 0.5 };
+    return { y: 0.44, inWater: false, surfaceY: 0.44 };
+  }
+  if (region === 'beach_country') {
+    return { y: 0.42, inWater: false, surfaceY: 0.42 };
+  }
+  if (region === 'mountain_country') {
+    return { y: 0.52, inWater: false, surfaceY: 0.52 };
+  }
+  if (region === 'snow_country') {
+    return { y: 0.44, inWater: false, surfaceY: 0.44 };
+  }
+  return getCappySupportHeight(x, z);
+}
 
 export function toWorldPlaceId(raw?: string | null, customPlaces?: DynamicPlaceData[]): WorldPlaceId {
   if (!raw) return 'pond';
-  if (raw in WORLD_PLACE_MAP) return raw as CoreWorldPlaceId;
+  const clean = raw.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  if (clean in WORLD_PLACE_MAP) return clean as CoreWorldPlaceId | TravelPlaceId;
   if (customPlaces?.some((p) => p.id === raw)) return raw;
-  const legacy: Record<string, CoreWorldPlaceId> = {
+  const legacy: Record<string, CoreWorldPlaceId | TravelPlaceId> = {
     beach: 'lido_beach',
     doubles_stand: 'food_court',
     codex_temple: 'lookout',
@@ -469,15 +817,40 @@ export function toWorldPlaceId(raw?: string | null, customPlaces?: DynamicPlaceD
     palm_grove: 'mango_tree',
     arcade: 'gazebo',
     gym: 'barrel_den',
+    city: 'city_streets',
+    harbor_city: 'city_streets',
+    city_life: 'city_streets',
+    streets: 'city_streets',
+    shops: 'city_shops',
+    cafe: 'city_cafe',
+    restaurant: 'city_restaurant',
+    harbour_bistro: 'city_restaurant',
+    bistro: 'city_restaurant',
+    nightclub: 'city_nightclub',
+    club: 'city_nightclub',
+    club_tide: 'city_nightclub',
+    taxi: 'city_taxi',
+    taxi_stand: 'city_taxi',
+    street_food: 'city_street_food',
+    photo_booth: 'city_photo_booth',
+    busker: 'city_busker',
+    souvenir_shop: 'city_souvenir_shop',
+    hotel: 'city_hotel',
+    harbour_hotel: 'city_hotel',
+    beach_country: 'costa_azul',
+    mountain_country: 'andes_ridge',
+    mountains: 'andes_ridge',
+    snow_country: 'frosthaven',
+    snow: 'frosthaven',
   };
-  return legacy[raw] || 'pond';
+  return legacy[clean] || 'pond';
 }
 
 export function resolveWorldPlace(
   id: string,
   customPlaces?: DynamicPlaceData[]
 ): WorldPlaceDef {
-  if (id in WORLD_PLACE_MAP) return WORLD_PLACE_MAP[id as CoreWorldPlaceId];
+  if (id in WORLD_PLACE_MAP) return WORLD_PLACE_MAP[id as CoreWorldPlaceId | TravelPlaceId];
   const custom = customPlaces?.find((p) => p.id === id);
   if (custom) {
     return {

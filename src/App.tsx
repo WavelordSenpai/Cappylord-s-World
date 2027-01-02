@@ -1,11 +1,32 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { ChevronDown, ChevronUp, Compass, FastForward, Music2, Pause, Play, RefreshCw, Save, SlidersHorizontal, X } from 'lucide-react';
+import {
+  Anchor,
+  Car,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  DoorOpen,
+  FastForward,
+  Music2,
+  Pause,
+  Plane,
+  Play,
+  RefreshCw,
+  Save,
+  Send,
+  SlidersHorizontal,
+  Train,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { WavelandCanvas, type ExploreJoystick, type ExploreJumpTarget } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
 import { Minimap } from './components/Minimap';
 import { AdminPanel, type CreatorLogEntry } from './components/AdminPanel';
 import { ObservePanel } from './components/ObservePanel';
 import { MusicStudioModal } from './components/MusicStudioModal';
+import { ambientAudio } from './lib/ambientAudio';
 import {
   decodeSharedSongParam,
   deleteLocalStudioSong,
@@ -29,14 +50,22 @@ import {
   type TalkMessageItem,
 } from './components/LearningAndTalkPanels';
 import {
+  TRAVEL_PLACE_LIST,
   WORLD_PLACE_LIST,
+  getWorldRegionForPlace,
   resolveWorldPlace,
   toWorldPlaceId,
+  type CityDoorsState,
   type FoodSummaryCounts,
   type FriendStateData,
   type LiveTelemetrySnapshot,
+  type NpcAgentData,
+  type NpcDialogueLine,
+  type TravelMode,
+  type TravelStateData,
   type WorldEnvData,
   type WorldPlaceId,
+  type WorldRegion,
   type WorldSnapshotData,
 } from './lib/worldData';
 import {
@@ -99,6 +128,12 @@ interface BackendState {
   timeOverride?: string | null;
   env?: WorldEnvData | null;
   friend?: FriendStateData | null;
+  friends?: FriendStateData[];
+  travel?: TravelStateData | null;
+  travelModes?: TravelMode[];
+  cityDoors?: CityDoorsState;
+  npcs?: NpcAgentData[];
+  recentNpcDialogue?: NpcDialogueLine[];
   homeDoor?: 'open' | 'closed';
   homeDoorOpen?: boolean;
   insideHome?: boolean;
@@ -156,6 +191,62 @@ interface BackendState {
   lastSavedAt?: string;
   lastSaveOk?: boolean;
   studioSongs?: { cappy?: StudioSong[]; visitor?: StudioSong[] };
+  passports?: Array<{ placeId: string; name: string; country: string; mode: string; stampText: string; t: string }>;
+  souvenirs?: Array<{ id: string; name: string; placeId: string; country: string; description: string; t: string }>;
+  travelJournal?: Array<{ placeId: string; name: string; country: string; text: string; mode: string; t: string }>;
+  jetLagged?: boolean;
+  fullBelly?: boolean;
+  missedLastTrain?: boolean;
+  coins?: number;
+  behaviorChoicesLog?: Array<{
+    id?: string;
+    choiceId?: string;
+    choiceLabel?: string;
+    optionId?: string;
+    isModerated?: boolean;
+    date: string;
+    time?: string;
+    place?: string;
+    choiceMade: string;
+    gotHomeTime: string;
+    energyNextMorning: number;
+    coinsBefore?: number;
+    coinsSpent: number;
+    coinsSaved: number;
+    coinsAfter?: number;
+    artMadeToday: string;
+    afterCityTrip: boolean;
+    friendsInvolved: string;
+    moderateScore: number;
+    consequence?: string;
+    t: string;
+  }>;
+  moderationTrend?: {
+    totalChoices: number;
+    avgModerationPct: number;
+    trendDirection: 'improving' | 'slipping' | 'steady' | 'gathering';
+    trendDeltaPct: number;
+    totalCoinsSpent: number;
+    totalCoinsSaved: number;
+    moderatedCount: number;
+    unmoderatedCount: number;
+    missedTrainCount: number;
+    tiredCount: number;
+  } | null;
+  artPieces?: Array<{
+    id: string;
+    title: string;
+    medium: string;
+    surface?: string;
+    tools: string[];
+    inspiredBy: string;
+    placeId: string;
+    mood: string;
+    placement: 'museum' | 'doorstep';
+    t: string;
+  }>;
+  museumGallery?: { shelvesCount: number; items: Array<{ id: string; title: string; medium: string; surface?: string; placement: 'museum' | 'doorstep' }> };
+  npcDiscovery?: import('./components/AdminPanel').NpcDiscoverySummary | null;
 }
 
 const GEMINI_MODEL_OPTIONS = [
@@ -186,7 +277,18 @@ const WORLD_PLACE_LABELS: Record<string, string> = {
   boat_dock: 'Pier',
   lookout: 'Cliff',
   home: 'Home',
-  // Legacy fallback names
+  city_streets: 'City Streets',
+  city_shops: 'City Shops',
+  city_cafe: 'City Cafe',
+  city_restaurant: 'Harbour Bistro',
+  city_nightclub: 'Club Tide Nightclub',
+  city_taxi: 'Taxi Stand',
+  city_street_food: 'Street Food Stall',
+  city_photo_booth: 'Photo Booth',
+  city_busker: 'Busker Corner',
+  city_souvenir_shop: 'Souvenir Shop',
+  city_hotel: 'Harbour Hotel',
+  // Legacy fallback names map cleanly to City Life Island / Home spots
   arcade: 'Gazebo',
   gym: 'Barrel Den',
   beach: 'Beach',
@@ -196,6 +298,19 @@ const WORLD_PLACE_LABELS: Record<string, string> = {
   doubles_stand: 'Food Court',
   codex_temple: 'Cliff',
   train_station: 'Pier',
+  city: 'City Streets',
+  harbor_city: 'City Streets',
+  street_food: 'Street Food Stall',
+  photo_booth: 'Photo Booth',
+  busker: 'Busker Corner',
+  souvenir_shop: 'Souvenir Shop',
+  hotel: 'Harbour Hotel',
+  beach_country: 'Costa Azul',
+  mountain_country: 'Andes Ridge',
+  snow_country: 'Frosthaven',
+  costa_azul: 'Costa Azul',
+  andes_ridge: 'Andes Ridge',
+  frosthaven: 'Frosthaven',
 };
 
 function getPlaceDisplayName(value?: string | null): string {
@@ -342,6 +457,22 @@ export default function App() {
   const [visitorSongs, setVisitorSongs] = useState<StudioSong[]>(() => loadLocalStudioSongs().visitor);
   const [sharedSong, setSharedSong] = useState<StudioSong | null>(null);
   const sharedSongCheckedRef = useRef(false);
+  const [ambientOn, setAmbientOn] = useState(false);
+  const [travelMode, setTravelMode] = useState<TravelMode>('plane');
+  const [travelBusy, setTravelBusy] = useState(false);
+  const [nowTickMs, setNowTickMs] = useState<number>(() => Date.now());
+  const [selectedNpcId, setSelectedNpcId] = useState<string>('dj_nova');
+  const [npcDraftText, setNpcDraftText] = useState<string>('');
+  const [npcReplyBusy, setNpcReplyBusy] = useState<boolean>(false);
+  const [doorBusy, setDoorBusy] = useState<string>('');
+  const [taxiBusy, setTaxiBusy] = useState<boolean>(false);
+  const [dismissedLandingAck, setDismissedLandingAck] = useState<string>('');
+  const [localCityDoors, setLocalCityDoors] = useState<CityDoorsState>({
+    nightclubOpen: true,
+    restaurantOpen: true,
+    shopsOpen: true,
+    hotelOpen: false,
+  });
 
   const modeRef = useRef<ConnectionMode>(mode);
   useEffect(() => {
@@ -1003,6 +1134,165 @@ export default function App() {
       setActionMsg('Reset failed.');
     }
   };
+
+  const handleTravelTo = async (targetPlace: string, modeOverride?: TravelMode) => {
+    const chosenMode = modeOverride || travelMode;
+    setExploreMode(false);
+    setFocusOverride(null);
+    if (liveState?.travel?.active) {
+      setActionMsg('Already commuting right now — wait for arrival before booking another trip.');
+      return;
+    }
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) {
+      setActionMsg('Connect LIVE as Admin to book a real-time ticket, or tap View to preview.');
+      return;
+    }
+    setTravelBusy(true);
+    setActionMsg(`Booking ${chosenMode} ticket to ${getPlaceDisplayName(targetPlace)}...`);
+    try {
+      const res = await fetch(`${backendUrl}/api/travel`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ place: targetPlace, mode: chosenMode }),
+      });
+      if (res.status === 401) {
+        setConnectError('Admin passport required');
+        setConnectOpen(true);
+        return;
+      }
+      const payload = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || payload.ok === false) {
+        setActionMsg(payload.error || `Travel failed (HTTP ${res.status}).`);
+        return;
+      }
+      if (ambientOn) {
+        ambientAudio.playTravelCue(chosenMode);
+      }
+      setActionMsg(`Boarded ${chosenMode} toward ${getPlaceDisplayName(targetPlace)}!`);
+      await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+    } catch {
+      setActionMsg('Could not reach backend to start travel.');
+    } finally {
+      setTravelBusy(false);
+    }
+  };
+
+  const handleToggleCityDoor = async (doorKey: keyof CityDoorsState) => {
+    if (mode !== 'live' || !backendUrl) {
+      setLocalCityDoors((prev) => ({ ...prev, [doorKey]: !prev[doorKey] }));
+      return;
+    }
+    setDoorBusy(doorKey);
+    try {
+      const currentVal = Boolean(liveState?.cityDoors?.[doorKey]);
+      const res = await fetch(`${backendUrl}/api/city/door`, {
+        method: 'POST',
+        headers: buildAuthHeaders(authRole, passport, guestName, { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ door: doorKey, open: !currentVal }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as { ok?: boolean; cityDoors?: CityDoorsState; error?: string };
+      if (!res.ok || !payload.ok) {
+        setActionMsg(payload.error || `Door toggle failed (HTTP ${res.status}).`);
+        return;
+      }
+      if (payload.cityDoors) {
+        setLiveState((prev) => (prev ? { ...prev, cityDoors: payload.cityDoors } : prev));
+      }
+    } catch {
+      setActionMsg('Could not toggle City Life door.');
+    } finally {
+      setDoorBusy('');
+    }
+  };
+
+  const handleRideTaxi = async (targetPlace: string) => {
+    if (liveState?.travel?.active) {
+      setActionMsg('Finish the current journey before hailing a taxi.');
+      return;
+    }
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) {
+      setActionMsg('Connect LIVE as Admin to take a Yellow Taxi across City Life Island.');
+      return;
+    }
+    setTaxiBusy(true);
+    setActionMsg(`Hailing a Yellow Taxi to ${getPlaceDisplayName(targetPlace)}...`);
+    try {
+      const res = await fetch(`${backendUrl}/api/city/taxi`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ place: targetPlace }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; state?: BackendState };
+      if (!res.ok || !payload.ok) {
+        setActionMsg(payload.error || `Taxi failed (HTTP ${res.status}).`);
+        return;
+      }
+      if (payload.state) {
+        setLiveState(payload.state);
+      } else {
+        await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+      }
+      setFocusOverride(null);
+      setActionMsg(`Taxi arrived at ${getPlaceDisplayName(targetPlace)}.`);
+    } catch {
+      setActionMsg('Could not reach backend for taxi ride.');
+    } finally {
+      setTaxiBusy(false);
+    }
+  };
+
+  const handleTalkToNpc = async (npcId: string, rawMessage: string) => {
+    const cleanMsg = rawMessage.trim();
+    if (!cleanMsg) return;
+    if (mode !== 'live' || !backendUrl) {
+      setActionMsg('Connect LIVE to talk with City residents and crew.');
+      return;
+    }
+    setNpcReplyBusy(true);
+    try {
+      const activeGuest = authRole === 'admin' ? undefined : guestName || 'Friend';
+      const res = await fetch(`${backendUrl}/api/npc/talk`, {
+        method: 'POST',
+        headers: buildAuthHeaders(authRole, passport, activeGuest, { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          npcId,
+          message: cleanMsg,
+          ...(activeGuest ? { guest_name: activeGuest } : {}),
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        npcs?: NpcAgentData[];
+        recentNpcDialogue?: NpcDialogueLine[];
+        reply?: NpcDialogueLine;
+      };
+      if (!res.ok || !payload.ok) {
+        setActionMsg(payload.error || `Could not talk to resident (HTTP ${res.status}).`);
+        return;
+      }
+      setNpcDraftText('');
+      setLiveState((prev) =>
+        prev
+          ? {
+              ...prev,
+              ...(Array.isArray(payload.npcs) ? { npcs: payload.npcs } : {}),
+              ...(Array.isArray(payload.recentNpcDialogue) ? { recentNpcDialogue: payload.recentNpcDialogue } : {}),
+            }
+          : prev
+      );
+    } catch {
+      setActionMsg('Could not reach City resident right now.');
+    } finally {
+      setNpcReplyBusy(false);
+    }
+  };
+
+  const handleSelectNpcFromWorld = useCallback((npcId: string) => {
+    setSelectedNpcId(npcId);
+    setDockTab('places');
+    setDockOpen(true);
+  }, []);
 
   const handleTestEmail = async () => {
     if (authRole !== 'admin' || mode !== 'live' || !backendUrl) {
@@ -1719,16 +2009,110 @@ export default function App() {
   const activeMoodTag = isLive && liveState.moodTag ? ` (${liveState.moodTag})` : '';
   const activeTimeOverride = isLive ? liveState.timeOverride || 'auto' : 'auto';
   const activeEnv: WorldEnvData | null = isLive ? liveState.env || null : null;
+  const activeFriends: FriendStateData[] =
+    isLive && Array.isArray(liveState.friends) && liveState.friends.length > 0
+      ? liveState.friends
+      : [
+          {
+            id: 'pico',
+            name: 'Pico',
+            species: 'yellow keskidee bird',
+            place: telemetry?.picoPlace || 'mango_tree',
+            x: telemetry?.picoX ?? -10.8,
+            z: telemetry?.picoZ ?? 4.4,
+            behavior: 'follow',
+            perchTarget: null,
+            doing: telemetry?.picoDoing || 'perching in palm shade',
+          },
+          {
+            id: 'shelly',
+            name: 'Shelly',
+            species: 'green island turtle',
+            place: activePlaceRaw,
+            x: -1.6,
+            z: 2.1,
+            behavior: 'follow',
+            doing: 'strolling calmly beside Cappy',
+          },
+          {
+            id: 'milo',
+            name: 'Milo',
+            species: 'playful river otter',
+            place: activePlaceRaw,
+            x: 2.2,
+            z: 1.8,
+            behavior: 'play',
+            doing: 'splashing near the shore',
+          },
+          {
+            id: 'coco',
+            name: 'Coco',
+            species: 'curious island bunny',
+            place: activePlaceRaw,
+            x: -2.4,
+            z: -1.4,
+            behavior: 'wander',
+            doing: 'nibbling clover near Cappy',
+          },
+        ];
   const activeFriend: FriendStateData | null = isLive
-    ? liveState.friend || null
-    : {
-        name: 'Pico',
-        species: 'yellow keskidee bird',
-        place: telemetry?.picoPlace || 'mango_tree',
-        x: telemetry?.picoX ?? -10.8,
-        z: telemetry?.picoZ ?? 4.4,
-        doing: telemetry?.picoDoing || 'perching in palm shade',
-      };
+    ? activeFriends.find((f) => f.id === 'pico') || liveState.friend || activeFriends[0] || null
+    : activeFriends[0];
+  const activeTravel: TravelStateData | null = isLive ? liveState.travel || null : null;
+  const activeRegion: WorldRegion = getWorldRegionForPlace(activePlaceRaw);
+  const activeCityDoors: CityDoorsState = isLive
+    ? liveState.cityDoors || { nightclubOpen: true, restaurantOpen: true, shopsOpen: true, hotelOpen: false }
+    : localCityDoors;
+  const activeNpcs: NpcAgentData[] = isLive && Array.isArray(liveState.npcs) ? liveState.npcs : [];
+  const activeNpcDialogue: NpcDialogueLine[] =
+    isLive && Array.isArray(liveState.recentNpcDialogue) ? liveState.recentNpcDialogue : [];
+
+  // Live 1s countdown & landing sync during real-time travel
+  useEffect(() => {
+    if (!activeTravel?.active) return;
+    setNowTickMs(Date.now());
+    let lastRefresh = 0;
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      setNowTickMs(now);
+      if (mode === 'live' && backendUrl && authRole !== 'none') {
+        const pastEta = activeTravel.etaMs ? now >= activeTravel.etaMs + 400 : false;
+        if ((pastEta && now - lastRefresh >= 1800) || now - lastRefresh >= 5500) {
+          lastRefresh = now;
+          void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        }
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [activeTravel?.active, activeTravel?.etaMs, mode, backendUrl, authRole, passport, guestName, fetchBackendState]);
+
+  useEffect(() => {
+    ambientAudio.setRegion(activeRegion);
+  }, [activeRegion]);
+
+  const lastAudioTravelSeqRef = useRef<number>(0);
+  useEffect(() => {
+    const seq = Number(activeTravel?.seq || 0);
+    if (seq > 0 && seq !== lastAudioTravelSeqRef.current) {
+      lastAudioTravelSeqRef.current = seq;
+      if (ambientOn && activeTravel?.mode) {
+        ambientAudio.playTravelCue(activeTravel.mode);
+      }
+    }
+  }, [activeTravel?.seq, activeTravel?.mode, ambientOn]);
+
+  useEffect(() => {
+    return () => {
+      ambientAudio.dispose();
+    };
+  }, []);
+
+  const handleToggleAmbientSound = () => {
+    const next = !ambientOn;
+    setAmbientOn(next);
+    ambientAudio.setEnabled(next);
+    ambientAudio.setRegion(activeRegion);
+  };
   const activeHomeDoorOpen = isLive
     ? Boolean(liveState.homeDoorOpen ?? liveState.homeDoor === 'open')
     : false;
@@ -1971,8 +2355,12 @@ export default function App() {
             trinidadHour={trinidadHour}
             timeOverride={activeTimeOverride}
             homeDoorOpen={activeHomeDoorOpen}
+            cityDoors={activeCityDoors}
             env={activeEnv}
             friend={activeFriend}
+            friends={activeFriends}
+            travel={activeTravel}
+            artPieces={liveState?.artPieces || []}
             worldData={activeWorld}
             focusOverride={focusOverride}
             exploreMode={exploreMode}
@@ -1981,12 +2369,17 @@ export default function App() {
             onTelemetry={handleTelemetry}
             onSelectThing={handleSelectThingFromWorld}
             onOpenStudio={handleOpenStudio}
+            onSelectNpc={handleSelectNpcFromWorld}
+            onToggleCityDoor={(doorKey) => void handleToggleCityDoor(doorKey)}
           />
           <Minimap
             telemetry={telemetry}
             currentPlaceLabel={activePlaceName}
             targetPlaceLabel={targetPlaceLabel}
             customPlaces={customPlaces}
+            friends={activeFriends}
+            region={activeRegion}
+            travel={activeTravel}
             weather={activeEnv?.weather || 'sunny'}
             dayPhase={activeEnv?.dayPhase || (trinidadHour < 6 || trinidadHour >= 19 ? 'night' : 'day')}
           />
@@ -2064,6 +2457,20 @@ export default function App() {
         </nav>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleAmbientSound}
+            aria-label={ambientOn ? 'Mute ambient world sound' : 'Turn on ambient world sound'}
+            title={ambientOn ? 'Ambient sound is ON — click to mute' : 'Turn on ambient world sound'}
+            className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 border inline-flex items-center gap-1 transition-colors ${
+              ambientOn
+                ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#e2faf5]'
+                : 'bg-[#102236] border-[#94b3d6]/25 text-[#b7c7d8] hover:text-[#eef3f8]'
+            }`}
+          >
+            {ambientOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{ambientOn ? 'Sound On' : 'Sound'}</span>
+          </button>
           {isAdmin && (
             <button
               type="button"
@@ -2134,6 +2541,85 @@ export default function App() {
           {connectError || `FALLBACK · offline since ${offlineSince}`}
         </div>
       )}
+
+      {/* Real-Time Transit Watch Card (visible to Admin & Visitors, clear of canvas center, zero skip) */}
+      {view === 'world' && activeTravel?.active && (() => {
+        const remainingMs = activeTravel.etaMs ? Math.max(0, activeTravel.etaMs - nowTickMs) : 0;
+        const remSec = Math.ceil(remainingMs / 1000);
+        const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+        const ss = String(remSec % 60).padStart(2, '0');
+        const pct =
+          activeTravel.startedAtMs && activeTravel.durationMs
+            ? Math.max(2, Math.min(100, Math.round(((nowTickMs - activeTravel.startedAtMs) / activeTravel.durationMs) * 100)))
+            : Math.max(2, Math.round((activeTravel.progress ?? 0) * 100));
+        const modeIcon =
+          activeTravel.mode === 'plane' ? (
+            <Plane className="w-3.5 h-3.5 text-[#f3c98b]" />
+          ) : activeTravel.mode === 'train' ? (
+            <Train className="w-3.5 h-3.5 text-[#7ee0d1]" />
+          ) : (
+            <Anchor className="w-3.5 h-3.5 text-[#8ed3ea]" />
+          );
+        const phaseTxt =
+          activeTravel.phase === 'landing'
+            ? 'Approaching & landing...'
+            : activeTravel.phase === 'boarding'
+            ? 'Departing...'
+            : 'Mid-journey';
+        const latestCrew = activeNpcDialogue[0];
+        return (
+          <div className="fixed top-16 left-2.5 sm:left-4 z-20 max-w-[240px] sm:max-w-[280px] rounded-xl border border-[#72b9d8]/40 bg-[#07111d]/92 px-3 py-2 text-xs shadow-lg pointer-events-auto">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 font-semibold text-[#eef3f8] truncate">
+                {modeIcon}
+                <span>
+                  Onboard {activeTravel.mode === 'plane' ? 'Plane' : activeTravel.mode === 'train' ? 'Train' : 'Boat'}
+                </span>
+              </div>
+              <span className="font-mono text-[11px] font-bold text-[#f3c98b] tabular-nums shrink-0">
+                {mm}:{ss}
+              </span>
+            </div>
+            <div className="text-[11px] text-[#9fb5cb] mt-0.5 truncate">
+              {getPlaceDisplayName(activeTravel.fromPlace)} {'->'} {getPlaceDisplayName(activeTravel.toPlace)} · {phaseTxt}
+            </div>
+            <div className="mt-1.5 h-1.5 rounded bg-[#94b3d6]/15 overflow-hidden">
+              <div className="h-full bg-[#5fa99c] transition-all duration-500" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="mt-1 text-[10px] text-[#b7c7d8] truncate">
+              Aboard: Cappy · Pico · Shelly · Milo · Coco
+            </div>
+            {latestCrew && (
+              <div className="mt-1 text-[10.5px] text-[#d7e3f0] leading-snug border-t border-[#94b3d6]/12 pt-1">
+                <span className="font-semibold text-[#f3c98b]">{latestCrew.npcName}:</span> {latestCrew.text}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Arrival Acknowledgment Card after Plane/Boat/Train touches down */}
+      {view === 'world' &&
+        !activeTravel?.active &&
+        activeTravel?.landingAck &&
+        activeTravel.landingAck !== dismissedLandingAck && (
+          <div className="fixed top-16 left-2.5 sm:left-4 z-20 max-w-[280px] rounded-xl border border-[#5fa99c]/55 bg-[#0a2229]/95 px-3 py-2 text-xs text-[#e2faf5] flex items-start justify-between gap-2">
+            <div>
+              <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#7ee0d1]">
+                Arrived Safely
+              </div>
+              <div className="text-xs leading-snug mt-0.5">{activeTravel.landingAck}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDismissedLandingAck(activeTravel.landingAck || '')}
+              aria-label="Dismiss arrival message"
+              className="text-[#9fb5cb] hover:text-[#eef3f8] p-0.5 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
       {view === 'files' && <FileVault />}
 
@@ -2211,8 +2697,9 @@ export default function App() {
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] text-[#b7c7d8] leading-tight">
                   <span>
-                    Friend: <span className="text-[#f4c430] font-semibold">Pico</span> at {friendPlaceLabel}
-                    {activeFriend?.place === liveState?.place || (!isLive && activeFriend?.place === activePlaceRaw) ? ' with Cappy' : ''}
+                    Friends: <span className="text-[#f4c430] font-semibold">Pico</span>
+                    {activeFriend?.perchTarget ? ` (on ${activeFriend.perchTarget})` : ''}
+                    {' · Shelly · Milo · Coco'}
                   </span>
                   <span className="text-[#8ea4bc]">
                     · Home door: {activeDoorLabel}
@@ -2274,6 +2761,19 @@ export default function App() {
             >
               <Compass className="w-3.5 h-3.5" />
               Explore
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleAmbientSound}
+              aria-label={ambientOn ? 'Mute ambient world sound' : 'Turn on ambient world sound'}
+              className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                ambientOn
+                  ? 'border-[#5fa99c]/60 bg-[#5fa99c]/25 text-[#e2faf5]'
+                  : 'border-[#94b3d6]/20 bg-[#102236] text-[#b7c7d8]'
+              }`}
+            >
+              {ambientOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              {ambientOn ? 'Sound On' : 'Sound'}
             </button>
             {isLive ? (
               <>
@@ -2759,84 +3259,521 @@ export default function App() {
               </div>
             )}
 
-            {dockTab === 'places' && (
-              <div className="space-y-3">
-                <div className="text-xs font-mono text-[#c97f4c]">
-                  World size: {worldTotalPlaces} places, {worldTotalThings} things, Map: {worldMapLabel}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExploreMode(false);
-                      setFocusOverride(null);
-                    }}
-                    className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap ${
-                      focusOverride === null
-                        ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
-                        : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
-                    }`}
-                  >
-                    Follow CappyLord
-                  </button>
-                  {WORLD_PLACE_LIST.map((p) => (
+            {dockTab === 'places' && (() => {
+              const inTransitNow = Boolean(activeTravel?.active);
+              const inCityNow = activeRegion === 'city' && !inTransitNow;
+              const remMs = inTransitNow && activeTravel?.etaMs ? Math.max(0, activeTravel.etaMs - nowTickMs) : 0;
+              const remSec = Math.ceil(remMs / 1000);
+              const remClock = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+              const selectedNpc =
+                activeNpcs.find((n) => n.id === selectedNpcId) || activeNpcs[0] || null;
+              return (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#c97f4c]">
+                    <span>
+                      {inTransitNow
+                        ? `Onboard ${activeTravel?.mode} (${remClock} remaining)`
+                        : `World: ${worldTotalPlaces} places · Region: ${activeRegion === 'city' ? 'City Life Island' : 'Home Island'}`}
+                    </span>
+                    <span className="text-[#8ea4bc]">Ticket mode (~2.5m):</span>
+                  </div>
+
+                  {/* Ticket Mode Selector (Boat / Plane / Train) */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(['plane', 'boat', 'train'] as TravelMode[]).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        disabled={inTransitNow}
+                        onClick={() => setTravelMode(m)}
+                        className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold capitalize border cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                          travelMode === m
+                            ? 'bg-[#5fa99c]/25 border-[#5fa99c]/65 text-[#e2faf5]'
+                            : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
                     <button
-                      key={p.id}
                       type="button"
                       onClick={() => {
                         setExploreMode(false);
-                        setFocusOverride(p.id);
+                        setFocusOverride(null);
                       }}
-                      className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap ${
-                        focusOverride === p.id
+                      className={`ml-auto min-h-[34px] px-3 rounded-lg text-xs font-semibold border cursor-pointer whitespace-nowrap ${
+                        focusOverride === null
                           ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
                           : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
                       }`}
                     >
-                      {p.label}
+                      Follow CappyLord
                     </button>
-                  ))}
-                  {customPlaces.map((cp) => (
-                    <button
-                      key={cp.id}
-                      type="button"
-                      onClick={() => {
-                        setExploreMode(false);
-                        setFocusOverride(cp.id);
-                      }}
-                      className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap ${
-                        focusOverride === cp.id
-                          ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#eef3f8]'
-                          : 'bg-[#0e2a2d] border-[#5fa99c]/35 text-[#c9eee8]'
-                      }`}
-                    >
-                      {cp.name}
-                    </button>
-                  ))}
-                </div>
-                {customPlaces.length > 0 && (
-                  <div className="pt-2 border-t border-[#94b3d6]/12 space-y-1">
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
-                      Built by Cappy ({customPlaces.length})
+                  </div>
+
+                  {/* City Life Island Venues & Transport */}
+                  {(() => {
+                    const cityPlaces = TRAVEL_PLACE_LIST.filter((p) => p.region === 'city');
+                    const countryPlaces = TRAVEL_PLACE_LIST.filter((p) => p.region !== 'city');
+                    return (
+                      <>
+                        <div className="space-y-1.5 pt-1 border-t border-[#94b3d6]/12">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                              City Life Island ({cityPlaces.length} places)
+                            </span>
+                            {inTransitNow && (
+                              <span className="text-[10.5px] font-mono text-[#f3c98b] tabular-nums">
+                                In transit: {remClock}
+                              </span>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {cityPlaces.map((p) => {
+                              const isHere = activePlaceRaw === p.id && !inTransitNow;
+                              const isFocused = focusOverride === p.id;
+                              return (
+                                <div
+                                  key={p.id}
+                                  className={`rounded-xl border p-2.5 flex items-center justify-between gap-2 ${
+                                    isHere
+                                      ? 'bg-[#5fa99c]/16 border-[#5fa99c]/55'
+                                      : 'bg-[#102236]/80 border-[#94b3d6]/18'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-semibold text-[#eef3f8] truncate">{p.label}</div>
+                                    <div className="text-[10.5px] text-[#9fb5cb] truncate">{p.purpose}</div>
+                                  </div>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      disabled={inTransitNow}
+                                      onClick={() => {
+                                        setExploreMode(false);
+                                        setFocusOverride(p.id);
+                                      }}
+                                      className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+                                        isFocused
+                                          ? 'bg-[#c97f4c]/25 border-[#c97f4c]/60 text-[#eef3f8]'
+                                          : 'bg-[#0b1827] border-[#94b3d6]/20 text-[#b7c7d8]'
+                                      }`}
+                                    >
+                                      View
+                                    </button>
+                                    {isAdmin && isLive && !inCityNow && (
+                                      <button
+                                        type="button"
+                                        disabled={travelBusy || inTransitNow}
+                                        onClick={() => void handleTravelTo(p.id, travelMode)}
+                                        className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border border-[#5fa99c]/55 bg-[#5fa99c]/22 text-[#e2faf5] cursor-pointer whitespace-nowrap disabled:opacity-45"
+                                      >
+                                        Ticket
+                                      </button>
+                                    )}
+                                    {isAdmin && isLive && inCityNow && !isHere && (
+                                      <button
+                                        type="button"
+                                        disabled={taxiBusy || inTransitNow}
+                                        onClick={() => void handleRideTaxi(p.id)}
+                                        className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border border-[#f5c736]/55 bg-[#f5c736]/18 text-[#fff3cc] cursor-pointer whitespace-nowrap inline-flex items-center gap-1 disabled:opacity-45"
+                                      >
+                                        <Car className="w-3 h-3" />
+                                        Taxi
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Other Countries (Costa Azul, Andes Ridge, Frosthaven) */}
+                        <div className="space-y-1.5 pt-2 border-t border-[#94b3d6]/12">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                              Other Countries ({countryPlaces.length})
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            {countryPlaces.map((p) => {
+                              const isHere = activePlaceRaw === p.id && !inTransitNow;
+                              const isFocused = focusOverride === p.id;
+                              return (
+                                <div
+                                  key={p.id}
+                                  className={`rounded-xl border p-2.5 flex flex-col justify-between gap-2 ${
+                                    isHere
+                                      ? 'bg-[#5fa99c]/16 border-[#5fa99c]/55'
+                                      : 'bg-[#102236]/80 border-[#94b3d6]/18'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-semibold text-[#eef3f8] truncate">{p.label}</div>
+                                    <div className="text-[10.5px] text-[#9fb5cb] truncate">{p.country}</div>
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      disabled={inTransitNow}
+                                      onClick={() => {
+                                        setExploreMode(false);
+                                        setFocusOverride(p.id);
+                                      }}
+                                      className={`flex-1 min-h-[30px] px-2 rounded-lg text-[11px] font-medium border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+                                        isFocused
+                                          ? 'bg-[#c97f4c]/25 border-[#c97f4c]/60 text-[#eef3f8]'
+                                          : 'bg-[#0b1827] border-[#94b3d6]/20 text-[#b7c7d8]'
+                                      }`}
+                                    >
+                                      View
+                                    </button>
+                                    {isAdmin && isLive && !isHere && (
+                                      <button
+                                        type="button"
+                                        disabled={travelBusy || inTransitNow}
+                                        onClick={() => void handleTravelTo(p.id, travelMode)}
+                                        className="flex-1 min-h-[30px] px-2 rounded-lg text-[11px] font-semibold border border-[#5fa99c]/55 bg-[#5fa99c]/22 text-[#e2faf5] cursor-pointer whitespace-nowrap disabled:opacity-45"
+                                      >
+                                        Ticket
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
+
+                  {/* City Life Hinged Doors Controls */}
+                  <div className="space-y-1.5 pt-2 border-t border-[#94b3d6]/12">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc] flex items-center gap-1.5">
+                      <DoorOpen className="w-3.5 h-3.5 text-[#c97f4c]" />
+                      City Life Doors (tap in 3D or toggle here)
                     </div>
-                    {customPlaces.map((cp) => (
-                      <div key={cp.id} className="text-xs text-[#d7e3f0] flex justify-between gap-2">
-                        <span className="truncate">{cp.name}</span>
-                        <span className="font-mono text-[11px] text-[#8ea4bc] shrink-0">
-                          {cp.createdDate || fmtShortTime(cp.createdAt)}
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          ['nightclubOpen', 'Club Tide Doors'],
+                          ['restaurantOpen', 'Harbour Bistro Door'],
+                          ['shopsOpen', 'Marina Boutique Door'],
+                          ['hotelOpen', 'Harbour Hotel Door'],
+                        ] as Array<[keyof CityDoorsState, string]>
+                      ).map(([doorKey, label]) => {
+                        const isOpen = Boolean(activeCityDoors[doorKey]);
+                        return (
+                          <button
+                            key={doorKey}
+                            type="button"
+                            disabled={doorBusy === doorKey}
+                            onClick={() => void handleToggleCityDoor(doorKey)}
+                            className={`min-h-[34px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap ${
+                              isOpen
+                                ? 'bg-[#5fa99c]/20 border-[#5fa99c]/55 text-[#e2faf5]'
+                                : 'bg-[#102236] border-[#94b3d6]/20 text-[#b7c7d8]'
+                            }`}
+                          >
+                            {label}: {isOpen ? 'Open' : 'Closed'}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Home Island Spots & Return Ticket */}
+                  <div className="space-y-1.5 pt-2 border-t border-[#94b3d6]/12">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                        Home Island
+                      </span>
+                      {isAdmin && isLive && inCityNow && (
+                        <button
+                          type="button"
+                          disabled={travelBusy || inTransitNow}
+                          onClick={() => void handleTravelTo('pond', travelMode)}
+                          className="min-h-[30px] px-3 rounded-lg text-[11px] font-semibold border border-[#c97f4c]/60 bg-[#c97f4c]/22 text-[#fff3e2] cursor-pointer disabled:opacity-45"
+                        >
+                          Book Return Home Ticket ({travelMode}, ~2.5m)
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {WORLD_PLACE_LIST.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          disabled={inTransitNow}
+                          onClick={() => {
+                            setExploreMode(false);
+                            setFocusOverride(p.id);
+                          }}
+                          className={`min-h-[36px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+                            focusOverride === p.id
+                              ? 'bg-[#c97f4c]/22 border-[#c97f4c]/55 text-[#eef3f8]'
+                              : 'bg-[#102236] border-[#94b3d6]/18 text-[#b7c7d8]'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                      {customPlaces.map((cp) => (
+                        <button
+                          key={cp.id}
+                          type="button"
+                          disabled={inTransitNow}
+                          onClick={() => {
+                            setExploreMode(false);
+                            setFocusOverride(cp.id);
+                          }}
+                          className={`min-h-[36px] px-3 rounded-lg text-xs font-medium border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+                            focusOverride === cp.id
+                              ? 'bg-[#5fa99c]/25 border-[#5fa99c]/60 text-[#eef3f8]'
+                              : 'bg-[#0e2a2d] border-[#5fa99c]/35 text-[#c9eee8]'
+                          }`}
+                        >
+                          {cp.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Passport, Stamps, Souvenirs & Travel Journal */}
+                  {isLive && (
+                    <div className="space-y-2 pt-2 border-t border-[#94b3d6]/12">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                          Passport, Souvenirs &amp; Journal
                         </span>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono">
+                          <span className="text-[#f3c98b]">Coins: {liveState?.coins ?? 50}</span>
+                          {liveState?.jetLagged && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#c97f4c]/25 border border-[#c97f4c]/50 text-[#fff3e2]">
+                              Tired / Jet-lagged
+                            </span>
+                          )}
+                          {liveState?.fullBelly && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#b8860b]/25 border border-[#d4a44d]/50 text-[#fff3cc]">
+                              Full belly
+                            </span>
+                          )}
+                          {liveState?.missedLastTrain && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#9b2c2c]/30 border border-[#e53e3e]/50 text-[#fed7d7]">
+                              Missed last train
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    ))}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                        <div className="rounded-lg border border-[#94b3d6]/15 bg-[#0b1827]/80 p-2 space-y-1">
+                          <div className="font-semibold text-[#5fa99c]">
+                            Passport Stamps ({liveState?.passports?.length ?? 0})
+                          </div>
+                          {!liveState?.passports?.length ? (
+                            <div className="text-[#8ea4bc] italic">No stamps yet. Land outside Home Island to collect one.</div>
+                          ) : (
+                            liveState.passports.map((st) => (
+                              <div key={st.placeId} className="text-[#d7e3f0]">
+                                {st.name} · <span className="text-[#8ea4bc]">{st.country} ({st.mode})</span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                        <div className="rounded-lg border border-[#94b3d6]/15 bg-[#0b1827]/80 p-2 space-y-1">
+                          <div className="font-semibold text-[#c97f4c]">
+                            Home Souvenirs ({liveState?.souvenirs?.length ?? 0})
+                          </div>
+                          {!liveState?.souvenirs?.length ? (
+                            <div className="text-[#8ea4bc] italic">No souvenirs collected yet.</div>
+                          ) : (
+                            liveState.souvenirs.map((sv) => (
+                              <div key={sv.id} className="text-[#d7e3f0]">
+                                {sv.name} · <span className="text-[#8ea4bc]">{sv.country}</span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                      {(liveState?.travelJournal?.length ?? 0) > 0 && (
+                        <div className="rounded-lg border border-[#94b3d6]/15 bg-[#0b1827]/80 p-2 space-y-1 text-[11px]">
+                          <div className="font-semibold text-[#eef3f8]">
+                            Travel Journal ({liveState!.travelJournal!.length})
+                          </div>
+                          {liveState!.travelJournal!.slice(-5).reverse().map((j, i) => (
+                            <div key={`${j.placeId}-${i}`} className="text-[#b7c7d8]">
+                              <span className="font-mono text-[10px] text-[#8ea4bc] mr-1.5">{j.mode.toUpperCase()}</span>
+                              {j.text}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="rounded-lg border border-[#94b3d6]/15 bg-[#0b1827]/80 p-2 space-y-1.5 text-[11px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#eef3f8]">
+                            Palm Grove Gallery / Museum ({liveState?.artPieces?.length ?? 0} pieces)
+                          </span>
+                          <span className="text-[10px] font-mono text-[#5fa99c]">
+                            {liveState?.museumGallery?.shelvesCount ?? 4} pedestals · Home only
+                          </span>
+                        </div>
+                        {!liveState?.artPieces?.length ? (
+                          <div className="text-[#8ea4bc] italic">
+                            No art pieces saved yet. The studio beside Palm Grove stocks brushes, oil, watercolour, acrylic, ink &amp; foam pens, pencils, markers, and clay.
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            {liveState.artPieces.map((art) => (
+                              <div key={art.id} className="rounded border border-[#94b3d6]/15 bg-[#07111d]/70 p-2 space-y-0.5">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className="font-semibold text-[#eef3f8]">{art.title}</span>
+                                  <span className={`text-[9.5px] px-1.5 py-0.5 rounded font-mono ${art.placement === 'museum' ? 'bg-[#5fa99c]/20 text-[#5fa99c]' : 'bg-[#c97f4c]/20 text-[#c97f4c]'}`}>
+                                    {art.placement}
+                                  </span>
+                                </div>
+                                <div className="text-[10px] text-[#8ea4bc] italic">
+                                  Inspired by: {art.inspiredBy}
+                                </div>
+                                <div className="text-[10px] font-mono text-[#9fb5cb]">
+                                  {art.medium} on {art.surface || 'canvas'} · {Array.isArray(art.tools) ? art.tools.join(', ') : 'palette'}
+                                </div>
+                                <div className="text-[9.5px] text-[#7f98b3]">
+                                  {art.mood ? `Mood: ${art.mood} · ` : ''}
+                                  {art.t ? art.t.slice(0, 10) : ''}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* People, Transit Crew & Animal Friends */}
+                  <div className="pt-2 border-t border-[#94b3d6]/12 space-y-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                      City People, Transit Crew & Animal Friends
+                    </div>
+                    {activeNpcs.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeNpcs.map((npc) => {
+                          const isSel = selectedNpc?.id === npc.id;
+                          return (
+                            <button
+                              key={npc.id}
+                              type="button"
+                              onClick={() => setSelectedNpcId(npc.id)}
+                              className={`min-h-[32px] px-2.5 rounded-lg text-[11px] border cursor-pointer whitespace-nowrap ${
+                                isSel
+                                  ? 'bg-[#c97f4c]/25 border-[#c97f4c]/60 text-[#fff3e2] font-semibold'
+                                  : npc.presentNow
+                                  ? 'bg-[#102236] border-[#5fa99c]/45 text-[#d7e3f0]'
+                                  : 'bg-[#0b1827] border-[#94b3d6]/18 text-[#8ea4bc]'
+                              }`}
+                            >
+                              {isSel ? `Talking to ${npc.name}` : `Talk to ${npc.name}`} ({npc.presentNow ? 'Nearby' : npc.role})
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {isLive && selectedNpc && (
+                      <div className="rounded-xl border border-[#94b3d6]/18 bg-[#0b1827]/90 p-2.5 space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-[#eef3f8]">
+                            {selectedNpc.name} · {selectedNpc.role}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#8ea4bc]">
+                            Loops: {selectedNpc.loopCount ?? 0}
+                          </span>
+                        </div>
+                        {selectedNpc.lastLine && (
+                          <div className="text-xs text-[#d7e3f0] italic">“{selectedNpc.lastLine}”</div>
+                        )}
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            void handleTalkToNpc(selectedNpc.id, npcDraftText || 'Hello! How are things here?');
+                          }}
+                          className="flex items-center gap-1.5"
+                        >
+                          <input
+                            type="text"
+                            value={npcDraftText}
+                            onChange={(e) => setNpcDraftText(e.target.value)}
+                            placeholder={`Ask ${selectedNpc.name} something...`}
+                            maxLength={140}
+                            className="flex-1 min-h-[36px] px-2.5 rounded-lg border border-[#94b3d6]/22 bg-[#07111d] text-xs text-[#eef3f8]"
+                          />
+                          <button
+                            type="submit"
+                            disabled={npcReplyBusy}
+                            className="min-h-[36px] px-3 rounded-lg bg-[#5fa99c] text-[#07111d] text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-50"
+                          >
+                            <Send className="w-3 h-3" />
+                            Talk
+                          </button>
+                        </form>
+                      </div>
+                    )}
+
+                    {activeNpcDialogue.length > 0 && (
+                      <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
+                        {activeNpcDialogue.slice(0, 8).map((line) => (
+                          <div key={line.id} className="text-[11px] text-[#b7c7d8] border-b border-[#94b3d6]/10 pb-1">
+                            <span className="font-semibold text-[#f3c98b]">{line.npcName}:</span>{' '}
+                            <span className="text-[#eef3f8]">{line.text}</span>
+                            {Number(line.loopCount || 0) > 1 && (
+                              <span className="ml-1.5 font-mono text-[10px] text-[#8ea4bc]">
+                                (repeated {line.loopCount}x)
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                      {activeFriends.map((f) => (
+                        <div
+                          key={f.id || f.name}
+                          className="rounded-lg border border-[#94b3d6]/16 bg-[#102236]/75 px-2.5 py-1.5 text-[11px]"
+                        >
+                          <div className="font-semibold text-[#eef3f8] truncate">{f.name}</div>
+                          <div className="text-[10px] text-[#9fb5cb] truncate">
+                            {(f.behavior || 'calm').replace('_', ' ')}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                )}
-                {(activeWorld?.vocabulary?.length ?? 0) > 0 && (
-                  <div className="pt-2 border-t border-[#94b3d6]/12 text-[11px] text-[#9fb5cb]">
-                    <span className="text-[#8ea4bc] font-semibold">Words learned: </span>
-                    {activeWorld!.vocabulary!.slice(-8).map((v) => v.word).join(' · ')}
-                  </div>
-                )}
-              </div>
-            )}
+
+                  {customPlaces.length > 0 && (
+                    <div className="pt-2 border-t border-[#94b3d6]/12 space-y-1">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8ea4bc]">
+                        Built by Cappy ({customPlaces.length})
+                      </div>
+                      {customPlaces.map((cp) => (
+                        <div key={cp.id} className="text-xs text-[#d7e3f0] flex justify-between gap-2">
+                          <span className="truncate">{cp.name}</span>
+                          <span className="font-mono text-[11px] text-[#8ea4bc] shrink-0">
+                            {cp.createdDate || fmtShortTime(cp.createdAt)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {(activeWorld?.vocabulary?.length ?? 0) > 0 && (
+                    <div className="pt-2 border-t border-[#94b3d6]/12 text-[11px] text-[#9fb5cb]">
+                      <span className="text-[#8ea4bc] font-semibold">Words learned: </span>
+                      {activeWorld!.vocabulary!.slice(-8).map((v) => v.word).join(' · ')}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             {dockTab === 'admin' && isAdmin && (
               <AdminPanel
                 isLive={isLive}
@@ -2858,6 +3795,11 @@ export default function App() {
                 creatorLog={liveState?.creatorLog || []}
                 unreadCreatorLogCount={liveState?.unreadCreatorLogCount ?? 0}
                 pendingProposal={activeWorld?.pendingProposal || null}
+                behaviorChoicesLog={liveState?.behaviorChoicesLog || []}
+                moderationTrend={liveState?.moderationTrend || null}
+                coins={liveState?.coins ?? 50}
+                artPieces={liveState?.artPieces || []}
+                npcDiscovery={liveState?.npcDiscovery || null}
                 onSwitchProvider={handleSwitchProvider}
                 onRefillBowl={handleRefillBowl}
                 onSaveNow={handleSaveNow}

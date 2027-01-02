@@ -5,7 +5,15 @@
 // never deletes existing places, never overwrites Cappy's model.
 // ============================================================================
 
-import { WORLD_PLACES, getTrinidadNow, normalizePlaceId } from './needs.js';
+import {
+  ALL_BUILTIN_PLACES,
+  TRAVEL_MODES,
+  TRAVEL_PLACES,
+  WORLD_PLACES,
+  getRecommendedTravelMode,
+  getTrinidadNow,
+  normalizePlaceId,
+} from './needs.js';
 import { createInitialFoods, normalizeFoods } from './worldFood.js';
 import { fetchLinkContent, normalizeHttpUrl } from './linkViewer.js';
 
@@ -15,6 +23,7 @@ export const WORLD_TOOL_NAMES = Object.freeze([
   'expand_map',
   'ask_question',
   'go_to',
+  'travel_to',
   'save_memory',
   'plant_tree',
   'decorate',
@@ -36,6 +45,12 @@ export const WORLD_TOOL_NAMES = Object.freeze([
   'delete_thing',
   'view_link',
   'fetch_url',
+  'talk_to_npc',
+  'hail_taxi',
+  'city_choice',
+  'busk_music',
+  'create_art',
+  'place_art',
 ]);
 
 export const BIG_WORLD_TOOLS = Object.freeze(['create_place', 'expand_map']);
@@ -148,7 +163,7 @@ export function getAllPlaces(world) {
   const custom = Array.isArray(world?.places) ? world.places : [];
   const seen = new Set();
   const out = [];
-  for (const p of [...WORLD_PLACES, ...custom]) {
+  for (const p of [...ALL_BUILTIN_PLACES, ...custom]) {
     if (!p || !p.id || seen.has(p.id)) continue;
     seen.add(p.id);
     out.push(p);
@@ -159,15 +174,19 @@ export function getAllPlaces(world) {
 export function findAnyPlace(placeInput, world) {
   const coreId = normalizePlaceId(placeInput);
   if (coreId) {
-    return WORLD_PLACES.find((p) => p.id === coreId) || null;
+    return ALL_BUILTIN_PLACES.find((p) => p.id === coreId) || null;
   }
   const needle = slugifyId(placeInput);
   if (!needle) return null;
   const lower = String(placeInput || '').trim().toLowerCase();
   return (
+    ALL_BUILTIN_PLACES.find(
+      (p) => p.id === needle || String(p.name || '').toLowerCase() === lower || String(p.country || '').toLowerCase() === lower
+    ) ||
     (world?.places || []).find(
       (p) => p.id === needle || String(p.name || '').toLowerCase() === lower
-    ) || null
+    ) ||
+    null
   );
 }
 
@@ -262,6 +281,20 @@ const REAL_ACTIVITY_TERMS = new Set([
   'surf',
   'rain',
   'pico',
+  'shelly',
+  'milo',
+  'coco',
+  'boat',
+  'plane',
+  'train',
+  'taxi',
+  'nightclub',
+  'club tide',
+  'restaurant',
+  'harbour bistro',
+  'dancing',
+  'dance',
+  'party',
   'lanterns',
   'beanbags',
   'cushions',
@@ -327,6 +360,7 @@ export function getWorldSummary(world) {
   return {
     totalPlaces,
     corePlaces: WORLD_PLACES.length,
+    travelPlaces: TRAVEL_PLACES.length,
     customPlacesCount: customPlaces.length,
     totalThings,
     pathsCount: Array.isArray(world?.paths) ? world.paths.length : 0,
@@ -708,6 +742,7 @@ export function sanitizeToolCall(rawTool) {
       name: cleanText(args.name, 42),
       kind: cleanText(args.kind, 32),
       place: cleanText(args.place, 36),
+      mode: cleanText(args.mode, 16).toLowerCase(),
       connects_to: cleanText(args.connects_to || args.connectsTo, 36),
       description: cleanText(args.description, 140),
       note: cleanText(args.note || args.text || args.question || args.word, 160),
@@ -719,6 +754,14 @@ export function sanitizeToolCall(rawTool) {
       mood: cleanText(args.mood, 28),
       time_of_day: cleanText(args.time_of_day || args.timeOfDay, 16).toLowerCase(),
       id: cleanText(args.id || args.name, 32),
+      option: cleanText(args.option || args.choice, 36).toLowerCase(),
+      medium: cleanText(args.medium, 32).toLowerCase(),
+      surface: cleanText(args.surface, 32).toLowerCase(),
+      inspired_by: cleanText(args.inspired_by || args.inspiredBy || args.note, 140),
+      placement: cleanText(args.placement, 16).toLowerCase(),
+      tools: Array.isArray(args.tools)
+        ? args.tools.map((t) => cleanText(t, 28)).filter((t) => t && isSafeCozyText(t)).slice(0, 8)
+        : [],
       x: Number.isFinite(Number(args.x)) ? Number(args.x) : null,
       z: Number.isFinite(Number(args.z)) ? Number(args.z) : null,
       rotation: Number(args.rotation || args.angle) || 0,
@@ -870,6 +913,22 @@ export async function executeWorldTool({
   const { name, args } = check;
   const stats = world.toolStats;
   stats.totalCalls = (stats.totalCalls || 0) + 1;
+
+  // Enforce real travel lock: while onboard boat/plane/train, no Home Island actions or teleporting!
+  const IN_TRANSIT_ALLOWED = new Set([
+    'talk_to_npc',
+    'save_memory',
+    'write_diary_entry',
+    'learn_word',
+    'set_mood',
+    'dream',
+    'ask_question',
+    'view_link',
+    'fetch_url',
+  ]);
+  if (state?.travel?.active && !IN_TRANSIT_ALLOWED.has(name)) {
+    return { ok: false, skipped: true, reason: 'cannot_act_while_in_transit' };
+  }
 
   // Big creations ALWAYS ask Viresh first (and enforce 1/day soft limit)
   if (name === 'create_place') {
@@ -1114,6 +1173,117 @@ export async function executeWorldTool({
     return { ok: true, tool: name, worldChanged: false, moveTo: dest.id, log: `Heading to ${dest.name}` };
   }
 
+  if (name === 'travel_to') {
+    const dest = findAnyPlace(args.place || args.name, world);
+    if (!dest) return { ok: false, skipped: true, reason: 'unknown_destination' };
+    const mode = TRAVEL_MODES.includes(args.mode)
+      ? args.mode
+      : getRecommendedTravelMode(state.place, dest.id) || 'boat';
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      bookTicketTo: dest.id,
+      moveTo: dest.id,
+      travelMode: mode,
+      log: `Booked ${mode} ticket to ${dest.name}`,
+    };
+  }
+
+  if (name === 'hail_taxi') {
+    const inCity = String(state.place || '').startsWith('city_');
+    if (!inCity) return { ok: false, skipped: true, reason: 'taxi_only_in_city' };
+    const dest = findAnyPlace(args.place || args.name || 'city_streets', world);
+    const destId = dest && String(dest.id).startsWith('city_') ? dest.id : 'city_streets';
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      moveTo: destId,
+      usedTaxi: true,
+      log: `Rode yellow taxi to ${dest?.name || 'City Streets'}`,
+    };
+  }
+
+  if (name === 'city_choice') {
+    const inCity = String(state.place || '').startsWith('city_');
+    if (!inCity) return { ok: false, skipped: true, reason: 'city_choice_only_in_city' };
+    const choiceId = cleanText(args.id || args.name || '', 32).toLowerCase();
+    const optionId = cleanText(args.option || args.kind || '', 36).toLowerCase();
+    if (!choiceId || !optionId) return { ok: false, skipped: true, reason: 'missing_choice_or_option' };
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      cityChoiceId: choiceId,
+      cityChoiceOption: optionId,
+      log: `Decided ${choiceId}: ${optionId}`,
+    };
+  }
+
+  if (name === 'busk_music') {
+    const inCity = String(state.place || '').startsWith('city_');
+    if (!inCity) return { ok: false, skipped: true, reason: 'busker_only_in_city' };
+    const discovery = state.npcKnowledge?.buskingDiscovery || 'never_learned';
+    if (discovery === 'never_learned') {
+      return { ok: false, skipped: true, reason: 'busking_not_discovered_yet' };
+    }
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      buskNow: true,
+      log: 'Playing music at Busker Corner to earn coins',
+    };
+  }
+
+  if (name === 'create_art') {
+    if (state.travel?.active || String(state.place || '').startsWith('city_') || !['pond', 'mango_tree', 'home', 'garden', 'library', 'gazebo', 'barrel_den', 'lido_beach', 'market', 'food_court', 'music_corner', 'boat_dock', 'lookout'].includes(state.place)) {
+      return { ok: false, skipped: true, reason: 'art_studio_only_at_palm_grove' };
+    }
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      artCreate: {
+        title: args.name || 'Untitled Study',
+        medium: args.medium || 'acrylic',
+        surface: args.surface || 'canvas',
+        tools: args.tools.length > 0 ? args.tools : ['large_palette', 'brushes'],
+        inspiredBy: args.inspired_by || args.description || 'experiences on the island',
+        mood: args.mood || '',
+        placement: args.placement === 'doorstep' ? 'doorstep' : 'museum',
+      },
+      log: `Created art "${args.name || 'Untitled Study'}" at Palm Grove Art Studio`,
+    };
+  }
+
+  if (name === 'place_art') {
+    const artRef = cleanText(args.id || args.name || '', 64);
+    const placement = args.placement === 'doorstep' ? 'doorstep' : 'museum';
+    if (!artRef) return { ok: false, skipped: true, reason: 'missing_art_id' };
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      artPlace: { ref: artRef, placement },
+      log: `Moved artwork "${artRef}" to ${placement}`,
+    };
+  }
+
+  if (name === 'talk_to_npc') {
+    const targetNpc = cleanText(args.name || args.id || '', 40);
+    const promptNote = cleanText(args.note || args.description || 'hello!', 220);
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      talkNpcTarget: targetNpc,
+      talkNpcNote: promptNote,
+      log: `Talked to ${targetNpc || 'nearby person'}`,
+    };
+  }
+
   if (name === 'dream') {
     const note = args.note || args.description || 'dreamed of warm lantern light over the turquoise lagoon';
     world.memories.push({ t: tr.iso, place: state.place, note: `Daydream: ${note}`.slice(0, 160) });
@@ -1123,11 +1293,45 @@ export async function executeWorldTool({
   }
 
   if (name === 'open_door') {
-    return { ok: true, tool: name, worldChanged: false, doorAction: 'open', log: 'Cappy opened the door' };
+    const doorTarget =
+      args.place === 'city_nightclub' || state.place === 'city_nightclub'
+        ? 'nightclub'
+        : args.place === 'city_restaurant' || state.place === 'city_restaurant'
+        ? 'restaurant'
+        : args.place === 'city_shops' || state.place === 'city_shops'
+        ? 'shops'
+        : args.place === 'city_hotel' || state.place === 'city_hotel'
+        ? 'hotel'
+        : 'home';
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      doorAction: 'open',
+      doorTarget,
+      log: `Cappy opened the ${doorTarget} door`,
+    };
   }
 
   if (name === 'close_door') {
-    return { ok: true, tool: name, worldChanged: false, doorAction: 'close', log: 'Cappy closed the door' };
+    const doorTarget =
+      args.place === 'city_nightclub' || state.place === 'city_nightclub'
+        ? 'nightclub'
+        : args.place === 'city_restaurant' || state.place === 'city_restaurant'
+        ? 'restaurant'
+        : args.place === 'city_shops' || state.place === 'city_shops'
+        ? 'shops'
+        : args.place === 'city_hotel' || state.place === 'city_hotel'
+        ? 'hotel'
+        : 'home';
+    return {
+      ok: true,
+      tool: name,
+      worldChanged: false,
+      doorAction: 'close',
+      doorTarget,
+      log: `Cappy closed the ${doorTarget} door`,
+    };
   }
 
   if (name === 'eat') {

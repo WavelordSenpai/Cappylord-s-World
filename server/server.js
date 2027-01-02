@@ -412,6 +412,75 @@ app.post('/api/suggest-visit', requireAdmin, async (req, res) => {
   res.json(result);
 });
 
+// ADMIN ONLY: book a real-time 2.5-minute ticket via boat, plane, or train (no teleport/skip)
+app.post('/api/travel', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const place = typeof req.body?.place === 'string' ? req.body.place.trim().slice(0, 40) : '';
+  const mode = typeof req.body?.mode === 'string' ? req.body.mode.trim().toLowerCase().slice(0, 16) : null;
+  if (!place) {
+    return res.status(400).json({ error: 'Missing destination place id.' });
+  }
+  const result = await brain.travelToPlace(place, mode);
+  if (!result.ok) {
+    const status = String(result.error || '').startsWith('Already in transit') ? 409 : 400;
+    return res.status(status).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+// Guest or Admin: talk to / ask a question to any City Life or Transit Crew NPC (or animal friend)
+app.post('/api/npc/talk', async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const npcId = typeof req.body?.npcId === 'string' ? req.body.npcId.trim().slice(0, 40) : '';
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 240) : '';
+  if (!npcId) {
+    return res.status(400).json({ error: 'Missing npcId.' });
+  }
+  const isAdmin = isAdminRequest(req);
+  const rawGuestName = String(
+    req.body?.guest_name || req.body?.guestName || req.headers['x-guest-name'] || 'Friend'
+  );
+  const result = await brain.talkToWorldNpc(npcId, message, {
+    role: isAdmin ? 'admin' : 'guest',
+    guestName: isAdmin ? 'Viresh' : rawGuestName,
+  });
+  if (!result.ok) {
+    return res.status(404).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+// Guest or Admin: open/close City Life Island venue doors (Club Tide Nightclub, Harbour Bistro, City Shops)
+app.post('/api/city/door', async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const door = typeof req.body?.door === 'string' ? req.body.door.trim() : '';
+  const openVal = typeof req.body?.open === 'boolean' ? req.body.open : null;
+  const result = await brain.setCityDoor(door, openVal);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+// ADMIN ONLY: ride a yellow taxi between City Life Island stops
+app.post('/api/city/taxi', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ error: 'CAPPYLORD not ready yet.' });
+  }
+  const place = typeof req.body?.place === 'string' ? req.body.place.trim().slice(0, 40) : 'city_streets';
+  const result = await brain.rideCityTaxi(place);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
 // ADMIN ONLY: approve/decline Cappy's create_place / expand_map proposals
 app.post('/api/proposal', requireAdmin, async (req, res) => {
   if (!brain.ready) {

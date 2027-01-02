@@ -5,7 +5,7 @@
 // Never emails. Never invents text (always say = "...").
 // ============================================================================
 
-import { getAllowedMovePlaces, getBannedPairs, normalizeActionLabel, pairKey } from './needs.js';
+import { getAllowedMovePlaces, getBannedPairs, getRecommendedTravelMode, normalizeActionLabel, pairKey } from './needs.js';
 
 function pickLeastVisitedPlace(state, candidates) {
   const visits = state.placeVisits || {};
@@ -38,14 +38,13 @@ function pickNonRepeatingAction(options, lastAction, bannedPairs = new Set()) {
 
 export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMove = false, customPlaces = [] } = {}) {
   const needs = state.needs || {};
-  const allowedTargets = getAllowedMovePlaces(state, { mustMove, customPlaces });
-  const bannedPairs = getBannedPairs(state);
   const lastAction = state.lastAction || '';
 
   const make = (opt, why) => ({
     action: opt.action,
     category: opt.category,
     target: opt.target,
+    travelMode: state.travel?.active ? state.travel.mode : getRecommendedTravelMode(state.place, opt.target),
     reason: `${reasonPrefix}: ${why}`.slice(0, 120),
     say: '...',
     content: null,
@@ -60,15 +59,53 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     by: 'fallback',
   });
 
+  // Strict non-teleport lock while onboard boat/plane/train!
+  if (state.travel?.active) {
+    const mode = state.travel.mode || 'boat';
+    const phase = state.travel.phase || 'en_route';
+    const target = state.place || state.travel.fromPlace || 'pond';
+    const transitPool =
+      mode === 'plane'
+        ? [
+            { action: phase === 'landing' ? 'watch runway below' : 'watch clouds pass wing', category: 'explore', target },
+            { action: 'listen to plane hum', category: 'rest', target },
+            { action: 'peek at cockpit sky', category: 'explore', target },
+          ]
+        : mode === 'train'
+        ? [
+            { action: 'watch ocean out window', category: 'explore', target },
+            { action: 'listen to rail rhythm', category: 'rest', target },
+            { action: 'wave to passengers', category: 'play', target },
+          ]
+        : [
+            { action: 'watch turquoise wake', category: 'explore', target },
+            { action: 'feel sea breeze on deck', category: 'rest', target },
+            { action: 'scan harbour horizon', category: 'explore', target },
+          ];
+    return make(pickNonRepeatingAction(transitPool, lastAction, getBannedPairs(state)), `onboard ${mode}`);
+  }
+
+  // Keep local region places during normal walk fallbacks so fallback never abruptly changes countries
+  const curRegion = (state.place || '').startsWith('city_') ? 'city' : 'island';
+  const regionAllowed = getAllowedMovePlaces(state, { mustMove, customPlaces }).filter((id) => {
+    const isCity = String(id).startsWith('city_');
+    return curRegion === 'city' ? isCity : !isCity;
+  });
+  const allowedTargets = regionAllowed.length > 0 ? regionAllowed : getAllowedMovePlaces(state, { mustMove, customPlaces });
+  const bannedPairs = getBannedPairs(state);
+
   const pickTarget = (preferred) => {
     const filtered = preferred.filter((p) => allowedTargets.includes(p));
     if (filtered.length > 0) return pickLeastVisitedPlace(state, filtered);
     return pickLeastVisitedPlace(state, allowedTargets);
   };
 
-  // 1. hunger < 0.35 -> eat at Market, Food Court, or Mango Tree
+  // 1. hunger < 0.35 -> eat locally
   if (needs.hunger < 0.35) {
-    const target = pickTarget(['food_court', 'market', 'mango_tree', 'home']);
+    const target =
+      curRegion === 'city'
+        ? pickTarget(['city_restaurant', 'city_cafe', 'city_shops'])
+        : pickTarget(['food_court', 'market', 'mango_tree', 'home']);
     const opt = pickNonRepeatingAction(
       [
         { action: 'grab food', category: 'eat', target },
@@ -83,7 +120,10 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
 
   // 2. energy < 0.25 -> sleep/rest
   if (needs.energy < 0.25) {
-    const target = pickTarget(['home', 'barrel_den', 'mango_tree', 'pond', 'lido_beach']);
+    const target =
+      curRegion === 'city'
+        ? pickTarget(['city_cafe', 'city_restaurant', 'city_streets'])
+        : pickTarget(['home', 'barrel_den', 'mango_tree', 'pond', 'lido_beach']);
     const opt = pickNonRepeatingAction(
       [
         { action: 'take a nap', category: 'sleep', target },
@@ -97,11 +137,14 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
 
   // 3. chill < 0.35 -> float or quiet spot
   if (needs.chill < 0.35) {
-    const target = pickTarget(['pond', 'lido_beach', 'boat_dock']);
+    const target =
+      curRegion === 'city'
+        ? pickTarget(['city_cafe', 'city_streets'])
+        : pickTarget(['pond', 'lido_beach', 'boat_dock']);
     const opt = pickNonRepeatingAction(
       [
         { action: 'float quietly', category: 'float', target },
-        { action: 'watch the water', category: 'float', target },
+        { action: 'watch the water', category: 'explore', target },
       ],
       lastAction,
       bannedPairs
@@ -109,7 +152,6 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     return make(opt, 'chill low');
   }
 
-  // 4. Otherwise pick the least-visited allowed place (core 12 + any custom places Cappy built)
   const target = pickLeastVisitedPlace(state, allowedTargets);
   const customMatch = Array.isArray(customPlaces) ? customPlaces.find((p) => p && p.id === target) : null;
   const candidatesByPlace = {
@@ -164,6 +206,30 @@ export function chooseFallbackAction(state, reasonPrefix = 'fallback', { mustMov
     home: [
       { action: 'rest inside Home', category: 'rest', target },
       { action: 'look out window at Pond', category: 'explore', target },
+    ],
+    city_streets: [
+      { action: 'stroll city streetlamps', category: 'explore', target },
+      { action: 'watch yellow taxis pass', category: 'play', target },
+    ],
+    city_shops: [
+      { action: 'browse boutique windows', category: 'explore', target },
+      { action: 'smell fresh street flowers', category: 'rest', target },
+    ],
+    city_cafe: [
+      { action: 'rest on cafe terrace', category: 'rest', target },
+      { action: 'snack on warm pastry', category: 'eat', target },
+    ],
+    city_restaurant: [
+      { action: 'dine at Harbour Bistro', category: 'eat', target },
+      { action: 'watch Chef Elena cook', category: 'nightlife', target },
+    ],
+    city_nightclub: [
+      { action: 'dance at Club Tide', category: 'nightlife', target },
+      { action: 'watch mirror ball lights', category: 'music', target },
+    ],
+    city_taxi: [
+      { action: 'watch taxis at the stand', category: 'explore', target },
+      { action: 'wave to Driver Sam', category: 'play', target },
     ],
   };
 

@@ -9,14 +9,51 @@
 //     Cappy's needs — Cappy chooses freely how to react)
 // ============================================================================
 
-import { WORLD_PLACES, getWorldPlace } from './needs.js';
+import { WORLD_PLACES, ALL_BUILTIN_PLACES, getWorldPlace, getTravelPlaceRegion, isTravelPlace } from './needs.js';
 import { getNearbyFoodForPrompt } from './worldFood.js';
+import { getNpcSummaryForPrompt } from './npcEngine.js';
+import { ECONOMY, getNaturalCitySituations } from './cityChoices.js';
 
 export const FRIEND_INFO = Object.freeze({
   name: 'Pico',
   species: 'yellow keskidee bird',
   homePlace: 'mango_tree',
 });
+
+export const FRIEND_PROFILES = Object.freeze([
+  {
+    id: 'pico',
+    name: 'Pico',
+    species: 'yellow keskidee bird',
+    homePlace: 'mango_tree',
+    offsetAngle: 0.9,
+    offsetDist: 1.35,
+  },
+  {
+    id: 'shelly',
+    name: 'Shelly',
+    species: 'green island turtle',
+    homePlace: 'pond',
+    offsetAngle: -1.15,
+    offsetDist: 1.65,
+  },
+  {
+    id: 'milo',
+    name: 'Milo',
+    species: 'playful river otter',
+    homePlace: 'lido_beach',
+    offsetAngle: 2.35,
+    offsetDist: 1.75,
+  },
+  {
+    id: 'coco',
+    name: 'Coco',
+    species: 'curious island bunny',
+    homePlace: 'garden',
+    offsetAngle: -2.35,
+    offsetDist: 1.55,
+  },
+]);
 
 // Known static landmark objects for spatial awareness & sight-cone queries
 const LANDMARK_OBJECTS = Object.freeze([
@@ -74,7 +111,30 @@ function relativeDirection(fromX, fromZ, yawRad, toX, toZ) {
   return diff > 0 ? 'left' : 'right';
 }
 
-export function getGroundTypeAt(x, z, placeId = 'pond') {
+export function getGroundTypeAt(x, z, placeId = 'pond', travel = null) {
+  if (travel?.active) {
+    if (travel.mode === 'plane') return 'plane_cabin';
+    if (travel.mode === 'train') return 'train_car';
+    return 'boat_deck';
+  }
+  const region = getTravelPlaceRegion(placeId);
+  if (region === 'city') {
+    if (placeId === 'city_nightclub' || (x < -7 && z > 5.5)) return 'dance_floor';
+    if (placeId === 'city_restaurant' || (x > 7 && z > 5.5)) return 'bistro_floor';
+    if (placeId === 'city_cafe' || (x > 7.5 && z < 0)) return 'cafe_terrace';
+    if (placeId === 'city_hotel' || (x > 1.8 && x < 7.0 && z < -6.8)) return 'hotel_lobby';
+    if (placeId === 'city_souvenir_shop' || (x > -4.2 && x < 1.2 && z < -6.8)) return 'shop_floor';
+    return 'pavement';
+  }
+  if (region === 'beach_country') {
+    return x > 14 ? 'water' : 'sand';
+  }
+  if (region === 'mountain_country') {
+    return 'stone';
+  }
+  if (region === 'snow_country') {
+    return Math.hypot(x - 6.5, z - 4.5) < 4.4 ? 'ice' : 'snow';
+  }
   // Inside Spacious Home (x: -4.2..2.6, z: -13.1..-7.7)
   if (x >= -4.2 && x <= 2.6 && z >= -13.1 && z <= -7.7) return 'inside_home';
   // Inside Barrel Den
@@ -101,8 +161,49 @@ export function getGroundTypeAt(x, z, placeId = 'pond') {
   return 'grass';
 }
 
-export function getNearbySounds(place, weather = 'sunny', isNight = false) {
+export function getNearbySounds(place, weather = 'sunny', isNight = false, travel = null) {
+  if (travel?.active) {
+    const ph = travel.phase || 'en_route';
+    if (travel.mode === 'plane') {
+      return [
+        ph === 'landing'
+          ? 'landing gear descending softly and steady wind rush outside the cabin window'
+          : ph === 'boarding'
+          ? 'engines spooling smoothly along the coastal runway for takeoff'
+          : 'calm steady prop-jet hum high above puffy clouds',
+        'Pilot Maya calling smooth updates from the cockpit',
+      ];
+    }
+    if (travel.mode === 'train') {
+      return [
+        ph === 'landing'
+          ? 'soft rail brakes whistling into the harbour platform'
+          : 'rhythmic clackety-clack along the ocean causeway tracks',
+        'Conductor Mateo calling stops down the carriage',
+      ];
+    }
+    return [
+      ph === 'landing'
+        ? 'gentle harbour bell as the boat glides toward the pier'
+        : 'steady wooden hull slicing turquoise waves with salt sea breeze',
+      'Capt. Cruz calling out at the helm',
+    ];
+  }
   const sounds = [];
+  if (place === 'city_streets') sounds.push('soft tram bell chimes, yellow taxis humming past crosswalks, fountain water splash');
+  if (place === 'city_shops') sounds.push('gentle market awnings flapping, cheerful distant voices, warm boutique door chimes');
+  if (place === 'city_cafe') sounds.push('espresso cups clinking softly, acoustic guitar chords, cozy cafe murmur');
+  if (place === 'city_restaurant') sounds.push('sizzling harbour pans, warm cutlery clinking, Chef Elena welcoming diners');
+  if (place === 'city_nightclub') sounds.push('warm bassline pulsing from Club Tide, sparkling dance floor energy, DJ Nova spinning vinyl');
+  if (place === 'city_taxi') sounds.push('yellow cab engines idling softly, friendly horn chirps, Taxi Driver Sam chatting at curbside');
+  if (place === 'city_street_food') sounds.push('sizzling street food griddle, warm spices in the air, cheerful stall chatter');
+  if (place === 'city_photo_booth') sounds.push('soft camera shutter clicks, retro booth chimes, warm plaza bustle');
+  if (place === 'city_busker') sounds.push('live acoustic guitar strumming, mellow singing, gentle claps from passersby');
+  if (place === 'city_souvenir_shop') sounds.push('tiny brass door bell, fluttering postcards, soft keepsake shelves');
+  if (place === 'city_hotel') sounds.push('calm Harbour Hotel lobby murmur, gentle fountain echo, brass bell chime');
+  if (place === 'costa_azul') sounds.push('bright ocean surf rolling over golden sand, warm coastal breeze, distant gulls');
+  if (place === 'andes_ridge') sounds.push('crisp alpine wind through pine needles, sparkling mountain creek, crackling lodge hearth');
+  if (place === 'frosthaven') sounds.push('hushed winter breeze drifting over fresh snow, faint ice creak, cozy cabin fire');
   if (place === 'lido_beach' || place === 'boat_dock') sounds.push('gentle turquoise waves lapping');
   if (place === 'gazebo') sounds.push('warm firepit crackling softly');
   if (place === 'mango_tree') sounds.push('birds chirping and palm fronds rustling');
@@ -113,8 +214,8 @@ export function getNearbySounds(place, weather = 'sunny', isNight = false) {
   if (place === 'home') sounds.push('sheltered quiet wood creaks inside Home');
   if (place === 'barrel_den') sounds.push('hushed cozy stillness inside the barrel');
   if (place === 'lookout') sounds.push('steady ocean breeze across the cliff');
-  if (weather === 'rain') sounds.push('tropical rain tapping on thatch and leaves');
-  if (isNight) sounds.push('soft night crickets outside');
+  if (weather === 'rain') sounds.push('tropical rain tapping on thatch and rooftops');
+  if (isNight) sounds.push(isTravelPlace(place) ? 'warm streetlamps & nightlife glow' : 'soft night crickets outside');
   if (sounds.length === 0) sounds.push('warm island breeze');
   return sounds;
 }
@@ -122,94 +223,253 @@ export function getNearbySounds(place, weather = 'sunny', isNight = false) {
 export function createInitialFriend(place = 'mango_tree') {
   const p = getWorldPlace(place) || getWorldPlace('pond');
   return {
+    id: 'pico',
     name: FRIEND_INFO.name,
     species: FRIEND_INFO.species,
     place: p.id,
     x: p.x + 1.2,
     z: p.z + 0.8,
-    doing: 'perching in palm shade',
+    behavior: 'follow',
+    perchTarget: null,
+    doing: 'perching calmly nearby',
     mood: 'bright',
     ticksInState: 0,
   };
 }
 
+export function createInitialFriends(cappyPlace = 'pond') {
+  const fallbackPlace = getWorldPlace(cappyPlace) || getWorldPlace('pond');
+  return FRIEND_PROFILES.map((prof) => {
+    const p = isTravelPlace(cappyPlace)
+      ? fallbackPlace
+      : getWorldPlace(prof.homePlace) || fallbackPlace;
+    const x = Math.round((p.x + Math.cos(prof.offsetAngle) * prof.offsetDist) * 10) / 10;
+    const z = Math.round((p.z + Math.sin(prof.offsetAngle) * prof.offsetDist) * 10) / 10;
+    const initialDoing =
+      prof.id === 'pico'
+        ? 'perching gently in palm shade'
+        : prof.id === 'shelly'
+        ? 'basking calmly near warm stones'
+        : prof.id === 'milo'
+        ? 'floating playfully along the edge'
+        : 'nibbling clover quietly nearby';
+    return {
+      id: prof.id,
+      name: prof.name,
+      species: prof.species,
+      place: p.id,
+      x,
+      z,
+      behavior: 'follow',
+      perchTarget: null,
+      doing: initialDoing,
+      mood: 'calm',
+      ticksInState: 0,
+    };
+  });
+}
+
+function getPlaceCoords(placeId, allPlaces) {
+  return (
+    (Array.isArray(allPlaces) && allPlaces.find((p) => p && p.id === placeId)) ||
+    ALL_BUILTIN_PLACES.find((p) => p.id === placeId) ||
+    getWorldPlace(placeId) ||
+    getWorldPlace('pond')
+  );
+}
+
 /**
- * Natural rule-based NPC step for Pico the Keskidee bird.
- * NEVER modifies Cappy's needs — purely moves Pico in the environment so
- * Cappy can freely decide whether to approach, speak, or ignore Pico.
+ * Natural rule-based NPC step for Pico + Shelly + Milo + Coco.
+ * Calm, non-glitchy state transitions with hysteresis; NEVER mutates Cappy's needs.
  */
-export function stepFriendNpc(friend, cappyPlace, allPlaces = WORLD_PLACES, env = null) {
-  const cur = friend && typeof friend === 'object' ? { ...friend } : createInitialFriend();
-  cur.ticksInState = (cur.ticksInState || 0) + 1;
+export function stepFriendsNpc(
+  friendsInput,
+  cappyPlace,
+  allPlaces = WORLD_PLACES,
+  env = null,
+  cappyState = null
+) {
+  const baseList = Array.isArray(friendsInput) && friendsInput.length > 0
+    ? friendsInput
+    : createInitialFriends(cappyPlace);
 
-  const isNight = Boolean(env?.isNight);
+  const cappyRegion = getTravelPlaceRegion(cappyPlace);
+  const inTransit = Boolean(cappyState?.travel?.active);
+  const cappyAction = String(cappyState?.action || '').toLowerCase();
+  const cappyCategory = String(cappyState?.category || '').toLowerCase();
+  const isSleeping = Boolean(!inTransit && (cappyState?.sleep?.isSleeping || env?.isNight));
   const isRain = env?.weather === 'rain';
-  const rand = Math.random();
+  const partyTime =
+    !inTransit &&
+    (cappyCategory === 'music' ||
+      cappyCategory === 'play' ||
+      cappyCategory === 'nightlife' ||
+      /\b(party|dance|play|music|drum|steel pan|celebrate|nightclub|club)\b/i.test(cappyAction));
 
-  let targetPlace = cur.place;
-  let doing = cur.doing;
-  let mood = cur.mood || 'bright';
+  const cappySpot = getPlaceCoords(cappyPlace, allPlaces);
+  const regionPlaces = (Array.isArray(allPlaces) ? allPlaces : ALL_BUILTIN_PLACES).filter(
+    (p) => (p.region || 'island') === cappyRegion
+  );
 
-  if (isNight) {
-    if (cappyPlace === 'home' && rand < 0.6) {
-      targetPlace = 'home';
-      doing = 'perched quietly near the window beam';
-      mood = 'sleepy';
-    } else {
-      targetPlace = rand < 0.5 ? 'mango_tree' : 'home';
-      doing = 'fluffed up resting for the night';
-      mood = 'sleepy';
+  return FRIEND_PROFILES.map((prof, idx) => {
+    const prev = baseList.find((f) => f && f.id === prof.id) || baseList[idx] || createInitialFriends(cappyPlace)[idx];
+    const cur = {
+      ...prev,
+      id: prof.id,
+      name: prof.name,
+      species: prof.species,
+      ticksInState: (Number(prev.ticksInState) || 0) + 1,
+    };
+
+    const prevRegion = getTravelPlaceRegion(cur.place);
+    const regionChanged = prevRegion !== cappyRegion;
+
+    // While actively riding boat/plane/train, friends stay calmly seated/perched onboard!
+    if (inTransit) {
+      cur.place = cappyPlace;
+      cur.ticksInState = 0;
+      if (prof.id === 'pico') {
+        cur.behavior = 'perched_head';
+        cur.perchTarget = 'head';
+        cur.doing = `perched still on Cappy's head onboard the ${cappyState.travel.mode || 'boat'}`;
+      } else {
+        cur.behavior = 'rest';
+        cur.perchTarget = null;
+        cur.doing = `riding calmly onboard the ${cappyState.travel.mode || 'boat'} beside Cappy`;
+      }
+      cur.x = Math.round(Math.cos(prof.offsetAngle) * 1.1 * 10) / 10;
+      cur.z = Math.round(Math.sin(prof.offsetAngle) * 1.1 * 10) / 10;
+      cur.mood = 'curious';
+      return cur;
     }
-  } else if (isRain) {
-    const shelters = ['home', 'gazebo', 'library', 'barrel_den'];
-    targetPlace = shelters.includes(cur.place) && rand < 0.7
-      ? cur.place
-      : shelters[Math.floor(rand * shelters.length)];
-    doing = 'tucking feathers dry under the eaves';
-    mood = 'calm';
-  } else if (cur.ticksInState >= 3) {
+
+    // Follow Cappy cleanly across regions (boats/planes/trains) when arriving
+    if (regionChanged) {
+      cur.place = cappyPlace;
+      cur.ticksInState = 0;
+      if (prof.id === 'pico') {
+        cur.behavior = 'perched_head';
+        cur.perchTarget = 'head';
+        cur.doing = 'resting still on Cappy\'s head after arrival';
+      } else {
+        cur.behavior = 'follow';
+        cur.perchTarget = null;
+        cur.doing = `exploring ${cappySpot.name} alongside Cappy`;
+      }
+      cur.x = Math.round((cappySpot.x + Math.cos(prof.offsetAngle) * prof.offsetDist) * 10) / 10;
+      cur.z = Math.round((cappySpot.z + Math.sin(prof.offsetAngle) * prof.offsetDist) * 10) / 10;
+      cur.mood = 'curious';
+      return cur;
+    }
+
+    if (isSleeping) {
+      cur.place = cappyPlace;
+      cur.perchTarget = prof.id === 'pico' ? 'back' : null;
+      cur.behavior = prof.id === 'pico' ? 'perched_back' : 'rest';
+      cur.doing =
+        prof.id === 'pico'
+          ? 'resting completely still on Cappy\'s back'
+          : prof.id === 'shelly'
+          ? 'tucked gently inside shell nearby'
+          : prof.id === 'milo'
+          ? 'curled up calmly beside Cappy'
+          : 'resting softly near Cappy';
+      cur.mood = 'sleepy';
+      cur.x = Math.round((cappySpot.x + Math.cos(prof.offsetAngle) * prof.offsetDist) * 10) / 10;
+      cur.z = Math.round((cappySpot.z + Math.sin(prof.offsetAngle) * prof.offsetDist) * 10) / 10;
+      return cur;
+    }
+
+    // Hold current behavior calmly for >= 3 ticks (45s+) so animals never flicker/glitch
+    if (cur.ticksInState < 3 && !partyTime) {
+      return cur;
+    }
+
     cur.ticksInState = 0;
-    if (rand < 0.42) {
-      // Sometimes naturally drifts toward where Cappy is
-      targetPlace = cappyPlace;
-      doing =
-        cappyPlace === 'pond'
-          ? 'hopping along the pond bank watching ripples'
-          : cappyPlace === 'boat_dock'
-          ? 'perching on the pier railing watching waves'
-          : cappyPlace === 'home'
-          ? 'fluttering outside Home porch'
-          : 'perching nearby tilting head quietly';
-      mood = 'curious';
-    } else if (rand < 0.72) {
-      // Does its own independent bird wandering
-      const spots = allPlaces.map((p) => p.id);
-      targetPlace = spots[Math.floor(Math.random() * spots.length)] || 'mango_tree';
-      doing =
-        targetPlace === 'garden'
-          ? 'hopping beside hibiscus blooms'
-          : targetPlace === 'mango_tree'
-          ? 'picking tiny insects in the mango canopy'
-          : targetPlace === 'lido_beach'
-          ? 'skimming low above the coral sand'
-          : 'fluttering and singing soft notes';
-      mood = 'bright';
-    } else {
-      doing = 'preening yellow feathers quietly';
-      mood = 'calm';
-    }
-  }
+    const rand = Math.random();
 
-  const dest =
-    allPlaces.find((p) => p.id === targetPlace) ||
-    getWorldPlace(targetPlace) ||
-    getWorldPlace('pond');
-  cur.place = dest.id;
-  cur.x = Math.round((dest.x + (Math.random() - 0.5) * 2.2) * 10) / 10;
-  cur.z = Math.round((dest.z + (Math.random() - 0.5) * 2.2) * 10) / 10;
-  cur.doing = doing;
-  cur.mood = mood;
-  return cur;
+    if (partyTime) {
+      cur.place = cappyPlace;
+      cur.behavior = prof.id === 'pico' && rand < 0.35 ? 'perched_head' : 'party';
+      cur.perchTarget = cur.behavior === 'perched_head' ? 'head' : null;
+      cur.mood = 'joyful';
+      cur.doing =
+        cur.behavior === 'perched_head'
+          ? 'perched still on Cappy\'s head enjoying the music'
+          : prof.id === 'pico'
+          ? 'chirping along happily beside Cappy'
+          : prof.id === 'shelly'
+          ? 'bobbing gently to the island rhythm'
+          : prof.id === 'milo'
+          ? 'doing playful spins with Cappy'
+          : 'bouncing softly in a friendly mini-party';
+    } else if (prof.id === 'pico' && rand < 0.46) {
+      // Pico chooses between resting calmly on head or back (zero jitter in 3D!)
+      cur.place = cappyPlace;
+      const onHead = rand < 0.25;
+      cur.behavior = onHead ? 'perched_head' : 'perched_back';
+      cur.perchTarget = onHead ? 'head' : 'back';
+      cur.doing = onHead
+        ? 'resting peacefully on Cappy\'s head with wings folded'
+        : 'perched calmly on Cappy\'s back watching the view';
+      cur.mood = 'calm';
+    } else if (isRain && cappyRegion === 'island') {
+      const shelters = ['home', 'gazebo', 'library', 'barrel_den'];
+      cur.place = shelters.includes(cappyPlace) ? cappyPlace : shelters[idx % shelters.length];
+      cur.behavior = 'rest';
+      cur.perchTarget = null;
+      cur.doing = `staying dry with feathers/fur tucked cleanly at ${getPlaceCoords(cur.place, allPlaces).name}`;
+      cur.mood = 'calm';
+    } else if (rand < 0.72) {
+      // Follow & keep Cappy company calmly or play gently nearby
+      cur.place = cappyPlace;
+      cur.perchTarget = null;
+      cur.behavior = rand < 0.44 ? 'follow' : 'play';
+      cur.mood = cur.behavior === 'play' ? 'playful' : 'calm';
+      cur.doing =
+        prof.id === 'pico'
+          ? 'perching gently on branches near Cappy'
+          : prof.id === 'shelly'
+          ? cur.behavior === 'play'
+            ? 'gliding slowly beside Cappy'
+            : 'keeping Cappy quiet company'
+          : prof.id === 'milo'
+          ? cur.behavior === 'play'
+            ? 'splashing & playing cheerfully near Cappy'
+            : 'trotting smoothly beside Cappy'
+          : cur.behavior === 'play'
+          ? 'hopping playfully in small arcs near Cappy'
+          : 'sitting curiously beside Cappy';
+    } else {
+      // Calm independent wander within the same country/island
+      const pool = regionPlaces.length > 0 ? regionPlaces : [cappySpot];
+      const pick = pool[Math.floor(Math.random() * pool.length)] || cappySpot;
+      cur.place = pick.id;
+      cur.perchTarget = null;
+      cur.behavior = 'wander';
+      cur.mood = 'curious';
+      cur.doing =
+        prof.id === 'pico'
+          ? `fluttering peacefully around ${pick.name}`
+          : prof.id === 'shelly'
+          ? `exploring calm water edges at ${pick.name}`
+          : prof.id === 'milo'
+          ? `investigating stones & ripples at ${pick.name}`
+          : `foraging softly near ${pick.name}`;
+    }
+
+    const dest = getPlaceCoords(cur.place, allPlaces);
+    // Use fixed social formation angle + minor organic drift so friends NEVER overlap!
+    const drift = 0.25;
+    cur.x = Math.round((dest.x + Math.cos(prof.offsetAngle) * prof.offsetDist + (Math.random() - 0.5) * drift) * 10) / 10;
+    cur.z = Math.round((dest.z + Math.sin(prof.offsetAngle) * prof.offsetDist + (Math.random() - 0.5) * drift) * 10) / 10;
+    return cur;
+  });
+}
+
+export function stepFriendNpc(friend, cappyPlace, allPlaces = WORLD_PLACES, env = null, cappyState = null) {
+  const list = stepFriendsNpc(friend ? [friend] : null, cappyPlace, allPlaces, env, cappyState);
+  return list[0];
 }
 
 export function buildSpatialAwareness({
@@ -217,6 +477,7 @@ export function buildSpatialAwareness({
   world,
   env,
   friend,
+  friends = null,
   telemetry = null,
   allPlaces = WORLD_PLACES,
 }) {
@@ -232,7 +493,7 @@ export function buildSpatialAwareness({
   const groundType =
     typeof telemetry?.groundType === 'string' && telemetry.groundType
       ? telemetry.groundType
-      : getGroundTypeAt(x, z, state.place);
+      : getGroundTypeAt(x, z, state.place, state.travel);
   const heading = yawToHeading(yaw);
 
   // Nearest objects within 5m + sight cone (ahead / left / right)
@@ -278,6 +539,18 @@ export function buildSpatialAwareness({
   else if (groundType === 'sand') bodyState.push('sand feels soft underfoot');
   else if (groundType === 'wood_deck' || groundType === 'pier') bodyState.push('warm wood planks underfoot');
   else if (groundType === 'inside_home') bodyState.push('sheltered indoors inside Home');
+  const coins = Number.isFinite(Number(state?.coins)) ? Math.max(0, Number(state.coins)) : ECONOMY.STARTING_COINS;
+  const slowedDown = Number(state?.slowUntilMs || 0) > Date.now();
+  if (state?.jetLagged) bodyState.push('feeling tired and drained (needs sleep or rest)');
+  if (state?.fullBelly) bodyState.push('belly feels overly full and heavy — moving slower and sleepy');
+  if (state?.missedLastTrain) bodyState.push('missed the last train earlier and had to pay extra taxi coins');
+  if (slowedDown && !state?.fullBelly && !state?.jetLagged) bodyState.push('feeling sluggish and slower right now');
+  if (coins < ECONOMY.TICKET_COST.boat) {
+    bodyState.push(`very low on coins (${coins}) — not enough for a ticket home (boat costs ${ECONOMY.TICKET_COST.boat}; can earn coins playing music at Busker Corner)`);
+  } else {
+    bodyState.push(`coins=${coins}`);
+  }
+
   const n = state.needs || {};
   bodyState.push(
     `hunger=${(n.hunger ?? 0).toFixed(2)}`,
@@ -303,18 +576,44 @@ export function buildSpatialAwareness({
 
   const nearbyFood = getNearbyFoodForPrompt(world?.foods, x, z, state.place);
 
+  const activeFriendsList = Array.isArray(friends) && friends.length > 0
+    ? friends
+    : friend
+    ? [friend]
+    : [];
+  const primaryPico = activeFriendsList.find((f) => f?.id === 'pico' || f?.name === 'Pico') || friend || activeFriendsList[0] || null;
+  const formattedFriends = activeFriendsList.map((f) => ({
+    id: f.id || String(f.name || '').toLowerCase(),
+    name: f.name,
+    species: f.species,
+    place: f.place,
+    x: f.x,
+    z: f.z,
+    behavior: f.behavior || 'follow',
+    perchTarget: f.perchTarget || null,
+    distance: Math.round(Math.hypot((f.x ?? 0) - x, (f.z ?? 0) - z) * 10) / 10,
+    direction: relativeDirection(x, z, yaw, f.x ?? 0, f.z ?? 0),
+    doing: f.doing,
+    mood: f.mood || 'calm',
+  }));
+
+  const npcSummary = getNpcSummaryForPrompt(state);
+
   return {
     x,
     z,
     place: state.place,
+    region: state.travel?.active ? 'transit' : getTravelPlaceRegion(state.place),
+    travel: state.travel || null,
     heading,
     speed,
     ground_type: groundType,
     nearest_objects: nearestObjects,
     sight_ahead: sightAhead.slice(0, 6),
-    nearby_sounds: getNearbySounds(state.place, env?.weather, env?.isNight),
+    nearby_sounds: getNearbySounds(state.place, env?.weather, env?.isNight, state.travel),
     body_state: bodyState,
     home_door: homeDoor,
+    city_doors: state.cityDoors || { nightclubOpen: false, restaurantOpen: false, shopsOpen: false, hotelOpen: false },
     door: {
       home_door: homeDoor,
       at_home_door: homeDist <= 2.8,
@@ -333,15 +632,64 @@ export function buildSpatialAwareness({
     season: env?.season || 'dry_season',
     mango_season: Boolean(env?.mangoSeason),
     viewer_nearby: viewerNearby,
-    friend: friend
+    coins,
+    ticket_prices: ECONOMY.TICKET_COST,
+    taxi_cost: state?.missedLastTrain ? ECONOMY.MISSED_TRAIN_TAXI_SURCHARGE : ECONOMY.TAXI_COST,
+    can_afford_home_ticket: coins >= ECONOMY.TICKET_COST.boat,
+    jet_lagged: Boolean(state?.jetLagged),
+    full_belly: Boolean(state?.fullBelly),
+    missed_last_train: Boolean(state?.missedLastTrain),
+    slowed_down: slowedDown,
+    city_moments: getNaturalCitySituations(state, env),
+    art_studio: (() => {
+      const pieces = Array.isArray(state?.artPieces) ? state.artPieces : [];
+      const doorstep = pieces.filter((p) => p && p.placement === 'doorstep');
+      const regionNow = state?.travel?.active ? 'transit' : getTravelPlaceRegion(state.place);
+      return {
+        location: 'mango_tree',
+        location_label: 'Palm Grove (Home Island ONLY)',
+        at_home_island: regionNow === 'island',
+        at_studio_now: state.place === 'mango_tree' && !state?.travel?.active,
+        note:
+          regionNow === 'island'
+            ? 'Your Art Studio & growing Museum are right beside Palm Grove.'
+            : 'There is NO art studio here. If you feel inspired to make art, travel home to Palm Grove first.',
+        tools: ['large_palette', 'full_colour_spectrum', 'brushes', 'ink_pens', 'foam_pens', 'pencils', 'markers', 'clay'],
+        mediums: ['oil_paint', 'watercolour', 'acrylic', 'ink', 'pencil', 'marker', 'clay_pottery_sculpture'],
+        surfaces: ['canvas', 'paper', 'wood', 'clay_blocks'],
+        pieces_count: pieces.length,
+        museum_count: pieces.length - doorstep.length,
+        shelves_count: state?.museumGallery?.shelvesCount || 4,
+        doorstep_pieces: doorstep.map((p) => ({ id: p.id, title: p.title })),
+        gentle_note:
+          doorstep.length > 0
+            ? `You left "${doorstep[doorstep.length - 1].title}" outside your front door. Shouldn't you put that in your museum?`
+            : null,
+      };
+    })(),
+    nearby_people_and_crew: npcSummary.nearby_people_and_crew,
+    npc_lessons_learned: npcSummary.learned_from_people,
+    knows_busking: npcSummary.knows_busking,
+    low_coins_note:
+      coins < 10 && getTravelPlaceRegion(state.place) === 'city'
+        ? npcSummary.knows_busking
+          ? `You are low on coins (${coins}; boat ticket is 8). You remember you can play a song at Busker Corner (+6 coins) to earn enough for a ticket home.`
+          : `You are low on coins (${coins}; boat ticket is 8). You can talk to people nearby or ask Viresh for help.`
+        : null,
+    recent_npc_dialogue: npcSummary.recent_dialogue_heard,
+    friend: primaryPico
       ? {
-          name: friend.name,
-          species: friend.species,
-          place: friend.place,
+          id: primaryPico.id || 'pico',
+          name: primaryPico.name,
+          species: primaryPico.species,
+          place: primaryPico.place,
+          behavior: primaryPico.behavior || 'follow',
+          perchTarget: primaryPico.perchTarget || null,
           distance: friendDist,
           direction: friendDir,
-          doing: friend.doing,
+          doing: primaryPico.doing,
         }
       : null,
+    friends: formattedFriends,
   };
 }

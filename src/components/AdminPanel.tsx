@@ -27,6 +27,93 @@ export interface CreatorLogEntry {
   providerUsed?: string | null;
 }
 
+export interface BehaviorChoiceEntry {
+  id?: string;
+  choiceId?: string;
+  choiceLabel?: string;
+  optionId?: string;
+  isModerated?: boolean;
+  date: string;
+  time?: string;
+  place?: string;
+  choiceMade: string;
+  gotHomeTime: string;
+  energyNextMorning: number;
+  coinsBefore?: number;
+  coinsSpent: number;
+  coinsSaved: number;
+  coinsAfter?: number;
+  artMadeToday: string;
+  afterCityTrip: boolean;
+  friendsInvolved: string;
+  moderateScore: number;
+  consequence?: string;
+  t: string;
+}
+
+export interface ModerationTrendSummary {
+  totalChoices: number;
+  avgModerationPct: number;
+  trendDirection: 'improving' | 'slipping' | 'steady' | 'gathering';
+  trendDeltaPct: number;
+  totalCoinsSpent: number;
+  totalCoinsSaved: number;
+  moderatedCount: number;
+  unmoderatedCount: number;
+  missedTrainCount: number;
+  tiredCount: number;
+}
+
+export interface NpcDiscoverySummary {
+  buskingDiscovery: 'never_learned' | 'learned_from_busker' | 'learned_on_own';
+  buskingDiscoveryLabel: string;
+  buskingPerformedCount: number;
+  talkedTo: Array<{
+    id: string;
+    name: string;
+    role: string;
+    talkCount: number;
+    learnedLesson: string | null;
+    lastTalkedAt: string | null;
+  }>;
+  ignoredNpcs: Array<{
+    id: string;
+    name: string;
+    role: string;
+    location: string;
+  }>;
+  learnedLessons: Array<{
+    key: string;
+    npcName: string;
+    lesson: string;
+    learnedAt: string;
+    source: string;
+  }>;
+  recentEvents: Array<{
+    id: string;
+    npcName: string;
+    role: string;
+    location: string;
+    message: string;
+    reply: string;
+    learnedLesson: string | null;
+    t: string;
+  }>;
+}
+
+export interface ArtPieceEntry {
+  id: string;
+  title: string;
+  medium: string;
+  surface?: string;
+  tools: string[];
+  inspiredBy: string;
+  placeId: string;
+  mood: string;
+  placement: 'museum' | 'doorstep';
+  t: string;
+}
+
 interface AdminPanelProps {
   isLive: boolean;
   providerDropdownValue: string;
@@ -46,6 +133,11 @@ interface AdminPanelProps {
   adminLogs: string[];
   creatorLog?: CreatorLogEntry[];
   unreadCreatorLogCount?: number;
+  behaviorChoicesLog?: BehaviorChoiceEntry[];
+  moderationTrend?: ModerationTrendSummary | null;
+  coins?: number;
+  artPieces?: ArtPieceEntry[];
+  npcDiscovery?: NpcDiscoverySummary | null;
   pendingProposal: PendingBigProposal | null;
   onSwitchProvider: (payload: { provider?: string; model?: string }) => Promise<void>;
   onRefillBowl: () => Promise<void>;
@@ -97,6 +189,11 @@ export function AdminPanel({
   adminLogs,
   creatorLog = [],
   unreadCreatorLogCount = 0,
+  behaviorChoicesLog = [],
+  moderationTrend = null,
+  coins = 50,
+  artPieces = [],
+  npcDiscovery = null,
   pendingProposal,
   onSwitchProvider,
   onRefillBowl,
@@ -515,6 +612,218 @@ export function AdminPanel({
           )}
           </>
         )}
+      </div>
+
+      {/* Behavior / Choices Log & Art Gallery (Admin Only — Private, Cappy never sees this) */}
+      <div className="rounded-xl border border-[#94b3d6]/15 bg-[#07121e]/75 p-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5fa99c]">
+            Behavior &amp; Choices Log ({behaviorChoicesLog?.length || 0}) · Private
+          </div>
+          <div className="flex items-center gap-2 text-[10px] font-mono">
+            <span className="text-[#f3c98b]">Coins: {coins}</span>
+            <span className="text-[#8ea4bc]">
+              {behaviorChoicesLog && behaviorChoicesLog.length > 0
+                ? `Avg: ${
+                    moderationTrend
+                      ? moderationTrend.avgModerationPct
+                      : Math.round(
+                          (behaviorChoicesLog.reduce((s, e) => s + (Number(e.moderateScore) || 0), 0) /
+                            behaviorChoicesLog.length) *
+                            100
+                        )
+                  }%`
+                : 'Awaiting real choices'}
+            </span>
+          </div>
+        </div>
+
+        {/* Real Moderation Trend Summary */}
+        {moderationTrend && moderationTrend.totalChoices > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px]">
+            <div className="rounded-lg bg-[#0e1e30] border border-[#94b3d6]/12 px-2 py-1.5">
+              <div className="text-[#8ea4bc]">Trend</div>
+              <div
+                className={`font-semibold ${
+                  moderationTrend.trendDirection === 'improving'
+                    ? 'text-[#6ee7b7]'
+                    : moderationTrend.trendDirection === 'slipping'
+                    ? 'text-[#fca5a5]'
+                    : 'text-[#d7e3f0]'
+                }`}
+              >
+                {moderationTrend.trendDirection === 'improving'
+                  ? `Moderating more (+${moderationTrend.trendDeltaPct}%)`
+                  : moderationTrend.trendDirection === 'slipping'
+                  ? `Indulging more (${moderationTrend.trendDeltaPct}%)`
+                  : moderationTrend.trendDirection === 'steady'
+                  ? 'Steady'
+                  : 'Gathering data (<4)'}
+              </div>
+            </div>
+            <div className="rounded-lg bg-[#0e1e30] border border-[#94b3d6]/12 px-2 py-1.5">
+              <div className="text-[#8ea4bc]">Rest / Save</div>
+              <div className="font-semibold text-[#eef3f8]">
+                {moderationTrend.moderatedCount} / {moderationTrend.totalChoices}
+              </div>
+            </div>
+            <div className="rounded-lg bg-[#0e1e30] border border-[#94b3d6]/12 px-2 py-1.5">
+              <div className="text-[#8ea4bc]">Coins Spent / Saved</div>
+              <div className="font-semibold text-[#f3c98b]">
+                -{moderationTrend.totalCoinsSpent} / +{moderationTrend.totalCoinsSaved}
+              </div>
+            </div>
+            <div className="rounded-lg bg-[#0e1e30] border border-[#94b3d6]/12 px-2 py-1.5">
+              <div className="text-[#8ea4bc]">Missed Train / Tired</div>
+              <div className="font-semibold text-[#c9a385]">
+                {moderationTrend.missedTrainCount} / {moderationTrend.tiredCount}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {(!behaviorChoicesLog || behaviorChoicesLog.length === 0) ? (
+          <div className="text-[#8ea4bc] italic text-[11px]">
+            No real City Life choices recorded yet. Choices are only logged when Cappy actually decides in City Life.
+          </div>
+        ) : (
+          <div className="max-h-52 overflow-y-auto space-y-1.5 text-[11px]">
+            {behaviorChoicesLog.slice(-30).reverse().map((b, idx) => (
+              <div key={b.id || idx} className="rounded-lg bg-[#102236]/80 p-2 border border-[#94b3d6]/10 space-y-0.5">
+                <div className="flex flex-wrap justify-between gap-1 font-mono text-[10px] text-[#8ea4bc]">
+                  <span>
+                    {b.date}
+                    {b.time ? ` · ${b.time}` : ''} · Home: {b.gotHomeTime}
+                  </span>
+                  <span className={(Number(b.moderateScore) || 0) >= 0.7 ? 'text-[#6ee7b7]' : 'text-[#fca5a5]'}>
+                    Moderation: {Math.round((Number(b.moderateScore) || 0) * 100)}%
+                  </span>
+                </div>
+                <div className="text-[#eef3f8] font-medium">{b.choiceMade}</div>
+                {b.consequence && <div className="text-[10.5px] text-[#c7d5e4] leading-snug">{b.consequence}</div>}
+                <div className="flex flex-wrap gap-2 text-[10px] font-mono text-[#9fb5cb]">
+                  <span>Energy Next Morning: {Math.round((Number(b.energyNextMorning) || 0) * 100)}%</span>
+                  {Number(b.coinsSpent) > 0 && <span className="text-[#fca5a5]">Spent: -{b.coinsSpent}</span>}
+                  {Number(b.coinsSaved) > 0 && <span className="text-[#6ee7b7]">Saved: +{b.coinsSaved}</span>}
+                  {Number.isFinite(b.coinsBefore) && Number.isFinite(b.coinsAfter) && (
+                    <span className="text-[#f3c98b]">
+                      Coins: {b.coinsBefore} {'->'} {b.coinsAfter}
+                    </span>
+                  )}
+                  {b.artMadeToday && <span className="text-[#c97f4c]">Art: {b.artMadeToday}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="pt-2 border-t border-[#94b3d6]/12 space-y-1.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#c97f4c]">
+            Art Studio &amp; Museum Gallery ({artPieces?.length || 0} pieces)
+          </div>
+          {(!artPieces || artPieces.length === 0) ? (
+            <div className="text-[#8ea4bc] italic text-[11px]">No art pieces created yet in Palm Grove Art Studio.</div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {artPieces.map((art) => (
+                <div key={art.id} className="rounded-lg border border-[#94b3d6]/15 bg-[#0e1b2b] p-2 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[#eef3f8] text-[11px]">{art.title}</span>
+                    <span className={`text-[9.5px] px-1.5 py-0.5 rounded font-mono ${art.placement === 'museum' ? 'bg-[#5fa99c]/20 text-[#5fa99c]' : 'bg-[#c97f4c]/20 text-[#c97f4c]'}`}>
+                      {art.placement}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-[#8ea4bc] italic">{art.inspiredBy}</div>
+                  <div className="text-[10px] font-mono text-[#9fb5cb]">
+                    Medium: {art.medium} on {art.surface || 'canvas'} · Tools: {art.tools.join(', ')}
+                  </div>
+                  <div className="text-[9.5px] text-[#7f98b3]">
+                    {art.mood ? `Mood: ${art.mood} · ` : ''}
+                    {art.t ? art.t.slice(0, 10) : ''}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="pt-2 border-t border-[#94b3d6]/12 space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#c97f4c]">
+              NPC Conversations &amp; Discovery Log (Admin only)
+            </span>
+            <span
+              className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                npcDiscovery?.buskingDiscovery === 'learned_from_busker'
+                  ? 'border-[#5fa99c]/50 bg-[#5fa99c]/15 text-[#6ee7b7]'
+                  : npcDiscovery?.buskingDiscovery === 'learned_on_own'
+                  ? 'border-[#eab308]/50 bg-[#eab308]/15 text-[#fde68a]'
+                  : 'border-[#94b3d6]/25 bg-[#102236] text-[#9fb5cb]'
+              }`}
+            >
+              {npcDiscovery?.buskingDiscoveryLabel || 'Never learned'}
+              {npcDiscovery?.buskingPerformedCount ? ` · ${npcDiscovery.buskingPerformedCount} sets` : ''}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+            <div className="rounded-lg border border-[#94b3d6]/15 bg-[#0e1b2b] p-2 space-y-1">
+              <div className="text-[10px] font-semibold uppercase text-[#6ee7b7]">
+                Talked To ({npcDiscovery?.talkedTo?.length || 0})
+              </div>
+              {!npcDiscovery?.talkedTo?.length ? (
+                <div className="text-[10.5px] text-[#8ea4bc] italic">Cappy has not talked to any NPCs yet.</div>
+              ) : (
+                <div className="space-y-1">
+                  {npcDiscovery.talkedTo.map((n) => (
+                    <div key={n.id} className="border-b border-[#94b3d6]/10 pb-1 last:border-b-0 last:pb-0">
+                      <div className="font-semibold text-[#eef3f8]">
+                        {n.name} <span className="font-normal text-[#8ea4bc]">({n.talkCount}x)</span>
+                      </div>
+                      {n.learnedLesson && (
+                        <div className="text-[10px] text-[#6ee7b7]">Learned: {n.learnedLesson}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="rounded-lg border border-[#94b3d6]/15 bg-[#0e1b2b] p-2 space-y-1">
+              <div className="text-[10px] font-semibold uppercase text-[#fca5a5]">
+                Ignored NPCs ({npcDiscovery?.ignoredNpcs?.length || 0})
+              </div>
+              {!npcDiscovery?.ignoredNpcs?.length ? (
+                <div className="text-[10.5px] text-[#8ea4bc] italic">None ignored yet.</div>
+              ) : (
+                <div className="space-y-0.5">
+                  {npcDiscovery.ignoredNpcs.map((n) => (
+                    <div key={n.id} className="text-[#c7d5e4]">
+                      {n.name} <span className="text-[10px] text-[#8ea4bc]">· {n.role}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {npcDiscovery?.recentEvents && npcDiscovery.recentEvents.length > 0 && (
+            <div className="max-h-36 overflow-y-auto space-y-1 text-[10.5px]">
+              {npcDiscovery.recentEvents.map((ev) => (
+                <div key={ev.id} className="rounded bg-[#102236]/80 border border-[#94b3d6]/10 px-2 py-1">
+                  <div className="flex justify-between gap-2 text-[#8ea4bc] font-mono text-[9.5px]">
+                    <span>{ev.npcName} · {ev.location}</span>
+                    <span>{ev.t ? ev.t.slice(11, 16) : ''}</span>
+                  </div>
+                  <div className="text-[#eef3f8]">Cappy: “{ev.message}”</div>
+                  <div className="text-[#d7e3f0] italic">{ev.npcName}: “{ev.reply}”</div>
+                  {ev.learnedLesson && (
+                    <div className="text-[#6ee7b7] font-mono text-[9.5px]">Learned: {ev.learnedLesson}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Character Sheet (Admin-only view) */}

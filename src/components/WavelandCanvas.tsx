@@ -2,8 +2,11 @@ import { useEffect, useRef, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildCappy } from '../lib/buildCappy';
+import { buildAnimalFriends } from '../lib/buildAnimalFriends';
 import { rebuildDynamicWorld, type DynamicWorldMaterials } from '../lib/buildDynamicWorld';
 import { buildPicoFriend, buildPolynesianHome } from '../lib/buildHomeAndFriend';
+import { buildArtStudio, type ArtPieceVisual } from '../lib/buildArtStudio';
+import { buildTravelWorld, getRegionAtmosphere } from '../lib/buildTravelWorld';
 import { createWorldTextures } from '../lib/proceduralTextures';
 import type { StudioInstrument } from '../lib/studioStorage';
 import {
@@ -15,9 +18,12 @@ import {
   getCappySupportHeight,
   getGroundSpeedFactor,
   getGroundTypeAt,
+  getRegionGroundTypeAt,
+  getRegionSupportHeight,
   getSupportHeight,
   getTerrainHeight,
   getWalkableSurfaceHeight,
+  getWorldRegionForPlace,
   hasObstacleAhead,
   isInsideHomeBounds,
   isWaterAt,
@@ -26,12 +32,16 @@ import {
   sampleSlopePitch,
   toWorldPlaceId,
   yawToHeading,
+  type CityDoorsState,
   type FriendStateData,
   type LiveTelemetrySnapshot,
+  type TravelMode,
+  type TravelStateData,
   type WorldCollider,
   type WorldEnvData,
   type WorldExpansions,
   type WorldPlaceId,
+  type WorldRegion,
   type WorldSnapshotData,
 } from '../lib/worldData';
 
@@ -56,8 +66,12 @@ interface WavelandCanvasProps {
   trinidadHour: number;
   timeOverride?: string | null;
   homeDoorOpen?: boolean;
+  cityDoors?: CityDoorsState | null;
   env?: WorldEnvData | null;
   friend?: FriendStateData | null;
+  friends?: FriendStateData[] | null;
+  travel?: TravelStateData | null;
+  artPieces?: ArtPieceVisual[] | null;
   worldData?: WorldSnapshotData | null;
   focusOverride: WorldPlaceId | null;
   exploreMode: boolean;
@@ -66,6 +80,8 @@ interface WavelandCanvasProps {
   onTelemetry?: (snap: LiveTelemetrySnapshot) => void;
   onSelectThing?: (thingId: string) => void;
   onOpenStudio?: (instrument: StudioInstrument) => void;
+  onSelectNpc?: (npcId: string) => void;
+  onToggleCityDoor?: (doorKey: keyof CityDoorsState) => void;
 }
 
 // Module-level reusable math objects (zero GC in animation loop)
@@ -76,6 +92,8 @@ const _forward = new THREE.Vector3();
 const _right = new THREE.Vector3();
 const _dummy = new THREE.Object3D();
 const _color = new THREE.Color();
+const _headAnchor = new THREE.Vector3();
+const _backAnchor = new THREE.Vector3();
 
 function detectSoftwareGl(): boolean {
   try {
@@ -115,8 +133,12 @@ export function WavelandCanvas({
   trinidadHour,
   timeOverride = 'auto',
   homeDoorOpen = false,
+  cityDoors = null,
   env = null,
   friend = null,
+  friends = null,
+  travel = null,
+  artPieces = null,
   worldData = null,
   focusOverride,
   exploreMode,
@@ -125,6 +147,8 @@ export function WavelandCanvas({
   onTelemetry,
   onSelectThing,
   onOpenStudio,
+  onSelectNpc,
+  onToggleCityDoor,
 }: WavelandCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const dynamicSyncRef = useRef<((data: WorldSnapshotData | null) => void) | null>(null);
@@ -139,14 +163,20 @@ export function WavelandCanvas({
     trinidadHour,
     timeOverride: timeOverride || 'auto',
     homeDoorOpen,
+    cityDoors,
     env,
     friend,
+    friends,
+    travel,
+    artPieces,
     worldData,
     focusOverride,
     exploreMode,
     exploreJump,
     onSelectThing,
     onOpenStudio,
+    onSelectNpc,
+    onToggleCityDoor,
   });
 
   useEffect(() => {
@@ -159,16 +189,22 @@ export function WavelandCanvas({
       trinidadHour,
       timeOverride: timeOverride || 'auto',
       homeDoorOpen,
+      cityDoors,
       env,
       friend,
+      friends,
+      travel,
+      artPieces,
       worldData,
       focusOverride,
       exploreMode,
       exploreJump,
       onSelectThing,
       onOpenStudio,
+      onSelectNpc,
+      onToggleCityDoor,
     };
-  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, env, friend, worldData, focusOverride, exploreMode, exploreJump, onSelectThing, onOpenStudio]);
+  }, [place, action, category, isSleeping, moodScore, trinidadHour, timeOverride, homeDoorOpen, cityDoors, env, friend, friends, travel, artPieces, worldData, focusOverride, exploreMode, exploreJump, onSelectThing, onOpenStudio, onSelectNpc, onToggleCityDoor]);
 
   useEffect(() => {
     dynamicSyncRef.current?.(worldData || null);
@@ -1814,6 +1850,50 @@ export function WavelandCanvas({
     dynamicSyncRef.current = syncDynamicWorld;
     syncDynamicWorld(stateRef.current.worldData || null);
 
+    // Organize island meshes cleanly under islandGroup so regional travel can toggle scenes seamlessly
+    const keepOnScene = new Set<THREE.Object3D>([
+      skyDome,
+      ...clouds,
+      stars,
+      hemi,
+      sunLight,
+      rimLight,
+      rainPoints,
+      cappy.root,
+      pico.root,
+    ]);
+    const islandGroup = new THREE.Group();
+    for (const child of [...scene.children]) {
+      if (!keepOnScene.has(child)) {
+        islandGroup.add(child);
+      }
+    }
+    scene.add(islandGroup);
+
+    const animalFriends = buildAnimalFriends(scene);
+    const travelWorld = buildTravelWorld(scene, islandGroup);
+    const artStudio3D = buildArtStudio(islandGroup);
+
+    // Gentle snow particles (strictly for snow_country — never on Trinidad island!)
+    const SNOW_COUNT = 420;
+    const snowPositions = new Float32Array(SNOW_COUNT * 3);
+    for (let i = 0; i < SNOW_COUNT; i++) {
+      snowPositions[i * 3] = (Math.random() - 0.5) * 48;
+      snowPositions[i * 3 + 1] = Math.random() * 18;
+      snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 48;
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+    const snowMat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.22,
+      transparent: true,
+      opacity: 0.85,
+    });
+    const snowPoints = new THREE.Points(snowGeo, snowMat);
+    snowPoints.visible = false;
+    scene.add(snowPoints);
+
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
@@ -1868,7 +1948,38 @@ export function WavelandCanvas({
         const raycaster = new THREE.Raycaster();
         raycaster.setFromCamera(pointer, camera);
 
-        // Check clickable Music Studio instruments first
+        // Check City NPCs & Crew onboard first
+        if (stateRef.current.onSelectNpc && travelWorld.npcInteractables.length > 0) {
+          const npcHits = raycaster.intersectObjects(travelWorld.npcInteractables, true);
+          for (const hit of npcHits) {
+            let cur: THREE.Object3D | null = hit.object;
+            while (cur) {
+              if (cur.userData?.npcId) {
+                stateRef.current.onSelectNpc(String(cur.userData.npcId));
+                return;
+              }
+              cur = cur.parent;
+            }
+          }
+        }
+
+        // Check hinged City Life Island doors (nightclub, bistro, boutique)
+        if (stateRef.current.onToggleCityDoor && travelWorld.doorInteractables.length > 0) {
+          const doorHits = raycaster.intersectObjects(travelWorld.doorInteractables, true);
+          for (const hit of doorHits) {
+            let cur: THREE.Object3D | null = hit.object;
+            while (cur) {
+              const dk = cur.userData?.cityDoor as keyof CityDoorsState | undefined;
+              if (dk) {
+                stateRef.current.onToggleCityDoor(dk);
+                return;
+              }
+              cur = cur.parent;
+            }
+          }
+        }
+
+        // Check clickable Music Studio instruments
         if (stateRef.current.onOpenStudio && studioInteractables.length > 0) {
           const studioHits = raycaster.intersectObjects(studioInteractables, true);
           if (studioHits.length > 0) {
@@ -1946,6 +2057,7 @@ export function WavelandCanvas({
     let picoPosX = -10.8;
     let picoPosZ = 4.4;
     let picoDoing = 'perching in palm shade';
+    let curRegion: WorldRegion = getWorldRegionForPlace(stateRef.current.place);
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -1996,51 +2108,126 @@ export function WavelandCanvas({
       const modeIdx = isNight ? 2 : isGolden ? 1 : 0;
       if (modeIdx !== curSkyMode) curSkyMode = modeIdx;
 
-      if (isNight) {
-        skyUniforms.topColor.value.lerp(_color.setHex(0x0b1630), Math.min(1, dt * 1.5));
-        skyUniforms.horizonColor.value.lerp(_color.setHex(0x213558), Math.min(1, dt * 1.5));
-        fog.color.copy(skyUniforms.horizonColor.value);
-        sunLight.color.setHex(0xa8c4f0);
-        sunLight.intensity = 0.58;
-        hemi.intensity = 0.42;
-        starMat.opacity = isRaining ? 0.1 : 0.85;
-        waterMat.color.setHex(0x168ea6);
-      } else if (isGolden) {
-        skyUniforms.topColor.value.lerp(_color.setHex(0x4c689e), Math.min(1, dt * 1.5));
-        skyUniforms.horizonColor.value.lerp(_color.setHex(0xf5b37c), Math.min(1, dt * 1.5));
-        fog.color.copy(skyUniforms.horizonColor.value);
-        sunLight.color.setHex(0xffc98c);
-        sunLight.intensity = isCloudy ? 1.05 : 1.45;
-        hemi.intensity = 0.72;
-        starMat.opacity = 0.2;
-        waterMat.color.setHex(0x28a4b5);
-      } else if (isRaining) {
-        skyUniforms.topColor.value.lerp(_color.setHex(0x48627a), Math.min(1, dt * 1.5));
-        skyUniforms.horizonColor.value.lerp(_color.setHex(0x88a2b2), Math.min(1, dt * 1.5));
-        fog.color.copy(skyUniforms.horizonColor.value);
-        sunLight.color.setHex(0xd6e6f2);
-        sunLight.intensity = 0.88;
-        hemi.intensity = 0.68;
-        starMat.opacity = 0.0;
-        waterMat.color.setHex(0x1c9cb0);
-      } else if (isCloudy) {
-        skyUniforms.topColor.value.lerp(_color.setHex(0x6398bd), Math.min(1, dt * 1.5));
-        skyUniforms.horizonColor.value.lerp(_color.setHex(0xc2dce6), Math.min(1, dt * 1.5));
-        fog.color.copy(skyUniforms.horizonColor.value);
-        sunLight.color.setHex(0xecf2f5);
-        sunLight.intensity = 1.25;
-        hemi.intensity = 0.82;
-        starMat.opacity = 0.0;
-        waterMat.color.setHex(0x22afc2);
+      const customPlacesList = cur.worldData?.places || cur.worldData?.customPlaces || [];
+      const placeDef = resolveWorldPlace(cur.place, customPlacesList);
+      const targetRegion = getWorldRegionForPlace(placeDef.id);
+      const focusDefPreview = cur.focusOverride ? resolveWorldPlace(cur.focusOverride, customPlacesList) : null;
+      const transitActive = Boolean(cur.travel?.active);
+
+      if (!transitActive && targetRegion !== curRegion) {
+        curRegion = targetRegion;
+        const arrSup =
+          curRegion === 'island'
+            ? getCappySupportHeight(placeDef.spotX, placeDef.spotZ, worldExpansions)
+            : getRegionSupportHeight(placeDef.spotX, placeDef.spotZ, curRegion);
+        cappy.root.position.set(placeDef.spotX, arrSup.y, placeDef.spotZ);
+        velY = 0;
+        smoothSpeed = 0;
+        steerBiasAngle = 0;
+        lastArrivedPlace = '';
+      }
+
+      const liveTransitProgress =
+        transitActive && cur.travel?.startedAtMs && cur.travel?.durationMs
+          ? Math.max(0, Math.min(1, (Date.now() - cur.travel.startedAtMs) / cur.travel.durationMs))
+          : Math.max(0, Math.min(1, Number(cur.travel?.progress ?? 0.5)));
+
+      const renderRegion: WorldRegion = transitActive
+        ? (cur.travel?.toRegion as WorldRegion) || 'island'
+        : focusDefPreview
+        ? getWorldRegionForPlace(focusDefPreview.id)
+        : curRegion;
+
+      const travelRes = travelWorld.update({
+        t,
+        dt,
+        region: renderRegion,
+        isNight,
+        lightsOn,
+        cityDoors: cur.cityDoors || {},
+        activeTransit: transitActive
+          ? {
+              active: true,
+              mode: (cur.travel?.mode || 'boat') as TravelMode,
+              progress: liveTransitProgress,
+            }
+          : null,
+      });
+      artStudio3D.update(cur.artPieces, t, lightsOn);
+
+      const showCharacters = transitActive || renderRegion === curRegion;
+      cappy.root.visible = showCharacters;
+      pico.root.visible = showCharacters;
+      animalFriends.group.visible = showCharacters;
+
+      if (transitActive) {
+        const atmo = getRegionAtmosphere(renderRegion, isNight);
+        skyUniforms.topColor.value.lerp(_color.setHex(atmo.skyTop), Math.min(1, dt * 1.8));
+        skyUniforms.horizonColor.value.lerp(_color.setHex(atmo.skyHorizon), Math.min(1, dt * 1.8));
+        fog.color.lerp(_color.setHex(atmo.fogColor), Math.min(1, dt * 1.8));
+        fog.density = THREE.MathUtils.damp(fog.density, 0.0055, 2.5, dt);
+        sunLight.color.setHex(isNight ? 0xa8c4f0 : 0xfff1d2);
+        sunLight.intensity = isNight ? 0.65 : 1.65;
+        hemi.intensity = isNight ? 0.48 : 0.92;
+        starMat.opacity = isNight ? 0.72 : 0.0;
+      } else if (renderRegion !== 'island') {
+        const atmo = getRegionAtmosphere(renderRegion, isNight);
+        skyUniforms.topColor.value.lerp(_color.setHex(atmo.skyTop), Math.min(1, dt * 2.2));
+        skyUniforms.horizonColor.value.lerp(_color.setHex(atmo.skyHorizon), Math.min(1, dt * 2.2));
+        fog.color.lerp(_color.setHex(atmo.fogColor), Math.min(1, dt * 2.2));
+        fog.density = THREE.MathUtils.damp(fog.density, atmo.fogDensity, 3.0, dt);
+        sunLight.color.setHex(isNight ? 0xa8c4f0 : 0xfff1d2);
+        sunLight.intensity = isNight ? 0.62 : 1.55;
+        hemi.intensity = isNight ? 0.45 : 0.88;
+        starMat.opacity = isNight ? 0.72 : 0.0;
       } else {
-        skyUniforms.topColor.value.lerp(_color.setHex(0x3a9bd6), Math.min(1, dt * 1.5));
-        skyUniforms.horizonColor.value.lerp(_color.setHex(0xc8f0f6), Math.min(1, dt * 1.5));
-        fog.color.copy(skyUniforms.horizonColor.value);
-        sunLight.color.setHex(0xfff1d2);
-        sunLight.intensity = 1.75;
-        hemi.intensity = 0.92;
-        starMat.opacity = 0.0;
-        waterMat.color.setHex(0x20b8c9);
+        fog.density = THREE.MathUtils.damp(fog.density, 0.0155, 3.0, dt);
+        if (isNight) {
+          skyUniforms.topColor.value.lerp(_color.setHex(0x0b1630), Math.min(1, dt * 1.5));
+          skyUniforms.horizonColor.value.lerp(_color.setHex(0x213558), Math.min(1, dt * 1.5));
+          fog.color.copy(skyUniforms.horizonColor.value);
+          sunLight.color.setHex(0xa8c4f0);
+          sunLight.intensity = 0.58;
+          hemi.intensity = 0.42;
+          starMat.opacity = isRaining ? 0.1 : 0.85;
+          waterMat.color.setHex(0x168ea6);
+        } else if (isGolden) {
+          skyUniforms.topColor.value.lerp(_color.setHex(0x4c689e), Math.min(1, dt * 1.5));
+          skyUniforms.horizonColor.value.lerp(_color.setHex(0xf5b37c), Math.min(1, dt * 1.5));
+          fog.color.copy(skyUniforms.horizonColor.value);
+          sunLight.color.setHex(0xffc98c);
+          sunLight.intensity = isCloudy ? 1.05 : 1.45;
+          hemi.intensity = 0.72;
+          starMat.opacity = 0.2;
+          waterMat.color.setHex(0x28a4b5);
+        } else if (isRaining) {
+          skyUniforms.topColor.value.lerp(_color.setHex(0x48627a), Math.min(1, dt * 1.5));
+          skyUniforms.horizonColor.value.lerp(_color.setHex(0x88a2b2), Math.min(1, dt * 1.5));
+          fog.color.copy(skyUniforms.horizonColor.value);
+          sunLight.color.setHex(0xd6e6f2);
+          sunLight.intensity = 0.88;
+          hemi.intensity = 0.68;
+          starMat.opacity = 0.0;
+          waterMat.color.setHex(0x1c9cb0);
+        } else if (isCloudy) {
+          skyUniforms.topColor.value.lerp(_color.setHex(0x6398bd), Math.min(1, dt * 1.5));
+          skyUniforms.horizonColor.value.lerp(_color.setHex(0xc2dce6), Math.min(1, dt * 1.5));
+          fog.color.copy(skyUniforms.horizonColor.value);
+          sunLight.color.setHex(0xecf2f5);
+          sunLight.intensity = 1.25;
+          hemi.intensity = 0.82;
+          starMat.opacity = 0.0;
+          waterMat.color.setHex(0x22afc2);
+        } else {
+          skyUniforms.topColor.value.lerp(_color.setHex(0x3a9bd6), Math.min(1, dt * 1.5));
+          skyUniforms.horizonColor.value.lerp(_color.setHex(0xc8f0f6), Math.min(1, dt * 1.5));
+          fog.color.copy(skyUniforms.horizonColor.value);
+          sunLight.color.setHex(0xfff1d2);
+          sunLight.intensity = 1.75;
+          hemi.intensity = 0.92;
+          starMat.opacity = 0.0;
+          waterMat.color.setHex(0x20b8c9);
+        }
       }
 
       // Automatic day/night island lanterns & Gazebo firepit glow
@@ -2056,10 +2243,11 @@ export function WavelandCanvas({
       studioBulbMat.color.setHex(lightsOn ? 0xffe4a1 : 0xfff3d4);
       signGlow.material.emissiveIntensity = lightsOn ? 1.15 : 0.45;
 
-      // Rain particles & puddles (no snow — Trinidad only!)
-      rainPoints.visible = isRaining;
-      rainMat.opacity = THREE.MathUtils.damp(rainMat.opacity, isRaining ? 0.65 : 0.0, 4.0, dt);
-      if (isRaining) {
+      // Rain particles & puddles on Island / City (no snow in City Life phase)
+      const showRain = isRaining && !transitActive;
+      rainPoints.visible = showRain;
+      rainMat.opacity = THREE.MathUtils.damp(rainMat.opacity, showRain ? 0.65 : 0.0, 4.0, dt);
+      if (showRain) {
         const rArr = rainGeo.attributes.position.array as Float32Array;
         for (let i = 0; i < rArr.length; i += 3) {
           rArr[i + 1] -= 16.5 * dt;
@@ -2072,8 +2260,28 @@ export function WavelandCanvas({
         }
         rainGeo.attributes.position.needsUpdate = true;
       }
-      puddleMat.opacity = THREE.MathUtils.damp(puddleMat.opacity, isRaining ? 0.52 : 0.0, 1.8, dt);
+      puddleMat.opacity = THREE.MathUtils.damp(
+        puddleMat.opacity,
+        isRaining && !transitActive && renderRegion === 'island' ? 0.52 : 0.0,
+        1.8,
+        dt
+      );
       for (const p of puddles) p.visible = puddleMat.opacity > 0.03;
+      const isSnowing = !transitActive && renderRegion === 'snow_country';
+      snowPoints.visible = isSnowing;
+      if (isSnowing) {
+        const sArr = snowGeo.attributes.position.array as Float32Array;
+        for (let i = 0; i < sArr.length; i += 3) {
+          sArr[i] += Math.sin(t * 0.8 + i) * dt * 0.45;
+          sArr[i + 1] -= dt * 1.45;
+          if (sArr[i + 1] < 0) {
+            sArr[i] = cappy.root.position.x + (Math.random() - 0.5) * 44;
+            sArr[i + 1] = 14 + Math.random() * 5;
+            sArr[i + 2] = cappy.root.position.z + (Math.random() - 0.5) * 44;
+          }
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+      }
 
       // Gentle animated water ripples & drifting clouds
       const wArr = waterGeo.attributes.position.array as Float32Array;
@@ -2125,12 +2333,20 @@ export function WavelandCanvas({
         }
       }
 
-      // 2. Locomotion: Explicit Home Door + Step-Up <=0.35m + Gravity Step-Down + Cliff Guard + Anti-Jitter
+      // 2. Locomotion: Region-aware support, Home Door + Pond exit + Obstacle Steering + Anti-Jitter
       const actionLower = cur.action.toLowerCase();
       const isEating = cur.category === 'eat' || actionLower.includes('eat') || actionLower.includes('snack');
       const isFloating = cur.category === 'float' || actionLower.includes('float') || actionLower.includes('swim');
-      const customPlacesList = cur.worldData?.places || cur.worldData?.customPlaces || [];
-      const placeDef = resolveWorldPlace(cur.place, customPlacesList);
+      const isIslandRegion = curRegion === 'island';
+      const activeColliders = isIslandRegion ? colliders : travelRes.colliders;
+      const activeExpansions = isIslandRegion ? worldExpansions : 0;
+
+      const regionSupportAt = (x: number, z: number) =>
+        isIslandRegion ? getCappySupportHeight(x, z, worldExpansions) : getRegionSupportHeight(x, z, curRegion);
+      const regionGroundAt = (x: number, z: number) =>
+        isIslandRegion ? getGroundTypeAt(x, z) : getRegionGroundTypeAt(x, z, curRegion);
+      const regionEyeSupportAt = (x: number, z: number, reg: WorldRegion) =>
+        reg === 'island' ? getSupportHeight(x, z, worldExpansions) : Math.max(WATER_LEVEL, getRegionSupportHeight(x, z, reg).surfaceY);
 
       // Update Home hinged door strictly from backend `homeDoorOpen` (ZERO auto-open!)
       lastDoorState = home.updateDoor({
@@ -2141,327 +2357,458 @@ export function WavelandCanvas({
       });
       const doorActuallyOpen = lastDoorState === 'open';
 
-      let destX = placeDef.spotX;
-      let destZ = placeDef.spotZ;
-      if (cur.isSleeping && cur.place === 'home') {
-        destX = home.bedWorld.x;
-        destZ = home.bedWorld.z;
-      } else if (cur.isSleeping) {
-        destX = bedX + 0.05;
-        destZ = bedZ + 0.05;
-      } else if (isEating && cur.place === 'pond') {
-        destX = bowlX - 0.15;
-        destZ = bowlZ + 0.92;
-      } else if (isFloating && placeDef.waterX !== undefined && placeDef.waterZ !== undefined) {
-        destX = placeDef.waterX;
-        destZ = placeDef.waterZ;
-      }
-
-      // If Home door is closed, stop cleanly outside/inside doorway instead of endlessly pushing against door
-      const insideHomeNow = isInsideHomeBounds(cappy.root.position.x, cappy.root.position.z);
-      const wantsInsideHome = isInsideHomeBounds(destX, destZ);
-      if (!doorActuallyOpen) {
-        if (!insideHomeNow && wantsInsideHome) {
-          destX = HOME_BOUNDS.doorX;
-          destZ = HOME_BOUNDS.doorZ + 1.15;
-        } else if (insideHomeNow && !wantsInsideHome) {
-          destX = HOME_BOUNDS.doorX;
-          destZ = HOME_BOUNDS.doorZ - 0.9;
-        }
-      }
-
-      const curGround = getGroundTypeAt(cappy.root.position.x, cappy.root.position.z);
-      const groundFactor = getGroundSpeedFactor(curGround);
-      const curSupport = getCappySupportHeight(cappy.root.position.x, cappy.root.position.z, worldExpansions);
-
-      // Clean straight-line doorway routing for Home entry/exit (and Pond N/S/E/W exit ramps)
-      let steerX = destX;
-      let steerZ = destZ;
-      const inCentralPond =
-        curSupport.inWater && Math.hypot(cappy.root.position.x / 6.0, cappy.root.position.z / 5.2) < 1.25;
-      const destOutsidePond =
-        Math.hypot(destX / 5.8, destZ / 5.0) > 1.22 || !isWaterAt(destX, destZ);
-      if (doorActuallyOpen && insideHomeNow && !wantsInsideHome) {
-        // Leaving Home: straight path to inside front of doorway -> porch -> outside destination
-        if (
-          Math.abs(cappy.root.position.x - HOME_BOUNDS.doorX) > 0.52 ||
-          cappy.root.position.z < HOME_BOUNDS.doorZ - 0.95
-        ) {
-          steerX = HOME_BOUNDS.doorX;
-          steerZ = HOME_BOUNDS.doorZ - 0.7;
-        } else {
-          steerX = HOME_BOUNDS.doorX;
-          steerZ = HOME_BOUNDS.doorZ + 1.15;
-        }
-      } else if (doorActuallyOpen && !insideHomeNow && wantsInsideHome) {
-        // Entering Home: align on porch outside 1.80m doorway -> walk straight through middle to dest
-        if (
-          Math.abs(cappy.root.position.x - HOME_BOUNDS.doorX) > 0.55 ||
-          cappy.root.position.z > HOME_BOUNDS.doorZ + 1.25
-        ) {
-          steerX = HOME_BOUNDS.doorX;
-          steerZ = HOME_BOUNDS.doorZ + 1.1;
-        } else if (cappy.root.position.z > HOME_BOUNDS.doorZ - 0.65) {
-          steerX = HOME_BOUNDS.doorX;
-          steerZ = HOME_BOUNDS.doorZ - 0.8;
-        }
-      } else if (inCentralPond && destOutsidePond) {
-        let bestRamp = POND_EXIT_RAMPS[0];
-        let bestScore = Infinity;
-        for (const r of POND_EXIT_RAMPS) {
-          const score =
-            Math.hypot(r.bankX - cappy.root.position.x, r.bankZ - cappy.root.position.z) +
-            Math.hypot(destX - r.bankX, destZ - r.bankZ);
-          if (score < bestScore) {
-            bestScore = score;
-            bestRamp = r;
-          }
-        }
-        steerX = bestRamp.bankX;
-        steerZ = bestRamp.bankZ;
-      }
-
-      const toX = steerX - cappy.root.position.x;
-      const toZ = steerZ - cappy.root.position.z;
-      const distToSteer = Math.hypot(toX, toZ);
-      const distToDest = Math.hypot(destX - cappy.root.position.x, destZ - cappy.root.position.z);
+      const friendsList = Array.isArray(cur.friends) ? cur.friends : [];
+      const picoData = friendsList.find((f) => f.id === 'pico') || cur.friend;
       let instSpeed = 0;
       let isBlocked = false;
       let stuckEvent = false;
       let stuckInPond = false;
       let arrivedNote = '';
+      let distToDest = 0;
+      let destX = placeDef.spotX;
+      let destZ = placeDef.spotZ;
+      let curGround = regionGroundAt(cappy.root.position.x, cappy.root.position.z);
 
-      if (distToDest > 0.36 && !cur.isSleeping) {
-        const directYaw = Math.atan2(toX, toZ);
-        let dirX = Math.sin(directYaw + steerBiasAngle);
-        let dirZ = Math.cos(directYaw + steerBiasAngle);
+      if (transitActive && travelRes.onboardAnchors) {
+        const anchors = travelRes.onboardAnchors;
+        cappy.root.position.copy(anchors.cappyPos);
+        cappyYaw = anchors.cappyYaw;
+        cappy.root.rotation.y = cappyYaw;
+        smoothSpeed = 0;
+        velY = 0;
+        const transitMode = cur.travel?.mode || 'boat';
+        curGround =
+          transitMode === 'plane'
+            ? 'plane_cabin'
+            : transitMode === 'train'
+            ? 'train_car'
+            : 'boat_deck';
 
-        const lookCheck = (lx: number, lz: number) => {
-          const tx = cappy.root.position.x + lx * 1.1;
-          const tz = cappy.root.position.z + lz * 1.1;
-          if (hasObstacleAhead(cappy.root.position.x, cappy.root.position.z, lx, lz, CAPPY_RADIUS, 1.1, colliders)) {
-            return false;
-          }
-          return canStepSurface(curSupport.surfaceY, tx, tz, worldExpansions).ok;
-        };
+        cappy.updatePose({
+          t,
+          dt,
+          speed: 0,
+          inWater: false,
+          isSleeping: cur.isSleeping,
+          isEating: false,
+          moodScore: cur.moodScore,
+          slopePitch: 0,
+          isBlocked: false,
+        });
 
-        // Turn cleanly around tall walls/trees using consistent turnBiasSign (low Pond ramps & edges stay walkable!)
-        if (!lookCheck(dirX, dirZ)) {
-          const angles = [
-            turnBiasSign * (Math.PI / 4),
-            -turnBiasSign * (Math.PI / 4),
-            turnBiasSign * (Math.PI / 2),
-            -turnBiasSign * (Math.PI / 2),
-            turnBiasSign * 2.35,
-            -turnBiasSign * 2.35,
-          ];
-          let found = false;
-          for (const offset of angles) {
-            const ang = directYaw + offset;
-            const fx = Math.sin(ang);
-            const fz = Math.cos(ang);
-            if (lookCheck(fx, fz)) {
-              dirX = fx;
-              dirZ = fz;
-              steerBiasAngle = offset * 0.65;
-              found = true;
-              break;
-            }
-          }
-          if (!found) {
-            isBlocked = true;
-            steerBiasAngle = turnBiasSign * (Math.PI / 2);
-          }
+        cappy.root.updateMatrixWorld(true);
+        cappy.headPerchAnchor.getWorldPosition(_headAnchor);
+        cappy.backPerchAnchor.getWorldPosition(_backAnchor);
+
+        const wantsPicoPerch =
+          picoData?.behavior === 'perched_head' ||
+          picoData?.behavior === 'perched_back' ||
+          Boolean(picoData?.perchTarget);
+        if (wantsPicoPerch) {
+          const picoRes = pico.update({
+            t,
+            dt,
+            cappyX: cappy.root.position.x,
+            cappyY: cappy.root.position.y,
+            cappyZ: cappy.root.position.z,
+            cappyYaw,
+            targetX: anchors.cappyPos.x,
+            targetZ: anchors.cappyPos.z,
+            isNight,
+            isSleeping: cur.isSleeping,
+            homeDoorOpen: true,
+            behavior: picoData?.behavior || 'perched_head',
+            perchTarget: (picoData?.perchTarget as 'head' | 'back' | null | undefined) ?? 'head',
+            headAnchorPos: _headAnchor,
+            backAnchorPos: _backAnchor,
+            region: renderRegion,
+          });
+          picoPosX = picoRes.x;
+          picoPosZ = picoRes.z;
+          picoDoing = picoData?.doing || picoRes.doing;
         } else {
-          steerBiasAngle = THREE.MathUtils.damp(steerBiasAngle, 0, 2.8, dt);
+          pico.root.position.set(
+            anchors.cappyPos.x + 0.52,
+            anchors.cappyPos.y + 0.58 + Math.sin(t * 2.2) * 0.035,
+            anchors.cappyPos.z + 0.32
+          );
+          pico.root.rotation.y = anchors.cappyYaw;
+          picoPosX = pico.root.position.x;
+          picoPosZ = pico.root.position.z;
+          picoDoing = `travelling onboard by ${transitMode}`;
         }
 
-        if (!isBlocked) {
-          const moveSpeed = Math.min(2.55, 1.3 + Math.max(distToDest, distToSteer) * 0.22) * groundFactor;
-          const stepX = cappy.root.position.x + dirX * moveSpeed * dt;
-          const stepZ = cappy.root.position.z + dirZ * moveSpeed * dt;
-          const resolved = resolveCircleCollisions(stepX, stepZ, CAPPY_RADIUS, colliders, true, worldExpansions);
-          const surfaceCheck = canStepSurface(curSupport.surfaceY, resolved.x, resolved.z, worldExpansions);
+        // Tick idle animations then lock Shelly/Milo/Coco onto onboard cabin/deck seats
+        animalFriends.update({
+          t,
+          dt,
+          friends: friendsList.map((f) => ({ ...f, behavior: 'rest' })),
+          cappyX: anchors.cappyPos.x,
+          cappyY: anchors.cappyPos.y,
+          cappyZ: anchors.cappyPos.z,
+          isSleeping: cur.isSleeping,
+          homeDoorOpen: true,
+          region: renderRegion,
+        });
+        if (animalFriends.group.children[0]) {
+          animalFriends.group.children[0].position.copy(anchors.shellyPos);
+          animalFriends.group.children[0].rotation.y = anchors.cappyYaw;
+        }
+        if (animalFriends.group.children[1]) {
+          animalFriends.group.children[1].position.copy(anchors.miloPos);
+          animalFriends.group.children[1].rotation.y = anchors.cappyYaw;
+        }
+        if (animalFriends.group.children[2]) {
+          animalFriends.group.children[2].position.copy(anchors.cocoPos);
+          animalFriends.group.children[2].rotation.y = anchors.cappyYaw;
+        }
+      } else {
+        destX = placeDef.spotX;
+        destZ = placeDef.spotZ;
+        if (isIslandRegion) {
+          if (cur.isSleeping && cur.place === 'home') {
+            destX = home.bedWorld.x;
+            destZ = home.bedWorld.z;
+          } else if (cur.isSleeping) {
+            destX = bedX + 0.05;
+            destZ = bedZ + 0.05;
+          } else if (isEating && cur.place === 'pond') {
+            destX = bowlX - 0.15;
+            destZ = bowlZ + 0.92;
+          } else if (isFloating && placeDef.waterX !== undefined && placeDef.waterZ !== undefined) {
+            destX = placeDef.waterX;
+            destZ = placeDef.waterZ;
+          }
+        } else if (isFloating && placeDef.waterX !== undefined && placeDef.waterZ !== undefined) {
+          destX = placeDef.waterX;
+          destZ = placeDef.waterZ;
+        }
 
-          if (surfaceCheck.ok) {
-            const moved = Math.hypot(resolved.x - cappy.root.position.x, resolved.z - cappy.root.position.z);
-            cappy.root.position.x = resolved.x;
-            cappy.root.position.z = resolved.z;
-            instSpeed = moved / Math.max(0.001, dt);
-            if (instSpeed < 0.25 && resolved.hit) {
+        const insideHomeNow = isIslandRegion && isInsideHomeBounds(cappy.root.position.x, cappy.root.position.z);
+        const wantsInsideHome = isIslandRegion && isInsideHomeBounds(destX, destZ);
+        if (isIslandRegion && !doorActuallyOpen) {
+          if (!insideHomeNow && wantsInsideHome) {
+            destX = HOME_BOUNDS.doorX;
+            destZ = HOME_BOUNDS.doorZ + 1.15;
+          } else if (insideHomeNow && !wantsInsideHome) {
+            destX = HOME_BOUNDS.doorX;
+            destZ = HOME_BOUNDS.doorZ - 0.9;
+          }
+        }
+
+        curGround = regionGroundAt(cappy.root.position.x, cappy.root.position.z);
+        const groundFactor = getGroundSpeedFactor(curGround);
+        const curSupport = regionSupportAt(cappy.root.position.x, cappy.root.position.z);
+
+        let steerX = destX;
+        let steerZ = destZ;
+        const inCentralPond =
+          isIslandRegion &&
+          curSupport.inWater &&
+          Math.hypot(cappy.root.position.x / 6.0, cappy.root.position.z / 5.2) < 1.25;
+        const destOutsidePond =
+          isIslandRegion && (Math.hypot(destX / 5.8, destZ / 5.0) > 1.22 || !isWaterAt(destX, destZ));
+        if (isIslandRegion && doorActuallyOpen && insideHomeNow && !wantsInsideHome) {
+          if (
+            Math.abs(cappy.root.position.x - HOME_BOUNDS.doorX) > 0.52 ||
+            cappy.root.position.z < HOME_BOUNDS.doorZ - 0.95
+          ) {
+            steerX = HOME_BOUNDS.doorX;
+            steerZ = HOME_BOUNDS.doorZ - 0.7;
+          } else {
+            steerX = HOME_BOUNDS.doorX;
+            steerZ = HOME_BOUNDS.doorZ + 1.15;
+          }
+        } else if (isIslandRegion && doorActuallyOpen && !insideHomeNow && wantsInsideHome) {
+          if (
+            Math.abs(cappy.root.position.x - HOME_BOUNDS.doorX) > 0.55 ||
+            cappy.root.position.z > HOME_BOUNDS.doorZ + 1.25
+          ) {
+            steerX = HOME_BOUNDS.doorX;
+            steerZ = HOME_BOUNDS.doorZ + 1.1;
+          } else if (cappy.root.position.z > HOME_BOUNDS.doorZ - 0.65) {
+            steerX = HOME_BOUNDS.doorX;
+            steerZ = HOME_BOUNDS.doorZ - 0.8;
+          }
+        } else if (inCentralPond && destOutsidePond) {
+          let bestRamp = POND_EXIT_RAMPS[0];
+          let bestScore = Infinity;
+          for (const r of POND_EXIT_RAMPS) {
+            const score =
+              Math.hypot(r.bankX - cappy.root.position.x, r.bankZ - cappy.root.position.z) +
+              Math.hypot(destX - r.bankX, destZ - r.bankZ);
+            if (score < bestScore) {
+              bestScore = score;
+              bestRamp = r;
+            }
+          }
+          steerX = bestRamp.bankX;
+          steerZ = bestRamp.bankZ;
+        }
+
+        const toX = steerX - cappy.root.position.x;
+        const toZ = steerZ - cappy.root.position.z;
+        const distToSteer = Math.hypot(toX, toZ);
+        distToDest = Math.hypot(destX - cappy.root.position.x, destZ - cappy.root.position.z);
+
+        if (distToDest > 0.36 && !cur.isSleeping) {
+          const directYaw = Math.atan2(toX, toZ);
+          let dirX = Math.sin(directYaw + steerBiasAngle);
+          let dirZ = Math.cos(directYaw + steerBiasAngle);
+
+          const lookCheck = (lx: number, lz: number) => {
+            const tx = cappy.root.position.x + lx * 1.1;
+            const tz = cappy.root.position.z + lz * 1.1;
+            if (hasObstacleAhead(cappy.root.position.x, cappy.root.position.z, lx, lz, CAPPY_RADIUS, 1.1, activeColliders)) {
+              return false;
+            }
+            return isIslandRegion
+              ? canStepSurface(curSupport.surfaceY, tx, tz, worldExpansions).ok
+              : Math.hypot(tx, tz) <= 25.5;
+          };
+
+          if (!lookCheck(dirX, dirZ)) {
+            const angles = [
+              turnBiasSign * (Math.PI / 4),
+              -turnBiasSign * (Math.PI / 4),
+              turnBiasSign * (Math.PI / 2),
+              -turnBiasSign * (Math.PI / 2),
+              turnBiasSign * 2.35,
+              -turnBiasSign * 2.35,
+            ];
+            let found = false;
+            for (const offset of angles) {
+              const ang = directYaw + offset;
+              const fx = Math.sin(ang);
+              const fz = Math.cos(ang);
+              if (lookCheck(fx, fz)) {
+                dirX = fx;
+                dirZ = fz;
+                steerBiasAngle = offset * 0.65;
+                found = true;
+                break;
+              }
+            }
+            if (!found) {
               isBlocked = true;
+              steerBiasAngle = turnBiasSign * (Math.PI / 2);
             }
           } else {
-            isBlocked = true;
-            steerBiasAngle += turnBiasSign * (Math.PI / 4);
+            steerBiasAngle = THREE.MathUtils.damp(steerBiasAngle, 0, 2.8, dt);
           }
-        }
 
-        // Pond-specific >5-tick stuck rescue: move 1m toward nearest N/S/E/W exit ramp & re-path cleanly
-        if (inCentralPond && destOutsidePond && distToDest > 0.85) {
-          pondStuckTimer += dt;
-          if (pondStuckTimer >= 0.5) {
-            const pondMoved = Math.hypot(cappy.root.position.x - pondAnchorX, cappy.root.position.z - pondAnchorZ);
+          if (!isBlocked) {
+            const moveSpeed = Math.min(2.55, 1.3 + Math.max(distToDest, distToSteer) * 0.22) * groundFactor;
+            const stepX = cappy.root.position.x + dirX * moveSpeed * dt;
+            const stepZ = cappy.root.position.z + dirZ * moveSpeed * dt;
+            const resolved = resolveCircleCollisions(stepX, stepZ, CAPPY_RADIUS, activeColliders, isIslandRegion, activeExpansions);
+            const surfaceOk = isIslandRegion
+              ? canStepSurface(curSupport.surfaceY, resolved.x, resolved.z, worldExpansions).ok
+              : Math.hypot(resolved.x, resolved.z) <= 25.5;
+
+            if (surfaceOk) {
+              const moved = Math.hypot(resolved.x - cappy.root.position.x, resolved.z - cappy.root.position.z);
+              cappy.root.position.x = resolved.x;
+              cappy.root.position.z = resolved.z;
+              instSpeed = moved / Math.max(0.001, dt);
+              if (instSpeed < 0.25 && resolved.hit) {
+                isBlocked = true;
+              }
+            } else {
+              isBlocked = true;
+              steerBiasAngle += turnBiasSign * (Math.PI / 4);
+            }
+          }
+
+          if (inCentralPond && destOutsidePond && distToDest > 0.85) {
+            pondStuckTimer += dt;
+            if (pondStuckTimer >= 0.5) {
+              const pondMoved = Math.hypot(cappy.root.position.x - pondAnchorX, cappy.root.position.z - pondAnchorZ);
+              pondAnchorX = cappy.root.position.x;
+              pondAnchorZ = cappy.root.position.z;
+              pondStuckTimer = 0;
+              if (pondMoved < 0.14) {
+                pondStuckTicks += 1;
+              } else {
+                pondStuckTicks = 0;
+              }
+              if (pondStuckTicks > 5) {
+                stuckInPond = true;
+                pondStuckTicks = 0;
+                let nearRamp = POND_EXIT_RAMPS[0];
+                let nearDist = Infinity;
+                for (const r of POND_EXIT_RAMPS) {
+                  const d = Math.hypot(r.bankX - cappy.root.position.x, r.bankZ - cappy.root.position.z);
+                  if (d < nearDist) {
+                    nearDist = d;
+                    nearRamp = r;
+                  }
+                }
+                const rx = nearRamp.bankX - cappy.root.position.x;
+                const rz = nearRamp.bankZ - cappy.root.position.z;
+                const rLen = Math.max(0.01, Math.hypot(rx, rz));
+                const jumpX = cappy.root.position.x + (rx / rLen) * 1.0;
+                const jumpZ = cappy.root.position.z + (rz / rLen) * 1.0;
+                const safeExit = resolveCircleCollisions(jumpX, jumpZ, CAPPY_RADIUS, activeColliders, true, worldExpansions);
+                cappy.root.position.x = safeExit.x;
+                cappy.root.position.z = safeExit.z;
+                steerBiasAngle = 0;
+                turnBiasSign = -turnBiasSign;
+              }
+            }
+          } else {
+            pondStuckTimer = 0;
+            pondStuckTicks = 0;
             pondAnchorX = cappy.root.position.x;
             pondAnchorZ = cappy.root.position.z;
-            pondStuckTimer = 0;
-            if (pondMoved < 0.14) {
-              pondStuckTicks += 1;
-            } else {
-              pondStuckTicks = 0;
-            }
-            if (pondStuckTicks > 5) {
-              stuckInPond = true;
-              pondStuckTicks = 0;
-              let nearRamp = POND_EXIT_RAMPS[0];
-              let nearDist = Infinity;
-              for (const r of POND_EXIT_RAMPS) {
-                const d = Math.hypot(r.bankX - cappy.root.position.x, r.bankZ - cappy.root.position.z);
-                if (d < nearDist) {
-                  nearDist = d;
-                  nearRamp = r;
-                }
+          }
+
+          progressTimer += dt;
+          if (progressTimer >= 3.0) {
+            const netMoved = Math.hypot(cappy.root.position.x - progressAnchorX, cappy.root.position.z - progressAnchorZ);
+            progressAnchorX = cappy.root.position.x;
+            progressAnchorZ = cappy.root.position.z;
+            progressTimer = 0;
+            if (netMoved < 0.45 && distToDest > 0.85 && !stuckInPond) {
+              stuckEvent = true;
+              isBlocked = true;
+              const backX = cappy.root.position.x - Math.sin(cappyYaw) * 0.95;
+              const backZ = cappy.root.position.z - Math.cos(cappyYaw) * 0.95;
+              const safeBack = resolveCircleCollisions(backX, backZ, CAPPY_RADIUS, activeColliders, isIslandRegion, activeExpansions);
+              const safeOk = isIslandRegion
+                ? canStepSurface(curSupport.surfaceY, safeBack.x, safeBack.z, worldExpansions).ok
+                : Math.hypot(safeBack.x, safeBack.z) <= 25.5;
+              if (safeOk) {
+                cappy.root.position.x = safeBack.x;
+                cappy.root.position.z = safeBack.z;
               }
-              const rx = nearRamp.bankX - cappy.root.position.x;
-              const rz = nearRamp.bankZ - cappy.root.position.z;
-              const rLen = Math.max(0.01, Math.hypot(rx, rz));
-              const jumpX = cappy.root.position.x + (rx / rLen) * 1.0;
-              const jumpZ = cappy.root.position.z + (rz / rLen) * 1.0;
-              const safeExit = resolveCircleCollisions(jumpX, jumpZ, CAPPY_RADIUS, colliders, true, worldExpansions);
-              cappy.root.position.x = safeExit.x;
-              cappy.root.position.z = safeExit.z;
-              steerBiasAngle = 0;
               turnBiasSign = -turnBiasSign;
+              steerBiasAngle = turnBiasSign * (Math.PI / 3);
             }
           }
+
+          smoothSpeed = THREE.MathUtils.damp(smoothSpeed, isBlocked ? 0 : instSpeed, 8, dt);
+
+          if (smoothSpeed > 0.2 && !isBlocked) {
+            const targetYaw = Math.atan2(dirX, dirZ);
+            cappyYaw += angleDiff(targetYaw, cappyYaw) * Math.min(1, dt * 6.5);
+          }
         } else {
+          smoothSpeed = THREE.MathUtils.damp(smoothSpeed, 0, 10, dt);
+          progressTimer = 0;
+          progressAnchorX = cappy.root.position.x;
+          progressAnchorZ = cappy.root.position.z;
           pondStuckTimer = 0;
           pondStuckTicks = 0;
           pondAnchorX = cappy.root.position.x;
           pondAnchorZ = cappy.root.position.z;
-        }
-
-        // General land displacement stuck check over 3.0s
-        progressTimer += dt;
-        if (progressTimer >= 3.0) {
-          const netMoved = Math.hypot(cappy.root.position.x - progressAnchorX, cappy.root.position.z - progressAnchorZ);
-          progressAnchorX = cappy.root.position.x;
-          progressAnchorZ = cappy.root.position.z;
-          progressTimer = 0;
-          if (netMoved < 0.45 && distToDest > 0.85 && !stuckInPond) {
-            stuckEvent = true;
-            isBlocked = true;
-            const backX = cappy.root.position.x - Math.sin(cappyYaw) * 0.95;
-            const backZ = cappy.root.position.z - Math.cos(cappyYaw) * 0.95;
-            const safeBack = resolveCircleCollisions(backX, backZ, CAPPY_RADIUS, colliders, true, worldExpansions);
-            if (canStepSurface(curSupport.surfaceY, safeBack.x, safeBack.z, worldExpansions).ok) {
-              cappy.root.position.x = safeBack.x;
-              cappy.root.position.z = safeBack.z;
-            }
-            turnBiasSign = -turnBiasSign;
-            steerBiasAngle = turnBiasSign * (Math.PI / 3);
+          steerBiasAngle = 0;
+          if (lastArrivedPlace !== cur.place) {
+            lastArrivedPlace = cur.place;
+            const label = placeDef.label || cur.place;
+            arrivedNote =
+              cur.place === 'gazebo' && lightsOn
+                ? 'Arrived Gazebo, firepit is glowing warm.'
+                : cur.place === 'home'
+                ? doorActuallyOpen
+                  ? 'Arrived inside Home overlooking the Pond.'
+                  : 'Arrived outside Home front door.'
+                : `Arrived ${label} on ${curGround.replace('_', ' ')}.`;
+          }
+          if (isIslandRegion && isEating && cur.place === 'pond') {
+            const bowlYaw = Math.atan2(bowlX - cappy.root.position.x, bowlZ - cappy.root.position.z);
+            cappyYaw += angleDiff(bowlYaw, cappyYaw) * Math.min(1, dt * 5);
           }
         }
 
-        smoothSpeed = THREE.MathUtils.damp(smoothSpeed, isBlocked ? 0 : instSpeed, 8, dt);
+        const sup = regionSupportAt(cappy.root.position.x, cappy.root.position.z);
+        const targetGroundY =
+          isIslandRegion && cur.isSleeping && cur.place === 'home' && insideHomeNow
+            ? getWalkableSurfaceHeight(home.bedWorld.x, home.bedWorld.z, worldExpansions) + 0.36
+            : isIslandRegion && cur.isSleeping
+            ? getTerrainHeight(bedX, bedZ) + 0.14
+            : sup.y;
 
-        if (smoothSpeed > 0.2 && !isBlocked) {
-          const targetYaw = Math.atan2(dirX, dirZ);
-          cappyYaw += angleDiff(targetYaw, cappyYaw) * Math.min(1, dt * 6.5);
-        }
-      } else {
-        smoothSpeed = THREE.MathUtils.damp(smoothSpeed, 0, 10, dt);
-        progressTimer = 0;
-        progressAnchorX = cappy.root.position.x;
-        progressAnchorZ = cappy.root.position.z;
-        pondStuckTimer = 0;
-        pondStuckTicks = 0;
-        pondAnchorX = cappy.root.position.x;
-        pondAnchorZ = cappy.root.position.z;
-        steerBiasAngle = 0;
-        if (lastArrivedPlace !== cur.place) {
-          lastArrivedPlace = cur.place;
-          const label = placeDef.label || cur.place;
-          arrivedNote =
-            cur.place === 'gazebo' && lightsOn
-              ? 'Arrived Gazebo, firepit is glowing warm.'
-              : cur.place === 'home'
-              ? doorActuallyOpen
-                ? 'Arrived inside Home overlooking the Pond.'
-                : 'Arrived outside Home front door.'
-              : `Arrived ${label} on ${curGround.replace('_', ' ')}.`;
-        }
-        if (isEating && cur.place === 'pond') {
-          const bowlYaw = Math.atan2(bowlX - cappy.root.position.x, bowlZ - cappy.root.position.z);
-          cappyYaw += angleDiff(bowlYaw, cappyYaw) * Math.min(1, dt * 5);
-        }
-      }
-
-      // Smooth vertical terrain grounding: damp step-up (<=0.35m) + gravity step-down (never floats or teleports!)
-      const sup = getCappySupportHeight(cappy.root.position.x, cappy.root.position.z, worldExpansions);
-      const targetGroundY =
-        cur.isSleeping && cur.place === 'home' && insideHomeNow
-          ? getWalkableSurfaceHeight(home.bedWorld.x, home.bedWorld.z, worldExpansions) + 0.36
-          : cur.isSleeping
-          ? getTerrainHeight(bedX, bedZ) + 0.14
-          : sup.y;
-
-      const curY = cappy.root.position.y;
-      const diffY = targetGroundY - curY;
-      if (diffY > 0.005) {
-        velY = 0;
-        cappy.root.position.y = THREE.MathUtils.damp(curY, targetGroundY, 10, dt);
-      } else if (diffY < -0.025 && !sup.inWater) {
-        velY = Math.max(-4.5, velY - 14.0 * dt);
-        const dropY = curY + velY * dt;
-        if (dropY <= targetGroundY) {
-          cappy.root.position.y = targetGroundY;
+        const curY = cappy.root.position.y;
+        const diffY = targetGroundY - curY;
+        if (diffY > 0.005) {
           velY = 0;
+          cappy.root.position.y = THREE.MathUtils.damp(curY, targetGroundY, 10, dt);
+        } else if (diffY < -0.025 && !sup.inWater) {
+          velY = Math.max(-4.5, velY - 14.0 * dt);
+          const dropY = curY + velY * dt;
+          if (dropY <= targetGroundY) {
+            cappy.root.position.y = targetGroundY;
+            velY = 0;
+          } else {
+            cappy.root.position.y = dropY;
+          }
         } else {
-          cappy.root.position.y = dropY;
+          velY = 0;
+          cappy.root.position.y = THREE.MathUtils.damp(curY, targetGroundY, 12, dt);
         }
-      } else {
-        velY = 0;
-        cappy.root.position.y = THREE.MathUtils.damp(curY, targetGroundY, 12, dt);
+        cappy.root.rotation.y = cappyYaw;
+
+        const slopePitch =
+          isIslandRegion && !cur.isSleeping && !sup.inWater && smoothSpeed > 0.22 && !isBlocked
+            ? sampleSlopePitch(cappy.root.position.x, cappy.root.position.z, cappyYaw, worldExpansions)
+            : 0;
+
+        cappy.updatePose({
+          t,
+          dt,
+          speed: smoothSpeed,
+          inWater: sup.inWater && !cur.isSleeping,
+          isSleeping: cur.isSleeping,
+          isEating,
+          moodScore: cur.moodScore,
+          slopePitch,
+          isBlocked,
+        });
+
+        // Read exact live head & back perch anchor world positions right after pose update (0 lag!)
+        cappy.root.updateMatrixWorld(true);
+        cappy.headPerchAnchor.getWorldPosition(_headAnchor);
+        cappy.backPerchAnchor.getWorldPosition(_backAnchor);
+
+        const picoTargetPlace = picoData?.place ? resolveWorldPlace(picoData.place, customPlacesList) : null;
+        const picoTx = picoData?.x ?? picoTargetPlace?.spotX ?? (isIslandRegion ? -10.8 : cappy.root.position.x + 1.2);
+        const picoTz = picoData?.z ?? picoTargetPlace?.spotZ ?? (isIslandRegion ? 4.4 : cappy.root.position.z - 0.8);
+        const picoRes = pico.update({
+          t,
+          dt,
+          cappyX: cappy.root.position.x,
+          cappyY: cappy.root.position.y,
+          cappyZ: cappy.root.position.z,
+          cappyYaw,
+          targetX: picoTx,
+          targetZ: picoTz,
+          isNight,
+          isSleeping: cur.isSleeping,
+          homeDoorOpen: doorActuallyOpen,
+          behavior: picoData?.behavior || (cur.isSleeping ? 'rest' : 'follow'),
+          perchTarget: (picoData?.perchTarget as 'head' | 'back' | null | undefined) ?? null,
+          headAnchorPos: _headAnchor,
+          backAnchorPos: _backAnchor,
+          region: curRegion,
+        });
+        picoPosX = picoRes.x;
+        picoPosZ = picoRes.z;
+        picoDoing = picoData?.doing || picoRes.doing;
+
+        // Update Shelly (turtle), Milo (otter), and Coco (bunny)
+        animalFriends.update({
+          t,
+          dt,
+          friends: friendsList,
+          cappyX: cappy.root.position.x,
+          cappyY: cappy.root.position.y,
+          cappyZ: cappy.root.position.z,
+          isSleeping: cur.isSleeping,
+          homeDoorOpen: doorActuallyOpen,
+          region: curRegion,
+        });
       }
-      cappy.root.rotation.y = cappyYaw;
-
-      const slopePitch =
-        !cur.isSleeping && !sup.inWater && smoothSpeed > 0.22 && !isBlocked
-          ? sampleSlopePitch(cappy.root.position.x, cappy.root.position.z, cappyYaw, worldExpansions)
-          : 0;
-
-      cappy.updatePose({
-        t,
-        dt,
-        speed: smoothSpeed,
-        inWater: sup.inWater && !cur.isSleeping,
-        isSleeping: cur.isSleeping,
-        isEating,
-        moodScore: cur.moodScore,
-        slopePitch,
-        isBlocked,
-      });
-
-      // Update Pico the Yellow Keskidee Bird Friend NPC (smooth flutter/hop, respects closed Home door!)
-      const picoTargetPlace = cur.friend?.place ? resolveWorldPlace(cur.friend.place, customPlacesList) : null;
-      const picoTx = cur.friend?.x ?? picoTargetPlace?.spotX ?? -10.8;
-      const picoTz = cur.friend?.z ?? picoTargetPlace?.spotZ ?? 4.4;
-      const picoRes = pico.update({
-        t,
-        dt,
-        cappyX: cappy.root.position.x,
-        cappyY: cappy.root.position.y,
-        cappyZ: cappy.root.position.z,
-        targetX: picoTx,
-        targetZ: picoTz,
-        isNight,
-        isSleeping: cur.isSleeping,
-        homeDoorOpen: doorActuallyOpen,
-      });
-      picoPosX = picoRes.x;
-      picoPosZ = picoRes.z;
-      picoDoing = cur.friend?.doing || picoRes.doing;
 
       // Emit throttled minimap + spatial telemetry (~4 Hz or immediate on stuck/arrived)
       const nowPerf = performance.now();
@@ -2469,7 +2816,7 @@ export function WavelandCanvas({
         lastTelemetrySentMs = nowPerf;
         let passingLabel = '';
         let bestMidDist = 7.5;
-        if (distToDest > 5) {
+        if (isIslandRegion && distToDest > 5) {
           const midX = (cappy.root.position.x + destX) * 0.5;
           const midZ = (cappy.root.position.z + destZ) * 0.5;
           for (const pl of WORLD_PLACE_LIST) {
@@ -2496,7 +2843,7 @@ export function WavelandCanvas({
           passingLabel,
           picoX: Math.round(picoPosX * 10) / 10,
           picoZ: Math.round(picoPosZ * 10) / 10,
-          picoPlace: cur.friend?.place || 'mango_tree',
+          picoPlace: picoData?.place || 'mango_tree',
           picoDoing,
           viewer: {
             active: cur.exploreMode,
@@ -2512,7 +2859,11 @@ export function WavelandCanvas({
         });
       }
 
-      // 3. Camera Mode: First-Person Explore vs Follow/Orbit (zero shake on steps/bumps!)
+      // 3. Camera Mode: First-Person Explore vs Follow/Orbit
+      const exploreColliders = renderRegion === 'island' ? colliders : travelRes.colliders;
+      const exploreShore = renderRegion === 'island';
+      const exploreExp = renderRegion === 'island' ? worldExpansions : 0;
+
       const hasFreshJump =
         cur.exploreMode &&
         cur.exploreJump &&
@@ -2522,7 +2873,6 @@ export function WavelandCanvas({
         lastHandledJumpSeq = cur.exploreJump.seq;
         const tx = cur.exploreJump.x;
         const tz = cur.exploreJump.z;
-        // Pick an open standing spot ~2.5m away looking cleanly at the build (prefer south/west facing Pond)
         const baseAng = Math.atan2(-tx, -tz);
         const candidates = [0, 0.55, -0.55, 1.15, -1.15, 1.85, -1.85, Math.PI];
         let bestCamX = tx;
@@ -2532,7 +2882,7 @@ export function WavelandCanvas({
           const ang = baseAng + offset;
           const cx = tx + Math.cos(ang) * 2.6;
           const cz = tz + Math.sin(ang) * 2.6;
-          const safe = resolveCircleCollisions(cx, cz, PLAYER_RADIUS, colliders, true, worldExpansions);
+          const safe = resolveCircleCollisions(cx, cz, PLAYER_RADIUS, exploreColliders, exploreShore, exploreExp);
           const dBuild = Math.hypot(safe.x - tx, safe.z - tz);
           if (dBuild > bestScore) {
             bestScore = dBuild;
@@ -2541,14 +2891,14 @@ export function WavelandCanvas({
             if (!safe.hit && dBuild >= 2.2) break;
           }
         }
-        fpPos.set(bestCamX, getSupportHeight(bestCamX, bestCamZ, worldExpansions) + 1.52, bestCamZ);
+        fpPos.set(bestCamX, regionEyeSupportAt(bestCamX, bestCamZ, renderRegion) + 1.52, bestCamZ);
         fpYaw = Math.atan2(-(tx - bestCamX), -(tz - bestCamZ));
         fpPitch = -0.24;
       } else if (cur.exploreMode && !wasExplore) {
         const spawnX = cappy.root.position.x - Math.sin(cappyYaw) * 5.2;
         const spawnZ = cappy.root.position.z + Math.cos(cappyYaw) * 5.2;
-        const safe = resolveCircleCollisions(spawnX, spawnZ, PLAYER_RADIUS, colliders, true, worldExpansions);
-        fpPos.set(safe.x, getSupportHeight(safe.x, safe.z, worldExpansions) + 1.52, safe.z);
+        const safe = resolveCircleCollisions(spawnX, spawnZ, PLAYER_RADIUS, exploreColliders, exploreShore, exploreExp);
+        fpPos.set(safe.x, regionEyeSupportAt(safe.x, safe.z, renderRegion) + 1.52, safe.z);
         const dxSpawn = cappy.root.position.x - safe.x;
         const dzSpawn = cappy.root.position.z - safe.z;
         fpYaw = Math.atan2(-dxSpawn, -dzSpawn);
@@ -2556,7 +2906,24 @@ export function WavelandCanvas({
       }
       wasExplore = cur.exploreMode;
 
-      if (cur.exploreMode) {
+      if (transitActive && travelRes.onboardAnchors) {
+        const anchors = travelRes.onboardAnchors;
+        const fx = anchors.vehiclePos.x;
+        const fy = anchors.vehiclePos.y + 0.85;
+        const fz = anchors.vehiclePos.z;
+        smoothCamLookY = THREE.MathUtils.damp(smoothCamLookY, fy, 6.5, dt);
+        const dist = cur.travel?.mode === 'plane' ? 9.6 : 8.6;
+        _camDesired.set(
+          fx + Math.sin(orbitYaw) * Math.cos(orbitPitch) * dist,
+          Math.max(anchors.vehiclePos.y + 1.5, smoothCamLookY + Math.sin(orbitPitch) * dist),
+          fz + Math.cos(orbitYaw) * Math.cos(orbitPitch) * dist
+        );
+        _lookTarget.set(fx, smoothCamLookY, fz);
+        camera.position.x = THREE.MathUtils.damp(camera.position.x, _camDesired.x, 4.8, dt);
+        camera.position.y = THREE.MathUtils.damp(camera.position.y, _camDesired.y, 4.8, dt);
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, _camDesired.z, 4.8, dt);
+        camera.lookAt(_lookTarget);
+      } else if (cur.exploreMode) {
         let moveX = joystickRef.current.x;
         let moveY = joystickRef.current.y;
         if (keys.has('KeyW') || keys.has('ArrowUp')) moveY += 1;
@@ -2575,30 +2942,30 @@ export function WavelandCanvas({
         const walkSpeed = 5.4;
         const nextX = fpPos.x + (_forward.x * moveY + _right.x * moveX) * walkSpeed * dt;
         const nextZ = fpPos.z + (_forward.z * moveY + _right.z * moveX) * walkSpeed * dt;
-        const resolvedP = resolveCircleCollisions(nextX, nextZ, PLAYER_RADIUS, colliders, true, worldExpansions);
+        const resolvedP = resolveCircleCollisions(nextX, nextZ, PLAYER_RADIUS, exploreColliders, exploreShore, exploreExp);
         fpPos.x = resolvedP.x;
         fpPos.z = resolvedP.z;
 
         const bob = mag > 0.12 ? Math.sin(t * 9.5) * 0.045 : 0;
-        const targetEyeY = getSupportHeight(fpPos.x, fpPos.z, worldExpansions) + 1.52 + bob;
+        const targetEyeY = regionEyeSupportAt(fpPos.x, fpPos.z, renderRegion) + 1.52 + bob;
         fpPos.y = THREE.MathUtils.damp(fpPos.y, targetEyeY, 12, dt);
 
         camera.position.copy(fpPos);
         _euler.set(fpPitch, fpYaw, 0, 'YXZ');
         camera.quaternion.setFromEuler(_euler);
       } else {
-        const focusDef = cur.focusOverride ? resolveWorldPlace(cur.focusOverride, customPlacesList) : null;
+        const focusDef = focusDefPreview;
         const fx = focusDef ? focusDef.x : cappy.root.position.x;
         const fz = focusDef ? focusDef.z : cappy.root.position.z;
         const targetLookY = focusDef
-          ? getSupportHeight(focusDef.x, focusDef.z, worldExpansions) + 0.9
+          ? regionEyeSupportAt(focusDef.x, focusDef.z, renderRegion) + 0.9
           : cappy.root.position.y + 0.72;
         smoothCamLookY = THREE.MathUtils.damp(smoothCamLookY, targetLookY, 5.5, dt);
         const dist = focusDef ? focusDef.camDist : 7.2;
 
         _camDesired.set(
           fx + Math.sin(orbitYaw) * Math.cos(orbitPitch) * dist,
-          Math.max(getSupportHeight(fx, fz, worldExpansions) + 1.2, smoothCamLookY + Math.sin(orbitPitch) * dist),
+          Math.max(regionEyeSupportAt(fx, fz, renderRegion) + 1.2, smoothCamLookY + Math.sin(orbitPitch) * dist),
           fz + Math.cos(orbitYaw) * Math.cos(orbitPitch) * dist
         );
         _lookTarget.set(fx, smoothCamLookY, fz);
@@ -2627,6 +2994,10 @@ export function WavelandCanvas({
       window.removeEventListener('keyup', onKeyUp);
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      rainGeo.dispose();
+      rainMat.dispose();
+      snowGeo.dispose();
+      snowMat.dispose();
       textures.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

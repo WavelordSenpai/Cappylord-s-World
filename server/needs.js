@@ -126,12 +126,216 @@ export const WORLD_PLACES = Object.freeze([
   },
 ]);
 
+export const TRAVEL_MODES = Object.freeze(['boat', 'plane', 'train']);
+
+export const TRAVEL_PLACES = Object.freeze([
+  {
+    id: 'city_streets',
+    name: 'City Streets',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: 2.5,
+    purpose: 'stroll lantern-lit avenues, crosswalks, streetlights, moving taxis, and the plaza fountain',
+    description: 'Vibrant City Life Island boulevard lined with glowing streetlamps, crosswalks, circling yellow taxis, rail station, and a central fountain.',
+    thingsToDo: ['stroll the lit boulevard avenues', 'watch yellow taxis glide past crosswalks', 'listen to tram bells & fountain splash', 'chat with Taxi Driver Sam at the plaza'],
+  },
+  {
+    id: 'city_shops',
+    name: 'City Shops',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: -11.5,
+    z: -4.5,
+    purpose: 'open the boutique door and window-shop artisan goods, lanterns, and flower stands',
+    description: 'Marina Boutique lane with striped awnings, hinged entrance door, lit window displays, postcards, and fresh flower stands.',
+    thingsToDo: ['push open the boutique door', 'browse bright shop windows & shelves', 'smell fresh street flowers', 'say hello to Shopkeeper Priya'],
+  },
+  {
+    id: 'city_cafe',
+    name: 'City Cafe',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 11.5,
+    z: -4.5,
+    purpose: 'relax under cafe terrace umbrellas with warm pastries and soft acoustic melodies',
+    description: 'Sidewalk terrace cafe with striped parasols, amber string lights, espresso counter aroma, and warm fruit pastries.',
+    thingsToDo: ['rest under a striped bistro umbrella', 'snack on fresh mango pastry', 'listen to gentle cafe chatter & acoustic chords', 'watch City Life drift past'],
+  },
+  {
+    id: 'city_restaurant',
+    name: 'Harbour Bistro',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'boat',
+    x: 11.5,
+    z: 9.5,
+    purpose: 'dine inside a warm waterfront restaurant with Chef Elena, glowing pendant lamps, and patio tables',
+    description: 'Cozy City Life waterfront restaurant with hinged wood-and-glass doors, glowing warm pendant lanterns, gingham patio tables, and Chef Elena cooking hot specials.',
+    thingsToDo: ['open the restaurant door & sit down to dine', 'eat warm mango tart & spiced harbour soup', 'watch Chef Elena cook by lantern light', 'talk with Chef Elena'],
+  },
+  {
+    id: 'city_nightclub',
+    name: 'Club Tide Nightclub',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'plane',
+    x: -11.5,
+    z: 9.5,
+    purpose: 'experience City Life nightlife inside Club Tide with hinged double doors, spinning mirror ball, lit dance floor, and DJ Nova',
+    description: 'Glowing City Life nightlife venue with double doors that open and close, pulsing teal-and-amber stage lights, revolving mirror ball, turntable booth, and DJ Nova.',
+    thingsToDo: ['push open Club Tide double doors', 'dance on the lit floor beneath the mirror ball', 'listen to DJ Nova drop island beats', 'watch colorful club lights pulse'],
+  },
+  {
+    id: 'city_taxi',
+    name: 'Taxi Stand',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: 12.5,
+    purpose: 'meet Taxi Driver Sam at the yellow cab stand and hail a taxi ride across City Life Island',
+    description: 'Chequered curbside taxi bay where bright yellow cabs wait with lit roof signs and Taxi Driver Sam greets commuters.',
+    thingsToDo: ['hail a yellow taxi around City Life', 'talk with Taxi Driver Sam', 'watch city headlights glow at dusk', 'ride between City venues'],
+  },
+  {
+    id: 'city_street_food',
+    name: 'Street Food Stall',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: -4.8,
+    z: 10.6,
+    purpose: 'grab warm grilled street snacks and spiced island wraps at the plaza cart',
+    description: 'Lantern-lit corner street food cart with striped awning, warm grill aromas, stools, and woven snack baskets.',
+    thingsToDo: ['order hot street snacks', 'sit on a wooden stool by the grill', 'people-watch by the fountain'],
+  },
+  {
+    id: 'city_photo_booth',
+    name: 'Photo Booth',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 4.8,
+    z: 10.6,
+    purpose: 'step behind the striped curtain for a cheerful City Life snapshot strip',
+    description: 'Retro teal-and-cream photo booth beside the central plaza with a glowing marquee sign, red velvet curtain, and warm flash bulb.',
+    thingsToDo: ['take a photo strip with friends', 'step behind the velvet curtain', 'laugh at silly poses'],
+  },
+  {
+    id: 'city_busker',
+    name: 'Busker Corner',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: -2.2,
+    purpose: 'listen to live acoustic guitar and evening melodies under warm promenade string lights',
+    description: 'Cozy north promenade live music corner with a woven stage rug, acoustic guitar, vintage microphone, open guitar case, and amber string lights.',
+    thingsToDo: ['listen to live acoustic music', 'hum along under the string lights', 'clap for the street musician'],
+  },
+  {
+    id: 'city_souvenir_shop',
+    name: 'Souvenir Shop',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: -1.6,
+    z: -9.2,
+    purpose: 'browse City Life postcards, snow globes, and handmade keepsakes to take home',
+    description: 'Cheerful sunny-teal souvenir shop along the north promenade packed with postcards, tiny cab models, shell charms, and keepsakes.',
+    thingsToDo: ['pick out a keepsake for home', 'browse postcard racks', 'admire glowing window displays'],
+  },
+  {
+    id: 'city_hotel',
+    name: 'Harbour Hotel',
+    region: 'city',
+    country: 'City Life Island',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 4.2,
+    z: -9.6,
+    purpose: 'check in at the boutique Harbour Hotel to rest and sleep overnight in City Life',
+    description: 'Three-story warm cream-and-brass boutique hotel with glowing guest windows, striped entrance canopy, hinged glass lobby door, and cozy beds.',
+    thingsToDo: ['sleep overnight in a quiet hotel room', 'rest after a late city evening', 'open the brass-framed lobby door'],
+  },
+  // ── Restored Countries (Real Separate 3D Worlds) ─────────────────────────
+  {
+    id: 'costa_azul',
+    name: 'Costa Azul',
+    region: 'beach_country',
+    country: 'Costa Azul',
+    travelModes: ['boat', 'plane', 'train'],
+    defaultMode: 'boat',
+    x: 0,
+    z: 2.0,
+    purpose: 'sun-drenched coastal country of golden sand, turquoise surf, beach cabanas, and sunset firepits',
+    description: 'Bright coral-sand island country encircled by crystal turquoise waves, striped beach cabanas, leaning coconut palms, surfboard racks, and a driftwood bonfire pier.',
+    thingsToDo: ['float in warm turquoise surf', 'nap under a striped cabana', 'watch sunset reflections on the bay', 'walk the sunlit coral pier'],
+  },
+  {
+    id: 'andes_ridge',
+    name: 'Andes Ridge',
+    region: 'mountain_country',
+    country: 'Andes Ridge',
+    travelModes: ['train', 'plane', 'boat'],
+    defaultMode: 'train',
+    x: 0,
+    z: 2.0,
+    purpose: 'crisp alpine mountain country with pine forests, terraced stone ridges, creek bridge, and cozy timber lodge',
+    description: 'Elevated mountain country framed by snow-tipped granite peaks, layered emerald pines, a timber alpine lodge with glowing hearth windows, and a stone bridge over a rushing stream.',
+    thingsToDo: ['breathe crisp alpine air on the ridge', 'rest on the timber lodge porch', 'listen to wind through tall pines', 'cross the stone creek bridge'],
+  },
+  {
+    id: 'frosthaven',
+    name: 'Frosthaven',
+    region: 'snow_country',
+    country: 'Frosthaven',
+    travelModes: ['plane', 'train', 'boat'],
+    defaultMode: 'plane',
+    x: 0,
+    z: 2.0,
+    purpose: 'snowy winter village with gently falling snow, frozen ice pond, spruce trees, warm cabins, and bonfire',
+    description: 'Peaceful snow-blanketed village under pale winter twilight with softly falling snowflakes, a shimmering frozen skating pond, snow-capped spruce trees, timber cabins glowing amber, and a friendly snowman.',
+    thingsToDo: ['watch snowflakes drift down', 'skate cautiously beside the frozen pond', 'warm up beside the village bonfire', 'wave at the snowy snowman'],
+  },
+]);
+
+export const ALL_BUILTIN_PLACES = Object.freeze([...WORLD_PLACES, ...TRAVEL_PLACES]);
+
 export const GENTLE_VISIT_PROMPTS = Object.freeze({
   home: 'Do you feel like going Home?',
   gazebo: 'Do you feel like going to the Gazebo?',
   barrel_den: 'Do you feel like going to the Barrel Den for a nap?',
   boat_dock: 'Do you feel like going to the Pier?',
   library: 'Do you feel like going to the Library?',
+  city_streets: 'Do you feel like booking a ticket to City Streets on City Life Island?',
+  city_shops: 'Do you feel like visiting City Shops on City Life Island?',
+  city_cafe: 'Do you feel like relaxing at City Cafe on City Life Island?',
+  city_restaurant: 'Do you feel like dining at Harbour Bistro Restaurant?',
+  city_nightclub: 'Do you feel like visiting Club Tide Nightclub in City Life?',
+  city_taxi: 'Do you feel like riding a yellow taxi from the Taxi Stand?',
+  city_street_food: 'Do you feel like checking out the Street Food Stall in City Life?',
+  city_photo_booth: 'Do you feel like taking a snapshot at the City Photo Booth?',
+  city_busker: 'Do you feel like listening to live music at the Busker Corner?',
+  city_souvenir_shop: 'Do you feel like browsing the City Souvenir Shop?',
+  city_hotel: 'Do you feel like resting overnight at the Harbour Hotel?',
+  costa_azul: 'Do you feel like booking a ticket to Costa Azul (beach country)?',
+  andes_ridge: 'Do you feel like booking a ticket to Andes Ridge (mountain country)?',
+  frosthaven: 'Do you feel like booking a ticket to Frosthaven (snow country)?',
 });
 
 const LEGACY_PLACE_MAP = Object.freeze({
@@ -144,17 +348,67 @@ const LEGACY_PLACE_MAP = Object.freeze({
   cliff: 'lookout',
   codex_temple: 'lookout',
   doubles_stand: 'food_court',
+  city: 'city_streets',
+  harbor_city: 'city_streets',
+  streets: 'city_streets',
+  shops: 'city_shops',
+  cafe: 'city_cafe',
+  restaurant: 'city_restaurant',
+  harbour_bistro: 'city_restaurant',
+  bistro: 'city_restaurant',
+  nightclub: 'city_nightclub',
+  club: 'city_nightclub',
+  club_tide: 'city_nightclub',
+  taxi: 'city_taxi',
+  taxi_stand: 'city_taxi',
+  street_food: 'city_street_food',
+  photo_booth: 'city_photo_booth',
+  busker: 'city_busker',
+  souvenir_shop: 'city_souvenir_shop',
+  hotel: 'city_hotel',
+  harbour_hotel: 'city_hotel',
+  beach_country: 'costa_azul',
+  mountain_country: 'andes_ridge',
+  mountains: 'andes_ridge',
+  snow_country: 'frosthaven',
+  snow: 'frosthaven',
 });
 
 const PLACE_MAP = Object.freeze(
-  Object.fromEntries(WORLD_PLACES.map((p) => [p.id, p]))
+  Object.fromEntries(ALL_BUILTIN_PLACES.map((p) => [p.id, p]))
 );
 
 export function normalizePlaceId(raw) {
-  const clean = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  const clean = typeof raw === 'string' ? raw.trim().toLowerCase().replace(/[\s-]+/g, '_') : '';
   if (PLACE_MAP[clean]) return clean;
   if (LEGACY_PLACE_MAP[clean]) return LEGACY_PLACE_MAP[clean];
   return null;
+}
+
+export function isTravelPlace(placeId) {
+  const p = PLACE_MAP[placeId];
+  return Boolean(p && p.region && p.region !== 'island');
+}
+
+export function getTravelPlaceRegion(placeId) {
+  const p = PLACE_MAP[placeId];
+  return p?.region || 'island';
+}
+
+export function getRecommendedTravelMode(fromPlace, toPlace, requestedMode = null) {
+  const fromRegion = getTravelPlaceRegion(fromPlace);
+  const toPlaceObj = PLACE_MAP[toPlace];
+  const toRegion = toPlaceObj?.region || 'island';
+  if (fromRegion === toRegion) return null;
+  const cleanReq = typeof requestedMode === 'string' ? requestedMode.trim().toLowerCase() : '';
+  if (TRAVEL_MODES.includes(cleanReq)) {
+    if (!toPlaceObj?.travelModes || toPlaceObj.travelModes.includes(cleanReq)) return cleanReq;
+    return cleanReq;
+  }
+  if (toPlaceObj?.defaultMode) return toPlaceObj.defaultMode;
+  const fromObj = PLACE_MAP[fromPlace];
+  if (fromObj?.defaultMode) return fromObj.defaultMode;
+  return 'boat';
 }
 
 const RAW_TICK_MS = Number(process.env.TICK_MS);
@@ -162,6 +416,12 @@ const RESOLVED_TICK_MS =
   Number.isFinite(RAW_TICK_MS) && RAW_TICK_MS >= 5_000
     ? Math.round(RAW_TICK_MS)
     : 15_000;
+
+const RAW_TRAVEL_DURATION_MS = Number(process.env.TRAVEL_DURATION_MS);
+const RESOLVED_TRAVEL_DURATION_MS =
+  Number.isFinite(RAW_TRAVEL_DURATION_MS) && RAW_TRAVEL_DURATION_MS >= 5_000
+    ? Math.round(RAW_TRAVEL_DURATION_MS)
+    : 150_000; // 2.5 minutes real-time non-teleport commute
 
 export const CONFIG = Object.freeze({
   identity: {
@@ -176,6 +436,7 @@ export const CONFIG = Object.freeze({
   },
 
   tickMs: RESOLVED_TICK_MS,        // Configurable via TICK_MS env var (e.g. 60000 to cut API burn 4x)
+  travelDurationMs: RESOLVED_TRAVEL_DURATION_MS, // 2-3 min real travel (no teleport / no skip)
   saveEveryMs: 10 * 60_000,        // routine GitHub memory commit every 10 min
   worldSaveEveryMs: 3 * 60_000,    // batched world.json commit for small tools (big expansions flush immediately)
   walkTicks: 1,                    // moving between places takes 1 tick
@@ -240,16 +501,32 @@ export const CONFIG = Object.freeze({
   boredomLookback: 5,
   firstEverPlaceJoyBonus: 0.2,
 
-  // Only these 12 real places exist
+  // Core island + City Life Island destinations
   worldPlaces: WORLD_PLACES,
-  places: WORLD_PLACES.map((p) => p.id),
+  travelPlaces: TRAVEL_PLACES,
+  places: ALL_BUILTIN_PLACES.map((p) => p.id),
 
   // Deterministic need-effect categories.
   // Gemini picks a FREEFORM action label ("tap palm rhythm") + one category below.
   // Code ALWAYS owns every number.
   categories: {
     eat: {
-      places: ['market', 'food_court', 'mango_tree', 'home', 'lido_beach', 'garden', 'pond'],
+      places: [
+        'market',
+        'food_court',
+        'mango_tree',
+        'home',
+        'lido_beach',
+        'garden',
+        'pond',
+        'city_cafe',
+        'city_restaurant',
+        'city_street_food',
+        'city_shops',
+        'costa_azul',
+        'andes_ridge',
+        'frosthaven',
+      ],
       effect: (n) => ({ ...n, hunger: 0.95, joy: clamp01(n.joy + 0.08) }),
     },
     sleep: {
@@ -257,7 +534,7 @@ export const CONFIG = Object.freeze({
       effect: (n) => ({ ...n, energy: clamp01(n.energy + 0.45), chill: clamp01(n.chill + 0.15) }),
     },
     float: {
-      places: ['pond', 'lido_beach', 'boat_dock'],
+      places: ['pond', 'lido_beach', 'boat_dock', 'costa_azul'],
       effect: (n) => ({ ...n, chill: 1.0, energy: clamp01(n.energy + 0.08) }),
     },
     rest: {
@@ -295,7 +572,7 @@ export const CONFIG = Object.freeze({
       }),
     },
     exercise: {
-      places: ['lido_beach', 'lookout', 'garden', 'mango_tree'],
+      places: ['lido_beach', 'lookout', 'garden', 'mango_tree', 'city_streets', 'city_taxi'],
       effect: (n) => ({
         ...n,
         joy: clamp01(n.joy + 0.16),
@@ -304,15 +581,70 @@ export const CONFIG = Object.freeze({
       }),
     },
     play: {
-      places: ['gazebo', 'barrel_den', 'lido_beach', 'pond', 'boat_dock', 'music_corner'],
+      places: [
+        'gazebo',
+        'barrel_den',
+        'lido_beach',
+        'pond',
+        'boat_dock',
+        'music_corner',
+        'city_streets',
+        'city_shops',
+        'city_cafe',
+        'city_restaurant',
+        'city_nightclub',
+        'city_taxi',
+        'city_street_food',
+        'city_photo_booth',
+        'city_busker',
+        'city_souvenir_shop',
+        'city_hotel',
+        'costa_azul',
+        'andes_ridge',
+        'frosthaven',
+      ],
       effect: (n) => ({
         ...n,
         joy: clamp01(n.joy + 0.26),
         boredom: clamp01(n.boredom - 0.2),
       }),
     },
+    nightlife: {
+      places: [
+        'city_nightclub',
+        'city_restaurant',
+        'city_cafe',
+        'city_streets',
+        'city_taxi',
+        'city_street_food',
+        'city_photo_booth',
+        'city_busker',
+        'city_hotel',
+      ],
+      effect: (n) => ({
+        ...n,
+        joy: clamp01(n.joy + 0.28),
+        boredom: clamp01(n.boredom - 0.32),
+        curiosity: clamp01(n.curiosity + 0.14),
+        energy: clamp01(n.energy - 0.05),
+      }),
+    },
     music: {
-      places: ['music_corner', 'gazebo', 'lido_beach', 'lookout', 'pond', 'mango_tree'],
+      places: [
+        'music_corner',
+        'gazebo',
+        'lido_beach',
+        'lookout',
+        'pond',
+        'mango_tree',
+        'city_streets',
+        'city_cafe',
+        'city_nightclub',
+        'city_busker',
+        'costa_azul',
+        'andes_ridge',
+        'frosthaven',
+      ],
       effect: (n) => ({
         ...n,
         joy: clamp01(n.joy + 0.22),
@@ -417,24 +749,36 @@ function compassDirection(dx, dz) {
 
 export function formatWorldPlacesForPrompt(currentPlaceId = 'pond', customPlaces = []) {
   const extra = Array.isArray(customPlaces) ? customPlaces : [];
-  const all = [...WORLD_PLACES, ...extra.filter((p) => p && !PLACE_MAP[p.id])];
+  const all = [...ALL_BUILTIN_PLACES, ...extra.filter((p) => p && !PLACE_MAP[p.id])];
   const cur =
     all.find((p) => p.id === currentPlaceId) ||
     PLACE_MAP.pond;
+  const curRegion = cur.region || 'island';
   return all.map((p) => {
     const px = Number.isFinite(p.x) ? p.x : 0;
     const pz = Number.isFinite(p.z) ? p.z : 0;
     const cx = Number.isFinite(cur.x) ? cur.x : 0;
     const cz = Number.isFinite(cur.z) ? cur.z : 0;
+    const pRegion = p.region || 'island';
+    const sameRegion = pRegion === curRegion;
     const dx = px - cx;
     const dz = pz - cz;
     const distanceMeters = Math.round(Math.hypot(dx, dz));
+    const modes = Array.isArray(p.travelModes) ? p.travelModes : ['boat', 'plane', 'train'];
     return {
       id: p.id,
       name: p.name,
+      region: pRegion,
+      country: p.country || 'Tunapuna, Trinidad',
+      travel_modes: sameRegion ? ['walk'] : modes,
       custom: !PLACE_MAP[p.id],
       purpose: p.purpose || p.description || 'cozy place built by CAPPYLORD',
-      distance_from_you: p.id === cur.id ? '0m (you are here)' : `${distanceMeters}m ${compassDirection(dx, dz)}`,
+      distance_from_you:
+        p.id === cur.id
+          ? '0m (you are here)'
+          : sameRegion
+          ? `${distanceMeters}m ${compassDirection(dx, dz)}`
+          : `travel by ${modes.join('/')}`,
       description: p.description || '',
       thingsToDo: Array.isArray(p.thingsToDo)
         ? p.thingsToDo
@@ -570,7 +914,8 @@ export function createInitialSheet() {
     ...LOCKED_CREATOR_SHEET_LINES,
     'Name: CAPPYLORD. A capybara living in Tunapuna, Trinidad.',
     'Home: You have a Polynesian teak house called Home overlooking the Pond, with a door that opens and closes.',
-    'Environment: Real Trinidad time, sun, rain, and a local yellow keskidee bird named Pico live on the same island.',
+    'Environment: Real Trinidad time, sun, rain, and animal friends Pico (yellow keskidee), Shelly (turtle), Milo (river otter), and Coco (island bunny) live with you.',
+    'Travel: You can book a 2.5-minute ticket by boat, plane, or train between Home Island and City Life Island (City Streets, City Shops, City Cafe, Harbour Bistro, Club Tide Nightclub, Taxi Stand). Real travel takes time—no teleporting.',
     'Emergent self: You have no preset hobbies, likes, dislikes, or scripted feelings. Notice what is around you and decide freely.',
   ];
 }
@@ -586,6 +931,63 @@ export function createInitialState(now = new Date()) {
     version: 2,
     name: CONFIG.identity.name,
     place: 'pond',
+    travel: {
+      active: false,
+      mode: null,
+      fromPlace: 'pond',
+      toPlace: 'pond',
+      fromRegion: 'island',
+      toRegion: 'island',
+      startedAt: null,
+      startedAtMs: null,
+      durationMs: CONFIG.travelDurationMs,
+      etaMs: null,
+      arrivedAt: null,
+      progress: 0,
+      phase: 'idle',
+      ticketId: null,
+      landingAck: null,
+      seq: 0,
+    },
+    cityDoors: {
+      nightclubOpen: false,
+      restaurantOpen: false,
+      shopsOpen: false,
+      hotelOpen: false,
+    },
+    passports: [], // { placeId, name, country, mode, stampText, t }
+    souvenirs: [], // { id, name, placeId, country, description, t }
+    travelJournal: [], // { placeId, name, country, text, mode, t }
+    jetLagged: false,
+    fullBelly: false,
+    missedLastTrain: false,
+    slowUntilMs: 0,
+    lastBuskAtMs: 0,
+    artStudio: {
+      built: true,
+      location: 'mango_tree',
+      tools: ['large_palette', 'oil_paint', 'watercolour', 'acrylic', 'ink_pens', 'foam_pens', 'pencils', 'markers', 'clay', 'canvas', 'paper', 'wood', 'clay_blocks'],
+    },
+    artPieces: [], // { id, title, medium, tools, inspiredBy, placeId, mood, placement: 'museum'|'doorstep', t }
+    museumGallery: {
+      shelvesCount: 4,
+      items: [],
+    },
+    cityChoices: {
+      activeChoice: null,
+      history: [],
+    },
+    behaviorChoicesLog: [], // Admin-only log of real choices Cappy made in City Life
+    coins: 50,
+    npcRuntime: {},
+    npcLog: [],
+    npcKnowledge: {
+      talkedNpcIds: [],
+      learnedLessons: {},
+      buskingDiscovery: 'never_learned',
+      buskingPerformedCount: 0,
+      npcTalkEvents: [],
+    },
     action: null,
     category: null,
     target: null,

@@ -12,7 +12,14 @@
 // ============================================================================
 
 import * as THREE from 'three';
-import { HOME_BOUNDS, getSupportHeight, getTerrainHeight, type WorldCollider } from './worldData';
+import {
+  HOME_BOUNDS,
+  getRegionSupportHeight,
+  getSupportHeight,
+  getTerrainHeight,
+  type WorldCollider,
+  type WorldRegion,
+} from './worldData';
 
 export interface HomeMaterials {
   woodMat: THREE.MeshStandardMaterial;
@@ -294,11 +301,17 @@ export interface PicoHandle {
     cappyX: number;
     cappyY: number;
     cappyZ: number;
+    cappyYaw?: number;
     targetX: number;
     targetZ: number;
     isNight: boolean;
     isSleeping: boolean;
     homeDoorOpen: boolean;
+    behavior?: string;
+    perchTarget?: 'head' | 'back' | null;
+    headAnchorPos?: THREE.Vector3 | null;
+    backAnchorPos?: THREE.Vector3 | null;
+    region?: WorldRegion;
   }) => { x: number; z: number; doing: string };
 }
 
@@ -336,12 +349,12 @@ export function buildPicoFriend(scene: THREE.Scene): PicoHandle {
   beak.position.set(0, 0.34, 0.32);
   root.add(head, crownStripe, brow, beak);
 
-  // Animated Left & Right Wings
+  // Animated Left & Right Wings (pivoted cleanly so tucked wings stay motionless!)
   const wingGeo = new THREE.BoxGeometry(0.24, 0.03, 0.18);
   const leftWing = new THREE.Mesh(wingGeo, brownMat);
-  leftWing.position.set(-0.18, 0.26, -0.02);
+  leftWing.position.set(-0.17, 0.25, -0.02);
   const rightWing = new THREE.Mesh(wingGeo, brownMat);
-  rightWing.position.set(0.18, 0.26, -0.02);
+  rightWing.position.set(0.17, 0.25, -0.02);
   root.add(leftWing, rightWing);
 
   // Little Tail
@@ -357,16 +370,110 @@ export function buildPicoFriend(scene: THREE.Scene): PicoHandle {
   let py = root.position.y;
   let pz = root.position.z;
   let yaw = 0;
+  let isFlyingState = false;
+  let isPerchedLocked = false;
+  let flapWeight = 0;
 
   return {
     root,
-    update({ t, dt, cappyX, cappyY, cappyZ, targetX, targetZ, isNight, isSleeping, homeDoorOpen }) {
+    update({
+      t,
+      dt,
+      cappyX,
+      cappyY,
+      cappyZ,
+      cappyYaw = 0,
+      targetX,
+      targetZ,
+      isNight,
+      isSleeping,
+      homeDoorOpen,
+      behavior = 'follow',
+      perchTarget = null,
+      headAnchorPos = null,
+      backAnchorPos = null,
+      region = 'island',
+    }) {
+      const clampDt = Math.min(0.05, Math.max(0.001, dt));
+      const supportAt = (x: number, z: number) =>
+        region === 'island' ? getSupportHeight(x, z) : Math.max(0.08, getRegionSupportHeight(x, z, region).y);
+
+      // 1. Calm Head or Back Perching (ZERO jitter/motion once landed!)
+      const wantsPerch =
+        (behavior === 'perched_head' || behavior === 'perched_back' || perchTarget === 'head' || perchTarget === 'back') &&
+        (headAnchorPos || backAnchorPos);
+
+      if (wantsPerch) {
+        const anchor =
+          perchTarget === 'head' || behavior === 'perched_head'
+            ? headAnchorPos || backAnchorPos!
+            : backAnchorPos || headAnchorPos!;
+        const targetAx = anchor.x;
+        const targetAy = anchor.y - 0.032; // breast sits flush on fur crown/back with zero gap
+        const targetAz = anchor.z;
+
+        const dAnchor = Math.hypot(targetAx - px, targetAy - py, targetAz - pz);
+        if (dAnchor < 0.22 || isPerchedLocked) {
+          isPerchedLocked = true;
+          isFlyingState = false;
+          // Locked rigidly to Cappy's live crown/back anchor — zero jitter or sway!
+          px = targetAx;
+          py = targetAy;
+          pz = targetAz;
+          let diff = cappyYaw - yaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          yaw += diff * Math.min(1, clampDt * 8);
+          flapWeight = THREE.MathUtils.damp(flapWeight, 0, 12, clampDt);
+          leftWing.rotation.z = flapWeight * Math.sin(t * 20) * 0.7;
+          rightWing.rotation.z = -flapWeight * Math.sin(t * 20) * 0.7;
+          leftWing.position.x = THREE.MathUtils.damp(leftWing.position.x, -0.155, 10, clampDt);
+          rightWing.position.x = THREE.MathUtils.damp(rightWing.position.x, 0.155, 10, clampDt);
+          root.position.set(px, py, pz);
+          root.rotation.y = yaw;
+          return {
+            x: px,
+            z: pz,
+            doing:
+              perchTarget === 'head' || behavior === 'perched_head'
+                ? 'resting still on Cappy\'s head'
+                : 'perched calmly on Cappy\'s back',
+          };
+        }
+
+        // Smooth glide landing down onto Cappy's head/back
+        isFlyingState = true;
+        const step = Math.min(dAnchor, 3.4 * clampDt);
+        const inv = dAnchor > 0.001 ? step / dAnchor : 0;
+        px += (targetAx - px) * inv;
+        py += (targetAy - py) * inv;
+        pz += (targetAz - pz) * inv;
+        const moveYaw = Math.atan2(targetAx - px, targetAz - pz);
+        let diff = moveYaw - yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        yaw += diff * Math.min(1, clampDt * 7);
+        flapWeight = THREE.MathUtils.damp(flapWeight, 1, 10, clampDt);
+        const f = Math.sin(t * 21) * 0.72 * flapWeight;
+        leftWing.rotation.z = f;
+        rightWing.rotation.z = -f;
+        root.position.set(px, py, pz);
+        root.rotation.y = yaw;
+        return { x: px, z: pz, doing: 'gliding gently to perch on Cappy' };
+      }
+
+      isPerchedLocked = false;
+      leftWing.position.x = THREE.MathUtils.damp(leftWing.position.x, -0.17, 8, clampDt);
+      rightWing.position.x = THREE.MathUtils.damp(rightWing.position.x, 0.17, 8, clampDt);
+
+      // 2. Smooth Follow / Play / Party / Night Rest with Hysteresis (zero rapid fly/land toggling)
       let destX = targetX;
       let destZ = targetZ;
-      let destY = getSupportHeight(destX, destZ);
-      let doing = 'hopping near the bank';
+      let destY = supportAt(destX, destZ);
+      let doing = 'keeping calm company';
 
       const insideHomeTarget =
+        region === 'island' &&
         destX >= HOME_BOUNDS.cx - HOME_BOUNDS.halfW &&
         destX <= HOME_BOUNDS.cx + HOME_BOUNDS.halfW &&
         destZ >= HOME_BOUNDS.cz - HOME_BOUNDS.halfD &&
@@ -375,45 +482,65 @@ export function buildPicoFriend(scene: THREE.Scene): PicoHandle {
       if (isNight || isSleeping) {
         destX = cappyX + 1.25;
         destZ = cappyZ + 0.35;
-        destY = cappyY + 0.04;
-        doing = 'resting quietly nearby';
+        destY = Math.max(cappyY + 0.02, supportAt(destX, destZ));
+        doing = 'resting completely still nearby';
       } else if (insideHomeTarget && !homeDoorOpen) {
-        // Respect closed Home door — wait politely on the porch rail!
         destX = HOME_BOUNDS.doorX + 1.05;
         destZ = HOME_BOUNDS.doorZ + 0.72;
-        destY = getSupportHeight(destX, destZ) + 0.05;
-        doing = 'perched on the front porch';
+        destY = supportAt(destX, destZ) + 0.04;
+        doing = 'waiting calmly on the front porch';
+      } else if (behavior === 'party' || behavior === 'play') {
+        const ang = t * (behavior === 'party' ? 0.9 : 0.45);
+        destX = cappyX + Math.cos(ang) * 1.45;
+        destZ = cappyZ + Math.sin(ang) * 1.45;
+        destY = supportAt(destX, destZ);
+        doing = behavior === 'party' ? 'circling happily to the music' : 'playing nearby';
       }
 
       const dx = destX - px;
       const dz = destZ - pz;
       const dist = Math.hypot(dx, dz);
-      const isFlying = dist > 0.85;
 
-      if (dist > 0.28) {
-        const speed = isFlying ? 3.8 : 1.15;
-        px += (dx / dist) * Math.min(dist, speed * dt);
-        pz += (dz / dist) * Math.min(dist, speed * dt);
-        const targetYaw = Math.atan2(dx, dz);
-        let diff = targetYaw - yaw;
+      // Clean hysteresis: start flying if far (> 1.4m), land smoothly once close (< 0.45m)
+      if (!isFlyingState && dist > 1.4) isFlyingState = true;
+      else if (isFlyingState && dist < 0.45) isFlyingState = false;
+
+      if (dist > 0.25) {
+        const speed = isFlyingState ? 3.2 : 1.05;
+        px = THREE.MathUtils.damp(px, destX, isFlyingState ? 2.4 : 3.2, clampDt);
+        pz = THREE.MathUtils.damp(pz, destZ, isFlyingState ? 2.4 : 3.2, clampDt);
+        // Cap max step velocity so teleportation/flicker never occurs
+        const movedD = Math.hypot(px - destX, pz - destZ);
+        if (movedD > 0.05 && speed > 0) {
+          const targetYaw = Math.atan2(dx, dz);
+          let diff = targetYaw - yaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          yaw += diff * Math.min(1, clampDt * 5.5);
+        }
+      } else if (isNight || isSleeping || behavior === 'rest') {
+        const lookYaw = Math.atan2(cappyX - px, cappyZ - pz);
+        let diff = lookYaw - yaw;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        yaw += diff * Math.min(1, dt * 8);
+        yaw += diff * Math.min(1, clampDt * 3);
       }
 
-      const hoverHeight = isFlying ? 1.55 + Math.sin(t * 7.5) * 0.14 : Math.max(0, Math.sin(t * 5.2) * 0.04);
-      const targetGroundY = Math.max(destY, getSupportHeight(px, pz));
-      py = THREE.MathUtils.damp(py, targetGroundY + hoverHeight, isFlying ? 5.0 : 9.0, dt);
+      const partyBob = behavior === 'party' && !isSleeping && !isFlyingState ? Math.max(0, Math.sin(t * 4.8)) * 0.08 : 0;
+      const flyArc = isFlyingState ? 1.35 + Math.sin(t * 5.5) * 0.1 : partyBob;
+      const targetGroundY = Math.max(destY, supportAt(px, pz));
+      py = THREE.MathUtils.damp(py, targetGroundY + flyArc, isFlyingState ? 4.2 : 7.5, clampDt);
 
-      // Gentle wing flap when flying, tucked when perched
-      const flap = isFlying ? Math.sin(t * 22) * 0.78 : 0.18;
+      const targetFlapWeight = isFlyingState ? 1 : behavior === 'party' ? 0.35 : 0;
+      flapWeight = THREE.MathUtils.damp(flapWeight, targetFlapWeight, 8, clampDt);
+      const flap = flapWeight > 0.02 ? Math.sin(t * 19) * 0.72 * flapWeight : 0;
       leftWing.rotation.z = flap;
       rightWing.rotation.z = -flap;
 
       root.position.set(px, py, pz);
       root.rotation.y = yaw;
 
-      return { x: px, z: pz, doing: isFlying ? 'fluttering across the island' : doing };
+      return { x: px, z: pz, doing: isFlyingState ? 'gliding calmly' : doing };
     },
   };
 }

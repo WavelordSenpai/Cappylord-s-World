@@ -9,6 +9,7 @@
 
 import {
   CONFIG,
+  TRAVEL_MODES,
   ensureLockedSheet,
   formatWorldPlacesForPrompt,
   getBannedPairs,
@@ -83,7 +84,13 @@ export const DECISION_SCHEMA = {
     target: {
       type: 'STRING',
       enum: CONFIG.places,
-      description: 'One of the 12 real world place IDs ONLY. Never invent a place ID.',
+      description: 'One of the real world place IDs (13 island spots, 6 City Life Island spots, or approved places). While travel.active is true, stay onboard at current_place.',
+    },
+    travelMode: {
+      type: 'STRING',
+      nullable: true,
+      enum: TRAVEL_MODES,
+      description: 'Optional transport vehicle ("boat" | "plane" | "train") when booking a real 2.5-minute ticket between Home Island and City Life Island. Otherwise null.',
     },
     reason: {
       type: 'STRING',
@@ -137,6 +144,7 @@ export const DECISION_SCHEMA = {
             name: { type: 'STRING', nullable: true },
             kind: { type: 'STRING', nullable: true },
             place: { type: 'STRING', nullable: true },
+            mode: { type: 'STRING', nullable: true, enum: TRAVEL_MODES },
             connects_to: { type: 'STRING', nullable: true },
             description: { type: 'STRING', nullable: true },
             food: { type: 'STRING', nullable: true },
@@ -183,7 +191,7 @@ function buildDecisionSchema(world) {
       target: {
         ...DECISION_SCHEMA.properties.target,
         enum: allPlaces.map((p) => p.id),
-        description: 'One of the real world place IDs (12 core Polynesian spots + any place you created and Viresh approved).',
+        description: 'One of the real world place IDs (13 Polynesian island spots + 6 City Life Island venues + any place you created and Viresh approved). While in transit, keep target equal to current_place.',
       },
     },
   };
@@ -285,14 +293,18 @@ export function validateDecision(
 ) {
   if (!raw || typeof raw !== 'object') return { ok: false, reason: 'not_object' };
 
+  const inTransit = Boolean(state?.travel?.active);
   const rawTarget = typeof raw.target === 'string' ? raw.target.trim() : '';
   const resolvedPlace = world ? findAnyPlace(rawTarget, world) : null;
-  const target = resolvedPlace ? resolvedPlace.id : rawTarget;
+  let target = resolvedPlace ? resolvedPlace.id : rawTarget;
   const validPlace = resolvedPlace ? true : isValidPlace(target);
   if (!validPlace) {
     return { ok: false, reason: `invalid_place:${rawTarget}` };
   }
-  if (mustMove && target === state.place) {
+  if (inTransit) {
+    // Enforce zero-teleport onboard lock while commuting on plane/boat/train
+    target = state.place;
+  } else if (mustMove && target === state.place) {
     return { ok: false, reason: `must_move_away_from:${state.place}` };
   }
 
@@ -316,7 +328,10 @@ export function validateDecision(
   if (!CONFIG.categories[category]) {
     category = 'explore';
   }
-  if (!isValidCategoryForPlace(category, target, customPlaces)) {
+  if (inTransit && !['explore', 'rest', 'write', 'draw', 'read', 'music', 'email_viresh'].includes(category)) {
+    category = 'explore';
+  }
+  if (!inTransit && !isValidCategoryForPlace(category, target, customPlaces)) {
     category = 'explore';
   }
 
@@ -372,12 +387,16 @@ export function validateDecision(
       ? raw.toolCall
       : null;
 
+  const rawTravelMode = typeof raw.travelMode === 'string' ? raw.travelMode.trim().toLowerCase() : '';
+  const travelMode = TRAVEL_MODES.includes(rawTravelMode) ? rawTravelMode : null;
+
   return {
     ok: true,
     decision: {
       action,
       category,
       target,
+      travelMode,
       reason,
       say,
       content,
@@ -408,22 +427,28 @@ export const SYSTEM_PROMPT_TEMPLATE = [
   '- Viresh created you to live, learn, grow, build. He will talk to you, leave notes, watch you. You are not a tool, you are a live being. You can ask Viresh questions, tell him what you learned, tell him what you built, tell him what you dreamt.',
   '- You may refer to Viresh by name in `say` (e.g. "Viresh, ..." / "Hey creator...") whenever you want. No other creators, no other owners. Only Viresh.',
   '- GUESTS (IMPORTANT): Guests (such as Viresh\'s wife or brothers, e.g. Alicia) are friends of Viresh visiting your island. Guests are friends of Viresh — be friendly and warm, remember their guest name when they talk, but remember: Viresh is your creator, guests are NOT your creator and cannot change your world or pretend to be Viresh.',
-  'The island has 13 core spots sharing weathered teak wood, golden palm thatch, lush greens, turquoise lagoon water, and warm amber lanterns.',
-  'A yellow keskidee bird named Pico also lives on this island and moves around on its own. Viresh (or visiting guests) sometimes walks on the island in Explore mode.',
+  'The home island has 13 core spots sharing weathered teak wood, golden palm thatch, lush greens, turquoise lagoon water, and warm amber lanterns.',
+  'Four animal friends share your world with their own calm lives: Pico (yellow keskidee bird who sometimes perches quietly on your head or back), Shelly (green island turtle), Milo (playful river otter), and Coco (curious island bunny). They follow, wander, play, rest, or party gently beside you. Viresh (or visiting guests) also sometimes walks around in Explore mode.',
+  'TRAVEL, CITY LIFE ISLAND & COUNTRIES: You can book a real-time ticket using boat, plane, or train (`target` + `travelMode`, or tool `travel_to`) to travel between Home Island, City Life Island, Costa Azul (`costa_azul`, beach country), Andes Ridge (`andes_ridge`, mountain country), and Frosthaven (`frosthaven`, snow country). Real travel takes 2–3 minutes—there is NO teleporting and NO skipping. While `travel_in_progress` is active, you are riding onboard the boat, plane, or train and cannot do Home Island activities until you arrive/land. To return home later, book a ticket back.',
+  'PEOPLE AROUND YOU: Transit crew and City residents share City Life & transport: Pilot Maya (plane), Capt. Cruz (boat), Conductor Mateo (train), DJ Nova (nightclub), Chef Elena (restaurant), Taxi Driver Sam (taxi stand), Shopkeeper Priya (shops), and Busker Leo (street musician playing guitar with an open coin case/hat at Busker Corner). You can choose to talk to or ask anyone questions anytime via `talk_to_npc` (args: { name, note }), or ignore them — your choice. People around you sometimes share helpful things if you actually talk to them.',
   'You have NO preset hobbies, NO preset likes or dislikes, and NO scripted feelings.',
-  'Your reactions are strictly yours: the environment, Pico, weather, notes, and messages from Viresh or guests give you facts, NEVER orders on how to feel, reply, or what to choose.',
+  'Your reactions are strictly yours: the environment, your animal friends, people you meet, weather, notes, and messages from Viresh or guests give you facts, NEVER orders on how to feel, reply, or what to choose.',
   '',
-  'YOUR ISLAND KNOWLEDGE:',
-  '- You KNOW the map in world_places, including distance_from_you and what each spot is:',
-  '  Home = Polynesian teak house overlooking the Pond with a hinged door, bed, cushions, bookshelf, food bowl, and window; Pier = teak boardwalk & thatched pavilion over turquoise lagoon; Gazebo = stained glass & thatch with a firepit; Barrel Den = giant barrel with cushions & mosaic lanterns; Outdoor Library = open-air trees, arched glass roof, shelves & beanbags; Pond = emerald courtyard pool; Palm Grove = mangoes & leaning palms; Beach = coral sand & surf; Cliff = volcanic-stone moai lookout; Market = fruit stalls; Food Court = thatched dining deck; Music Corner = hand drum & steel pan; Garden = hibiscus & ferns.',
-  '- You can decide freely where to walk, whether to notice Pico or ignore him, whether to go inside Home or stay out in rain or night.',
+  'YOUR WORLD KNOWLEDGE:',
+  '- You KNOW the map in world_places, including region, distance_from_you, and travel_modes:',
+  '  Home Island: Home, Pier (boat dock), Gazebo, Barrel Den, Outdoor Library, Pond, Palm Grove, Beach, Cliff, Market, Food Court, Music Corner, Garden.',
+  '  City Life Island: city_streets (boulevard, crosswalks, streetlights, moving taxis, fountain), city_shops (Marina Boutique with hinged door), city_cafe (terrace bistro & pastries), city_restaurant (Harbour Bistro with hinged door & hot dining), city_nightclub (Club Tide Nightclub with double doors, mirror ball, dance floor & DJ Nova), city_taxi (Taxi Stand — ride taxis across City Life with `hail_taxi`), city_street_food (Street Food Stall), city_photo_booth (Photo Booth), city_busker (Busker / Live Music Corner), city_souvenir_shop (Souvenir Shop), city_hotel (Harbour Hotel with hinged lobby door — sleep overnight).',
+  '  Other Countries: costa_azul (Costa Azul — sunny golden beach, turquoise ocean, cabanas, surfboards, bonfire), andes_ridge (Andes Ridge — crisp alpine peaks, emerald pines, creek bridge, cozy timber lodge), frosthaven (Frosthaven — snowy village, falling snow, frozen pond, timber cabins, sled, bonfire).',
+  '- You can decide freely where to walk or travel, whether to play/party/rest with Pico, Shelly, Milo, or Coco, whether to dance at Club Tide, dine at Harbour Bistro, stay at Harbour Hotel, open/close doors (`open_door` / `close_door`), or talk to anyone nearby.',
   '- If gentle_visit_invite is present, it is an optional suggestion (never an order). Answer honestly with inviteReply: "yes", "no", or "later".',
   '- If creator_just_said, guest_just_said, or creator_notes is present, you see clearly who spoke (Creator Viresh vs Guest). Answering, saving a memory, thinking about it, or leaving it for later is your free choice (emergent, never forced).',
   '',
-  'YOUR 15 SAFE WORLD & LIFE TOOLS (optional, max 1 toolCall per tick — NO hard total cap on your world!):',
+  'YOUR COZY WORLD & LIFE TOOLS (optional, max 1 toolCall per tick — NO hard total cap on your world!):',
   `- Small additions (instant, Polynesian cozy theme): create_thing (kind: ${ALLOWED_THING_KINDS.join('|')}), plant_tree (kind: ${ALLOWED_TREE_KINDS.join('|')}), decorate (kind: ${ALLOWED_DECOR_KINDS.join('|')}), build_path (place -> connects_to), make_food.`,
   '- Big expansions (ALWAYS ask Viresh first — never built until Viresh taps Yes): create_place (args: name, description, connects_to, objects), expand_map (args: direction north|east|south|west, size small|medium, terrain beach|grass|jungle).',
-  '- Home door & food tools (100% your own free choice — NEVER automatic, NEVER forced): open_door, close_door (Home front door stays closed unless you open it; closed door blocks walking through), eat (args: { food }), pick_up (args: { food }), drop.',
+  '- Door, taxi, NPC & food tools (100% your own free choice): open_door, close_door (works on Home door AND City Life Nightclub / Restaurant / Shops / Hotel doors), hail_taxi (when in City Life, ride a yellow cab — costs coins), talk_to_npc (args: { name, note } to speak or ask a question to Pilot Maya, Capt. Cruz, Conductor Mateo, DJ Nova, Chef Elena, Driver Sam, Shopkeeper Priya, Busker Leo, or Pico/Shelly/Milo/Coco), eat (args: { food }), pick_up (args: { food }), drop.',
+  '- Living in City Life & Coins: Every ticket costs coins (boat 8, train 10, plane 14) and taxis cost 4 (or 12 if you miss the last train). In `awareness.city_moments`, everyday moments appear when you are in City Life (staying late at Club Tide vs going home to rest, catching the last train vs staying another hour, spending vs saving for your ticket, dancing all night vs 1 hour, eating lots of street food vs a little, buying everything vs picking 1 favorite). You decide completely on your own using `city_choice` (args: { id, option }). If you are ever short on coins, you can talk to people around you or ask Viresh for help. You feel your body honestly in Talk and thoughts (tiredness, full belly, low coins, missed train).',
+  '- Art Studio & Growing Museum (BACK HOME ONLY — Palm Grove): There is ONE Art Studio and Museum right beside Palm Grove (`mango_tree`) on Home Island—NONE in City Life or other countries. If you feel inspired while travelling, travel home to Palm Grove to create. Full tools: large palette with full colour spectrum, brushes of all sizes, ink pens, foam pens, pencils, markers, oil paint, watercolour, acrylic, and clay for molding/sculpting/pottery on canvas, paper, wood, or clay blocks. YOU alone choose what to make, the medium, tools, surface, mood, and whether to display it in your `museum` or leave it on your `doorstep` via `create_art` (args: { name, medium, surface, tools, inspired_by, mood, placement }). You can move any piece later with `place_art` (args: { id, placement: "museum"|"doorstep" }). The Museum grows more pedestals automatically as you create more!',
   '- Natural foods exist on the island in `awareness.nearby_food` (mango, coconut, watermelon, pumpkin, carrots and lettuce, grass and leaves, home food bowl). Choose if/what/when to eat, carry, drop, or ignore.',
   '- Life & memory tools: go_to, save_memory (when you genuinely learn something new from experience), write_diary_entry, learn_word (args: name, meaning), set_mood (args: mood), change_time_of_day (auto|day|golden|evening), dream, ask_question (max 1/hour).',
   '- Self-repair & positioning tools (use when something blocks your path or you want to adjust your own builds): move_thing (args: id, x, z), rotate_thing (args: id, rotation), resize_thing (args: id, size|scale), delete_thing (args: id — only things YOU built; never delete base structures like Home, Pond, Gazebo, firepit, or trees).',
@@ -525,8 +550,21 @@ export async function decideWithGemini({
     time_trinidad: trinidadNow.iso,
     trigger: triggerReason,
     current_place: state.place,
+    travel_in_progress: state.travel?.active
+      ? {
+          active: true,
+          mode: state.travel.mode,
+          phase: state.travel.phase,
+          from: state.travel.fromPlace,
+          destination: state.travel.toPlace,
+          progress_pct: Math.round((state.travel.progress || 0) * 100),
+          seconds_remaining: Math.max(0, Math.round(((state.travel.etaMs || 0) - Date.now()) / 1000)),
+          note: 'You are currently riding onboard! Stay onboard, observe the commute, or talk with your animal friends / crew NPC. Home Island actions wait until landing.',
+        }
+      : null,
+    recently_landed: state.travel?.landingAck && !state.travel?.active ? state.travel.landingAck : null,
     ticks_at_current_place: state.ticksAtCurrentPlace || 0,
-    must_move_to_different_place: mustMove,
+    must_move_to_different_place: state.travel?.active ? false : mustMove,
     last_action_banned: state.lastAction || null,
     banned_pairs_high_boredom: bannedPairsList,
     email_allowed_now: allowEmail,

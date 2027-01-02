@@ -24,6 +24,8 @@ export interface CappyRig {
   leftEyelid: THREE.Mesh;
   rightEyelid: THREE.Mesh;
   legs: THREE.Group[]; // [frontL, frontR, backL, backR]
+  headPerchAnchor: THREE.Object3D;
+  backPerchAnchor: THREE.Object3D;
   waterRing: THREE.Mesh;
   waterRingMat: THREE.MeshBasicMaterial;
   shadowDisc: THREE.Mesh;
@@ -568,6 +570,15 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
     }
   };
 
+  // Exact perch anchors for calm motionless resting (Pico on head or back)
+  const headPerchAnchor = new THREE.Object3D();
+  headPerchAnchor.position.set(0, 0.375, 0.16);
+  headPivot.add(headPerchAnchor);
+
+  const backPerchAnchor = new THREE.Object3D();
+  backPerchAnchor.position.set(0, 1.14, -0.16);
+  bodyPivot.add(backPerchAnchor);
+
   return {
     root,
     bodyPivot,
@@ -577,6 +588,8 @@ export function buildCappy(furTexture: THREE.Texture): CappyRig {
     leftEyelid,
     rightEyelid,
     legs,
+    headPerchAnchor,
+    backPerchAnchor,
     waterRing,
     waterRingMat,
     shadowDisc,
