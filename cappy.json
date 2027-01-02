@@ -631,13 +631,12 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
-      "ok": false,
-      "status": 503,
-      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+      "ok": true,
+      "status": 200
     }
   ],
-  "lastFallbackReason": "gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"message\": \"This model is )",
-  "lastAnsweredAt": "2027-01-02T11:21:36-04:00",
+  "lastFallbackReason": "gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven)",
+  "lastAnsweredAt": "2027-01-02T11:22:36-04:00",
   "action": "snack on fruit",
   "category": "eat",
   "target": "frosthaven",
@@ -647,8 +646,8 @@
   "ticksAtCurrentPlace": 3,
   "lastAction": "snack on fruit",
   "pendingSay": "...",
-  "pendingReason": "gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": {",
-  "pendingBy": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"messa)",
+  "pendingReason": "gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven): hunger low",
+  "pendingBy": "fallback (gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven))",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -663,10 +662,10 @@
   ],
   "needs": {
     "hunger": 0,
-    "energy": 0.448,
-    "joy": 0.42,
-    "curiosity": 0.292,
-    "chill": 0.42,
+    "energy": 0.416,
+    "joy": 0.38,
+    "curiosity": 0.244,
+    "chill": 0.38,
     "loneliness": 1,
     "boredom": 1
   },
@@ -3899,34 +3898,6 @@
       "action": "grab food",
       "category": "eat",
       "target": "frosthaven",
-      "t": "2027-01-02T11:18:51-04:00",
-      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven))"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:19:06-04:00",
-      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"messa)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:19:21-04:00",
-      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven))"
-    },
-    {
-      "action": "snack on fruit",
-      "category": "eat",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:19:36-04:00",
-      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"messa)"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "frosthaven",
       "t": "2027-01-02T11:19:51-04:00",
       "by": "fallback (gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven))"
     },
@@ -3978,6 +3949,34 @@
       "target": "frosthaven",
       "t": "2027-01-02T11:21:36-04:00",
       "by": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"messa)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:21:51-04:00",
+      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven))"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:22:06-04:00",
+      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"messa)"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:22:21-04:00",
+      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"messa)"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:22:36-04:00",
+      "by": "fallback (gemini-3.5-flash-lite failed: llm_error(refused:must_move_away_from:frosthaven))"
     }
   ],
   "placeVisits": {
@@ -4014,22 +4013,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 275,
-    "totalGeminiCalls": 2698,
-    "refusedCount": 113,
-    "fallbackCount": 622,
+    "geminiCallsToday": 279,
+    "totalGeminiCalls": 2702,
+    "refusedCount": 115,
+    "fallbackCount": 626,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2792
+    "totalTicks": 2796
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798903296444,
-    "consecutiveGeminiErrors": 38
+    "lastGeminiCallMs": 1798903356446,
+    "consecutiveGeminiErrors": 40
   },
   "sleep": {
     "isSleeping": false,
@@ -4051,24 +4050,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:16:54-04:00",
+  "lastSavedAt": "2027-01-02T11:21:51-04:00",
   "lastSaveOk": true,
-  "lastError": "status=503 [GEMINI_API_KEY] gemini/gemini-3.5-flash-lite [GEMINI_API_KEY] status=503: http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+  "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:frosthaven",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "gemini-3.5-flash-lite",
+  "providerMode": "gemini-helium",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 23,
+  "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2171,
-      "ok": 682,
-      "errors": 1489,
+      "calls": 2175,
+      "ok": 684,
+      "errors": 1491,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T11:21:36-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-02T11:22:36-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4154,9 +4153,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9498,
-      "ok": 1756,
-      "errors": 7742
+      "calls": 9502,
+      "ok": 1758,
+      "errors": 7744
     },
     "groq": {
       "calls": 874,
@@ -4175,7 +4174,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 92
+    "ticksInState": 96
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6529,7 +6528,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 92
+      "ticksInState": 96
     },
     {
       "id": "shelly",
@@ -6542,7 +6541,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 92
+      "ticksInState": 96
     },
     {
       "id": "milo",
@@ -6555,7 +6554,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 92
+      "ticksInState": 96
     },
     {
       "id": "coco",
@@ -6568,7 +6567,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 92
+      "ticksInState": 96
     }
   ]
 }
