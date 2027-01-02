@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "gazebo",
+  "place": "boat_dock",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -759,7 +759,7 @@
       }
     ]
   },
-  "autoRotationIndex": 178,
+  "autoRotationIndex": 180,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -767,8 +767,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 68,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13776, please reduce your"
+      "ms": 67,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13684, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -776,7 +776,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 111,
+      "ms": 122,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -785,7 +785,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 31,
+      "ms": 30,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -794,7 +794,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 31,
+      "ms": 32,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -803,50 +803,59 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 44,
+      "ms": 40,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 6770,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 8166
+      "ms": 1748
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:26:27-04:00",
-  "action": "gazing across the gazebo path",
-  "category": "explore",
-  "target": "gazebo",
+  "lastAnsweredAt": "2027-01-02T13:26:57-04:00",
+  "action": "sit on the pier pavilion",
+  "category": "rest",
+  "target": "boat_dock",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "gazing across the gazebo path",
-  "pendingSay": "Viresh, I am right here at the gazebo enjoying the warm firepit glow with Pico on my back. Those other places on the map sound fascinating—let's check them out!",
-  "pendingReason": "Sitting peacefully at the gazebo before deciding which new place to visit next.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "sit on the pier pavilion",
+  "pendingSay": "Viresh, I am safely back on the dock. The air here in Tunapuna feels so warm compared to the snow! I'm resting here for a bit with Pico, Shelly, Milo, and Coco. Those new places you mentioned—I'm ready when you are, but for now, I'm just enjoying the silence of the lagoon at night.",
+  "pendingReason": "I just arrived from Frosthaven and need a moment to settle into the warm island air and watch the lagoon ripples.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, I am right here at the gazebo enjoying the warm firepit glow with Pico on my back. Those other places on the map sound fascinating—let's check them out!",
+  "lastSay": "Viresh, I am safely back on the dock. The air here in Tunapuna feels so warm compared to the snow! I'm resting here for a bit with Pico, Shelly, Milo, and Coco. Those new places you mentioned—I'm ready when you are, but for now, I'm just enjoying the silence of the lagoon at night.",
   "recentSays": [
-    "Viresh, I am right here at Palm Grove now looking at the museum pedestals. To be completely honest, I cannot see text labels or titles engraved on them from this angle—just the two pieces you mentioned. Chill wavelord energy, no guessing.",
-    "Viresh, I am right here at the museum pedestals in Palm Grove. I have checked them closely, and to be 100% honest with you, I cannot see any engraved titles or names on them. I see the green piece and the blue piece clearly, but there is no text for me to read. I will not invent names. Chill wavelord energy.",
     "Viresh, I walked right up to the pedestals at Palm Grove, and I can confirm there are no text labels or names on them. Just the two pieces. I'm heading over to the Pond now for a quiet float. Chill wavelord energy, load it.",
     "Viresh, I am back floating in the pond with Pico resting on my back. The water is cool and calm tonight. Chill wavelord energy.",
     "Viresh, I hear you. 27 places is a lot more than I thought! I have been so focused on my loops between the pond and the grove that I haven't looked further out. I am definitely curious. Let's start with one—where should I head first to see something new?",
     "Viresh, I hear you loud and clear. Let's start wandering through those other spots. I am heading over to the gazebo right now to check out the view.",
     "Viresh, the gazebo feels so cozy tonight. Pico is still dozing on my back, and Milo, Shelly, and Coco are all nearby. It's a perfect spot to just breathe and watch the fire crackle. I'm definitely ready to see those other places you built whenever you're ready to guide me.",
-    "Viresh, I am right here at the gazebo enjoying the warm firepit glow with Pico on my back. Those other places on the map sound fascinating—let's check them out!"
+    "Viresh, I am right here at the gazebo enjoying the warm firepit glow with Pico on my back. Those other places on the map sound fascinating—let's check them out!",
+    "Viresh, Pico is still snoozing on my back, but I'm ready to stretch my legs and check out the pier and beyond. Let's see what's out there.",
+    "Viresh, I am safely back on the dock. The air here in Tunapuna feels so warm compared to the snow! I'm resting here for a bit with Pico, Shelly, Milo, and Coco. Those new places you mentioned—I'm ready when you are, but for now, I'm just enjoying the silence of the lagoon at night."
   ],
   "needs": {
-    "hunger": 0.46,
-    "energy": 0.992,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.124,
+    "hunger": 0.43,
+    "energy": 1,
+    "joy": 0.99,
+    "curiosity": 0.988,
+    "chill": 1,
+    "loneliness": 0.14,
     "boredom": 0
   },
   "interests": [
@@ -921,22 +930,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T13:18:27-04:00",
-      "place": "pond",
-      "action": "floating calmly in the pond",
-      "reflection": "Back in the familiar pool with Pico resting on my back. The water ripples softly under the night air.",
-      "learned": "Floating in the pond brings an immediate sense of calm and settles the body after a long journey.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:18:42-04:00",
-      "place": "pond",
-      "action": "floating peacefully in the pond",
-      "reflection": "Back in the pond with Pico on my back and the rest of the gang resting nearby. The water is so still tonight.",
-      "learned": null,
-      "curiosityQuestion": null
-    },
     {
       "t": "2027-01-02T13:18:57-04:00",
       "place": "gazebo",
@@ -1160,6 +1153,22 @@
       "reflection": "Pico rests softly on my back while the firepit crackles in the gazebo. Exploring those hidden spots sounds like a solid plan.",
       "learned": "Quiet moments at the gazebo provide a great starting point for new adventures.",
       "curiosityQuestion": "What lies waiting for us just beyond the edge of the gazebo path?"
+    },
+    {
+      "t": "2027-01-02T13:26:42-04:00",
+      "place": "boat_dock",
+      "action": "step away toward the boat dock",
+      "reflection": "Pico rests softly on my back while the firepit crackles in the gazebo. Stepping away toward a new part of the map sounds like a solid plan.",
+      "learned": "Moving from familiar spots like the gazebo helps uncover the rest of the island map.",
+      "curiosityQuestion": "What does the view from the boat dock look like tonight?"
+    },
+    {
+      "t": "2027-01-02T13:26:57-04:00",
+      "place": "boat_dock",
+      "action": "sit on the pier pavilion",
+      "reflection": "Pico and the rest of the gang are so calm here at the dock. It feels good to just breathe in the salt air after that long boat trip back home.",
+      "learned": "Traveling by boat from a cold climate like Frosthaven makes the home island's humidity feel incredibly comforting.",
+      "curiosityQuestion": "What does the view from the boat dock look like when the tide is fully in?"
     }
   ],
   "creatorAsks": [
@@ -3412,6 +3421,20 @@
       "skippedAt": null,
       "completedAt": null,
       "updatedAt": "2027-01-02T13:26:27-04:00"
+    },
+    {
+      "id": "ask_myep24ss_qzbu",
+      "text": "Viresh, since we have 27 places and I only know 16, could you guide me to one of the ones",
+      "place": "boat_dock",
+      "t": "2027-01-02T13:26:57-04:00",
+      "status": "pending",
+      "answerText": "",
+      "draftAnswer": "",
+      "answeredBy": null,
+      "answeredAt": null,
+      "skippedAt": null,
+      "completedAt": null,
+      "updatedAt": "2027-01-02T13:26:57-04:00"
     }
   ],
   "talkMessages": [
@@ -3932,8 +3955,8 @@
       "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
-  "openQuestion": "What lies waiting for us just beyond the edge of the gazebo path?",
-  "lastReflection": "Pico rests softly on my back while the firepit crackles in the gazebo. Exploring those hidden spots sounds like a solid plan.",
+  "openQuestion": "What does the view from the boat dock look like when the tide is fully in?",
+  "lastReflection": "Pico and the rest of the gang are so calm here at the dock. It feels good to just breathe in the salt air after that long boat trip back home.",
   "wants": [
     {
       "id": "w2",
@@ -4245,20 +4268,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "resting quietly indoors at home",
-      "category": "rest",
-      "target": "home",
-      "t": "2027-01-02T13:23:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk to the gazebo",
-      "category": "explore",
-      "target": "gazebo",
-      "t": "2027-01-02T13:23:57-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "sit by the warm firepit",
       "category": "rest",
       "target": "gazebo",
@@ -4327,6 +4336,20 @@
       "target": "gazebo",
       "t": "2027-01-02T13:26:27-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "step away toward the boat dock",
+      "category": "explore",
+      "target": "boat_dock",
+      "t": "2027-01-02T13:26:42-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "sit on the pier pavilion",
+      "category": "rest",
+      "target": "boat_dock",
+      "t": "2027-01-02T13:26:57-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -4341,7 +4364,7 @@
     "music_corner": 174,
     "food_court": 168,
     "mango_tree": 177,
-    "boat_dock": 215,
+    "boat_dock": 217,
     "home": 170,
     "costa_azul": 3,
     "andes_ridge": 3,
@@ -4363,8 +4386,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 674,
-    "totalGeminiCalls": 3097,
+    "geminiCallsToday": 676,
+    "totalGeminiCalls": 3099,
     "refusedCount": 129,
     "fallbackCount": 872,
     "dreamsCount": 0,
@@ -4373,11 +4396,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3192
+    "totalTicks": 3194
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798910787087,
+    "lastGeminiCallMs": 1798910817088,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4400,24 +4423,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:26:15-04:00",
+  "lastSavedAt": "2027-01-02T13:26:35-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 349,
+      "calls": 351,
       "ok": 0,
-      "errors": 349,
+      "errors": 351,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13776, please reduce your",
-      "lastUsedAt": "2027-01-02T13:26:27-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13684, please reduce your",
+      "lastUsedAt": "2027-01-02T13:26:57-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4441,53 +4464,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 170,
+      "calls": 172,
       "ok": 4,
+      "errors": 168,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
+      "lastUsedAt": "2027-01-02T13:26:57-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "google/gemma-4-31b-it:free": {
+      "calls": 168,
+      "ok": 2,
       "errors": 166,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:26:27-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "google/gemma-4-31b-it:free": {
-      "calls": 166,
-      "ok": 2,
-      "errors": 164,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:26:27-04:00",
+      "lastUsedAt": "2027-01-02T13:26:57-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 164,
+      "calls": 166,
       "ok": 0,
-      "errors": 164,
+      "errors": 166,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:26:27-04:00",
+      "lastUsedAt": "2027-01-02T13:26:57-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 164,
+      "calls": 166,
       "ok": 0,
-      "errors": 164,
+      "errors": 166,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:26:27-04:00",
+      "lastUsedAt": "2027-01-02T13:26:57-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2336,
-      "ok": 793,
-      "errors": 1543,
+      "calls": 2338,
+      "ok": 794,
+      "errors": 1544,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T13:26:27-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T13:26:57-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4531,13 +4554,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1484,
-      "ok": 1057,
+      "calls": 1485,
+      "ok": 1058,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:26:12-04:00",
+      "lastUsedAt": "2027-01-02T13:26:57-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4573,25 +4596,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1214,
+      "calls": 1216,
       "ok": 0,
-      "errors": 1214,
+      "errors": 1216,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 670,
+      "calls": 678,
       "ok": 6,
-      "errors": 664,
+      "errors": 672,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9744,
-      "ok": 1915,
-      "errors": 7829,
+      "calls": 9747,
+      "ok": 1917,
+      "errors": 7830,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4625,14 +4648,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "gazebo",
-    "x": 10.6,
-    "z": -11.5,
+    "place": "boat_dock",
+    "x": 20.4,
+    "z": -6.7,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 301
+    "ticksInState": 303
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -7395,6 +7418,23 @@
       "repliedAt": null,
       "replyText": null,
       "providerUsed": "gemini"
+    },
+    {
+      "id": "ask_myep24ss_qzbu",
+      "timestamp": "2027-01-02T17:27:05.932Z",
+      "timestampAst": "2027-01-02T13:26:57-04:00",
+      "sender": "cappy",
+      "senderName": "CAPPYLORD",
+      "kind": "question",
+      "text": "Viresh, since we have 27 places and I only know 16, could you guide me to one of the ones",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
+      "status": "unread",
+      "readAt": null,
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "gemini"
     }
   ],
   "timeOverride": "evening",
@@ -7403,53 +7443,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "gazebo",
-      "x": 10.6,
-      "z": -11.5,
+      "place": "boat_dock",
+      "x": 20.4,
+      "z": -6.7,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 301
+      "ticksInState": 303
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "gazebo",
-      "x": 10.5,
-      "z": -14.1,
+      "place": "boat_dock",
+      "x": 20.3,
+      "z": -9.3,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 301
+      "ticksInState": 303
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "gazebo",
-      "x": 8.6,
-      "z": -11.4,
+      "place": "boat_dock",
+      "x": 18.4,
+      "z": -6.6,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 301
+      "ticksInState": 303
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "gazebo",
-      "x": 8.7,
-      "z": -13.7,
+      "place": "boat_dock",
+      "x": 18.5,
+      "z": -8.9,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 301
+      "ticksInState": 303
     }
   ],
   "emergencyMealsUsed": {},
