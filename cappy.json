@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "gazebo",
+  "place": "library",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -786,7 +786,7 @@
       }
     ]
   },
-  "autoRotationIndex": 227,
+  "autoRotationIndex": 230,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -794,8 +794,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 107,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13613, please reduce your"
+      "ms": 99,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13624, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -803,7 +803,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 108,
+      "ms": 135,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -812,7 +812,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 32,
+      "ms": 30,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -821,7 +821,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 34,
+      "ms": 30,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -830,50 +830,59 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 28,
+      "ms": 32,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 1137,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 6667
+      "ms": 1823
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:38:42-04:00",
-  "action": "chill by the firepit",
-  "category": "rest",
-  "target": "gazebo",
+  "lastAnsweredAt": "2027-01-02T13:39:27-04:00",
+  "action": "ask Viresh for help",
+  "category": "write",
+  "target": "library",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 2,
-  "lastAction": "chill by the firepit",
-  "pendingSay": "Viresh, I am here at the gazebo with Pico, Shelly, Milo, and Coco. My coins are still at zero, so I cannot buy a ticket to City Streets yet. How would you like me to handle our fare?",
-  "pendingReason": "Resting quietly by the gazebo firepit helps me collect my thoughts on our travel plans.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "lastAction": "ask Viresh for help",
+  "pendingSay": "Viresh, I am ready to see the City Streets, but my coin balance is zero and I cannot afford the ticket. How should I proceed? Should I ask for a rescue or is there another way for me to earn my passage?",
+  "pendingReason": "I cannot travel to the City without coins, and I want to follow Viresh's guidance to start our exploration there.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, I am here at the gazebo with Pico, Shelly, Milo, and Coco. My coins are still at zero, so I cannot buy a ticket to City Streets yet. How would you like me to handle our fare?",
+  "lastSay": "Viresh, I am ready to see the City Streets, but my coin balance is zero and I cannot afford the ticket. How should I proceed? Should I ask for a rescue or is there another way for me to earn my passage?",
   "recentSays": [
-    "Viresh, I am heading to the pier now to look for our path to City Streets. Since my coins are at zero, I will see what options are available there.",
-    "Viresh, I am here at the Pier with Pico, Shelly, Milo, and Coco. Since my coin balance is zero, I cannot book a ticket. I am going to ask Capt. Cruz if there is any way to earn passage or if there is a workaround for me to reach City Streets as you requested.",
-    "Viresh, I just landed back at the boat dock on Home Island. My coin balance is still at zero, so I cannot purchase a ticket to City Streets right now. How would you like me to handle the fare so we can begin exploring the city?",
     "Viresh, I am stepping back over toward the Pond to clear my head while we figure out our next steps.",
     "Viresh, I am resting quietly in the pond with Pico on my back. Since my coins are at zero and I cannot buy a ticket, how should we proceed toward City Streets?",
     "Viresh, I am resting by the pond while Pico perches on my back. Since my coin balance is zero, I cannot buy a ticket to City Streets right now. Should I ask you for rescue or look around for another way to manage the fare?",
     "Viresh, I am walking over toward the gazebo now with Pico still perched softly on my back. The evening air is calm, and I am enjoying a quiet moment by the water before heading up.",
-    "Viresh, I am here at the gazebo with Pico, Shelly, Milo, and Coco. My coins are still at zero, so I cannot buy a ticket to City Streets yet. How would you like me to handle our fare?"
+    "Viresh, I am here at the gazebo with Pico, Shelly, Milo, and Coco. My coins are still at zero, so I cannot buy a ticket to City Streets yet. How would you like me to handle our fare?",
+    "Viresh, I am resting by the gazebo with Pico, Milo, Shelly, and Coco. Since my coin balance is currently zero, I am thinking about how we can manage the fare to City Streets when you are ready.",
+    "Viresh, I am moving over to the Outdoor Library now with Pico resting on my back. The quiet atmosphere under the glass roof helps me think clearly about our next steps.",
+    "Viresh, I am ready to see the City Streets, but my coin balance is zero and I cannot afford the ticket. How should I proceed? Should I ask for a rescue or is there another way for me to earn my passage?"
   ],
   "needs": {
-    "hunger": 0.445,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.516,
+    "hunger": 0.4,
+    "energy": 0.984,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9875,
+    "loneliness": 0.36,
     "boredom": 0
   },
   "interests": [
@@ -948,30 +957,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T13:30:57-04:00",
-      "place": "library",
-      "action": "stroll toward the outdoor library",
-      "reflection": "I am stepping away from the gazebo toward the library with Pico on my back, ready for Viresh's guidance.",
-      "learned": "Moving between familiar island spots helps keep our focus steady for whatever adventures come next.",
-      "curiosityQuestion": "Which unvisited place will Viresh pick for us to explore first?"
-    },
-    {
-      "t": "2027-01-02T13:31:12-04:00",
-      "place": "mango_tree",
-      "action": "walk toward palm grove",
-      "reflection": "My hunger is a bit low, and I am at the library with Pico on my back. I will grab a fresh mango from Palm Grove to satisfy my appetite.",
-      "learned": "A quick bite of fruit at Palm Grove always keeps energy balanced.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:31:27-04:00",
-      "place": "mango_tree",
-      "action": "snack on sweet mango",
-      "reflection": "I reached Palm Grove with Pico on my back and picked a sweet ripe mango from the tree to balance my energy.",
-      "learned": "A fresh mango from Palm Grove quickly restores energy when hunger dips.",
-      "curiosityQuestion": "Which new place on the map are we heading to first, Viresh?"
-    },
     {
       "t": "2027-01-02T13:31:42-04:00",
       "place": "mango_tree",
@@ -1187,6 +1172,30 @@
       "reflection": "I am standing at the gazebo with Pico, Shelly, Milo, and Coco, enjoying the warm evening air while pondering how to handle my zero-coin balance.",
       "learned": "Shifting locations helps clear my thoughts when evaluating travel options.",
       "curiosityQuestion": "Is there a way for me to secure passage to the city without funds?"
+    },
+    {
+      "t": "2027-01-02T13:38:57-04:00",
+      "place": "gazebo",
+      "action": "sit calmly by the gazebo firepit",
+      "reflection": "I am relaxing at the gazebo with my animal friends, keeping a calm wavelord mindset while considering our next steps.",
+      "learned": "Shifting locations helps clear my thoughts when evaluating travel options.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:39:12-04:00",
+      "place": "library",
+      "action": "walk toward the library",
+      "reflection": "Leaving the gazebo, I walk over to the Library to look over quiet notes under glass while Pico rests on my back.",
+      "learned": "Shifting to the library helps me find quiet focus away from travel logistics.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:39:27-04:00",
+      "place": "library",
+      "action": "ask Viresh for help",
+      "reflection": "I have 0 coins, so I cannot buy a boat ticket to the City. I must ask Viresh for help or a way to earn them.",
+      "learned": null,
+      "curiosityQuestion": null
     }
   ],
   "creatorAsks": [
@@ -3593,6 +3602,20 @@
       "skippedAt": null,
       "completedAt": null,
       "updatedAt": "2027-01-02T13:38:42-04:00"
+    },
+    {
+      "id": "ask_myepi39x_69uy",
+      "text": "Viresh, how can I secure the 8 coins needed for the boat to the City Streets?",
+      "place": "library",
+      "t": "2027-01-02T13:39:27-04:00",
+      "status": "pending",
+      "answerText": "",
+      "draftAnswer": "",
+      "answeredBy": null,
+      "answeredAt": null,
+      "skippedAt": null,
+      "completedAt": null,
+      "updatedAt": "2027-01-02T13:39:27-04:00"
     }
   ],
   "talkMessages": [
@@ -4112,7 +4135,7 @@
     }
   ],
   "openQuestion": "Is there a way for me to secure passage to the city without funds?",
-  "lastReflection": "I am standing at the gazebo with Pico, Shelly, Milo, and Coco, enjoying the warm evening air while pondering how to handle my zero-coin balance.",
+  "lastReflection": "I have 0 coins, so I cannot buy a boat ticket to the City. I must ask Viresh for help or a way to earn them.",
   "wants": [
     {
       "id": "w2",
@@ -4424,27 +4447,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "Resting at the dock",
-      "category": "rest",
-      "target": "boat_dock",
-      "t": "2027-01-02T13:35:57-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "walk toward the garden beds",
-      "category": "explore",
-      "target": "garden",
-      "t": "2027-01-02T13:36:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "sit quietly beside hibiscus",
-      "category": "rest",
-      "target": "garden",
-      "t": "2027-01-02T13:36:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "breathe deep by the garden",
       "category": "rest",
       "target": "garden",
@@ -4506,6 +4508,27 @@
       "target": "gazebo",
       "t": "2027-01-02T13:38:42-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "sit calmly by the gazebo firepit",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2027-01-02T13:38:57-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk toward the library",
+      "category": "read",
+      "target": "library",
+      "t": "2027-01-02T13:39:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "ask Viresh for help",
+      "category": "write",
+      "target": "library",
+      "t": "2027-01-02T13:39:27-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -4513,9 +4536,9 @@
     "lido_beach": 172,
     "market": 173,
     "lookout": 218,
-    "library": 203,
+    "library": 205,
     "garden": 233,
-    "gazebo": 257,
+    "gazebo": 258,
     "barrel_den": 171,
     "music_corner": 174,
     "food_court": 171,
@@ -4542,8 +4565,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 723,
-    "totalGeminiCalls": 3146,
+    "geminiCallsToday": 726,
+    "totalGeminiCalls": 3149,
     "refusedCount": 132,
     "fallbackCount": 875,
     "dreamsCount": 0,
@@ -4552,11 +4575,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3241
+    "totalTicks": 3244
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798911522122,
+    "lastGeminiCallMs": 1798911567124,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4579,24 +4602,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:38:18-04:00",
+  "lastSavedAt": "2027-01-02T13:38:49-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 398,
+      "calls": 401,
       "ok": 0,
-      "errors": 398,
+      "errors": 401,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13613, please reduce your",
-      "lastUsedAt": "2027-01-02T13:38:42-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13624, please reduce your",
+      "lastUsedAt": "2027-01-02T13:39:27-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4620,53 +4643,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 219,
+      "calls": 222,
       "ok": 4,
-      "errors": 215,
+      "errors": 218,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:38:42-04:00",
+      "lastUsedAt": "2027-01-02T13:39:27-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 215,
+      "calls": 218,
       "ok": 2,
-      "errors": 213,
+      "errors": 216,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:38:42-04:00",
+      "lastUsedAt": "2027-01-02T13:39:27-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 213,
+      "calls": 216,
       "ok": 0,
-      "errors": 213,
+      "errors": 216,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:38:42-04:00",
+      "lastUsedAt": "2027-01-02T13:39:27-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 213,
+      "calls": 216,
       "ok": 0,
-      "errors": 213,
+      "errors": 216,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:38:42-04:00",
+      "lastUsedAt": "2027-01-02T13:39:27-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2385,
-      "ok": 831,
-      "errors": 1554,
+      "calls": 2388,
+      "ok": 833,
+      "errors": 1555,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T13:38:42-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T13:39:27-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4710,13 +4733,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1495,
-      "ok": 1068,
+      "calls": 1496,
+      "ok": 1069,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:37:12-04:00",
+      "lastUsedAt": "2027-01-02T13:39:27-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4752,25 +4775,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1263,
+      "calls": 1266,
       "ok": 0,
-      "errors": 1263,
+      "errors": 1266,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 866,
+      "calls": 878,
       "ok": 6,
-      "errors": 860,
+      "errors": 872,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9804,
-      "ok": 1964,
-      "errors": 7840,
+      "calls": 9808,
+      "ok": 1967,
+      "errors": 7841,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4804,14 +4827,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "gazebo",
-    "x": 10.6,
-    "z": -11.5,
+    "place": "library",
+    "x": -15.6,
+    "z": -3.3,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 350
+    "ticksInState": 353
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -7795,6 +7818,23 @@
       "repliedAt": null,
       "replyText": null,
       "providerUsed": "gemini"
+    },
+    {
+      "id": "ask_myepi39x_69uy",
+      "timestamp": "2027-01-02T17:39:30.453Z",
+      "timestampAst": "2027-01-02T13:39:27-04:00",
+      "sender": "cappy",
+      "senderName": "CAPPYLORD",
+      "kind": "question",
+      "text": "Viresh, how can I secure the 8 coins needed for the boat to the City Streets?",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
+      "status": "unread",
+      "readAt": null,
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "gemini"
     }
   ],
   "timeOverride": "evening",
@@ -7803,53 +7843,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "gazebo",
-      "x": 10.6,
-      "z": -11.5,
+      "place": "library",
+      "x": -15.6,
+      "z": -3.3,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 350
+      "ticksInState": 353
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "gazebo",
-      "x": 10.5,
-      "z": -14.1,
+      "place": "library",
+      "x": -15.7,
+      "z": -5.9,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 350
+      "ticksInState": 353
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "gazebo",
-      "x": 8.6,
-      "z": -11.4,
+      "place": "library",
+      "x": -17.6,
+      "z": -3.2,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 350
+      "ticksInState": 353
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "gazebo",
-      "x": 8.7,
-      "z": -13.7,
+      "place": "library",
+      "x": -17.5,
+      "z": -5.5,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 350
+      "ticksInState": 353
     }
   ],
   "emergencyMealsUsed": {},
