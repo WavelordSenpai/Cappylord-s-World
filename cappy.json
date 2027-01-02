@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
+  "place": "home",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -672,29 +672,30 @@
   "autoRotationIndex": 18,
   "lastAttempts": [
     {
-      "provider": "openrouter",
-      "model": "openrouter/free",
-      "keyName": "OPENROUTER_API_KEY",
-      "ok": true,
-      "status": 200,
-      "ms": 10072
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "keyName": "GROQ_API_KEY",
+      "ok": false,
+      "status": 413,
+      "ms": 97,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12682, please reduce your"
     }
   ],
-  "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T12:26:56-04:00",
-  "action": "soak in Pond",
-  "category": "float",
-  "target": "pond",
+  "lastFallbackReason": "openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organi)",
+  "lastAnsweredAt": "2027-01-02T12:28:11-04:00",
+  "action": "rest inside Home",
+  "category": "rest",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "soak in Pond",
-  "pendingSay": "Viresh, I made it back to Waveland — the free ride home brought me in safe and my paws are finally warm again. Coins are at zero but nobody's cold and nobody's stuck. Pico, Shelly, Milo and Coco are all curled up sleepy by the market stalls, so I'm heading over to the Pond to float in that emerald water and let the night settle. Chill wavelord energy, copy that. Thank you for coming for me out there.",
-  "pendingReason": "Frosthaven was cold and broke; now I want warm water and the teak deck under me while Pico, Shelly, Milo and Coco sleep.",
-  "pendingBy": "openrouter/free",
+  "lastAction": "rest inside Home",
+  "pendingSay": "...",
+  "pendingReason": "openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too lar",
+  "pendingBy": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)",
   "pendingContent": null,
-  "lastSay": "Viresh, I made it back to Waveland — the free ride home brought me in safe and my paws are finally warm again. Coins are at zero but nobody's cold and nobody's stuck. Pico, Shelly, Milo and Coco are all curled up sleepy by the market stalls, so I'm heading over to the Pond to float in that emerald water and let the night settle. Chill wavelord energy, copy that. Thank you for coming for me out there.",
+  "lastSay": "...",
   "recentSays": [
     "I have landed in Frosthaven at Frosthaven! Phew, that trip made me a bit tired — I should rest soon.",
     "Viresh, the snow is beautiful, but it is biting cold here! Pico, Shelly, Milo, and Coco are all shivering a little, so I am going to find a spot near that bonfire to warm up before I even think about moving. I am completely drained.",
@@ -706,13 +707,13 @@
     "Viresh, I made it back to Waveland — the free ride home brought me in safe and my paws are finally warm again. Coins are at zero but nobody's cold and nobody's stuck. Pico, Shelly, Milo and Coco are all curled up sleepy by the market stalls, so I'm heading over to the Pond to float in that emerald water and let the night settle. Chill wavelord energy, copy that. Thank you for coming for me out there."
   ],
   "needs": {
-    "hunger": 0.79,
-    "energy": 0.992,
-    "joy": 0.98,
+    "hunger": 0.76,
+    "energy": 1,
+    "joy": 0.99,
     "curiosity": 0.976,
-    "chill": 0.9975,
-    "loneliness": 0.04,
-    "boredom": 0.52
+    "chill": 1,
+    "loneliness": 0.008,
+    "boredom": 0.1
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3950,30 +3951,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "pick fresh mango",
-      "category": "eat",
-      "target": "market",
-      "t": "2027-01-02T12:24:19-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
-    {
-      "action": "smell island cooking",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-02T12:24:34-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
-    {
-      "action": "play soft steel pan",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:24:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
-    },
     {
       "action": "rest inside Home",
       "category": "rest",
@@ -4036,6 +4016,27 @@
       "target": "pond",
       "t": "2027-01-02T12:26:56-04:00",
       "by": "openrouter/free"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T12:27:11-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: OpenRouter (openrouter/free) failed status=200 (invalid_api_json: The operation was aborted due to timeout) -> O)"
+    },
+    {
+      "action": "tap the hand drum",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T12:27:56-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-02T12:28:11-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai)"
     }
   ],
   "placeVisits": {
@@ -4047,11 +4048,11 @@
     "garden": 221,
     "gazebo": 223,
     "barrel_den": 158,
-    "music_corner": 157,
-    "food_court": 157,
+    "music_corner": 158,
+    "food_court": 158,
     "mango_tree": 158,
     "boat_dock": 215,
-    "home": 157,
+    "home": 158,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4072,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 504,
-    "totalGeminiCalls": 2927,
+    "geminiCallsToday": 506,
+    "totalGeminiCalls": 2929,
     "refusedCount": 117,
-    "fallbackCount": 849,
+    "fallbackCount": 852,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3022
+    "totalTicks": 3024
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798907231936,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798907291937,
+    "consecutiveGeminiErrors": 3
   },
   "sleep": {
     "isSleeping": false,
@@ -4109,24 +4110,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:26:56-04:00",
+  "lastSavedAt": "2027-01-02T12:27:33-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (97ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12682, please reduce your",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "openai/gpt-oss-120b",
-  "lastModel": "openrouter/free",
-  "lastProvider": "openrouter",
+  "providerMode": "openrouter",
+  "lastModel": "fallback",
+  "lastProvider": "fallback",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 187,
+      "calls": 189,
       "ok": 0,
-      "errors": 187,
+      "errors": 189,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12751, please reduce your",
-      "lastUsedAt": "2027-01-02T12:25:56-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12682, please reduce your",
+      "lastUsedAt": "2027-01-02T12:28:11-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4150,43 +4151,43 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 1,
+      "calls": 2,
       "ok": 1,
-      "errors": 0,
+      "errors": 1,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T12:26:56-04:00",
+      "lastError": "invalid_api_json: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-02T12:27:11-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 0,
+      "calls": 1,
       "ok": 0,
-      "errors": 0,
+      "errors": 1,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": null,
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http",
+      "lastUsedAt": "2027-01-02T12:27:11-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 0,
+      "calls": 1,
       "ok": 0,
-      "errors": 0,
+      "errors": 1,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": null,
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr",
+      "lastUsedAt": "2027-01-02T12:27:11-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 0,
+      "calls": 1,
       "ok": 0,
-      "errors": 0,
+      "errors": 1,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": null,
+      "lastError": "invalid_api_json: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-02T12:27:11-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
@@ -4282,17 +4283,17 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1052,
+      "calls": 1054,
       "ok": 0,
-      "errors": 1052,
+      "errors": 1054,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 7,
+      "calls": 11,
       "ok": 1,
-      "errors": 6,
+      "errors": 10,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4334,14 +4335,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "pond",
-    "x": 0.8,
-    "z": 1.1,
+    "place": "music_corner",
+    "x": 13.3,
+    "z": 13.3,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 131
+    "ticksInState": 133
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6705,53 +6706,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "pond",
-      "x": 0.8,
-      "z": 1.1,
+      "place": "music_corner",
+      "x": 13.3,
+      "z": 13.3,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 131
+      "ticksInState": 133
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "pond",
-      "x": 0.7,
-      "z": -1.5,
+      "place": "music_corner",
+      "x": 13.2,
+      "z": 10.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 131
+      "ticksInState": 133
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "pond",
-      "x": -1.2,
-      "z": 1.2,
+      "place": "music_corner",
+      "x": 11.3,
+      "z": 13.4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 131
+      "ticksInState": 133
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "pond",
-      "x": -1.1,
-      "z": -1.1,
+      "place": "music_corner",
+      "x": 11.4,
+      "z": 11.1,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 131
+      "ticksInState": 133
     }
   ],
   "emergencyMealsUsed": {},
