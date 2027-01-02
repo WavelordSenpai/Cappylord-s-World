@@ -153,6 +153,33 @@ interface AdminPanelProps {
   onSearchCreatorLog?: (params: { q: string; kind: string; status: string }) => Promise<CreatorLogEntry[]>;
   onProposalAction: (decision: 'yes' | 'no') => void;
   onAdminReset: (scope: 'guest_chat' | 'needs') => Promise<void>;
+  lastBackup?: CleanSlateBackupResult | null;
+  onCreateCleanSlateBackup?: () => Promise<CleanSlateBackupResult | null>;
+  onRestoreCleanSlateBackup?: (backupPath: string) => Promise<{ ok: boolean; error?: string | null } | null>;
+}
+
+export interface CleanSlateBackupResult {
+  ok: boolean;
+  repo?: string | null;
+  branch?: string | null;
+  path?: string;
+  githubUrl?: string;
+  date?: string;
+  commitSha?: string | null;
+  error?: string | null;
+  counts?: {
+    discoveriesTotal: number;
+    discoveriesKeep: number;
+    discoveriesArchive: number;
+    insightsArchived: number;
+    worldMemoriesCount: number;
+    summaryLines: number;
+    addedSheetLinesCount: number;
+    characterSheetLinesCount: number;
+    recentSaysCount: number;
+    last5LearningsCount: number;
+    totalBackupLines?: number;
+  };
 }
 
 const MODEL_TIER_LABELS: Record<string, string> = {
@@ -217,9 +244,16 @@ export function AdminPanel({
   onSearchCreatorLog,
   onProposalAction,
   onAdminReset,
+  lastBackup = null,
+  onCreateCleanSlateBackup,
+  onRestoreCleanSlateBackup,
 }: AdminPanelProps) {
   const [confirmScope, setConfirmScope] = useState<'guest_chat' | 'needs' | null>(null);
   const [switchingModel, setSwitchingModel] = useState(false);
+  const [creatingBackup, setCreatingBackup] = useState(false);
+  const [restoringBackup, setRestoringBackup] = useState(false);
+  const [confirmRestorePath, setConfirmRestorePath] = useState<string | null>(null);
+  const [backupStatusMsg, setBackupStatusMsg] = useState<string | null>(null);
   const [logQuery, setLogQuery] = useState('');
   const [logFilter, setLogFilter] = useState<'all' | 'questions' | 'media' | 'notes' | 'unread' | 'talk'>('all');
   const [searchedLog, setSearchedLog] = useState<CreatorLogEntry[] | null>(null);
@@ -373,10 +407,41 @@ export function AdminPanel({
           <span>Requested: {modelDropdownValue !== 'auto' ? modelDropdownValue : providerDropdownValue}</span>
           <span>Last reply: {lastProvider || 'none'}{lastModel ? ` / ${lastModel}` : ''}</span>
           <span>
-            Keys: {keyNamesPresent.length > 0 ? keyNamesPresent.join(', ') : (hasGeminiKey ? 'GEMINI_API_KEY' : 'none')}
-            {!hasGrokKey ? ' · Grok (xAI) unavailable' : ''}
+            Keys:{' '}
+            {hasGeminiKey === undefined && hasGroqKey === undefined && keyNamesPresent.length === 0
+              ? lastProvider === 'gemini'
+                ? 'GEMINI present (answering) · GROQ unknown'
+                : lastProvider === 'groq'
+                ? 'GROQ present (answering) · GEMINI unknown'
+                : 'checking server env (redeploy backend if missing)'
+              : [
+                  `GEMINI ${hasGeminiKey || keyNamesPresent.includes('GEMINI_API_KEY') ? 'present' : 'missing'}`,
+                  `GROQ ${hasGroqKey || keyNamesPresent.includes('GROQ_API_KEY') ? 'present' : 'missing'}`,
+                  ...(hasGrokKey ? ['GROK present'] : []),
+                ].join(' · ')}
           </span>
         </div>
+        {(() => {
+          const requestedExact = modelDropdownValue !== 'auto' ? modelDropdownValue : providerDropdownValue;
+          const isForcedExact =
+            requestedExact !== 'auto' && requestedExact !== 'gemini' && requestedExact !== 'groq';
+          if (!isForcedExact) return null;
+          if (lastProvider === 'fallback' || lastModel === 'fallback') {
+            return (
+              <div className="rounded-md border border-[#f59e0b]/45 bg-[#3b2507]/70 px-2.5 py-1.5 text-[10.5px] font-mono text-[#fde68a] break-words">
+                {requestedExact} FAILED — fallback used: {lastFallbackReason || lastError || 'no error recorded'}
+              </div>
+            );
+          }
+          if (lastModel && lastModel !== requestedExact) {
+            return (
+              <div className="rounded-md border border-[#94b3d6]/30 bg-[#0b1827] px-2.5 py-1.5 text-[10.5px] font-mono text-[#cbd7e3] break-words">
+                Requested {requestedExact} — waiting for next tick (previous reply was {lastModel}).
+              </div>
+            );
+          }
+          return null;
+        })()}
 
         {/* One-tap quick switches */}
         <div className="flex flex-wrap gap-1.5">
@@ -900,6 +965,118 @@ export function AdminPanel({
           </div>
         )}
       </div>
+
+      {/* Clean-Slate Backup on GitHub memory branch */}
+      {isLive && (onCreateCleanSlateBackup || onRestoreCleanSlateBackup) && (
+        <div className="rounded-xl border border-[#5fa99c]/35 bg-[#081a24]/80 p-2.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#7ed6c7]">
+              Clean-Slate Backup (GitHub memory branch)
+            </div>
+            {onCreateCleanSlateBackup && (
+              <button
+                type="button"
+                disabled={creatingBackup}
+                onClick={async () => {
+                  setCreatingBackup(true);
+                  setBackupStatusMsg(null);
+                  try {
+                    const res = await onCreateCleanSlateBackup();
+                    if (res?.ok && res.path) {
+                      setBackupStatusMsg(`Saved to ${res.branch || 'memory'}:${res.path}`);
+                    } else if (res?.error) {
+                      setBackupStatusMsg(res.error);
+                    }
+                  } finally {
+                    setCreatingBackup(false);
+                  }
+                }}
+                className="min-h-[32px] px-3 rounded-lg bg-[#5fa99c] text-[#07111d] font-bold text-[11px] cursor-pointer disabled:opacity-50"
+              >
+                {creatingBackup ? 'Creating backup...' : 'Create Backup on GitHub'}
+              </button>
+            )}
+          </div>
+          <div className="text-[10.5px] text-[#9fb5cb]">
+            Saves a readable markdown file at <code className="text-[#d7faf3]">memory/backups/clean-slate-backup-[date].md</code> on the <code className="text-[#d7faf3]">memory</code> branch. Separate from active memory — Cappy never reads it on ticks.
+          </div>
+          {backupStatusMsg && (
+            <div className="rounded-md bg-[#0b1827] border border-[#94b3d6]/20 px-2 py-1 text-[10.5px] font-mono text-[#d7e3f0] break-words">
+              {backupStatusMsg}
+            </div>
+          )}
+          {lastBackup?.ok && lastBackup.path && (
+            <div className="rounded-md bg-[#0b1d28] border border-[#5fa99c]/30 p-2 space-y-1.5 text-[10.5px]">
+              <div className="font-mono text-[#d7faf3] break-all">
+                {lastBackup.branch || 'memory'} : {lastBackup.path}
+              </div>
+              {lastBackup.counts && (
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10px] text-[#9fb5cb]">
+                  <span>Discoveries: {lastBackup.counts.discoveriesTotal} ({lastBackup.counts.discoveriesKeep} KEEP / {lastBackup.counts.discoveriesArchive} ARCHIVE)</span>
+                  <span>Insights: {lastBackup.counts.insightsArchived}</span>
+                  <span>summary.txt lines: {lastBackup.counts.summaryLines}</span>
+                  <span>addedSheetLines: {lastBackup.counts.addedSheetLinesCount}</span>
+                  <span>recentSays: {lastBackup.counts.recentSaysCount}</span>
+                  {lastBackup.counts.totalBackupLines ? <span>Total lines: {lastBackup.counts.totalBackupLines}</span> : null}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {lastBackup.githubUrl && lastBackup.githubUrl.startsWith('https://github.com/') && (
+                  <a
+                    href={lastBackup.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center min-h-[28px] px-2.5 rounded-md border border-[#5fa99c]/45 bg-[#102236] text-[#d7faf3] font-semibold text-[10.5px]"
+                  >
+                    Open on GitHub
+                  </a>
+                )}
+                {onRestoreCleanSlateBackup && confirmRestorePath !== lastBackup.path && (
+                  <button
+                    type="button"
+                    disabled={restoringBackup}
+                    onClick={() => setConfirmRestorePath(lastBackup.path || null)}
+                    className="min-h-[28px] px-2.5 rounded-md border border-[#f59e0b]/45 bg-[#2a1c08] text-[#fde68a] font-semibold text-[10.5px] cursor-pointer disabled:opacity-50"
+                  >
+                    Restore from This Backup
+                  </button>
+                )}
+                {onRestoreCleanSlateBackup && confirmRestorePath === lastBackup.path && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[#fde68a]">Restore now?</span>
+                    <button
+                      type="button"
+                      disabled={restoringBackup}
+                      onClick={async () => {
+                        const target = confirmRestorePath;
+                        setConfirmRestorePath(null);
+                        if (!target) return;
+                        setRestoringBackup(true);
+                        try {
+                          const r = await onRestoreCleanSlateBackup(target);
+                          setBackupStatusMsg(r?.ok ? `Restored from ${target}.` : r?.error || 'Restore failed.');
+                        } finally {
+                          setRestoringBackup(false);
+                        }
+                      }}
+                      className="min-h-[28px] px-2.5 rounded-md bg-[#f59e0b] text-[#07111d] font-bold text-[10.5px] cursor-pointer disabled:opacity-50"
+                    >
+                      Confirm Restore
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRestorePath(null)}
+                      className="min-h-[28px] px-2 rounded-md border border-[#94b3d6]/30 text-[#eef3f8] text-[10.5px] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Safe Maintenance / Reset Tools */}
       {isLive && (

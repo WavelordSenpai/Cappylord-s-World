@@ -618,6 +618,42 @@ app.post('/api/save', requireAdmin, async (_req, res) => {
   res.status(result.ok ? 200 : 502).json(result);
 });
 
+// ADMIN ONLY: list accessible clean-slate markdown backups on GitHub memory branch
+app.get('/api/admin/clean-slate-backups', requireAdmin, async (_req, res) => {
+  try {
+    const result = await brain.listCleanSlateBackups();
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(502).json({ ok: false, error: err?.message || 'Could not list backups.' });
+  }
+});
+
+// ADMIN ONLY: create big human-readable clean-slate backup on GitHub memory branch (does NOT touch active memory)
+app.post('/api/admin/clean-slate-backup', requireAdmin, async (_req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ ok: false, error: 'CAPPYLORD not ready yet.' });
+  }
+  try {
+    const result = await brain.createCleanSlateBackup();
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(502).json({ ok: false, error: err?.message || 'Backup commit failed.' });
+  }
+});
+
+// ADMIN ONLY: 1-step restore from a clean-slate markdown backup on GitHub memory branch
+app.post('/api/admin/clean-slate-restore', requireAdmin, async (req, res) => {
+  if (!brain.ready) {
+    return res.status(503).json({ ok: false, error: 'CAPPYLORD not ready yet.' });
+  }
+  try {
+    const result = await brain.restoreFromCleanSlateBackup(req.body?.path || '');
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(502).json({ ok: false, error: err?.message || 'Restore failed.' });
+  }
+});
+
 // ADMIN ONLY: maintenance reset (clear guest chat/notes or soft-reset needs)
 app.post('/api/admin/reset', requireAdmin, async (req, res) => {
   if (!brain.ready) {

@@ -23,7 +23,7 @@ import {
 import { WavelandCanvas, type ExploreJoystick, type ExploreJumpTarget } from './components/WavelandCanvas';
 import { FileVault } from './components/FileVault';
 import { Minimap } from './components/Minimap';
-import { AdminPanel, type CreatorLogEntry } from './components/AdminPanel';
+import { AdminPanel, type CleanSlateBackupResult, type CreatorLogEntry } from './components/AdminPanel';
 import { ObservePanel } from './components/ObservePanel';
 import { MusicStudioModal } from './components/MusicStudioModal';
 import { ambientAudio } from './lib/ambientAudio';
@@ -452,6 +452,7 @@ export default function App() {
   const [connecting, setConnecting] = useState(false);
   const [offlineSince, setOfflineSince] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string>('');
+  const [lastBackup, setLastBackup] = useState<CleanSlateBackupResult | null>(null);
   const [localTalk, setLocalTalk] = useState<TalkMessageItem[]>([]);
   const [localNotes, setLocalNotes] = useState<CreatorNoteItem[]>([]);
   const [drawingImgStage, setDrawingImgStage] = useState<'svg' | 'cappy_png' | 'emoji'>('svg');
@@ -1143,6 +1144,65 @@ export default function App() {
     }
   };
 
+  const handleCreateCleanSlateBackup = async (): Promise<CleanSlateBackupResult | null> => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return null;
+    setActionMsg('Creating clean-slate backup on GitHub memory branch...');
+    try {
+      const res = await fetch(`${backendUrl}/api/admin/clean-slate-backup`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+      });
+      if (res.status === 401) {
+        setConnectError('Admin passport required');
+        setConnectOpen(true);
+        return null;
+      }
+      const data = (await res.json()) as CleanSlateBackupResult;
+      if (res.ok && data.ok) {
+        setLastBackup(data);
+        setActionMsg(`Backup saved to ${data.branch || 'memory'}:${data.path}`);
+        return data;
+      }
+      setActionMsg(data?.error || `Backup failed (HTTP ${res.status}).`);
+      return { ok: false, error: data?.error || `Backup failed (HTTP ${res.status}).` };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Backup request failed.';
+      setActionMsg(msg);
+      return { ok: false, error: msg };
+    }
+  };
+
+  const handleRestoreCleanSlateBackup = async (
+    backupPath: string
+  ): Promise<{ ok: boolean; error?: string | null } | null> => {
+    if (authRole !== 'admin' || mode !== 'live' || !backendUrl) return null;
+    setActionMsg(`Restoring from ${backupPath}...`);
+    try {
+      const res = await fetch(`${backendUrl}/api/admin/clean-slate-restore`, {
+        method: 'POST',
+        headers: buildAuthHeaders('admin', passport, '', { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ path: backupPath }),
+      });
+      if (res.status === 401) {
+        setConnectError('Admin passport required');
+        setConnectOpen(true);
+        return null;
+      }
+      const data = (await res.json()) as { ok: boolean; error?: string | null };
+      if (res.ok && data.ok) {
+        setActionMsg(`Restored memory from ${backupPath}.`);
+        await fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        return data;
+      }
+      setActionMsg(data?.error || `Restore failed (HTTP ${res.status}).`);
+      return { ok: false, error: data?.error || `Restore failed (HTTP ${res.status}).` };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Restore failed.';
+      setActionMsg(msg);
+      return { ok: false, error: msg };
+    }
+  };
+
   const handleTravelTo = async (targetPlace: string, modeOverride?: TravelMode) => {
     const chosenMode = modeOverride || travelMode;
     setExploreMode(false);
@@ -1511,9 +1571,28 @@ export default function App() {
         setActionMsg(serverErr);
         return;
       }
+      const switchData = (await res.json().catch(() => ({}))) as {
+        providerMode?: string;
+        hasGeminiKey?: boolean;
+        hasGroqKey?: boolean;
+        hasGrokKey?: boolean;
+        keyNamesPresent?: string[];
+      };
+      setLiveState((prev) =>
+        prev
+          ? {
+              ...prev,
+              providerMode: switchData.providerMode || target,
+              hasGeminiKey: typeof switchData.hasGeminiKey === 'boolean' ? switchData.hasGeminiKey : prev.hasGeminiKey,
+              hasGroqKey: typeof switchData.hasGroqKey === 'boolean' ? switchData.hasGroqKey : prev.hasGroqKey,
+              hasGrokKey: typeof switchData.hasGrokKey === 'boolean' ? switchData.hasGrokKey : prev.hasGrokKey,
+              keyNamesPresent: Array.isArray(switchData.keyNamesPresent) ? switchData.keyNamesPresent : prev.keyNamesPresent,
+            }
+          : prev
+      );
       setPreviewProviderMode(target);
       writeStorage('cappy_preview_model', target);
-      setActionMsg(`Switched to ${target}.`);
+      setActionMsg(`Switched to ${target} — applies on next tick.`);
       await fetchBackendState(backendUrl, authRole, passport, guestName, false);
     } catch {
       setActionMsg('Failed to switch provider.');
@@ -3876,6 +3955,9 @@ export default function App() {
                 onSearchCreatorLog={handleSearchCreatorLog}
                 onProposalAction={(d) => void handleProposalAction(d)}
                 onAdminReset={handleAdminReset}
+                lastBackup={lastBackup}
+                onCreateCleanSlateBackup={handleCreateCleanSlateBackup}
+                onRestoreCleanSlateBackup={handleRestoreCleanSlateBackup}
               />
             )}
           </div>

@@ -93,6 +93,49 @@ export async function ensureMemoryBranch() {
   return { created: true, sha: baseSha };
 }
 
+export function getMemoryRepoInfo() {
+  const cfg = getConfig();
+  if (!cfg) {
+    return {
+      configured: false,
+      repo: String(process.env.GITHUB_REPO || '').trim() || null,
+      branch: String(process.env.MEMORY_BRANCH || 'memory').trim(),
+      mainBranch: String(process.env.MAIN_BRANCH || 'main').trim(),
+    };
+  }
+  return {
+    configured: true,
+    repo: cfg.repo,
+    branch: cfg.branch,
+    mainBranch: cfg.mainBranch,
+  };
+}
+
+export async function listMemoryDirectory(dirPath) {
+  const cfg = getConfig();
+  if (!cfg) throw new Error('GitHub config missing.');
+  const cleanDir = String(dirPath || '').replace(/^\/+|\/+$/g, '');
+  const encodedPath = cleanDir ? cleanDir.split('/').map(encodeURIComponent).join('/') : '';
+  const urlPath = encodedPath
+    ? `/contents/${encodedPath}?ref=${encodeURIComponent(cfg.branch)}`
+    : `/contents?ref=${encodeURIComponent(cfg.branch)}`;
+  const res = await ghFetch(cfg, urlPath);
+  if (res.status === 404) return [];
+  if (!res.ok) {
+    const txt = (await res.text()).slice(0, 200);
+    throw new Error(`GitHub list ${cleanDir} failed (${res.status}): ${txt}`);
+  }
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  return data.map((item) => ({
+    name: item.name,
+    path: item.path,
+    type: item.type,
+    size: item.size || 0,
+    htmlUrl: item.html_url || null,
+  }));
+}
+
 export async function readMemoryFile(filePath) {
   const cfg = getConfig();
   if (!cfg) throw new Error('GitHub config missing.');

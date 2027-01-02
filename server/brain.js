@@ -47,7 +47,13 @@ import {
   resetDailyModelRetirements,
 } from './llm.js';
 import { canSendEmail, sendEmailToViresh, sendCappyNotification } from './mail.js';
-import { commitMemoryBatch, loadBootMemory } from './memory.js';
+import {
+  commitMemoryBatch,
+  getMemoryRepoInfo,
+  listMemoryDirectory,
+  loadBootMemory,
+  readMemoryFile,
+} from './memory.js';
 import {
   applyCreatePlace,
   applyExpandMap,
@@ -516,7 +522,13 @@ export class CappyBrain {
       currentModel: this.getCurrentModelLabel(),
       lastProvider: this.state.lastProvider || null,
       lastModel: this.state.lastModel || null,
+      lastError: this.state.lastError || null,
+      lastFallbackReason: this.state.lastFallbackReason || null,
+      lastAttempts: this.state.lastAttempts || [],
+      hasGeminiKey: hasGeminiApiKey(),
       hasGroqKey: hasGroqApiKey(),
+      hasGrokKey: hasGrokApiKey(),
+      keyNamesPresent: getPresentKeyNames(),
     };
   }
 
@@ -2610,22 +2622,29 @@ export class CappyBrain {
     const validTarget = decision && Boolean(findAnyPlace(decision.target, this.world) || isValidPlace(decision.target));
 
     if (!decision || !validTarget || repeatedLast || stayedWhenForced) {
-      const reasonTag =
+      const requestedLabel = this.state.providerMode || 'auto';
+      const detailReason =
         fallbackReason ||
         (stayedWhenForced ? 'forced_move' : repeatedLast ? 'repeated_action' : 'invalid_decision');
+      const reasonTag =
+        requestedLabel !== 'auto'
+          ? `${requestedLabel} failed: ${detailReason}`
+          : detailReason;
       decision = chooseFallbackAction(this.state, reasonTag, {
         mustMove,
         customPlaces: this.world?.places || [],
       });
+      decision.by = `fallback (${String(reasonTag).slice(0, 140)})`;
+      decision.provider = 'fallback';
       this.state.counters.fallbackCount += 1;
       this.state.lastProvider = 'fallback';
       this.state.lastModel = 'fallback';
       this.state.lastFallbackReason = reasonTag;
       this.state.lastAnsweredAt = tr.iso;
       this.dirty = true;
-      this.logEvent(`Fallback answered (requested=${this.state.providerMode || 'auto'}): ${String(reasonTag).slice(0, 120)}`);
+      this.logEvent(`Fallback answered (requested=${requestedLabel}): ${String(reasonTag).slice(0, 160)}`);
       console.warn(
-        `[CAPPYLORD] FALLBACK USED | trigger=${triggerReason} | reason=${reasonTag} | chosen="${decision.action}" -> ${decision.target}`
+        `[CAPPYLORD] FALLBACK USED | requested=${requestedLabel} | trigger=${triggerReason} | reason=${reasonTag} | chosen="${decision.action}" -> ${decision.target}`
       );
     }
 
@@ -3788,6 +3807,353 @@ export class CappyBrain {
       adminLogs: (this.recentLogs || []).slice(-25).reverse(),
       creatorLog: this.searchCreatorLog({ limit: 80 }),
       unreadCreatorLogCount: this.getUnreadCreatorLogEntries().length,
+    };
+  }
+
+  classifyDiscoveryForBackup(entry) {
+    const text = [
+      entry?.reflection || '',
+      entry?.learned || '',
+      entry?.curiosityQuestion || '',
+      entry?.action || '',
+    ]
+      .join(' ')
+      .toLowerCase();
+    const realMemoryRe =
+      /\b(viresh|pico|shelly|milo|coco|alicia|maya|cruz|mateo|nova|elena|sam|priya|leo|busker|busking|taxi|ticket|coin|museum|art|paint|clay|song|guitar|music|mango|coconut|watermelon|pumpkin|carrot|lettuce|food|eat|dance|club|hotel|restaurant|bistro|cafe|shop|souvenir|photo|boat|plane|train|costa azul|andes|frosthaven|door|guest|friend|trip|travel|sleep|dream|diary)\b/;
+    const scienceEchoRe =
+      /\b(thermodynamic|entropy|thermal|kinetic|convection|conduction|radiation|gradient|equilibrium|heat transfer|heat retention|heat absorption|surface temperature|temperature difference|light_level|temp_c|energy=|microclimate|ambient|dissipat|evaporat|photon|barometric|humidity|telemetry|baseline|hypothesis|experiment|test something|pattern|variable|metric|rate of|cooling|warming curve|physics|scientific)\b/;
+    const hasScience = scienceEchoRe.test(text);
+    const hasRealMemory = realMemoryRe.test(text);
+    if (hasScience && !hasRealMemory) {
+      return { tag: 'ARCHIVE (pure science echo)', reason: 'science/lab-report phrasing without friend, trip, art, NPC, or creator event' };
+    }
+    if (hasScience && hasRealMemory) {
+      return { tag: 'KEEP (real memory)', reason: 'contains real place/person/event mixed with analytical wording — kept verbatim' };
+    }
+    return { tag: 'KEEP (real memory)', reason: 'real life/world/personal experience' };
+  }
+
+  async listCleanSlateBackups() {
+    const info = getMemoryRepoInfo();
+    if (!info.configured) {
+      return { ok: false, error: 'GitHub memory branch is not configured on this server (missing GITHUB_TOKEN / GITHUB_REPO).', ...info, backups: [] };
+    }
+    const items = await listMemoryDirectory('memory/backups');
+    const backups = items
+      .filter((f) => f.type === 'file' && f.name.endsWith('.md'))
+      .sort((a, b) => b.name.localeCompare(a.name))
+      .map((f) => ({
+        name: f.name,
+        path: f.path,
+        size: f.size,
+        githubUrl: f.htmlUrl || `https://github.com/${info.repo}/blob/${info.branch}/${f.path}`,
+      }));
+    return { ok: true, ...info, backups };
+  }
+
+  async createCleanSlateBackup() {
+    if (!this.state) return { ok: false, error: 'CAPPYLORD state not loaded yet.' };
+    const info = getMemoryRepoInfo();
+    if (!info.configured) {
+      return {
+        ok: false,
+        error: 'GitHub memory branch is not configured on this server (missing GITHUB_TOKEN / GITHUB_REPO). Run this on the live Render backend.',
+        repo: info.repo,
+        branch: info.branch,
+      };
+    }
+
+    const tr = getTrinidadNow();
+    const dateStr = tr.date;
+    let filePath = `memory/backups/clean-slate-backup-${dateStr}.md`;
+    const existing = await readMemoryFile(filePath);
+    if (existing.exists) {
+      const hhmm = tr.iso.slice(11, 16).replace(':', '');
+      filePath = `memory/backups/clean-slate-backup-${dateStr}-${hhmm}.md`;
+    }
+
+    const lockedSheet = ensureLockedSheet(this.state.sheet);
+    const addedSheetLines = Array.isArray(this.state.addedSheetLines) ? [...this.state.addedSheetLines] : [];
+    const fullSheet = [...lockedSheet, ...addedSheetLines];
+    const summaryText = String(this.summaryText || '');
+    const summaryLines = summaryText ? summaryText.split('\n') : [];
+    const discoveries = Array.isArray(this.state.discoveries) ? this.state.discoveries : [];
+    const recentSays = Array.isArray(this.state.recentSays) ? [...this.state.recentSays] : [];
+    const lastReflection = this.state.lastReflection || null;
+    const openQuestion = this.state.openQuestion || null;
+    const worldMemories = Array.isArray(this.world?.memories) ? this.world.memories : [];
+
+    const last5Learnings = discoveries
+      .filter((d) => d && d.learned)
+      .slice(-5)
+      .map((d) => ({
+        t: d.t || '',
+        place: d.place || 'unknown',
+        learned: d.learned,
+      }));
+
+    let keepCount = 0;
+    let archiveCount = 0;
+    const discoveryLines = discoveries.map((d, idx) => {
+      const cls = this.classifyDiscoveryForBackup(d);
+      if (cls.tag.startsWith('KEEP')) keepCount += 1;
+      else archiveCount += 1;
+      const parts = [
+        `### ${idx + 1}. [${cls.tag}] — ${d?.place || 'unknown'} (${d?.t || 'undated'})`,
+        `- **Tag reason:** ${cls.reason}`,
+      ];
+      if (d?.action) parts.push(`- **Action:** ${d.action}`);
+      if (d?.reflection) parts.push(`- **Reflection:** ${d.reflection}`);
+      if (d?.learned) parts.push(`- **Learned:** ${d.learned}`);
+      if (d?.curiosityQuestion) parts.push(`- **Curiosity question:** ${d.curiosityQuestion}`);
+      return parts.join('\n');
+    });
+
+    const insightEntries = [];
+    for (const d of discoveries) {
+      if (d?.learned) {
+        insightEntries.push(`- [${d.place || 'unknown'} · ${d.t || 'undated'}] **Insight:** ${d.learned}`);
+      }
+      if (d?.curiosityQuestion) {
+        insightEntries.push(`- [${d.place || 'unknown'} · ${d.t || 'undated'}] **Open Question:** ${d.curiosityQuestion}`);
+      }
+    }
+    for (const m of worldMemories) {
+      if (m?.note) {
+        insightEntries.push(`- [memory bank · ${m.t || m.date || 'undated'}] ${m.note}`);
+      }
+    }
+
+    const friendsList = Array.isArray(this.friends) ? this.friends : [];
+    const friendLines =
+      friendsList.length > 0
+        ? friendsList.map((f) => `- **${f.name || f.id}** (${f.species || 'friend'}) — at \`${f.place || this.state.place}\`, doing: ${f.activity || f.state || 'nearby'}`)
+        : ['- (none loaded)'];
+
+    const travel = this.state.travel || { active: false };
+    const travelDesc = travel.active
+      ? `IN TRANSIT via ${travel.mode || 'unknown'}: ${travel.from || '?'} -> ${travel.to || '?'} (ETA: ${travel.arriveAt || 'unknown'})`
+      : 'Not traveling (stationary)';
+
+    const needs = this.state.needs || {};
+    const restoreSnapshot = {
+      backupDate: dateStr,
+      backupCreatedAt: tr.iso,
+      place: this.state.place,
+      summaryText,
+      addedSheetLines,
+      lastReflection,
+      openQuestion,
+      recentSays,
+      discoveries,
+    };
+
+    const counts = {
+      discoveriesTotal: discoveries.length,
+      discoveriesKeep: keepCount,
+      discoveriesArchive: archiveCount,
+      insightsArchived: insightEntries.length,
+      worldMemoriesCount: worldMemories.length,
+      summaryLines: summaryLines.length,
+      addedSheetLinesCount: addedSheetLines.length,
+      characterSheetLinesCount: fullSheet.length,
+      recentSaysCount: recentSays.length,
+      last5LearningsCount: last5Learnings.length,
+    };
+
+    const buildMarkdown = (totalLinesPlaceholder) => [
+      `# CappyWorld Clean-Slate Backup — ${dateStr}`,
+      '',
+      `> Backup before soft clean slate on ${dateStr}. If Cappy goes flat/quiet, restore from this file. Nothing here is deleted, only archived.`,
+      '',
+      `**Repository:** \`${info.repo}\`  `,
+      `**Branch:** \`${info.branch}\` (separate from active memory — Cappy does NOT read this file every tick; for Viresh / restore only)  `,
+      `**File Path:** \`${filePath}\`  `,
+      `**Created:** \`${tr.iso}\` (Trinidad AST)`,
+      '',
+      '---',
+      '',
+      '## Backup Proof Counts',
+      '',
+      '| Item | Count |',
+      '|---|---:|',
+      `| Total discoveries | ${counts.discoveriesTotal} |`,
+      `| — Tagged KEEP (real memory) | ${counts.discoveriesKeep} |`,
+      `| — Tagged ARCHIVE (pure science echo) | ${counts.discoveriesArchive} |`,
+      `| Old Insights archived (discoveries + world memory bank) | ${counts.insightsArchived} |`,
+      `| Saved world.memories entries | ${counts.worldMemoriesCount} |`,
+      `| summary.txt lines | ${counts.summaryLines} |`,
+      `| Character sheet lines (locked + added) | ${counts.characterSheetLinesCount} |`,
+      `| addedSheetLines | ${counts.addedSheetLinesCount} |`,
+      `| recentSays | ${counts.recentSaysCount} |`,
+      `| last_5_learnings | ${counts.last5LearningsCount} |`,
+      `| Total lines in this backup file | ${totalLinesPlaceholder} |`,
+      '',
+      '---',
+      '',
+      '## Current State Snapshot',
+      '',
+      `- **Current place:** \`${this.state.place}\``,
+      `- **Travel state:** ${travelDesc}`,
+      `- **Coins:** ${this.state.coins ?? 50}`,
+      `- **Mood:** ${getMoodLabel(this.state)}`,
+      `- **Needs:** energy=${needs.energy ?? 'n/a'}, hunger=${needs.hunger ?? 'n/a'}, social=${needs.social ?? 'n/a'}, curiosity=${needs.curiosity ?? 'n/a'}, joy=${needs.joy ?? 'n/a'}`,
+      `- **Friends present:**`,
+      ...friendLines,
+      '',
+      '---',
+      '',
+      '## Character Sheet (as it is now)',
+      '',
+      ...fullSheet.map((line, i) => `${i + 1}. ${line}`),
+      '',
+      '---',
+      '',
+      '## Full `summary.txt` (as it is now)',
+      '',
+      summaryText ? summaryText : '_(summary.txt is currently empty)_',
+      '',
+      '---',
+      '',
+      '## Full `addedSheetLines`',
+      '',
+      ...(addedSheetLines.length > 0
+        ? addedSheetLines.map((line, i) => `${i + 1}. ${line}`)
+        : ['_(none)_']),
+      '',
+      '---',
+      '',
+      '## `lastReflection`, `openQuestion`, and `recentSays`',
+      '',
+      `- **lastReflection:** ${lastReflection ? lastReflection : '_(null)_'}`,
+      `- **openQuestion:** ${openQuestion ? openQuestion : '_(null)_'}`,
+      '',
+      '### Full `recentSays`',
+      '',
+      ...(recentSays.length > 0
+        ? recentSays.map((s, i) => `${i + 1}. ${String(s)}`)
+        : ['_(none)_']),
+      '',
+      '---',
+      '',
+      '## Full `last_5_learnings`',
+      '',
+      ...(last5Learnings.length > 0
+        ? last5Learnings.map((l, i) => `${i + 1}. **${l.place}** (${l.t || 'undated'}): ${l.learned}`)
+        : ['_(none)_']),
+      '',
+      '---',
+      '',
+      `## Full Discoveries List (${discoveries.length} total — ${keepCount} KEEP, ${archiveCount} ARCHIVE)`,
+      '',
+      'Every discovery is preserved verbatim below with a transparent KEEP vs ARCHIVE label. Nothing is deleted.',
+      '',
+      ...(discoveryLines.length > 0 ? discoveryLines : ['_(no discoveries recorded yet)_']),
+      '',
+      '---',
+      '',
+      '## Old Insights - Archived, can revisit anytime',
+      '',
+      'Even science insights have value. Every saved insight, open question, and memory-bank note is kept right here so Viresh or Cappy can revisit them anytime.',
+      '',
+      ...(insightEntries.length > 0 ? insightEntries : ['_(no archived insights recorded yet)_']),
+      '',
+      '---',
+      '',
+      '## 1-Step Restore Data (for Admin "Restore from Backup" button)',
+      '',
+      'Do not edit this JSON block by hand if you want 1-step restore in Admin to match the exact snapshot above.',
+      '',
+      '<!-- CAPPYWORLD_RESTORE_JSON_START -->',
+      '```json',
+      JSON.stringify(restoreSnapshot, null, 2),
+      '```',
+      '<!-- CAPPYWORLD_RESTORE_JSON_END -->',
+      '',
+    ].join('\n');
+
+    const draft = buildMarkdown(0);
+    const totalLines = draft.split('\n').length;
+    const markdown = buildMarkdown(totalLines);
+    counts.totalBackupLines = totalLines;
+
+    const commitRes = await commitMemoryBatch(
+      [{ path: filePath, content: markdown }],
+      `backup: clean-slate human-readable snapshot (${dateStr})`
+    );
+
+    this.logEvent(`Clean-slate backup saved to ${info.branch}:${filePath} (${counts.discoveriesTotal} discoveries, ${counts.insightsArchived} insights, ${totalLines} lines)`);
+    console.log(
+      `[CAPPYLORD] CLEAN-SLATE BACKUP COMMITTED | repo=${info.repo} | branch=${info.branch} | path=${filePath} | lines=${totalLines} | discoveries=${counts.discoveriesTotal} | insights=${counts.insightsArchived}`
+    );
+
+    return {
+      ok: true,
+      repo: info.repo,
+      branch: info.branch,
+      path: filePath,
+      githubUrl: `https://github.com/${info.repo}/blob/${info.branch}/${filePath}`,
+      date: dateStr,
+      commitSha: commitRes?.sha || null,
+      counts,
+    };
+  }
+
+  async restoreFromCleanSlateBackup(backupPath) {
+    if (!this.state) return { ok: false, error: 'CAPPYLORD state not loaded yet.' };
+    const cleanPath = String(backupPath || '').trim();
+    if (
+      !cleanPath.startsWith('memory/backups/') ||
+      !cleanPath.endsWith('.md') ||
+      cleanPath.includes('..')
+    ) {
+      return { ok: false, error: 'Invalid backup path (expected memory/backups/*.md).' };
+    }
+    const fileRes = await readMemoryFile(cleanPath);
+    if (!fileRes.exists || !fileRes.content) {
+      return { ok: false, error: `Backup file not found: ${cleanPath}` };
+    }
+    const startMarker = '<!-- CAPPYWORLD_RESTORE_JSON_START -->';
+    const endMarker = '<!-- CAPPYWORLD_RESTORE_JSON_END -->';
+    const startIdx = fileRes.content.indexOf(startMarker);
+    const endIdx = fileRes.content.indexOf(endMarker);
+    if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
+      return { ok: false, error: 'Backup file is missing its restore JSON snapshot block.' };
+    }
+    const block = fileRes.content
+      .slice(startIdx + startMarker.length, endIdx)
+      .replace(/```json\s*/i, '')
+      .replace(/```\s*$/, '')
+      .trim();
+    let snap;
+    try {
+      snap = JSON.parse(block);
+    } catch (err) {
+      return { ok: false, error: `Could not parse restore block: ${err?.message || 'invalid JSON'}` };
+    }
+
+    this.summaryText = typeof snap.summaryText === 'string' ? snap.summaryText : '';
+    this.state.addedSheetLines = Array.isArray(snap.addedSheetLines) ? snap.addedSheetLines : [];
+    this.state.lastReflection = snap.lastReflection ?? null;
+    this.state.openQuestion = snap.openQuestion ?? null;
+    this.state.recentSays = Array.isArray(snap.recentSays) ? snap.recentSays : [];
+    this.state.discoveries = Array.isArray(snap.discoveries) ? snap.discoveries : [];
+    this.dirty = true;
+    this.dirtySummary = true;
+
+    const flushRes = await this.flushMemory(`memory: restore from ${cleanPath}`);
+    this.logEvent(`Restored state from backup ${cleanPath} (${this.state.discoveries.length} discoveries)`);
+    return {
+      ok: Boolean(flushRes?.ok),
+      restoredFrom: cleanPath,
+      counts: {
+        discoveries: this.state.discoveries.length,
+        addedSheetLines: this.state.addedSheetLines.length,
+        recentSays: this.state.recentSays.length,
+        summaryLines: this.summaryText ? this.summaryText.split('\n').length : 0,
+      },
+      error: flushRes?.ok ? null : flushRes?.error || 'flush_failed',
     };
   }
 }
