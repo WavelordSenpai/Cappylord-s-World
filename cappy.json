@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "barrel_den",
+  "place": "home",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -677,23 +677,23 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 0,
-      "ms": 0,
+      "ms": 1,
       "error": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255."
     }
   ],
-  "lastFallbackReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert argument to a ByteStr)",
-  "lastAnsweredAt": "2027-01-02T11:59:19-04:00",
-  "action": "curl up on cushions",
-  "category": "sleep",
-  "target": "barrel_den",
+  "lastFallbackReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteStr)",
+  "lastAnsweredAt": "2027-01-02T12:02:34-04:00",
+  "action": "look out window at Pond",
+  "category": "explore",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "curl up on cushions",
+  "lastAction": "look out window at Pond",
   "pendingSay": "...",
-  "pendingReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError",
-  "pendingBy": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)",
+  "pendingReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError",
+  "pendingBy": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -707,13 +707,13 @@
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 0.87,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.976,
-    "chill": 1,
-    "loneliness": 0.288,
-    "boredom": 0.6
+    "hunger": 0.88,
+    "energy": 0.968,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.99,
+    "loneliness": 0.008,
+    "boredom": 0.58
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3951,108 +3951,108 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
     {
       "action": "sit under thatch roof",
       "category": "rest",
       "target": "food_court",
-      "t": "2027-01-02T11:56:34-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "tap the hand drum",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T11:56:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "browse thatched fruit stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-02T11:57:04-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "smell island cooking",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-02T11:57:19-04:00",
+      "t": "2027-01-02T11:59:49-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
     },
     {
       "action": "tap the hand drum",
       "category": "music",
       "target": "music_corner",
-      "t": "2027-01-02T11:57:34-04:00",
+      "t": "2027-01-02T12:00:04-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "watch mosaic lanterns",
+      "category": "rest",
+      "target": "barrel_den",
+      "t": "2027-01-02T12:00:19-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     },
     {
       "action": "pick fresh mango",
       "category": "eat",
       "target": "market",
-      "t": "2027-01-02T11:57:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "sit under thatch roof",
-      "category": "rest",
-      "target": "food_court",
-      "t": "2027-01-02T11:58:04-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "tap the hand drum",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T11:58:19-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
-      "action": "browse thatched fruit stalls",
-      "category": "explore",
-      "target": "market",
-      "t": "2027-01-02T11:58:34-04:00",
+      "t": "2027-01-02T12:00:34-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     },
     {
       "action": "smell island cooking",
       "category": "explore",
       "target": "food_court",
-      "t": "2027-01-02T11:58:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (2ms): network/timeout: TypeError: Cannot convert arg)"
+      "t": "2027-01-02T12:00:49-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     },
     {
       "action": "tap the hand drum",
       "category": "music",
       "target": "music_corner",
-      "t": "2027-01-02T11:59:04-04:00",
+      "t": "2027-01-02T12:01:04-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-02T12:01:19-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     },
     {
       "action": "curl up on cushions",
       "category": "sleep",
       "target": "barrel_den",
-      "t": "2027-01-02T11:59:19-04:00",
+      "t": "2027-01-02T12:01:34-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "browse thatched fruit stalls",
+      "category": "explore",
+      "target": "market",
+      "t": "2027-01-02T12:01:49-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "smell island cooking",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T12:02:04-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "tap the hand drum",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T12:02:19-04:00",
       "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert arg)"
+    },
+    {
+      "action": "look out window at Pond",
+      "category": "explore",
+      "target": "home",
+      "t": "2027-01-02T12:02:34-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
     }
   ],
   "placeVisits": {
     "pond": 517,
     "lido_beach": 166,
-    "market": 136,
+    "market": 139,
     "lookout": 218,
     "library": 190,
     "garden": 221,
     "gazebo": 223,
-    "barrel_den": 137,
-    "music_corner": 136,
-    "food_court": 136,
+    "barrel_den": 139,
+    "music_corner": 139,
+    "food_court": 139,
     "mango_tree": 158,
     "boat_dock": 215,
-    "home": 137,
+    "home": 139,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4073,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 397,
-    "totalGeminiCalls": 2820,
+    "geminiCallsToday": 410,
+    "totalGeminiCalls": 2833,
     "refusedCount": 117,
-    "fallbackCount": 744,
+    "fallbackCount": 757,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 2915
+    "totalTicks": 2928
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798905559479,
-    "consecutiveGeminiErrors": 26
+    "lastGeminiCallMs": 1798905754488,
+    "consecutiveGeminiErrors": 39
   },
   "sleep": {
     "isSleeping": false,
@@ -4110,15 +4110,15 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:56:04-04:00",
+  "lastSavedAt": "2027-01-02T11:59:19-04:00",
   "lastSaveOk": true,
-  "lastError": "status=0 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (0ms): network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
+  "lastError": "status=0 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "openai/gpt-oss-120b",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 86,
+  "forcedFailStreak": 99,
   "modelStats": {
     "gemini-3.5-flash-lite": {
       "calls": 2180,
@@ -4181,13 +4181,13 @@
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
-      "calls": 95,
+      "calls": 108,
       "ok": 0,
-      "errors": 95,
+      "errors": 108,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T11:59:19-04:00",
+      "lastUsedAt": "2027-01-02T12:02:34-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4218,9 +4218,9 @@
       "errors": 7774
     },
     "groq": {
-      "calls": 960,
+      "calls": 973,
       "ok": 0,
-      "errors": 960
+      "errors": 973
     }
   },
   "friend": {
@@ -4234,7 +4234,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 24
+    "ticksInState": 37
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6605,7 +6605,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 24
+      "ticksInState": 37
     },
     {
       "id": "shelly",
@@ -6618,7 +6618,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 24
+      "ticksInState": 37
     },
     {
       "id": "milo",
@@ -6631,7 +6631,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 24
+      "ticksInState": 37
     },
     {
       "id": "coco",
@@ -6644,7 +6644,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 24
+      "ticksInState": 37
     }
   ],
   "emergencyMealsUsed": {}
