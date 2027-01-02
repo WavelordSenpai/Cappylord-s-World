@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
+  "place": "gazebo",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -669,7 +669,7 @@
       }
     ]
   },
-  "autoRotationIndex": 29,
+  "autoRotationIndex": 31,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -677,8 +677,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 69,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12486, please reduce your"
+      "ms": 72,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12648, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -686,7 +686,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 200,
-      "ms": 20001,
+      "ms": 20002,
       "error": "invalid_api_json: The operation was aborted due to timeout"
     },
     {
@@ -695,7 +695,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 151,
+      "ms": 102,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http"
     },
     {
@@ -703,9 +703,9 @@
       "model": "z-ai/glm-5.3:free",
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
-      "status": 429,
-      "ms": 994,
-      "error": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr"
+      "status": 200,
+      "ms": 20001,
+      "error": "invalid_api_json: The operation was aborted due to timeout"
     },
     {
       "provider": "openrouter",
@@ -713,59 +713,50 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 200,
-      "ms": 20001,
+      "ms": 20003,
       "error": "invalid_api_json: The operation was aborted due to timeout"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
-      "ok": false,
-      "status": 503,
-      "ms": 999,
-      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
-    },
-    {
-      "provider": "gemini",
-      "model": "gemini-3.1-flash-lite",
-      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 17779
+      "ms": 1580
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T12:44:26-04:00",
-  "action": "eating fruit bowl snack",
-  "category": "eat",
-  "target": "home",
+  "lastAnsweredAt": "2027-01-02T12:46:56-04:00",
+  "action": "warm up by the firepit",
+  "category": "rest",
+  "target": "gazebo",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "eating fruit bowl snack",
-  "pendingSay": "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy.",
-  "pendingReason": "I wanted to finish my snack and stay near my friends while they sleep.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "warm up by the firepit",
+  "pendingSay": "Viresh, the firepit here at the Gazebo is glowing so nicely tonight. Pico is still dozing right on my back, and Shelly, Milo, and Coco are resting quietly all around. Chill wavelord energy, copy that.",
+  "pendingReason": "Enjoying the warm night air and the glowing firepit embers with my animal friends after resting indoors.",
+  "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy.",
+  "lastSay": "Viresh, the firepit here at the Gazebo is glowing so nicely tonight. Pico is still dozing right on my back, and Shelly, Milo, and Coco are resting quietly all around. Chill wavelord energy, copy that.",
   "recentSays": [
-    "Viresh, floating right here in the emerald Pond feels incredible after the cold bite of Frosthaven. Pico is still dozing right on my back, and the water is warm and calm. Chill wavelord energy, copy that.",
-    "Viresh, the water here at the Pond feels wonderful. Pico is still dozing right on my back, and the night air is warm and still. Chill wavelord energy, copy that.",
     "Viresh, the emerald water has washed away the Frosthaven chill, and Pico is still comfortably perched on my back like a little yellow anchor. I'm feeling the wavelord energy returning, but my belly is starting to rumble again. I can smell the sweet scents of the market stalls drifting over from the south, so I'm going to mosey over there and see what's ripe. Load it, snack hunt!",
     "Viresh, my belly's been rumbling since the boat docked and there's a fruit bowl just ahead at the stalls. Pico is still dozing on my back, Shelly and Milo and Coco are curled up nearby, so I'll grab a ripe mango quiet as I can and let the night settle. Chill wavelord energy, copy that.",
     "Viresh, the fruit here at the market is exactly what I needed. It's so good to be home where the air is warm and sweet. Pico, Shelly, Milo, and Coco are all resting peacefully, and I'm just going to enjoy this mango quietly. Chill wavelord energy, copy that.",
     "Viresh, the fruit was perfect. I'm feeling content and heavy-lidded now. I'm going to drift into my own home and rest on my favorite woven bed. Copy that, Home-bound.",
     "Viresh, I'm safely tucked inside my home now. The bed is warm, Pico is still resting on my back, and the sound of the Pond outside is so soothing. Chill wavelord energy, copy that.",
-    "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy."
+    "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy.",
+    "Viresh, stepping out of Home into the warm Trinidad night air feels amazing. Pico, Shelly, Milo, and Coco are all resting peacefully, but I'm going to mosey over to the Gazebo to check out the firepit and enjoy the quiet. Chill wavelord energy, copy that.",
+    "Viresh, the firepit here at the Gazebo is glowing so nicely tonight. Pico is still dozing right on my back, and Shelly, Milo, and Coco are resting quietly all around. Chill wavelord energy, copy that."
   ],
   "needs": {
-    "hunger": 0.985,
-    "energy": 0.976,
-    "joy": 0.99,
-    "curiosity": 0.928,
-    "chill": 0.97,
-    "loneliness": 0.112,
+    "hunger": 0.955,
+    "energy": 0.992,
+    "joy": 0.98,
+    "curiosity": 0.976,
+    "chill": 0.9975,
+    "loneliness": 0.128,
     "boredom": 0
   },
   "interests": [
@@ -840,22 +831,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:45:02-04:00",
-      "place": "andes_ridge",
-      "action": "riding the train home",
-      "reflection": "The train is rolling back toward Home Island now, rumbling smoothly over the causeway while Pico sleeps right on my head.",
-      "learned": "A moving train maintains a steady rhythmic momentum that lulls animal companions right to sleep.",
-      "curiosityQuestion": "I wonder if the food court smells like roasting mangoes as we pull back into the station."
-    },
-    {
-      "t": "2027-01-02T10:45:17-04:00",
-      "place": "andes_ridge",
-      "action": "listening to rail rhythm",
-      "reflection": "The clackety-clack of the tracks is almost hypnotic. Pico is still dozing right on my head, and I can tell the air is warming up as we leave the mountain chill.",
-      "learned": "A moving train maintains a steady rhythmic momentum that lulls animal companions right to sleep.",
-      "curiosityQuestion": "I wonder if the food court smells like roasting mangoes as we pull back into the station."
-    },
     {
       "t": "2027-01-02T10:46:17-04:00",
       "place": "andes_ridge",
@@ -1079,6 +1054,22 @@
       "reflection": "My belly is satisfied, the air is warm, and for the first time in a while, everyone is resting peacefully without the bite of winter.",
       "learned": "A warm home and a full food bowl are the ultimate cure for a long, freezing journey.",
       "curiosityQuestion": "What is the most relaxing sound to drift off to sleep for you, Viresh?"
+    },
+    {
+      "t": "2027-01-02T12:45:41-04:00",
+      "place": "gazebo",
+      "action": "step outside toward the Gazebo",
+      "reflection": "Being back in Home after the freezing trip is a huge relief. My animal friends are resting, and I need to step outside to stretch my legs away from the food bowl.",
+      "learned": "Stepping outside into the warm night air after resting indoors clears my head completely.",
+      "curiosityQuestion": "I wonder if the firepit embers are still glowing warm tonight?"
+    },
+    {
+      "t": "2027-01-02T12:46:56-04:00",
+      "place": "gazebo",
+      "action": "warm up by the firepit",
+      "reflection": "Being back under the stained glass of the gazebo with Pico, Shelly, Milo, and Coco resting nearby feels completely right. The firepit crackles softly in the warm night air.",
+      "learned": "Stepping out from Home into the open gazebo lets me share the warm night air with all four friends at once.",
+      "curiosityQuestion": "I wonder if the stained glass arches look even more vibrant when the fire flares up?"
     }
   ],
   "creatorAsks": [
@@ -3178,14 +3169,15 @@
       "text": "Viresh, should I try to build a small, sheltered sensor to isolate the stone's thermal out",
       "place": "lookout",
       "t": "2027-01-01T22:47:01-04:00",
-      "status": "pending",
+      "status": "skipped",
       "answerText": "",
       "draftAnswer": "",
       "answeredBy": null,
       "answeredAt": null,
-      "skippedAt": null,
+      "skippedAt": "2027-01-02T12:48:30-04:00",
       "completedAt": null,
-      "updatedAt": "2027-01-01T22:47:01-04:00"
+      "updatedAt": "2027-01-02T12:48:30-04:00",
+      "completedBy": "Viresh"
     },
     {
       "id": "ask_myehqvy8_cnq0",
@@ -3246,16 +3238,6 @@
     }
   ],
   "talkMessages": [
-    {
-      "id": "rep_myc22a4p",
-      "from": "cappy",
-      "speaker": "cappy",
-      "text": "Viresh, copy that. Integrating the volcanic stone now. It will ground the blade perfectly, like a piece of the island itself.",
-      "t": "2026-12-31T17:07:47-04:00",
-      "replyToId": "msg_myc222yo",
-      "replyToSpeaker": "creator_Viresh (admin)",
-      "replyToName": "Viresh"
-    },
     {
       "id": "msg_myc5jcq5",
       "from": "viresh",
@@ -3731,7 +3713,17 @@
       "senderName": "Viresh",
       "text": "Re: \"Viresh, I was stuck in frosthaven with 0 coins — taking a free ride home!\" — Glad ur home safely",
       "t": "2027-01-02T12:46:33-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
+    },
+    {
+      "id": "rep_myenm7vx",
+      "from": "cappy",
+      "speaker": "cappy",
+      "text": "Viresh, stepping out of Home into the warm Trinidad night air feels amazing. Pico, Shelly, Milo, and Coco are all resting peacefully, but I'm going to mosey over to the Gazebo to check out the firepit and enjoy the quiet. Chill wavelord energy, copy that.",
+      "t": "2027-01-02T12:45:41-04:00",
+      "replyToId": "ans_ask_myeloxsr_zh0f",
+      "replyToSpeaker": "creator_Viresh (admin)",
+      "replyToName": "Viresh"
     }
   ],
   "creatorNotes": [
@@ -3763,8 +3755,8 @@
       "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
-  "openQuestion": "What is the most relaxing sound to drift off to sleep for you, Viresh?",
-  "lastReflection": "My belly is satisfied, the air is warm, and for the first time in a while, everyone is resting peacefully without the bite of winter.",
+  "openQuestion": "I wonder if the stained glass arches look even more vibrant when the fire flares up?",
+  "lastReflection": "Being back under the stained glass of the gazebo with Pico, Shelly, Milo, and Coco resting nearby feels completely right. The firepit crackles softly in the warm night air.",
   "wants": [
     {
       "id": "w2",
@@ -4018,23 +4010,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "curl up on cushions",
-      "category": "sleep",
-      "target": "barrel_den",
-      "t": "2027-01-02T12:35:26-04:00",
-      "by": "fallback (OpenRouter (openrouter/free) failed status=200 (invalid_api_json: The operation was aborted due to timeout) -> OpenRouter (google/gemma-4-31)"
-    },
-    {
-      "action": "walk to Home",
-      "category": "explore",
-      "target": "home",
-      "t": "2027-01-02T12:36:41-04:00",
-      "by": "google/gemma-4-31b-it:free"
-    },
     {
       "action": "have a snack inside",
       "category": "eat",
@@ -4104,6 +4082,20 @@
       "target": "home",
       "t": "2027-01-02T12:44:26-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "step outside toward the Gazebo",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-02T12:45:41-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "warm up by the firepit",
+      "category": "rest",
+      "target": "gazebo",
+      "t": "2027-01-02T12:46:56-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -4113,7 +4105,7 @@
     "lookout": 218,
     "library": 190,
     "garden": 221,
-    "gazebo": 223,
+    "gazebo": 225,
     "barrel_den": 160,
     "music_corner": 159,
     "food_court": 159,
@@ -4140,8 +4132,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 526,
-    "totalGeminiCalls": 2949,
+    "geminiCallsToday": 528,
+    "totalGeminiCalls": 2951,
     "refusedCount": 117,
     "fallbackCount": 859,
     "dreamsCount": 0,
@@ -4150,11 +4142,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3044
+    "totalTicks": 3046
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798908341983,
+    "lastGeminiCallMs": 1798908491990,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4177,24 +4169,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:46:31-04:00",
+  "lastSavedAt": "2027-01-02T12:46:34-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
+  "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 200,
+      "calls": 202,
       "ok": 0,
-      "errors": 200,
+      "errors": 202,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12486, please reduce your",
-      "lastUsedAt": "2027-01-02T12:44:26-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12648, please reduce your",
+      "lastUsedAt": "2027-01-02T12:46:56-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4218,53 +4210,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 21,
+      "calls": 23,
       "ok": 4,
+      "errors": 19,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "invalid_api_json: The operation was aborted due to timeout",
+      "lastUsedAt": "2027-01-02T12:46:56-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "google/gemma-4-31b-it:free": {
+      "calls": 19,
+      "ok": 2,
+      "errors": 17,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http",
+      "lastUsedAt": "2027-01-02T12:46:56-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "z-ai/glm-5.3:free": {
+      "calls": 17,
+      "ok": 0,
       "errors": 17,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:44:26-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "google/gemma-4-31b-it:free": {
-      "calls": 17,
-      "ok": 2,
-      "errors": 15,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http",
-      "lastUsedAt": "2027-01-02T12:44:26-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "z-ai/glm-5.3:free": {
-      "calls": 15,
-      "ok": 0,
-      "errors": 15,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr",
-      "lastUsedAt": "2027-01-02T12:44:26-04:00",
+      "lastUsedAt": "2027-01-02T12:46:56-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 15,
+      "calls": 17,
       "ok": 0,
-      "errors": 15,
+      "errors": 17,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:44:26-04:00",
+      "lastUsedAt": "2027-01-02T12:46:56-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2187,
-      "ok": 690,
+      "calls": 2189,
+      "ok": 692,
       "errors": 1497,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T12:44:26-04:00",
+      "lastError": null,
+      "lastUsedAt": "2027-01-02T12:46:56-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4350,24 +4342,24 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1065,
+      "calls": 1067,
       "ok": 0,
-      "errors": 1065,
+      "errors": 1067,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 74,
+      "calls": 82,
       "ok": 6,
-      "errors": 68,
+      "errors": 76,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9544,
-      "ok": 1767,
+      "calls": 9546,
+      "ok": 1769,
       "errors": 7777,
       "creditsDisabled": false,
       "disabledReason": null,
@@ -4402,14 +4394,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "home",
-    "x": 0,
-    "z": -9.3,
+    "place": "gazebo",
+    "x": 10.6,
+    "z": -11.5,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 153
+    "ticksInState": 155
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6641,8 +6633,8 @@
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
-      "status": "unread",
-      "readAt": null,
+      "status": "read",
+      "readAt": "2027-01-02T12:48:30-04:00",
       "repliedAt": null,
       "replyText": null,
       "providerUsed": "gemini"
@@ -6773,53 +6765,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "home",
-      "x": 0,
-      "z": -9.3,
+      "place": "gazebo",
+      "x": 10.6,
+      "z": -11.5,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 153
+      "ticksInState": 155
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "home",
-      "x": -0.1,
-      "z": -11.9,
+      "place": "gazebo",
+      "x": 10.5,
+      "z": -14.1,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 153
+      "ticksInState": 155
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "home",
-      "x": -2,
-      "z": -9.2,
+      "place": "gazebo",
+      "x": 8.6,
+      "z": -11.4,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 153
+      "ticksInState": 155
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "home",
-      "x": -1.9,
-      "z": -11.5,
+      "place": "gazebo",
+      "x": 8.7,
+      "z": -13.7,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 153
+      "ticksInState": 155
     }
   ],
   "emergencyMealsUsed": {},
