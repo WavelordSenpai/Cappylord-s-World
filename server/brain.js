@@ -33,6 +33,7 @@ import {
   hasGeminiApiKey,
 } from './gemini.js';
 import {
+  GEMINI_AUTO_MODELS,
   GEMINI_MODELS,
   GROQ_AUTO_MODELS,
   GROQ_MODELS,
@@ -2592,10 +2593,16 @@ export class CappyBrain {
         this.state.lastAnsweredAt = tr.iso;
         this.state.lastError = null;
         this.dirty = true;
+        if (Array.isArray(res.attempts) && res.attempts.length > 1 && res.rotationTrail) {
+          this.logEvent(res.rotationTrail);
+        }
         decision = res.decision;
         if (res.svgDropped) this.state.counters.refusedCount += 1;
       } else {
         await this.handleGeminiFailure(res, tr);
+        if (res.rotationTrail) {
+          this.logEvent(res.rotationTrail);
+        }
         fallbackReason = `llm_error(${String(res.error || 'unknown').slice(0, 120)})`;
         if (res.refused) {
           this.pushDiary(tr, {
@@ -3793,6 +3800,7 @@ export class CappyBrain {
       forcedFailStreak: this.state.forcedFailStreak || 0,
       modelStats: this.state.modelStats || createInitialModelStats(tr.date),
       availableModels: GEMINI_MODELS,
+      autoGeminiModels: GEMINI_AUTO_MODELS,
       availableGroqModels: GROQ_MODELS,
       autoGroqModels: GROQ_AUTO_MODELS,
       emailsToday: this.state.counters.emailsToday,

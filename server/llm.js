@@ -21,6 +21,16 @@ export const GEMINI_MODELS = Object.freeze([
   'gemini-3.1-flash-lite',
 ]);
 
+// Live-verified FAST working Gemini models for Auto rotation (2027-01-02):
+//   gemini-3.5-flash-lite (200 OK ~1.1s, occasional 503), gemini-3.1-flash-lite (200 OK ~1.0-4.9s, rock solid)
+// Excluded from Auto for now (still selectable manually in GEMINI_MODELS):
+//   gemini-helium (timed out at 20,002ms twice during live rotation),
+//   gemini-3.8-flash (503 high demand), gemini-3.6-flash (503 / 20s timeout), gemini-4-hydrogen (503 / 20s timeout)
+export const GEMINI_AUTO_MODELS = Object.freeze([
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+]);
+
 // Auto rotation uses GPT-OSS 120B on Groq exclusively (never llama-3.3-70b-versatile).
 export const GROQ_AUTO_MODELS = Object.freeze([
   'openai/gpt-oss-120b',
@@ -188,6 +198,54 @@ function rotateArray(arr, offset) {
   if (!Array.isArray(arr) || arr.length <= 1) return [...(arr || [])];
   const shift = ((Number(offset) || 0) % arr.length + arr.length) % arr.length;
   return [...arr.slice(shift), ...arr.slice(0, shift)];
+}
+
+export function buildInterleavedAutoPlan({ geminiModels, groqModels, hasGemini, hasGroq, rotIdx = 0 }) {
+  const gList = hasGemini ? [...(geminiModels || [])] : [];
+  const qList = hasGroq ? [...(groqModels || [])] : [];
+  if (gList.length === 0 && qList.length === 0) return [];
+  if (gList.length > 0 && qList.length === 0) return rotateArray(gList.map((m) => ({ provider: 'gemini', model: m })), rotIdx);
+  if (qList.length > 0 && gList.length === 0) return rotateArray(qList.map((m) => ({ provider: 'groq', model: m })), rotIdx);
+
+  // True alternating cycle:
+  //   gemini[0] -> groq[0] -> gemini[1] -> groq[0] -> gemini[2] -> groq[0] ...
+  const cycle = [];
+  for (let i = 0; i < gList.length; i += 1) {
+    cycle.push({ provider: 'gemini', model: gList[i] });
+    cycle.push({ provider: 'groq', model: qList[i % qList.length] });
+  }
+  const rotated = rotateArray(cycle, rotIdx);
+  // Deduplicate within a single tick's failover plan so a failing model/provider isn't retried twice in the same tick.
+  const seen = new Set();
+  const deduped = [];
+  for (const step of rotated) {
+    const key = `${step.provider}:${step.model}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(step);
+  }
+  return deduped;
+}
+
+export function formatRotationTrail(attempts) {
+  if (!Array.isArray(attempts) || attempts.length === 0) return '';
+  if (attempts.length === 1) {
+    const a = attempts[0];
+    return a.ok
+      ? `${a.provider}/${a.model} (OK${a.ms != null ? `, ${a.ms}ms` : ''})`
+      : `Tried ${a.provider}/${a.model} -> failed status=${a.status ?? 0} (${String(a.error || 'error').slice(0, 90)})`;
+  }
+  const parts = [];
+  for (let i = 0; i < attempts.length; i += 1) {
+    const a = attempts[i];
+    if (a.ok) {
+      parts.push(`fallback ${a.provider}/${a.model} (OK${a.ms != null ? `, ${a.ms}ms` : ''})`);
+    } else {
+      const prefix = i === 0 ? 'Tried ' : 'tried ';
+      parts.push(`${prefix}${a.provider}/${a.model} -> failed status=${a.status ?? 0} (${String(a.error || 'error').slice(0, 70)})`);
+    }
+  }
+  return parts.join(' -> ');
 }
 
 async function callSingleGeminiModel({ model, apiKey, systemText, userPayload, schema, kind, inlineImages = [] }) {
@@ -402,43 +460,39 @@ export async function callGeminiWithRotation({
   // Build ordered queue of { provider, model, apiKey, keyName }
   const plan = [];
 
-  const getGeminiCandidates = () => {
-    let gCandidates = GEMINI_MODELS.filter((m) => stats[m].retiredDate !== trinidadDate);
+  const getGeminiCandidates = (sourceList = GEMINI_AUTO_MODELS) => {
+    let gCandidates = sourceList.filter((m) => stats[m]?.retiredDate !== trinidadDate);
     if (gCandidates.length === 0) {
-      console.warn('[CAPPYLORD] llm all Gemini models retired for today — retrying full list');
-      for (const m of GEMINI_MODELS) {
-        stats[m].retiredDate = null;
-        stats[m].notFoundCount = 0;
+      console.warn('[CAPPYLORD] llm all active Gemini auto models retired for today — retrying full list');
+      for (const m of sourceList) {
+        if (stats[m]) {
+          stats[m].retiredDate = null;
+          stats[m].notFoundCount = 0;
+        }
       }
-      gCandidates = [...GEMINI_MODELS];
+      gCandidates = [...sourceList];
     }
     return gCandidates;
   };
 
   if (mode === 'auto') {
-    const activeProviders = [];
-    if (geminiKey) activeProviders.push('gemini');
-    if (groqKey) activeProviders.push('groq');
-
-    if (activeProviders.length > 0) {
-      const orderedProviders = rotateArray(activeProviders, rotIdx);
-      const geminiShift = Math.floor(rotIdx / activeProviders.length);
-      for (const prov of orderedProviders) {
-        if (prov === 'gemini') {
-          const rotatedGemini = rotateArray(getGeminiCandidates(), geminiShift);
-          for (const model of rotatedGemini) {
-            plan.push({ provider: 'gemini', model, apiKey: geminiKey, keyName: 'GEMINI_API_KEY' });
-          }
-        } else if (prov === 'groq') {
-          for (const model of GROQ_AUTO_MODELS) {
-            plan.push({ provider: 'groq', model, apiKey: groqKey, keyName: 'GROQ_API_KEY' });
-          }
-        }
+    const interleaved = buildInterleavedAutoPlan({
+      geminiModels: getGeminiCandidates(GEMINI_AUTO_MODELS),
+      groqModels: GROQ_AUTO_MODELS,
+      hasGemini: Boolean(geminiKey),
+      hasGroq: Boolean(groqKey),
+      rotIdx,
+    });
+    for (const step of interleaved) {
+      if (step.provider === 'gemini') {
+        plan.push({ provider: 'gemini', model: step.model, apiKey: geminiKey, keyName: 'GEMINI_API_KEY' });
+      } else {
+        plan.push({ provider: 'groq', model: step.model, apiKey: groqKey, keyName: 'GROQ_API_KEY' });
       }
     }
   } else if (mode === 'gemini') {
     if (geminiKey) {
-      const rotatedGemini = rotateArray(getGeminiCandidates(), rotIdx);
+      const rotatedGemini = rotateArray(getGeminiCandidates(GEMINI_AUTO_MODELS), rotIdx);
       for (const model of rotatedGemini) {
         plan.push({ provider: 'gemini', model, apiKey: geminiKey, keyName: 'GEMINI_API_KEY' });
       }
@@ -491,6 +545,7 @@ export async function callGeminiWithRotation({
     rec.lastUsedAt = trinidadIso || new Date().toISOString();
     pStats[provider].calls += 1;
 
+    const t0 = Date.now();
     const res =
       provider === 'gemini'
         ? await callSingleGeminiModel({
@@ -509,21 +564,30 @@ export async function callGeminiWithRotation({
             userPayload,
             kind,
           });
+    const elapsedMs = Date.now() - t0;
 
     if (res.ok) {
       rec.ok += 1;
       rec.notFoundCount = 0;
       rec.lastError = null;
       pStats[provider].ok += 1;
-      attempts.push({ provider, model, keyName, ok: true, status: res.status });
+      attempts.push({ provider, model, keyName, ok: true, status: res.status, ms: elapsedMs });
+      const rotationTrail = formatRotationTrail(attempts);
+      if (attempts.length > 1) {
+        console.log(`[CAPPYLORD] llm ROTATION TRAIL | ${rotationTrail}`);
+      } else {
+        console.log(`[CAPPYLORD] llm OK | ${rotationTrail}`);
+      }
       return {
         ok: true,
         status: res.status,
+        ms: elapsedMs,
         data: res.data,
         model,
         provider,
         keyName,
         attempts,
+        rotationTrail,
         nextAutoRotationIndex,
         modelStats: stats,
         providerStats: pStats,
@@ -533,10 +597,10 @@ export async function callGeminiWithRotation({
     rec.errors += 1;
     rec.lastError = res.error;
     pStats[provider].errors += 1;
-    lastError = `${provider}/${model} [${keyName}] status=${res.status || 0}: ${res.error}`;
+    lastError = `${provider}/${model} [${keyName}] status=${res.status || 0} (${elapsedMs}ms): ${res.error}`;
     lastStatus = res.status || 0;
     lastKeyName = keyName;
-    attempts.push({ provider, model, keyName, ok: false, status: res.status || 0, error: res.error });
+    attempts.push({ provider, model, keyName, ok: false, status: res.status || 0, ms: elapsedMs, error: res.error });
 
     if (provider === 'gemini' && res.status === 404) {
       rec.notFoundCount += 1;
@@ -549,9 +613,12 @@ export async function callGeminiWithRotation({
     }
 
     console.error(
-      `[CAPPYLORD] llm ERROR | provider=${provider} | key=${keyName} | kind=${kind} | model=${model} | status=${res.status || 0} | error=${res.error}`
+      `[CAPPYLORD] llm ERROR | provider=${provider} | key=${keyName} | kind=${kind} | model=${model} | status=${res.status || 0} | ms=${elapsedMs} | error=${res.error}`
     );
   }
+
+  const rotationTrail = formatRotationTrail(attempts);
+  console.warn(`[CAPPYLORD] llm ROTATION FAILED | ${rotationTrail}`);
 
   return {
     ok: false,
@@ -559,6 +626,7 @@ export async function callGeminiWithRotation({
     keyName: lastKeyName,
     error: lastError,
     attempts,
+    rotationTrail,
     nextAutoRotationIndex,
     modelStats: stats,
     providerStats: pStats,
