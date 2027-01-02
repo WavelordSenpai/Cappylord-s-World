@@ -1,9 +1,9 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
+  "place": "andes_ridge",
   "travel": {
-    "active": true,
+    "active": false,
     "mode": "train",
     "fromPlace": "pond",
     "toPlace": "andes_ridge",
@@ -13,11 +13,11 @@
     "startedAtMs": 1798900892585,
     "durationMs": 150000,
     "etaMs": 1798901042585,
-    "arrivedAt": null,
-    "progress": 0.8,
-    "phase": "landing",
+    "arrivedAt": "2027-01-02T10:44:02-04:00",
+    "progress": 1,
+    "phase": "arrived",
     "ticketId": "tkt_j586h_3",
-    "landingAck": null,
+    "landingAck": "Train arrived — I have landed in Andes Ridge at Andes Ridge!",
     "seq": 3
   },
   "cityDoors": {
@@ -34,6 +34,14 @@
       "mode": "boat",
       "stampText": "Passport Stamp: Costa Azul (Costa Azul) via BOAT on 2027-01-02",
       "t": "2027-01-02T10:31:17-04:00"
+    },
+    {
+      "placeId": "andes_ridge",
+      "name": "Andes Ridge",
+      "country": "Andes Ridge",
+      "mode": "train",
+      "stampText": "Passport Stamp: Andes Ridge (Andes Ridge) via TRAIN on 2027-01-02",
+      "t": "2027-01-02T10:44:02-04:00"
     }
   ],
   "souvenirs": [
@@ -44,6 +52,14 @@
       "country": "Costa Azul",
       "description": "Brought back from Costa Azul (Costa Azul) after arriving by boat.",
       "t": "2027-01-02T10:31:17-04:00"
+    },
+    {
+      "id": "souv_mountain_country",
+      "name": "Andes Ridge Keepsake",
+      "placeId": "andes_ridge",
+      "country": "Andes Ridge",
+      "description": "Brought back from Andes Ridge (Andes Ridge) after arriving by train.",
+      "t": "2027-01-02T10:44:02-04:00"
     }
   ],
   "travelJournal": [
@@ -62,9 +78,17 @@
       "text": "Travelled from costa_azul to Home (Tunapuna, Trinidad) by boat.",
       "mode": "boat",
       "t": "2027-01-02T10:35:02-04:00"
+    },
+    {
+      "placeId": "andes_ridge",
+      "name": "Andes Ridge",
+      "country": "Andes Ridge",
+      "text": "Travelled from pond to Andes Ridge (Andes Ridge) by train.",
+      "mode": "train",
+      "t": "2027-01-02T10:44:02-04:00"
     }
   ],
-  "jetLagged": false,
+  "jetLagged": true,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -131,15 +155,15 @@
     "conductor_mateo": {
       "id": "conductor_mateo",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 2,
+      "phraseIdx": 3,
       "deflectIdx": 0,
       "loopCount": 0,
-      "speakCount": 3,
+      "speakCount": 4,
       "talkedByCappyCount": 1,
       "seenInScene": true,
       "repeatNoticeCount": 0,
-      "lastLine": "Keep an eye on the clock! If you miss the last train home, the late taxi costs 12 coins instead of 4.",
-      "lastSpokeAt": "2027-01-02T10:43:02-04:00",
+      "lastLine": "Watch the water sparkling beside the tracks—best seat on the train!",
+      "lastSpokeAt": "2027-01-02T10:43:47-04:00",
       "lastLocation": "onboard_train"
     },
     "dj_nova": {
@@ -396,6 +420,20 @@
       "isLoopRepeat": false,
       "newlyLearned": "Missing the last train means paying a 12-coin taxi surcharge instead of 4 coins",
       "t": "2027-01-02T10:43:02-04:00"
+    },
+    {
+      "id": "npc_myej84dp_0qx4",
+      "npcId": "conductor_mateo",
+      "npcName": "Conductor Mateo",
+      "kind": "human",
+      "role": "Coastal Rail Conductor",
+      "location": "onboard_train",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Watch the water sparkling beside the tracks—best seat on the train!",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:43:47-04:00"
     }
   ],
   "npcKnowledge": {
@@ -429,35 +467,35 @@
       }
     ]
   },
-  "action": "stepping off the train onto the alpine platform",
-  "category": "explore",
-  "target": "pond",
+  "action": "breathe crisp alpine air",
+  "category": "rest",
+  "target": "andes_ridge",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 1,
-  "lastAction": "stepping off the train onto the alpine platform",
-  "pendingSay": "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like.",
-  "pendingReason": "Arriving at Andes Ridge after the train ride across the mountains.",
+  "ticksAtCurrentPlace": 2,
+  "lastAction": "breathe crisp alpine air",
+  "pendingSay": "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude.",
+  "pendingReason": "Taking a quiet moment on the alpine ridge to adjust to the mountain air.",
   "pendingBy": "gemini-3.5-flash-lite",
   "pendingContent": null,
-  "lastSay": "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like.",
+  "lastSay": "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude.",
   "recentSays": [
-    "The water is like glass tonight, Viresh. Milo and Coco are curled up so soundly nearby, and Pico hasn't stirred from my back at all. It is that perfect kind of stillness where even the crickets seem to be whispering. Chill wavelord energy.",
-    "Strolling over to the garden now, Viresh. Pico hasn't stirred an inch from my back, riding along like a little feathered captain. Let's see how the hibiscus leaves feel in the night air. Chill wavelord energy.",
     "Heading back toward the emerald water now, Viresh. Pico is still completely sound asleep right on my back, treating my spine like his own personal hammock. Chill wavelord energy.",
     "Back in the water, Viresh. Pico hasn't shifted an inch on my back, treating my spine like his private feather hammock. The pond is smooth as glass tonight. Chill wavelord energy.",
     "Just floating here nice and slow, Viresh. Pico hasn't moved an inch, riding along like a sleepy little feathered crown. Chill wavelord energy.",
     "Clackety-clack along the rails, Viresh. Pico is still perched soundly right on my head as we rumble across the causeway. A real train—goal accomplished, load it up.",
     "Conductor Mateo's calling out the stops over the clackety-clack of the sea bridge. Pico is still balance-resting on my head, and Milo, Shelly, and Coco are enjoying the rail rhythm beside me. Heading straight for Andes Ridge.",
-    "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like."
+    "We have arrived at Andes Ridge, Viresh! The air is so wonderfully crisp up here among the pines, and Pico gave a little cheerful chirp as the train came to a smooth stop. Let's see what the timber lodge looks like.",
+    "Train arrived — I have landed in Andes Ridge at Andes Ridge! Phew, that trip made me a bit tired — I should rest soon.",
+    "The mountain air is remarkably crisp, Viresh. Pico is still fast asleep on my back, completely at peace with the alpine altitude."
   ],
   "needs": {
-    "hunger": 0.385,
-    "energy": 0.968,
-    "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9675,
+    "hunger": 0.34,
+    "energy": 0.984,
+    "joy": 0.98,
+    "curiosity": 0.976,
+    "chill": 1,
     "loneliness": 1,
     "boredom": 0
   },
@@ -532,14 +570,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:26:47-04:00",
-      "place": "boat_dock",
-      "action": "walking over to the pier",
-      "reflection": "The pond's surface is steady, but I want to see how the open boardwalk at the Pier catches the breeze.",
-      "learned": "The open boardwalk at the Pier exposes you immediately to shifting lagoon drafts.",
-      "curiosityQuestion": "Does the temperature over the lagoon water drop faster than the pond water?"
-    },
     {
       "t": "2027-01-02T10:27:02-04:00",
       "place": "boat_dock",
@@ -771,6 +801,14 @@
       "reflection": "The train brakes hiss softly as we glide into the mountain station, and the crisp alpine air starts to filter through the carriage.",
       "learned": "Mountain air carries a crisp pine scent that feels noticeably lighter than coastal humidity.",
       "curiosityQuestion": "I wonder how the pine scent compares to the salt breeze back on the island."
+    },
+    {
+      "t": "2027-01-02T10:44:17-04:00",
+      "place": "andes_ridge",
+      "action": "breathe crisp alpine air",
+      "reflection": "The crisp mountain air fills my lungs while Pico stays nestled fast asleep on my back.",
+      "learned": "Mountain air carries a distinct pine scent that makes deep breathing feel effortless.",
+      "curiosityQuestion": "I wonder if the pine trees here hold warmth the same way our island palms do."
     }
   ],
   "creatorAsks": [
@@ -3418,8 +3456,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder how the pine scent compares to the salt breeze back on the island.",
-  "lastReflection": "The train brakes hiss softly as we glide into the mountain station, and the crisp alpine air starts to filter through the carriage.",
+  "openQuestion": "I wonder if the pine trees here hold warmth the same way our island palms do.",
+  "lastReflection": "The crisp mountain air fills my lungs while Pico stays nestled fast asleep on my back.",
   "wants": [
     {
       "id": "w2",
@@ -3664,20 +3702,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "inspecting the ground for mangoes",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2027-01-02T10:38:47-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walking towards the emerald pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T10:39:02-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "floating quietly in pool",
       "category": "float",
       "target": "pond",
@@ -3746,6 +3770,20 @@
       "target": "pond",
       "t": "2027-01-02T10:43:32-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "watch ocean out window",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T10:43:47-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "breathe crisp alpine air",
+      "category": "rest",
+      "target": "andes_ridge",
+      "t": "2027-01-02T10:44:17-04:00",
+      "by": "gemini-3.5-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3762,7 +3800,8 @@
     "mango_tree": 158,
     "boat_dock": 215,
     "home": 136,
-    "costa_azul": 3
+    "costa_azul": 3,
+    "andes_ridge": 2
   },
   "seenPairs": {
     "eat@doubles_stand": 1,
@@ -3780,21 +3819,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 164,
-    "totalGeminiCalls": 2587,
-    "refusedCount": 62,
-    "fallbackCount": 530,
+    "geminiCallsToday": 166,
+    "totalGeminiCalls": 2589,
+    "refusedCount": 63,
+    "fallbackCount": 531,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2679
+    "totalTicks": 2682
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798901012595,
+    "lastGeminiCallMs": 1798901057599,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -3817,7 +3856,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:42:54-04:00",
+  "lastSavedAt": "2027-01-02T10:43:38-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -3828,13 +3867,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2111,
-      "ok": 633,
+      "calls": 2113,
+      "ok": 635,
       "errors": 1478,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:43:32-04:00",
+      "lastUsedAt": "2027-01-02T10:44:17-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -3910,8 +3949,8 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9328,
-      "ok": 1687,
+      "calls": 9330,
+      "ok": 1689,
       "errors": 7641
     },
     "groq": {
@@ -3924,14 +3963,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "pond",
-    "x": 0.7,
-    "z": 0.9,
-    "behavior": "perched_head",
-    "perchTarget": "head",
-    "doing": "perched still on Cappy's head onboard the train",
-    "mood": "curious",
-    "ticksInState": 0
+    "place": "andes_ridge",
+    "x": 0.8,
+    "z": 3.1,
+    "behavior": "perched_back",
+    "perchTarget": "back",
+    "doing": "resting completely still on Cappy's back",
+    "mood": "sleepy",
+    "ticksInState": 2
   },
   "moodTag": "cozy",
   "likesResetToRealV1": true,
@@ -6227,53 +6266,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "pond",
-      "x": 0.7,
-      "z": 0.9,
-      "behavior": "perched_head",
-      "perchTarget": "head",
-      "doing": "perched still on Cappy's head onboard the train",
-      "mood": "curious",
-      "ticksInState": 0
+      "place": "andes_ridge",
+      "x": 0.8,
+      "z": 3.1,
+      "behavior": "perched_back",
+      "perchTarget": "back",
+      "doing": "resting completely still on Cappy's back",
+      "mood": "sleepy",
+      "ticksInState": 2
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "pond",
-      "x": 0.4,
-      "z": -1,
+      "place": "andes_ridge",
+      "x": 0.7,
+      "z": 0.5,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the train beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "tucked gently inside shell nearby",
+      "mood": "sleepy",
+      "ticksInState": 2
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "pond",
-      "x": -0.8,
-      "z": 0.8,
+      "place": "andes_ridge",
+      "x": -1.2,
+      "z": 3.2,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the train beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "curled up calmly beside Cappy",
+      "mood": "sleepy",
+      "ticksInState": 2
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "pond",
-      "x": -0.8,
-      "z": -0.8,
+      "place": "andes_ridge",
+      "x": -1.1,
+      "z": 0.9,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the train beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "resting softly near Cappy",
+      "mood": "sleepy",
+      "ticksInState": 2
     }
   ]
 }
