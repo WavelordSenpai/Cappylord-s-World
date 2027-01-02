@@ -625,24 +625,8 @@
       }
     ]
   },
-  "autoRotationIndex": 16,
+  "autoRotationIndex": 17,
   "lastAttempts": [
-    {
-      "provider": "groq",
-      "model": "openai/gpt-oss-120b",
-      "keyName": "GROQ_API_KEY",
-      "ok": false,
-      "status": 0,
-      "error": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255."
-    },
-    {
-      "provider": "gemini",
-      "model": "gemini-3.8-flash",
-      "keyName": "GEMINI_API_KEY",
-      "ok": false,
-      "status": 429,
-      "error": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you"
-    },
     {
       "provider": "gemini",
       "model": "gemini-3.6-flash",
@@ -675,21 +659,21 @@
       "status": 200
     }
   ],
-  "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T11:06:36-04:00",
-  "action": "walk to city busker",
-  "category": "music",
+  "lastFallbackReason": "llm_error(refused:must_move_away_from:frosthaven)",
+  "lastAnsweredAt": "2027-01-02T11:06:51-04:00",
+  "action": "grab food",
+  "category": "eat",
   "target": "frosthaven",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 3,
-  "lastAction": "walk to city busker",
-  "pendingSay": "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work.",
-  "pendingReason": "I need to earn coins by playing music since I am currently at zero and cannot afford to get home.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "lastAction": "grab food",
+  "pendingSay": "...",
+  "pendingReason": "llm_error(refused:must_move_away_from:frosthaven): hunger low",
+  "pendingBy": "fallback (llm_error(refused:must_move_away_from:frosthaven))",
   "pendingContent": null,
-  "lastSay": "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work.",
+  "lastSay": "...",
   "recentSays": [
     "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us.",
     "Viresh, the wheels have finally touched down on the Frosthaven runway. Pico is shaking the frost off his yellow tail feathers on my head as we wait for the cabin door to open to that cold winter air. Chill wavelord energy.",
@@ -701,13 +685,13 @@
     "Viresh, the snow was peaceful, but I really need to earn some coins to get home. I am heading to the Busker Corner in the city to see if I can play some tunes for the crowd and fill my coin pouch again. Pico and the others are still resting; I'll keep them cozy while I work."
   ],
   "needs": {
-    "hunger": 0.2,
-    "energy": 0.912,
-    "joy": 1,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.86,
-    "boredom": 0.72
+    "hunger": 0.17,
+    "energy": 0.896,
+    "joy": 0.98,
+    "curiosity": 0.964,
+    "chill": 0.98,
+    "loneliness": 0.876,
+    "boredom": 0.94
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3927,13 +3911,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "pause and observe",
-      "category": "rest",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:03:21-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
-    },
-    {
       "action": "look around carefully",
       "category": "explore",
       "target": "frosthaven",
@@ -4009,6 +3986,13 @@
       "target": "frosthaven",
       "t": "2027-01-02T11:06:36-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "grab food",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:06:51-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     }
   ],
   "placeVisits": {
@@ -4045,21 +4029,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 217,
-    "totalGeminiCalls": 2640,
-    "refusedCount": 93,
-    "fallbackCount": 564,
+    "geminiCallsToday": 219,
+    "totalGeminiCalls": 2642,
+    "refusedCount": 94,
+    "fallbackCount": 565,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2734
+    "totalTicks": 2736
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798902396390,
+    "lastGeminiCallMs": 1798902426391,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4082,14 +4066,14 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T11:06:10-04:00",
+  "lastSavedAt": "2027-01-02T11:06:39-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:frosthaven",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
-  "lastProvider": "gemini",
+  "providerMode": "openai/gpt-oss-120b",
+  "lastModel": "fallback",
+  "lastProvider": "fallback",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
@@ -4113,43 +4097,43 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1466,
+      "calls": 1467,
       "ok": 17,
-      "errors": 1449,
+      "errors": 1450,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T11:06:36-04:00",
+      "lastUsedAt": "2027-01-02T11:06:51-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1464,
+      "calls": 1465,
       "ok": 19,
-      "errors": 1445,
+      "errors": 1446,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T11:06:36-04:00",
+      "lastUsedAt": "2027-01-02T11:06:51-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1435,
+      "calls": 1436,
       "ok": 4,
-      "errors": 1431,
+      "errors": 1432,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T11:06:36-04:00",
+      "lastUsedAt": "2027-01-02T11:06:51-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1433,
-      "ok": 1008,
+      "calls": 1434,
+      "ok": 1009,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T11:06:36-04:00",
+      "lastUsedAt": "2027-01-02T11:06:51-04:00",
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
@@ -4185,9 +4169,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9434,
-      "ok": 1736,
-      "errors": 7698
+      "calls": 9438,
+      "ok": 1737,
+      "errors": 7701
     },
     "groq": {
       "calls": 873,
@@ -4206,7 +4190,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 34
+    "ticksInState": 36
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6526,7 +6510,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 36
     },
     {
       "id": "shelly",
@@ -6539,7 +6523,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 36
     },
     {
       "id": "milo",
@@ -6552,7 +6536,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 36
     },
     {
       "id": "coco",
@@ -6565,7 +6549,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 34
+      "ticksInState": 36
     }
   ]
 }
