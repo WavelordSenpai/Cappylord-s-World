@@ -1,9 +1,9 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "city_streets",
+  "place": "home",
   "travel": {
-    "active": true,
+    "active": false,
     "mode": "boat",
     "fromPlace": "city_streets",
     "toPlace": "home",
@@ -13,12 +13,12 @@
     "startedAtMs": 1798912182155,
     "durationMs": 30000,
     "etaMs": 1798912212155,
-    "arrivedAt": null,
-    "progress": 0,
-    "phase": "boarding",
+    "arrivedAt": "2027-01-02T13:50:12-04:00",
+    "progress": 1,
+    "phase": "arrived",
     "ticketId": "free_pv79n_8",
     "freeRide": true,
-    "landingAck": null,
+    "landingAck": "Boat docked — I have landed in Home Island at Home!",
     "seq": 8
   },
   "cityDoors": {
@@ -151,6 +151,14 @@
       "text": "Travelled from mango_tree to City Streets (City Life Island) by train.",
       "mode": "train",
       "t": "2027-01-02T13:48:57-04:00"
+    },
+    {
+      "placeId": "home",
+      "name": "Home",
+      "country": "Tunapuna, Trinidad",
+      "text": "Travelled from city_streets to Home (Tunapuna, Trinidad) by boat.",
+      "mode": "boat",
+      "t": "2027-01-02T13:50:12-04:00"
     }
   ],
   "jetLagged": false,
@@ -268,15 +276,15 @@
     "capt_cruz": {
       "id": "capt_cruz",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 3,
+      "phraseIdx": 0,
       "deflectIdx": 0,
-      "loopCount": 1,
-      "speakCount": 7,
+      "loopCount": 2,
+      "speakCount": 8,
       "talkedByCappyCount": 0,
       "seenInScene": true,
-      "repeatNoticeCount": 4,
-      "lastLine": "Keep your balance on deck, sailor! City pier comes up soon.",
-      "lastSpokeAt": "2027-01-02T11:53:04-04:00",
+      "repeatNoticeCount": 5,
+      "lastLine": "All engines humming nicely across the channel!",
+      "lastSpokeAt": "2027-01-02T13:49:57-04:00",
       "lastLocation": "onboard_boat"
     },
     "conductor_mateo": {
@@ -872,6 +880,20 @@
       "loopCount": 0,
       "isLoopRepeat": false,
       "t": "2027-01-02T13:49:27-04:00"
+    },
+    {
+      "id": "npc_myepviv8_ovbe",
+      "npcId": "capt_cruz",
+      "npcName": "Capt. Cruz",
+      "kind": "human",
+      "role": "Harbour Captain",
+      "location": "onboard_boat",
+      "speakerPrompt": "commuter_chatter",
+      "text": "All engines humming nicely across the channel!",
+      "heardQuestion": false,
+      "loopCount": 2,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T13:49:57-04:00"
     }
   ],
   "npcKnowledge": {
@@ -958,7 +980,7 @@
       }
     ]
   },
-  "autoRotationIndex": 270,
+  "autoRotationIndex": 273,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -966,8 +988,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 68,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 14301, please reduce your"
+      "ms": 87,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13436, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -975,7 +997,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 131,
+      "ms": 113,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -984,7 +1006,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 34,
+      "ms": 36,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -993,7 +1015,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 38,
+      "ms": 37,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -1002,54 +1024,62 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 32,
+      "ms": 41,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 1560,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 5556
+      "ms": 1430
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:49:42-04:00",
-  "action": "ask for free ride home",
-  "category": "explore",
-  "target": "city_streets",
+  "lastAnsweredAt": "2027-01-02T13:50:42-04:00",
+  "action": "eating crisp garden carrots",
+  "category": "eat",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 3,
-  "lastAction": "ask for free ride home",
-  "pendingSay": "Viresh, we are right here on City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. The streetlamps are glowing and yellow taxis are gliding past the crosswalks. It feels wonderfully lively here.",
-  "pendingReason": "Continuing my exploration of City Streets to check out the fountain and nearby avenue.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "lastAction": "eating crisp garden carrots",
+  "pendingSay": "Viresh, it feels so good to be back home. The house is quiet, and the garden carrots are exactly what I needed. Pico, Shelly, Milo, and Coco are all resting nearby—everyone is safe and sound.",
+  "pendingReason": "I am feeling hungry after the long travel and want to eat a fresh snack before sleeping.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, we are right here on City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. The streetlamps are glowing and yellow taxis are gliding past the crosswalks. It feels wonderfully lively here.",
+  "lastSay": "Viresh, it feels so good to be back home. The house is quiet, and the garden carrots are exactly what I needed. Pico, Shelly, Milo, and Coco are all resting nearby—everyone is safe and sound.",
   "recentSays": [
-    "Viresh, we are still on the train rolling along the coast. Pico is perched on my head, and Shelly, Milo, and Coco are resting beside me. Almost time to land!",
-    "Viresh, the train wheels keep turning with that steady clackety-clack. Pico is still perched right up here on my head, and Shelly, Milo, and Coco are resting comfortably beside me. Almost time to pull in!",
-    "Viresh, the train brakes are hissing as we pull right into the station! Pico is perched on my head, and Shelly, Milo, and Coco are right here with me. We're about to step out onto the platform.",
-    "Viresh, the train doors are sliding open and the brakes are clicking to a full stop. Pico is still perched right on my head, with Shelly, Milo, and Coco right beside me. We have officially arrived at the city platform—time to step out and look around City Streets.",
     "Train arrived — I have landed in City Life Island at City Streets! Phew, that trip made me a bit tired — I should rest soon.",
     "Viresh, the train doors have opened and I have stepped right out onto the station platform at City Streets! Pico is perched on my back, and Shelly, Milo, and Coco are resting nearby. Taxi Driver Sam is right here by his yellow cab saying 'Yellow cab ready! Hop in—where to in City Life today?' and traffic is flowing past the fountain.",
     "Viresh, we have arrived safely at City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. I'm feeling a bit tired from the trip, so I'm taking a quiet moment to rest here by the boulevard.",
-    "Viresh, we are right here on City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. The streetlamps are glowing and yellow taxis are gliding past the crosswalks. It feels wonderfully lively here."
+    "Viresh, we are right here on City Streets. Pico is resting on my back, and Shelly, Milo, and Coco are nearby. The streetlamps are glowing and yellow taxis are gliding past the crosswalks. It feels wonderfully lively here.",
+    "Viresh, we are currently riding onboard the boat back across the channel. Pico is perched on my head, and Shelly, Milo, and Coco are resting comfortably beside me as the wooden hull cuts through the turquoise waves. Capt. Cruz is at the helm calling out nicely!",
+    "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon.",
+    "Viresh, we are safely back home at the house. Pico is still right here on my back, and Shelly, Milo, and Coco are resting nearby. I'm quite tired from the journey, so I'm settling down for a quiet nap inside.",
+    "Viresh, it feels so good to be back home. The house is quiet, and the garden carrots are exactly what I needed. Pico, Shelly, Milo, and Coco are all resting nearby—everyone is safe and sound."
   ],
   "needs": {
-    "hunger": 0.775,
-    "energy": 0.912,
+    "hunger": 0.995,
+    "energy": 0.992,
     "joy": 1,
-    "curiosity": 1,
-    "chill": 0.9975,
-    "loneliness": 0.508,
+    "curiosity": 0.964,
+    "chill": 0.99,
+    "loneliness": 0.54,
     "boredom": 0
   },
   "interests": [
-    "nocturnal thermal conductivity",
     "archaeological weapon design",
     "nocturnal microclimate studies",
     "party planning",
@@ -1088,7 +1118,8 @@
     "thermal studies",
     "canvas painting",
     "map exploration",
-    "city exploration"
+    "city exploration",
+    "gardening"
   ],
   "likes": [
     "sliced fruit",
@@ -1120,30 +1151,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T13:41:42-04:00",
-      "place": "home",
-      "action": "eat crisp garden carrots",
-      "reflection": "I am feeling hungry and stuck without coins for the journey, but sitting by the pond with my friends helps me think clearly.",
-      "learned": "Eating crisp carrots at home helps me regain energy when I am feeling hungry and low on coins.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T13:41:57-04:00",
-      "place": "home",
-      "action": "rest quietly at home",
-      "reflection": "I am resting at home with Pico on my back, watching the quiet evening shadows settle over the Pond while thinking about how to handle our coin balance for the city journey.",
-      "learned": "home: Resting inside the quiet teak house helps restore energy and peace after long travels.",
-      "curiosityQuestion": "How can I secure passage or earn coins for the trip to City Streets?"
-    },
-    {
-      "t": "2027-01-02T13:42:12-04:00",
-      "place": "home",
-      "action": "nibble crisp garden carrots",
-      "reflection": "I am back home at the teak house with Pico on my back, enjoying a quiet moment after my travels while thinking about my coin balance.",
-      "learned": "Eating crisp carrots at home helps me regain energy when I am feeling hungry and low on coins.",
-      "curiosityQuestion": null
-    },
     {
       "t": "2027-01-02T13:42:42-04:00",
       "place": "barrel_den",
@@ -1359,6 +1366,30 @@
       "reflection": "Arrived at City Streets. Surrounded by streetlamps, yellow taxis, and my animal friends resting beside me.",
       "learned": "City Streets features glowing streetlamps, crosswalks, moving yellow taxis, and Taxi Driver Sam at the taxi stand.",
       "curiosityQuestion": "What sounds do the fountain and the evening traffic make together?"
+    },
+    {
+      "t": "2027-01-02T13:49:57-04:00",
+      "place": "city_streets",
+      "action": "riding calmly onboard boat",
+      "reflection": "Currently aboard the boat making our way across the channel with Pico, Shelly, Milo, and Coco.",
+      "learned": "The boat ride offers a steady wooden hull vibration and a cool sea breeze.",
+      "curiosityQuestion": "What will the tide feel like when we finally dock back home?"
+    },
+    {
+      "t": "2027-01-02T13:50:27-04:00",
+      "place": "home",
+      "action": "resting inside home quietly",
+      "reflection": "Just docked back home after our city adventure. Feeling quite tired, so I want to rest inside.",
+      "learned": "Returning home after traveling brings a deep sense of relief and quiet comfort.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:50:42-04:00",
+      "place": "home",
+      "action": "eating crisp garden carrots",
+      "reflection": "Home feels so steady after the city rush. My friends are all here and calm; it is a good night to recharge.",
+      "learned": "Traveling is exciting, but nothing beats the quiet relief of coming back to my own island home.",
+      "curiosityQuestion": "I wonder if I can grow a garden at City Life Island like I have here?"
     }
   ],
   "creatorAsks": [
@@ -4437,8 +4468,8 @@
       "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
-  "openQuestion": "What sounds do the fountain and the evening traffic make together?",
-  "lastReflection": "Arrived at City Streets. Surrounded by streetlamps, yellow taxis, and my animal friends resting beside me.",
+  "openQuestion": "I wonder if I can grow a garden at City Life Island like I have here?",
+  "lastReflection": "Home feels so steady after the city rush. My friends are all here and calm; it is a good night to recharge.",
   "wants": [
     {
       "id": "w2",
@@ -4746,30 +4777,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "riding onboard the train",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2027-01-02T13:46:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "observing the approaching city",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2027-01-02T13:46:57-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "listening to the train rhythm",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2027-01-02T13:47:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "riding the coastal train",
       "category": "explore",
@@ -4832,6 +4842,27 @@
       "target": "city_streets",
       "t": "2027-01-02T13:49:42-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "riding calmly onboard boat",
+      "category": "explore",
+      "target": "city_streets",
+      "t": "2027-01-02T13:49:57-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "resting inside home quietly",
+      "category": "sleep",
+      "target": "home",
+      "t": "2027-01-02T13:50:27-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "eating crisp garden carrots",
+      "category": "eat",
+      "target": "home",
+      "t": "2027-01-02T13:50:42-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -4847,7 +4878,7 @@
     "food_court": 174,
     "mango_tree": 181,
     "boat_dock": 233,
-    "home": 176,
+    "home": 179,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3,
@@ -4869,8 +4900,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 766,
-    "totalGeminiCalls": 3189,
+    "geminiCallsToday": 769,
+    "totalGeminiCalls": 3192,
     "refusedCount": 134,
     "fallbackCount": 877,
     "dreamsCount": 0,
@@ -4879,11 +4910,11 @@
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3285
+    "totalTicks": 3289
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798912182155,
+    "lastGeminiCallMs": 1798912242159,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4906,24 +4937,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:49:29-04:00",
+  "lastSavedAt": "2027-01-02T13:49:48-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 441,
+      "calls": 444,
       "ok": 0,
-      "errors": 441,
+      "errors": 444,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 14301, please reduce your",
-      "lastUsedAt": "2027-01-02T13:49:42-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13436, please reduce your",
+      "lastUsedAt": "2027-01-02T13:50:42-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4947,53 +4978,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 262,
+      "calls": 265,
       "ok": 4,
-      "errors": 258,
+      "errors": 261,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:42-04:00",
+      "lastUsedAt": "2027-01-02T13:50:42-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 258,
+      "calls": 261,
       "ok": 2,
-      "errors": 256,
+      "errors": 259,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:42-04:00",
+      "lastUsedAt": "2027-01-02T13:50:42-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 256,
+      "calls": 259,
       "ok": 0,
-      "errors": 256,
+      "errors": 259,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:42-04:00",
+      "lastUsedAt": "2027-01-02T13:50:42-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 256,
+      "calls": 259,
       "ok": 0,
-      "errors": 256,
+      "errors": 259,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:49:42-04:00",
+      "lastUsedAt": "2027-01-02T13:50:42-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2428,
-      "ok": 868,
-      "errors": 1560,
+      "calls": 2431,
+      "ok": 870,
+      "errors": 1561,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T13:49:42-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T13:50:42-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -5037,13 +5068,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1501,
-      "ok": 1074,
+      "calls": 1502,
+      "ok": 1075,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:47:42-04:00",
+      "lastUsedAt": "2027-01-02T13:50:42-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -5079,25 +5110,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1306,
+      "calls": 1309,
       "ok": 0,
-      "errors": 1306,
+      "errors": 1309,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 1038,
+      "calls": 1050,
       "ok": 6,
-      "errors": 1032,
+      "errors": 1044,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9853,
-      "ok": 2007,
-      "errors": 7846,
+      "calls": 9857,
+      "ok": 2010,
+      "errors": 7847,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -5131,14 +5162,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "city_streets",
-    "x": 0.7,
-    "z": 0.9,
-    "behavior": "perched_head",
-    "perchTarget": "head",
-    "doing": "perched still on Cappy's head onboard the boat",
-    "mood": "curious",
-    "ticksInState": 0
+    "place": "home",
+    "x": 0,
+    "z": -9.3,
+    "behavior": "perched_back",
+    "perchTarget": "back",
+    "doing": "resting completely still on Cappy's back",
+    "mood": "sleepy",
+    "ticksInState": 3
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -8317,53 +8348,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "city_streets",
-      "x": 0.7,
-      "z": 0.9,
-      "behavior": "perched_head",
-      "perchTarget": "head",
-      "doing": "perched still on Cappy's head onboard the boat",
-      "mood": "curious",
-      "ticksInState": 0
+      "place": "home",
+      "x": 0,
+      "z": -9.3,
+      "behavior": "perched_back",
+      "perchTarget": "back",
+      "doing": "resting completely still on Cappy's back",
+      "mood": "sleepy",
+      "ticksInState": 3
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "city_streets",
-      "x": 0.4,
-      "z": -1,
+      "place": "home",
+      "x": -0.1,
+      "z": -11.9,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "tucked gently inside shell nearby",
+      "mood": "sleepy",
+      "ticksInState": 3
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "city_streets",
-      "x": -0.8,
-      "z": 0.8,
+      "place": "home",
+      "x": -2,
+      "z": -9.2,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "curled up calmly beside Cappy",
+      "mood": "sleepy",
+      "ticksInState": 3
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "city_streets",
-      "x": -0.8,
-      "z": -0.8,
+      "place": "home",
+      "x": -1.9,
+      "z": -11.5,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "riding calmly onboard the boat beside Cappy",
-      "mood": "curious",
-      "ticksInState": 0
+      "doing": "resting softly near Cappy",
+      "mood": "sleepy",
+      "ticksInState": 3
     }
   ],
   "emergencyMealsUsed": {},
