@@ -669,7 +669,7 @@
       }
     ]
   },
-  "autoRotationIndex": 28,
+  "autoRotationIndex": 29,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -677,8 +677,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 65,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12528, please reduce your"
+      "ms": 69,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12486, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -695,7 +695,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 91,
+      "ms": 151,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http"
     },
     {
@@ -704,7 +704,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 823,
+      "ms": 994,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr"
     },
     {
@@ -713,47 +713,56 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 200,
-      "ms": 20002,
+      "ms": 20001,
       "error": "invalid_api_json: The operation was aborted due to timeout"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 999,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 7785
+      "ms": 17779
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T12:43:26-04:00",
-  "action": "sleep on indoor woven bed",
-  "category": "sleep",
+  "lastAnsweredAt": "2027-01-02T12:44:26-04:00",
+  "action": "eating fruit bowl snack",
+  "category": "eat",
   "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "sleep on indoor woven bed",
-  "pendingSay": "Viresh, I'm safely tucked inside my home now. The bed is warm, Pico is still resting on my back, and the sound of the Pond outside is so soothing. Chill wavelord energy, copy that.",
-  "pendingReason": "Resting inside Home after the long journey and meal to recover fully.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 3,
+  "lastAction": "eating fruit bowl snack",
+  "pendingSay": "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy.",
+  "pendingReason": "I wanted to finish my snack and stay near my friends while they sleep.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, I'm safely tucked inside my home now. The bed is warm, Pico is still resting on my back, and the sound of the Pond outside is so soothing. Chill wavelord energy, copy that.",
+  "lastSay": "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy.",
   "recentSays": [
-    "I will walk to the Pond to enjoy the water and rest.",
     "Viresh, floating right here in the emerald Pond feels incredible after the cold bite of Frosthaven. Pico is still dozing right on my back, and the water is warm and calm. Chill wavelord energy, copy that.",
     "Viresh, the water here at the Pond feels wonderful. Pico is still dozing right on my back, and the night air is warm and still. Chill wavelord energy, copy that.",
     "Viresh, the emerald water has washed away the Frosthaven chill, and Pico is still comfortably perched on my back like a little yellow anchor. I'm feeling the wavelord energy returning, but my belly is starting to rumble again. I can smell the sweet scents of the market stalls drifting over from the south, so I'm going to mosey over there and see what's ripe. Load it, snack hunt!",
     "Viresh, my belly's been rumbling since the boat docked and there's a fruit bowl just ahead at the stalls. Pico is still dozing on my back, Shelly and Milo and Coco are curled up nearby, so I'll grab a ripe mango quiet as I can and let the night settle. Chill wavelord energy, copy that.",
     "Viresh, the fruit here at the market is exactly what I needed. It's so good to be home where the air is warm and sweet. Pico, Shelly, Milo, and Coco are all resting peacefully, and I'm just going to enjoy this mango quietly. Chill wavelord energy, copy that.",
     "Viresh, the fruit was perfect. I'm feeling content and heavy-lidded now. I'm going to drift into my own home and rest on my favorite woven bed. Copy that, Home-bound.",
-    "Viresh, I'm safely tucked inside my home now. The bed is warm, Pico is still resting on my back, and the sound of the Pond outside is so soothing. Chill wavelord energy, copy that."
+    "Viresh, I'm safely tucked inside my home now. The bed is warm, Pico is still resting on my back, and the sound of the Pond outside is so soothing. Chill wavelord energy, copy that.",
+    "Viresh, the fruit bowl inside my home is so comforting tonight. After the cold of Frosthaven, this warmth feels like a dream. Pico, Shelly, Milo, and Coco are all so quiet and still, just breathing in the island night. It feels good to be exactly where I belong. Chill wavelord energy."
   ],
   "needs": {
-    "hunger": 0.985,
+    "hunger": 1,
     "energy": 0.984,
-    "joy": 0.99,
+    "joy": 1,
     "curiosity": 0.94,
     "chill": 0.98,
     "loneliness": 0.104,
@@ -831,14 +840,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:44:32-04:00",
-      "place": "andes_ridge",
-      "action": "resting on alpine timber lodge porch",
-      "reflection": "Pico is still deeply asleep on my back while the mountain air carries a quiet pine scent.",
-      "learned": "Mountain pine shade maintains a remarkably steady thermal baseline under clear night skies.",
-      "curiosityQuestion": "I wonder if the pine needles here hold the evening frost longer than our island palms do."
-    },
     {
       "t": "2027-01-02T10:45:02-04:00",
       "place": "andes_ridge",
@@ -1070,6 +1071,14 @@
       "reflection": "Being back in my own home with a full belly and my friends resting nearby feels like true peace after the cold.",
       "learned": "A warm home and a full food bowl are the ultimate cure for a long, freezing journey.",
       "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T12:44:26-04:00",
+      "place": "home",
+      "action": "eating fruit bowl snack",
+      "reflection": "My belly is satisfied, the air is warm, and for the first time in a while, everyone is resting peacefully without the bite of winter.",
+      "learned": "A warm home and a full food bowl are the ultimate cure for a long, freezing journey.",
+      "curiosityQuestion": "What is the most relaxing sound to drift off to sleep for you, Viresh?"
     }
   ],
   "creatorAsks": [
@@ -3753,8 +3762,8 @@
       "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
-  "openQuestion": "What kind of island rhythm draws a crowd at Busker Corner?",
-  "lastReflection": "Being back in my own home with a full belly and my friends resting nearby feels like true peace after the cold.",
+  "openQuestion": "What is the most relaxing sound to drift off to sleep for you, Viresh?",
+  "lastReflection": "My belly is satisfied, the air is warm, and for the first time in a while, everyone is resting peacefully without the bite of winter.",
   "wants": [
     {
       "id": "w2",
@@ -3999,13 +4008,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "rest inside Home",
-      "category": "rest",
-      "target": "home",
-      "t": "2027-01-02T12:34:11-04:00",
-      "by": "fallback (openrouter failed: OpenRouter (openrouter/free) failed status=200 (invalid_api_json: The operation was aborted due to timeout) -> OpenRouter)"
-    },
-    {
       "action": "curl up on cushions",
       "category": "sleep",
       "target": "barrel_den",
@@ -4081,6 +4083,13 @@
       "target": "home",
       "t": "2027-01-02T12:43:26-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "eating fruit bowl snack",
+      "category": "eat",
+      "target": "home",
+      "t": "2027-01-02T12:44:26-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -4096,7 +4105,7 @@
     "food_court": 159,
     "mango_tree": 160,
     "boat_dock": 215,
-    "home": 163,
+    "home": 164,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4154,24 +4163,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:41:20-04:00",
+  "lastSavedAt": "2027-01-02T12:45:26-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 199,
+      "calls": 200,
       "ok": 0,
-      "errors": 199,
+      "errors": 200,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12528, please reduce your",
-      "lastUsedAt": "2027-01-02T12:43:26-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12486, please reduce your",
+      "lastUsedAt": "2027-01-02T12:44:26-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4195,53 +4204,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 20,
+      "calls": 21,
       "ok": 4,
-      "errors": 16,
+      "errors": 17,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:43:26-04:00",
+      "lastUsedAt": "2027-01-02T12:44:26-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 16,
+      "calls": 17,
       "ok": 2,
-      "errors": 14,
+      "errors": 15,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: http",
-      "lastUsedAt": "2027-01-02T12:43:26-04:00",
+      "lastUsedAt": "2027-01-02T12:44:26-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 14,
+      "calls": 15,
       "ok": 0,
-      "errors": 14,
+      "errors": 15,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openr",
-      "lastUsedAt": "2027-01-02T12:43:26-04:00",
+      "lastUsedAt": "2027-01-02T12:44:26-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 14,
+      "calls": 15,
       "ok": 0,
-      "errors": 14,
+      "errors": 15,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "invalid_api_json: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T12:43:26-04:00",
+      "lastUsedAt": "2027-01-02T12:44:26-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2186,
+      "calls": 2187,
       "ok": 690,
-      "errors": 1496,
+      "errors": 1497,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T12:43:26-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T12:44:26-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4285,13 +4294,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1437,
-      "ok": 1012,
+      "calls": 1438,
+      "ok": 1013,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T12:42:11-04:00",
+      "lastUsedAt": "2027-01-02T12:44:26-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4327,25 +4336,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1064,
+      "calls": 1065,
       "ok": 0,
-      "errors": 1064,
+      "errors": 1065,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 70,
+      "calls": 74,
       "ok": 6,
-      "errors": 64,
+      "errors": 68,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9542,
-      "ok": 1766,
-      "errors": 7776,
+      "calls": 9544,
+      "ok": 1767,
+      "errors": 7777,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
