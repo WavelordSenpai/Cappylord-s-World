@@ -625,8 +625,16 @@
       }
     ]
   },
-  "autoRotationIndex": 13,
+  "autoRotationIndex": 14,
   "lastAttempts": [
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "keyName": "GROQ_API_KEY",
+      "ok": false,
+      "status": 0,
+      "error": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255."
+    },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
@@ -636,15 +644,15 @@
     }
   ],
   "lastFallbackReason": "llm_error(refused:must_move_away_from:frosthaven)",
-  "lastAnsweredAt": "2027-01-02T11:05:51-04:00",
-  "action": "grab food",
+  "lastAnsweredAt": "2027-01-02T11:06:06-04:00",
+  "action": "snack on fruit",
   "category": "eat",
   "target": "frosthaven",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 3,
-  "lastAction": "grab food",
+  "lastAction": "snack on fruit",
   "pendingSay": "...",
   "pendingReason": "llm_error(refused:must_move_away_from:frosthaven): hunger low",
   "pendingBy": "fallback (llm_error(refused:must_move_away_from:frosthaven))",
@@ -3872,13 +3880,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "look around carefully",
-      "category": "explore",
-      "target": "frosthaven",
-      "t": "2027-01-02T11:02:06-04:00",
-      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
-    },
-    {
       "action": "pause and observe",
       "category": "rest",
       "target": "frosthaven",
@@ -3954,6 +3955,13 @@
       "target": "frosthaven",
       "t": "2027-01-02T11:05:51-04:00",
       "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
+    },
+    {
+      "action": "snack on fruit",
+      "category": "eat",
+      "target": "frosthaven",
+      "t": "2027-01-02T11:06:06-04:00",
+      "by": "fallback (llm_error(refused:must_move_away_from:frosthaven))"
     }
   ],
   "placeVisits": {
@@ -3992,8 +4000,8 @@
     "geminiCallsDate": "2027-01-02",
     "geminiCallsToday": 215,
     "totalGeminiCalls": 2638,
-    "refusedCount": 92,
-    "fallbackCount": 563,
+    "refusedCount": 93,
+    "fallbackCount": 564,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
@@ -4027,7 +4035,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:51:01-04:00",
+  "lastSavedAt": "2027-01-02T11:06:07-04:00",
   "lastSaveOk": true,
   "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:frosthaven",
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -4038,13 +4046,13 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2147,
-      "ok": 663,
+      "calls": 2148,
+      "ok": 664,
       "errors": 1484,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T11:05:51-04:00",
+      "lastUsedAt": "2027-01-02T11:06:06-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4098,13 +4106,13 @@
       "statsDate": "2027-01-02"
     },
     "openai/gpt-oss-120b": {
-      "calls": 6,
+      "calls": 7,
       "ok": 0,
-      "errors": 6,
+      "errors": 7,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T11:05:36-04:00",
+      "lastUsedAt": "2027-01-02T11:06:06-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4130,14 +4138,14 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9424,
-      "ok": 1733,
+      "calls": 9425,
+      "ok": 1734,
       "errors": 7691
     },
     "groq": {
-      "calls": 871,
+      "calls": 872,
       "ok": 0,
-      "errors": 871
+      "errors": 872
     }
   },
   "friend": {
