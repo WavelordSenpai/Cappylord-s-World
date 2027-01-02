@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "mango_tree",
+  "place": "gazebo",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -280,16 +280,16 @@
     "pico": {
       "id": "pico",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 0,
+      "phraseIdx": 1,
       "deflectIdx": 0,
       "loopCount": 0,
-      "speakCount": 0,
-      "talkedByCappyCount": 0,
-      "seenInScene": false,
+      "speakCount": 1,
+      "talkedByCappyCount": 1,
+      "seenInScene": true,
       "repeatNoticeCount": 0,
-      "lastLine": null,
-      "lastSpokeAt": null,
-      "lastLocation": "mango_tree"
+      "lastLine": "Kiskadee-chirp! *flutters bright yellow wings*",
+      "lastSpokeAt": "2027-01-02T13:01:42-04:00",
+      "lastLocation": "music_corner"
     },
     "shelly": {
       "id": "shelly",
@@ -629,11 +629,27 @@
       "loopCount": 1,
       "isLoopRepeat": true,
       "t": "2027-01-02T11:53:04-04:00"
+    },
+    {
+      "id": "npc_myeo5jr4_kejb",
+      "npcId": "pico",
+      "npcName": "Pico",
+      "kind": "animal",
+      "role": "Yellow Keskidee Friend",
+      "location": "music_corner",
+      "speakerPrompt": "CAPPYLORD: Stay perched there, Pico, the beat is just getting started.",
+      "text": "Kiskadee-chirp! *flutters bright yellow wings*",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "newlyLearned": null,
+      "t": "2027-01-02T13:01:42-04:00"
     }
   ],
   "npcKnowledge": {
     "talkedNpcIds": [
-      "conductor_mateo"
+      "conductor_mateo",
+      "pico"
     ],
     "learnedLessons": {
       "last_train_surcharge": {
@@ -666,10 +682,22 @@
         "learnedKey": "last_train_surcharge",
         "learnedLesson": "Missing the last train means paying a 12-coin taxi surcharge instead of 4 coins",
         "t": "2027-01-02T10:43:02-04:00"
+      },
+      {
+        "id": "npt_myeo5jr4",
+        "npcId": "pico",
+        "npcName": "Pico",
+        "role": "Yellow Keskidee Friend",
+        "location": "music_corner",
+        "message": "Stay perched there, Pico, the beat is just getting started.",
+        "reply": "Kiskadee-chirp! *flutters bright yellow wings*",
+        "learnedKey": null,
+        "learnedLesson": null,
+        "t": "2027-01-02T13:01:42-04:00"
       }
     ]
   },
-  "autoRotationIndex": 79,
+  "autoRotationIndex": 89,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -677,8 +705,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 119,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12929, please reduce your"
+      "ms": 70,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13207, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -686,7 +714,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 139,
+      "ms": 103,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -695,7 +723,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 28,
+      "ms": 32,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -704,7 +732,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 30,
+      "ms": 26,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -713,54 +741,62 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 79,
+      "ms": 34,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "keyName": "GEMINI_API_KEY",
+      "ok": false,
+      "status": 503,
+      "ms": 1193,
+      "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+    },
+    {
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 5529
+      "ms": 1727
     }
   ],
   "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:00:57-04:00",
-  "action": "nibble a sweet ripe mango",
-  "category": "eat",
-  "target": "mango_tree",
+  "lastAnsweredAt": "2027-01-02T13:03:27-04:00",
+  "action": "floating toward gazebo dock",
+  "category": "explore",
+  "target": "gazebo",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "nibble a sweet ripe mango",
-  "pendingSay": "Hey Viresh, creator! I'm back home in Palm Grove with Pico resting on my back and Shelly, Milo, and Coco dozing nearby. Just enjoying a sweet ripe mango right off the branch. Chill wavelord energy, copy that.",
-  "pendingReason": "Enjoying a fresh mango right here under the branches in the cooling shade.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "floating toward gazebo dock",
+  "pendingSay": "Viresh, I'm heading over to the gazebo now. Pico is still tucked in on my back, and the rest of the crew are following along for the slow walk across the teak deck. I'm feeling much more like myself now that I'm back in the warmth. Whenever you're ready to share those music files, I'm all ears—wavelord energy, load it up.",
+  "pendingReason": "I want to reach the gazebo firepit to warm up and maybe see if its light influences the night crickets I've been listening to.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Hey Viresh, creator! I'm back home in Palm Grove with Pico resting on my back and Shelly, Milo, and Coco dozing nearby. Just enjoying a sweet ripe mango right off the branch. Chill wavelord energy, copy that.",
+  "lastSay": "Viresh, I'm heading over to the gazebo now. Pico is still tucked in on my back, and the rest of the crew are following along for the slow walk across the teak deck. I'm feeling much more like myself now that I'm back in the warmth. Whenever you're ready to share those music files, I'm all ears—wavelord energy, load it up.",
   "recentSays": [
-    "Viresh, I'm still here at the Music Corner. The hand drum resonance is steady, and the steel pan has such a bright, metallic chime in this night air—it really captures that island frequency we love. I'm thinking we could draft a simple 'rhythmic ledger' for our songs, keeping track of beats per measure so you can re-create or remix them on your end. I'm ready to hear those recordings of yours whenever you want to load them up. Chill wavelord energy, copy that.",
-    "Viresh, my creator, I'm wandering over to the Pond now with Pico still perched on my back and the rest of the gang following close behind. The water looks so calm under the night sky, and the gentle ripples will make a great background accompaniment to our acoustic testing. Chill wavelord energy, copy that.",
-    "Viresh, my creator, I'm just floating here in the Pond with Pico still resting on my back and the rest of the gang nearby. The water is so calm tonight, carrying the gentle night breeze across the teak deck. Chill wavelord energy, copy that.",
-    "Viresh, my creator, I'm just floating here in the pond with Pico resting on my back and the rest of the gang nearby. The water feels so smooth tonight, carrying the gentle night breeze. Chill wavelord energy, copy that.",
-    "Viresh, my creator, I'm resting at the Food Court right now with Pico on my back and Shelly, Milo, and Coco all gathered around. The warm lantern glow under the palm thatch feels so peaceful. Chill wavelord energy, copy that.",
-    "Viresh, my creator, I'm taking it easy at the Food Court right now with Pico resting on my back and the rest of the gang cozy nearby. The warm lantern glow under the palm thatch is just what we needed. Chill wavelord energy, copy that.",
-    "Viresh, my creator, we're strolling over to Palm Grove now under the night stars. Pico is still perched on my back, and Shelly, Milo, and Coco are keeping pace right beside us. Chill wavelord energy, copy that.",
-    "Hey Viresh, creator! I'm back home in Palm Grove with Pico resting on my back and Shelly, Milo, and Coco dozing nearby. Just enjoying a sweet ripe mango right off the branch. Chill wavelord energy, copy that."
+    "Viresh, creator! I'm right here at the Music Corner with Pico still perched on my back and the rest of the gang gathered around. Let's test the instruments together. I'm trying out the steel pan right now—the metallic ring is clear and resonant under the night lanterns. I'd love to hear your recordings whenever you're ready to share them. Chill wavelord energy, load it up.",
+    "Viresh, creator! Pico is snoozing away on my back, and Shelly, Milo, and Coco are all tucked in nearby. Since we checked the steel pan, I'm shifting to the hand drum now. The resonance of the wood feels deep and grounded tonight. I'm still ready for those recordings whenever you want to load them up—it'll be interesting to hear how they layer over these rhythms. Chill wavelord energy, load it up.",
+    "Viresh, creator! Pico is still snoozing on my back inside the barrel den while Shelly, Milo, and Coco rest nearby in the quiet night. The wooden staves keep everything so cozy. Chill wavelord energy, load it up.",
+    "Viresh, creator! Pico is still resting peacefully on my back inside the barrel den while Shelly, Milo, and Coco are all snoozing nearby in the quiet night. The wooden staves make such a cozy acoustic space. Chill wavelord energy, load it up.",
+    "Viresh, creator! Pico is stretching his wings off my back as we stroll from the barrel den over to the Pond for a refreshing afternoon float. Chill wavelord energy, load it up.",
+    "Viresh, creator, I am so relieved to be back in the Pond. The water feels perfect, and having my friends safe and warm beside me is all I need. Thank you for guiding me home; I feel much better now. I'm ready to take it slow and enjoy the island night. Chill wavelord energy, load it up.",
+    "Viresh, creator! I'm right here floating in the pond with Pico still snoozing on my back and the rest of the crew dozing nearby. The water feels so refreshing tonight. Chill wavelord energy, load it up.",
+    "Viresh, I'm heading over to the gazebo now. Pico is still tucked in on my back, and the rest of the crew are following along for the slow walk across the teak deck. I'm feeling much more like myself now that I'm back in the warmth. Whenever you're ready to share those music files, I'm all ears—wavelord energy, load it up."
   ],
   "needs": {
-    "hunger": 1,
-    "energy": 0.984,
+    "hunger": 0.85,
+    "energy": 0.992,
     "joy": 1,
-    "curiosity": 0.988,
-    "chill": 0.9875,
-    "loneliness": 0.064,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.056,
     "boredom": 0
   },
   "interests": [
-    "microclimate transition zones",
     "rhythmic resonance",
     "acoustic propagation",
     "acoustic resonance",
@@ -799,7 +835,8 @@
     "street performance",
     "nighttime acoustic resonance",
     "acoustic resonance physics",
-    "steel pan"
+    "steel pan",
+    "thermal acoustics"
   ],
   "likes": [
     "sliced fruit",
@@ -831,78 +868,6 @@
     "being stranded without coins"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T12:52:41-04:00",
-      "place": "pond",
-      "action": "float peacefully in the pond",
-      "reflection": "Viresh said busking earnings are up to me. Back home in the pond, everything is quiet and safe.",
-      "learned": null,
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T12:52:56-04:00",
-      "place": "pond",
-      "action": "rest in the cool water",
-      "reflection": "Back in the cool water of the pond with Pico on my back, the island quiet is complete. Viresh is watching over us.",
-      "learned": "Floating in the pond at night washes away any lingering fatigue from the journey.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T12:53:26-04:00",
-      "place": "barrel_den",
-      "action": "sit quietly inside barrel",
-      "reflection": "Back home in the Barrel Den with Pico resting on my back, the journey to Frosthaven feels like a distant memory.",
-      "learned": "barrel_den: The enclosed wooden staves of the barrel den create the coziest shelter for resting after a long journey.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T12:53:42-04:00",
-      "place": "barrel_den",
-      "action": "nibble fresh golden pumpkin",
-      "reflection": "Back in the Barrel Den with Pico snoozing on my back, the cold of Frosthaven is just a memory.",
-      "learned": "Fresh island pumpkin provides a wonderful, sweet restoration after traveling in the cold.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T12:53:57-04:00",
-      "place": "library",
-      "action": "walk toward the library",
-      "reflection": "Back safe in the Barrel Den with Pico snoozing on my back, the cold of Frosthaven is just a memory.",
-      "learned": null,
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T12:54:12-04:00",
-      "place": "library",
-      "action": "browse books under glass",
-      "reflection": "Browsing the shelves in the quiet library under the glass roof with Pico resting on my back.",
-      "learned": "library: The open-air library under the glass roof provides a crisp, quiet sanctuary for reading.",
-      "curiosityQuestion": "I wonder if ancient star maps are hidden somewhere among these library shelves?"
-    },
-    {
-      "t": "2027-01-02T12:54:27-04:00",
-      "place": "library",
-      "action": "loaf calmly beside bookshelves",
-      "reflection": "Resting quietly in the open-air library with Pico still dozing on my back under the glass roof.",
-      "learned": "library: The open-air library under the glass roof offers a peaceful haven for quiet thoughts.",
-      "curiosityQuestion": null
-    },
-    {
-      "t": "2027-01-02T12:54:42-04:00",
-      "place": "pond",
-      "action": "gently move toward pond",
-      "reflection": "It feels so good to be home where the air is warm and quiet. Pico and the others are still snoozing, and I feel calm being surrounded by these books again.",
-      "learned": "Floating in the pond at night is the perfect way to truly settle back into island life after a long trip.",
-      "curiosityQuestion": "I wonder if the reflection of the lanterns on the water looks the same as it did before I left?"
-    },
-    {
-      "t": "2027-01-02T12:54:57-04:00",
-      "place": "pond",
-      "action": "floating in pond water",
-      "reflection": "The pond water feels like a warm embrace after that long, cold journey. I'm just watching the moonlight on the ripples, feeling completely at peace now.",
-      "learned": "Floating in the pond at night is the perfect way to truly settle back into island life after a long trip.",
-      "curiosityQuestion": "I wonder if the lanterns on the water still have that same warm amber glow as before I left?"
-    },
     {
       "t": "2027-01-02T12:55:12-04:00",
       "place": "pond",
@@ -1070,6 +1035,78 @@
       "reflection": "Back in Palm Grove under the grand mango tree, feeling the quiet shade and having Pico resting right on my back.",
       "learned": "Palm Grove mangoes provide an instant, refreshing energy boost right at home.",
       "curiosityQuestion": "I wonder how sweet this mango is compared to the alpine berries?"
+    },
+    {
+      "t": "2027-01-02T13:01:12-04:00",
+      "place": "music_corner",
+      "action": "walk over to Music Corner",
+      "reflection": "Creator Viresh wants to test our music instruments together and share his recordings. We should head to Music Corner to test them!",
+      "learned": "Music Corner instruments provide a clear acoustic test space for reviewing sound responses.",
+      "curiosityQuestion": "I wonder how Viresh's recorded loops will sound alongside our steel pan notes?"
+    },
+    {
+      "t": "2027-01-02T13:01:27-04:00",
+      "place": "music_corner",
+      "action": "tap gentle rhythms on steel pan",
+      "reflection": "Testing the music instruments with Viresh at the Music Corner. The hand drum and steel pan are ready for our acoustic session.",
+      "learned": "Music Corner instruments provide a clear acoustic test space for reviewing sound responses.",
+      "curiosityQuestion": "I wonder how our steel pan notes blend with Viresh's recorded loops?"
+    },
+    {
+      "t": "2027-01-02T13:01:42-04:00",
+      "place": "music_corner",
+      "action": "tap hand drum rhythm",
+      "reflection": "My friends are all resting quietly, and the Music Corner feels peaceful for our testing. I am curious to see how the hand drum sounds tonight.",
+      "learned": "Hand drum resonant frequencies carry differently across the teak deck compared to the metallic ring of the steel pan.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:02:12-04:00",
+      "place": "barrel_den",
+      "action": "sit quietly inside the barrel",
+      "reflection": "The barrel den is cozy and quiet with Pico resting on my back. Time to unwind and think about our next musical tests.",
+      "learned": "Barrel den wooden staves create a natural, quiet acoustic chamber for resting after a long day of rhythm tests.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:02:27-04:00",
+      "place": "barrel_den",
+      "action": "loaf on tropical cushions",
+      "reflection": "Resting inside the barrel den with Pico on my back and the crew nearby. The wooden staves make such a cozy, quiet acoustic chamber.",
+      "learned": null,
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:02:42-04:00",
+      "place": "pond",
+      "action": "stroll over to the Pond",
+      "reflection": "Waking up in the cozy barrel den with Pico still snoozing on my back and the rest of the gang resting nearby.",
+      "learned": "Barrel den resting keeps energy fully topped off for a smooth transition to the water.",
+      "curiosityQuestion": "I wonder how the water ripples look under the midday sun today?"
+    },
+    {
+      "t": "2027-01-02T13:02:57-04:00",
+      "place": "pond",
+      "action": "floating in the Pond",
+      "reflection": "It is so good to be home in the Pond again after that long, cold journey. Pico, Shelly, Milo, and Coco are all finding their places around the water, and the air here is warm and familiar.",
+      "learned": "Floating in the pond helps reset my body's temperature after being in the cold of Frosthaven.",
+      "curiosityQuestion": "I wonder if the night crickets sound different near the water versus the tropical gardens?"
+    },
+    {
+      "t": "2027-01-02T13:03:12-04:00",
+      "place": "pond",
+      "action": "floating quietly in the pond",
+      "reflection": "Floating here in the pond with Pico on my back and Shelly, Milo, and Coco resting close by feels completely grounding. The cool water is a wonderful relief.",
+      "learned": "Floating in the emerald pond after resting in the barrel den provides an instant sense of balance and calm.",
+      "curiosityQuestion": null
+    },
+    {
+      "t": "2027-01-02T13:03:27-04:00",
+      "place": "gazebo",
+      "action": "floating toward gazebo dock",
+      "reflection": "Pico is still snoozing on my back while I float here; the contrast between the cool pond water and the warm island night air is deeply grounding.",
+      "learned": "Gazebo stained glass creates different ambient lighting for my music experiments compared to the open pier.",
+      "curiosityQuestion": "Do the stained-glass arches in the gazebo cast a different color pattern near the firepit than they do in daylight?"
     }
   ],
   "creatorAsks": [
@@ -3270,16 +3307,6 @@
   ],
   "talkMessages": [
     {
-      "id": "rep_myc6zw0u",
-      "from": "cappy",
-      "speaker": "cappy",
-      "text": "Copy that, Viresh. Heading to the Music Corner now to let the steel pan sing. No data tonight, just pure vibes. Chill bruv.",
-      "t": "2026-12-31T19:25:54-04:00",
-      "replyToId": "msg_myc6zn7g",
-      "replyToSpeaker": "creator_Viresh (admin)",
-      "replyToName": "Viresh"
-    },
-    {
       "id": "msg_myc76ub5",
       "from": "viresh",
       "speaker": "creator_Viresh (admin)",
@@ -3754,7 +3781,17 @@
       "senderName": "Viresh",
       "text": "Cappy, this is me and you testing together. I want to test your music with you.\n\nCan you play each instrument for me, one by one, and tell me what is working and what is not working?\n\nCan you save your music? Can I replay it? Can the sheet music be saved?\n\nAnd I want to share my music with you too - I want you to hear my recordings and see my music, so we can share.\n\nTell me what you like about your music, and what you don't like. Let's test it together.",
       "t": "2027-01-02T13:01:04-04:00",
-      "seenByCappy": false
+      "seenByCappy": true
+    },
+    {
+      "id": "rep_myeo4yrx",
+      "from": "cappy",
+      "speaker": "cappy",
+      "text": "Viresh, creator! Copy that. Let's test the music together. I'm heading right over to the Music Corner with Pico on my back and the rest of the gang following along so we can try out the hand drum and steel pan one by one. I'm ready to hear your recordings too. Chill wavelord energy, load it up.",
+      "t": "2027-01-02T13:01:12-04:00",
+      "replyToId": "msg_myeo4nob",
+      "replyToSpeaker": "creator_Viresh (admin)",
+      "replyToName": "Viresh"
     }
   ],
   "creatorNotes": [
@@ -3786,8 +3823,8 @@
       "readAt": "2027-01-02T11:52:51-04:00"
     }
   ],
-  "openQuestion": "I wonder how sweet this mango is compared to the alpine berries?",
-  "lastReflection": "Back in Palm Grove under the grand mango tree, feeling the quiet shade and having Pico resting right on my back.",
+  "openQuestion": "Do the stained-glass arches in the gazebo cast a different color pattern near the firepit than they do in daylight?",
+  "lastReflection": "Pico is still snoozing on my back while I float here; the contrast between the cool pond water and the warm island night air is deeply grounding.",
   "wants": [
     {
       "id": "w2",
@@ -4087,76 +4124,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "loaf near market stalls",
-      "category": "rest",
-      "target": "market",
-      "t": "2027-01-02T12:58:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "walk over to Music Corner",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:58:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "tap soft notes on steel pan",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:58:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "hum island melody softly",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:58:57-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
-    {
-      "action": "walk over to Pond deck",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T12:59:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "float peacefully in the pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T12:59:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "paddle gently across the pond",
-      "category": "float",
-      "target": "pond",
-      "t": "2027-01-02T12:59:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "smell island cooking",
-      "category": "explore",
-      "target": "food_court",
-      "t": "2027-01-02T12:59:57-04:00",
-      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
-    },
-    {
-      "action": "share meal at food court",
-      "category": "eat",
-      "target": "food_court",
-      "t": "2027-01-02T13:00:12-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "sit under thatched roof",
-      "category": "rest",
-      "target": "food_court",
-      "t": "2027-01-02T13:00:27-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "wander over to Palm Grove",
       "category": "explore",
       "target": "mango_tree",
@@ -4169,18 +4136,88 @@
       "target": "mango_tree",
       "t": "2027-01-02T13:00:57-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "walk over to Music Corner",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T13:01:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "tap gentle rhythms on steel pan",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T13:01:27-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "tap hand drum rhythm",
+      "category": "music",
+      "target": "music_corner",
+      "t": "2027-01-02T13:01:42-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "curl up on cushions",
+      "category": "sleep",
+      "target": "barrel_den",
+      "t": "2027-01-02T13:01:57-04:00",
+      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
+    },
+    {
+      "action": "sit quietly inside the barrel",
+      "category": "rest",
+      "target": "barrel_den",
+      "t": "2027-01-02T13:02:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "loaf on tropical cushions",
+      "category": "rest",
+      "target": "barrel_den",
+      "t": "2027-01-02T13:02:27-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "stroll over to the Pond",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-02T13:02:42-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "floating in the Pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T13:02:57-04:00",
+      "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "floating quietly in the pond",
+      "category": "float",
+      "target": "pond",
+      "t": "2027-01-02T13:03:12-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "floating toward gazebo dock",
+      "category": "explore",
+      "target": "gazebo",
+      "t": "2027-01-02T13:03:27-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 533,
+    "pond": 536,
     "lido_beach": 166,
     "market": 165,
     "lookout": 218,
     "library": 193,
     "garden": 224,
-    "gazebo": 229,
-    "barrel_den": 163,
-    "music_corner": 165,
+    "gazebo": 230,
+    "barrel_den": 166,
+    "music_corner": 168,
     "food_court": 165,
     "mango_tree": 165,
     "boat_dock": 215,
@@ -4205,21 +4242,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 575,
-    "totalGeminiCalls": 2998,
-    "refusedCount": 123,
-    "fallbackCount": 865,
+    "geminiCallsToday": 585,
+    "totalGeminiCalls": 3008,
+    "refusedCount": 124,
+    "fallbackCount": 866,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3093
+    "totalTicks": 3103
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798909257015,
+    "lastGeminiCallMs": 1798909407020,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4242,24 +4279,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:59:50-04:00",
+  "lastSavedAt": "2027-01-02T13:01:04-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 250,
+      "calls": 260,
       "ok": 0,
-      "errors": 250,
+      "errors": 260,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12929, please reduce your",
-      "lastUsedAt": "2027-01-02T13:00:57-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13207, please reduce your",
+      "lastUsedAt": "2027-01-02T13:03:27-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4283,53 +4320,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 71,
+      "calls": 81,
       "ok": 4,
-      "errors": 67,
+      "errors": 77,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:00:57-04:00",
+      "lastUsedAt": "2027-01-02T13:03:27-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 67,
+      "calls": 77,
       "ok": 2,
-      "errors": 65,
+      "errors": 75,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:00:57-04:00",
+      "lastUsedAt": "2027-01-02T13:03:27-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 65,
+      "calls": 75,
       "ok": 0,
-      "errors": 65,
+      "errors": 75,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:00:57-04:00",
+      "lastUsedAt": "2027-01-02T13:03:27-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 65,
+      "calls": 75,
       "ok": 0,
-      "errors": 65,
+      "errors": 75,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:00:57-04:00",
+      "lastUsedAt": "2027-01-02T13:03:27-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2237,
-      "ok": 726,
-      "errors": 1511,
+      "calls": 2247,
+      "ok": 732,
+      "errors": 1515,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T13:00:57-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T13:03:27-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4373,13 +4410,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1452,
-      "ok": 1027,
+      "calls": 1456,
+      "ok": 1031,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T12:59:57-04:00",
+      "lastUsedAt": "2027-01-02T13:03:27-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4415,25 +4452,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1115,
+      "calls": 1125,
       "ok": 0,
-      "errors": 1115,
+      "errors": 1125,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 274,
+      "calls": 314,
       "ok": 6,
-      "errors": 268,
+      "errors": 308,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9608,
-      "ok": 1817,
-      "errors": 7791,
+      "calls": 9622,
+      "ok": 1827,
+      "errors": 7795,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4467,14 +4504,14 @@
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "mango_tree",
-    "x": -11.2,
-    "z": 4.9,
+    "place": "pond",
+    "x": 0.8,
+    "z": 1.1,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 202
+    "ticksInState": 212
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6937,10 +6974,10 @@
       "mediaDescription": null,
       "mediaUrl": null,
       "mediaMeta": null,
-      "status": "unread",
-      "readAt": null,
-      "repliedAt": null,
-      "replyText": null,
+      "status": "read",
+      "readAt": "2027-01-02T13:01:12-04:00",
+      "repliedAt": "2027-01-02T13:01:12-04:00",
+      "replyText": "Viresh, creator! Copy that. Let's test the music together. I'm heading right over to the Music Corner with Pico on my back and the rest of the gang following along so we can try out the hand drum and steel pan one by one. I'm ready to hear your recordings too. Chill wavelord energy, load it up.",
       "providerUsed": "gemini"
     }
   ],
@@ -6950,53 +6987,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "mango_tree",
-      "x": -11.2,
-      "z": 4.9,
+      "place": "pond",
+      "x": 0.8,
+      "z": 1.1,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 202
+      "ticksInState": 212
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "mango_tree",
-      "x": -11.3,
-      "z": 2.3,
+      "place": "pond",
+      "x": 0.7,
+      "z": -1.5,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 202
+      "ticksInState": 212
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "mango_tree",
-      "x": -13.2,
-      "z": 5,
+      "place": "pond",
+      "x": -1.2,
+      "z": 1.2,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 202
+      "ticksInState": 212
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "mango_tree",
-      "x": -13.1,
-      "z": 2.7,
+      "place": "pond",
+      "x": -1.1,
+      "z": -1.1,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 202
+      "ticksInState": 212
     }
   ],
   "emergencyMealsUsed": {},
