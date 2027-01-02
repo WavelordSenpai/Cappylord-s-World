@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "barrel_den",
+  "place": "market",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -676,24 +676,24 @@
       "model": "openai/gpt-oss-120b",
       "keyName": "GROQ_API_KEY",
       "ok": false,
-      "status": 0,
-      "ms": 1,
-      "error": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255."
+      "status": 413,
+      "ms": 69,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12690, please reduce your"
     }
   ],
-  "lastFallbackReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteStr)",
-  "lastAnsweredAt": "2027-01-02T12:02:49-04:00",
-  "action": "curl up on cushions",
-  "category": "sleep",
-  "target": "barrel_den",
+  "lastFallbackReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organi)",
+  "lastAnsweredAt": "2027-01-02T12:03:07-04:00",
+  "action": "pick fresh mango",
+  "category": "eat",
+  "target": "market",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "curl up on cushions",
+  "lastAction": "pick fresh mango",
   "pendingSay": "...",
-  "pendingReason": "openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError",
-  "pendingBy": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)",
+  "pendingReason": "openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request ",
+  "pendingBy": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )",
   "pendingContent": null,
   "lastSay": "...",
   "recentSays": [
@@ -707,13 +707,13 @@
     "Boat docked — I have landed in Home Island at Home! Phew, that trip made me a bit tired — I should rest soon."
   ],
   "needs": {
-    "hunger": 0.865,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 1,
-    "loneliness": 0.016,
-    "boredom": 0.8
+    "hunger": 1,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 0.976,
+    "chill": 0.99,
+    "loneliness": 0.024,
+    "boredom": 0.66
   },
   "interests": [
     "nocturnal fruit preservation",
@@ -3955,13 +3955,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "tap the hand drum",
-      "category": "music",
-      "target": "music_corner",
-      "t": "2027-01-02T12:00:04-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
-    },
-    {
       "action": "watch mosaic lanterns",
       "category": "rest",
       "target": "barrel_den",
@@ -4035,14 +4028,21 @@
       "action": "curl up on cushions",
       "category": "sleep",
       "target": "barrel_den",
-      "t": "2027-01-02T12:02:49-04:00",
-      "by": "fallback (openai/gpt-oss-120b failed: llm_error(groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert arg)"
+      "t": "2027-01-02T12:02:54-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
+    },
+    {
+      "action": "pick fresh mango",
+      "category": "eat",
+      "target": "market",
+      "t": "2027-01-02T12:03:07-04:00",
+      "by": "fallback (openai/gpt-oss-120b failed: Tried groq/openai/gpt-oss-120b -> failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model )"
     }
   ],
   "placeVisits": {
     "pond": 517,
     "lido_beach": 166,
-    "market": 139,
+    "market": 140,
     "lookout": 218,
     "library": 190,
     "garden": 221,
@@ -4073,22 +4073,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 411,
-    "totalGeminiCalls": 2834,
+    "geminiCallsToday": 412,
+    "totalGeminiCalls": 2835,
     "refusedCount": 117,
-    "fallbackCount": 758,
+    "fallbackCount": 759,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 2929
+    "totalTicks": 2930
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798905769488,
-    "consecutiveGeminiErrors": 40
+    "lastGeminiCallMs": 1798905787591,
+    "consecutiveGeminiErrors": 2
   },
   "sleep": {
     "isSleeping": false,
@@ -4110,16 +4110,86 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T12:02:34-04:00",
+  "lastSavedAt": "2027-01-02T11:59:19-04:00",
   "lastSaveOk": true,
-  "lastError": "status=0 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=0 (1ms): network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
+  "lastError": "status=413 [GROQ_API_KEY] groq/openai/gpt-oss-120b [GROQ_API_KEY] status=413 (69ms): http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12690, please reduce your",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "openai/gpt-oss-120b",
   "lastModel": "fallback",
   "lastProvider": "fallback",
-  "forcedFailStreak": 100,
+  "forcedFailStreak": 101,
   "modelStats": {
+    "openai/gpt-oss-120b": {
+      "calls": 110,
+      "ok": 0,
+      "errors": 110,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 12690, please reduce your",
+      "lastUsedAt": "2027-01-02T12:03:07-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "llama-3.3-70b-versatile": {
+      "calls": 437,
+      "ok": 0,
+      "errors": 437,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
+      "lastUsedAt": "2027-01-02T10:48:14-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "llama-3.1-8b-instant": {
+      "calls": 428,
+      "ok": 0,
+      "errors": 428,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
+      "lastUsedAt": "2027-01-01T22:31:01-04:00",
+      "statsDate": "2027-01-02"
+    },
+    "deepseek/deepseek-chat-v3-0324:free": {
+      "calls": 0,
+      "ok": 0,
+      "errors": 0,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": null,
+      "lastUsedAt": null,
+      "statsDate": "2027-01-02"
+    },
+    "meta-llama/llama-3.3-70b-instruct:free": {
+      "calls": 0,
+      "ok": 0,
+      "errors": 0,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": null,
+      "lastUsedAt": null,
+      "statsDate": "2027-01-02"
+    },
+    "qwen/qwen3-235b-a22b:free": {
+      "calls": 0,
+      "ok": 0,
+      "errors": 0,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": null,
+      "lastUsedAt": null,
+      "statsDate": "2027-01-02"
+    },
+    "gpt-4o-mini": {
+      "calls": 0,
+      "ok": 0,
+      "errors": 0,
+      "notFoundCount": 0,
+      "retiredDate": null,
+      "lastError": null,
+      "lastUsedAt": null,
+      "statsDate": "2027-01-02"
+    },
     "gemini-3.5-flash-lite": {
       "calls": 2180,
       "ok": 686,
@@ -4179,62 +4249,42 @@
       "lastError": null,
       "lastUsedAt": "2027-01-02T11:07:06-04:00",
       "statsDate": "2027-01-02"
-    },
-    "openai/gpt-oss-120b": {
-      "calls": 109,
-      "ok": 0,
-      "errors": 109,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T12:02:49-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "llama-3.3-70b-versatile": {
-      "calls": 437,
-      "ok": 0,
-      "errors": 437,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T10:48:14-04:00",
-      "statsDate": "2027-01-02"
-    },
-    "llama-3.1-8b-instant": {
-      "calls": 428,
-      "ok": 0,
-      "errors": 428,
-      "notFoundCount": 0,
-      "retiredDate": null,
-      "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-01T22:31:01-04:00",
-      "statsDate": "2027-01-02"
     }
   },
   "providerStats": {
+    "groq": {
+      "calls": 975,
+      "ok": 0,
+      "errors": 975
+    },
+    "openrouter": {
+      "calls": 0,
+      "ok": 0,
+      "errors": 0
+    },
+    "openai": {
+      "calls": 0,
+      "ok": 0,
+      "errors": 0
+    },
     "gemini": {
       "calls": 9534,
       "ok": 1760,
       "errors": 7774
-    },
-    "groq": {
-      "calls": 974,
-      "ok": 0,
-      "errors": 974
     }
   },
   "friend": {
     "id": "pico",
     "name": "Pico",
     "species": "yellow keskidee bird",
-    "place": "home",
-    "x": 0,
-    "z": -9.3,
+    "place": "barrel_den",
+    "x": -8.7,
+    "z": -11.7,
     "behavior": "perched_back",
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 38
+    "ticksInState": 39
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -6598,53 +6648,53 @@
       "id": "pico",
       "name": "Pico",
       "species": "yellow keskidee bird",
-      "place": "home",
-      "x": 0,
-      "z": -9.3,
+      "place": "barrel_den",
+      "x": -8.7,
+      "z": -11.7,
       "behavior": "perched_back",
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 38
+      "ticksInState": 39
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
-      "place": "home",
-      "x": -0.1,
-      "z": -11.9,
+      "place": "barrel_den",
+      "x": -8.8,
+      "z": -14.3,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 38
+      "ticksInState": 39
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
-      "place": "home",
-      "x": -2,
-      "z": -9.2,
+      "place": "barrel_den",
+      "x": -10.7,
+      "z": -11.6,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 38
+      "ticksInState": 39
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
-      "place": "home",
-      "x": -1.9,
-      "z": -11.5,
+      "place": "barrel_den",
+      "x": -10.6,
+      "z": -13.9,
       "behavior": "rest",
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 38
+      "ticksInState": 39
     }
   ],
   "emergencyMealsUsed": {}
