@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "pond",
+  "place": "home",
   "travel": {
     "active": false,
     "mode": "boat",
@@ -759,7 +759,7 @@
       }
     ]
   },
-  "autoRotationIndex": 164,
+  "autoRotationIndex": 165,
   "lastAttempts": [
     {
       "provider": "groq",
@@ -767,8 +767,8 @@
       "keyName": "GROQ_API_KEY",
       "ok": false,
       "status": 413,
-      "ms": 78,
-      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13762, please reduce your"
+      "ms": 69,
+      "error": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13727, please reduce your"
     },
     {
       "provider": "openrouter",
@@ -776,7 +776,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 117,
+      "ms": 159,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -785,7 +785,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 38,
+      "ms": 53,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -794,7 +794,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 65,
+      "ms": 74,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -803,7 +803,7 @@
       "keyName": "OPENROUTER_API_KEY",
       "ok": false,
       "status": 429,
-      "ms": 28,
+      "ms": 42,
       "error": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m"
     },
     {
@@ -812,7 +812,7 @@
       "keyName": "GEMINI_API_KEY",
       "ok": false,
       "status": 503,
-      "ms": 878,
+      "ms": 4541,
       "error": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
     },
     {
@@ -821,24 +821,24 @@
       "keyName": "GEMINI_API_KEY",
       "ok": true,
       "status": 200,
-      "ms": 8839
+      "ms": 5336
     }
   ],
-  "lastFallbackReason": null,
-  "lastAnsweredAt": "2027-01-02T13:22:42-04:00",
-  "action": "floating peacefully with friends",
-  "category": "float",
-  "target": "pond",
+  "lastFallbackReason": "Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/free) failed status=4",
+  "lastAnsweredAt": "2027-01-02T13:23:12-04:00",
+  "action": "rest inside Home",
+  "category": "rest",
+  "target": "home",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "floating peacefully with friends",
-  "pendingSay": "Viresh, the pond is like a mirror tonight. Pico, Shelly, Milo, and Coco are all sound asleep—not a single ripple except for my slow breathing. Just pure, heavy stillness. Chill wavelord energy, load it.",
-  "pendingReason": "It is the calmest spot on the island for us to rest together as a group.",
-  "pendingBy": "gemini-3.1-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "rest inside Home",
+  "pendingSay": "...",
+  "pendingReason": "Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> Open",
+  "pendingBy": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)",
   "pendingContent": null,
-  "lastSay": "Viresh, the pond is like a mirror tonight. Pico, Shelly, Milo, and Coco are all sound asleep—not a single ripple except for my slow breathing. Just pure, heavy stillness. Chill wavelord energy, load it.",
+  "lastSay": "...",
   "recentSays": [
     "Back in the pond water, Viresh. The ripples feel smooth, and Pico hasn't moved an inch off my back. Chill wavelord energy, load it.",
     "Viresh, the water is so still tonight. Pico, Shelly, Milo, and Coco are all tucked in for a long rest, and I think I will just drift here with them for a while. No testing, no tasks—just the night air and these ripples. Chill wavelord energy.",
@@ -850,12 +850,12 @@
     "Viresh, the pond is like a mirror tonight. Pico, Shelly, Milo, and Coco are all sound asleep—not a single ripple except for my slow breathing. Just pure, heavy stillness. Chill wavelord energy, load it."
   ],
   "needs": {
-    "hunger": 0.67,
+    "hunger": 0.655,
     "energy": 1,
-    "joy": 0.95,
-    "curiosity": 0.94,
+    "joy": 0.94,
+    "curiosity": 0.928,
     "chill": 1,
-    "loneliness": 0.192,
+    "loneliness": 0.2,
     "boredom": 0
   },
   "interests": [
@@ -3369,15 +3369,6 @@
   ],
   "talkMessages": [
     {
-      "id": "msg_myd3oqbc",
-      "from": "viresh",
-      "speaker": "creator_Viresh (admin)",
-      "senderName": "Viresh",
-      "text": "I saw u ask if to put a thermal sensor by ponf go ahead",
-      "t": "2027-01-01T10:41:02-04:00",
-      "seenByCappy": true
-    },
-    {
       "id": "rep_myd3ozj6",
       "from": "cappy",
       "speaker": "cappy",
@@ -3854,6 +3845,15 @@
       "replyToId": "msg_myeosdnn",
       "replyToSpeaker": "creator_Viresh (admin)",
       "replyToName": "Viresh"
+    },
+    {
+      "id": "msg_myeoxf6o",
+      "from": "viresh",
+      "speaker": "creator_Viresh (admin)",
+      "senderName": "Viresh",
+      "text": "Cappy, I can see 2 pieces in the Art Studio museum on pedestals.\n\n1 green with white circle, 1 blue with white circle.\n\nTell me RIGHT NOW, no guessing:\n1. What is the exact name of the green one?\n2. What is the exact name of the blue one?\n3. Did YOU make them, or did I make them?\n4. If you cannot see the names, say \"I cannot see the names\" - do NOT invent names.",
+      "t": "2027-01-02T13:23:26-04:00",
+      "seenByCappy": false
     }
   ],
   "creatorNotes": [
@@ -4182,16 +4182,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": false,
+  "insideHome": true,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "stepping over to the mango tree grove",
-      "category": "explore",
-      "target": "mango_tree",
-      "t": "2027-01-02T13:19:42-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
     {
       "action": "eating a ripe mango",
       "category": "eat",
@@ -4268,6 +4261,13 @@
       "target": "pond",
       "t": "2027-01-02T13:22:42-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "rest inside Home",
+      "category": "rest",
+      "target": "home",
+      "t": "2027-01-02T13:23:12-04:00",
+      "by": "fallback (Groq (openai/gpt-oss-120b) failed status=413 (http_413: {\"error\":{\"message\":\"Request too large for model `opena) -> OpenRouter (openrouter/f)"
     }
   ],
   "placeVisits": {
@@ -4283,7 +4283,7 @@
     "food_court": 168,
     "mango_tree": 174,
     "boat_dock": 215,
-    "home": 167,
+    "home": 168,
     "costa_azul": 3,
     "andes_ridge": 3,
     "frosthaven": 3
@@ -4304,21 +4304,21 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 660,
-    "totalGeminiCalls": 3083,
-    "refusedCount": 128,
-    "fallbackCount": 871,
+    "geminiCallsToday": 661,
+    "totalGeminiCalls": 3084,
+    "refusedCount": 129,
+    "fallbackCount": 872,
     "dreamsCount": 0,
     "drawingsCount": 8,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 3,
     "lastEmailAtMs": 1798905471451,
-    "totalTicks": 3178
+    "totalTicks": 3179
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798910562073,
+    "lastGeminiCallMs": 1798910592074,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -4341,24 +4341,24 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T13:19:30-04:00",
+  "lastSavedAt": "2027-01-02T13:22:57-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "status=200 [GEMINI_API_KEY] refused:must_move_away_from:pond",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.1-flash-lite",
-  "lastProvider": "gemini",
+  "lastModel": "fallback",
+  "lastProvider": "fallback",
   "forcedFailStreak": 0,
   "modelStats": {
     "openai/gpt-oss-120b": {
-      "calls": 335,
+      "calls": 336,
       "ok": 0,
-      "errors": 335,
+      "errors": 336,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13762, please reduce your",
-      "lastUsedAt": "2027-01-02T13:22:42-04:00",
+      "lastError": "http_413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m71bepb2eer9e24pbgv96298` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 13727, please reduce your",
+      "lastUsedAt": "2027-01-02T13:23:12-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4382,53 +4382,53 @@
       "statsDate": "2027-01-02"
     },
     "openrouter/free": {
-      "calls": 156,
+      "calls": 157,
       "ok": 4,
-      "errors": 152,
+      "errors": 153,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:22:42-04:00",
+      "lastUsedAt": "2027-01-02T13:23:12-04:00",
       "statsDate": "2027-01-02"
     },
     "google/gemma-4-31b-it:free": {
-      "calls": 152,
+      "calls": 153,
       "ok": 2,
-      "errors": 150,
+      "errors": 151,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:22:42-04:00",
+      "lastUsedAt": "2027-01-02T13:23:12-04:00",
       "statsDate": "2027-01-02"
     },
     "z-ai/glm-5.3:free": {
-      "calls": 150,
+      "calls": 151,
       "ok": 0,
-      "errors": 150,
+      "errors": 151,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:22:42-04:00",
+      "lastUsedAt": "2027-01-02T13:23:12-04:00",
       "statsDate": "2027-01-02"
     },
     "nvidia/nemotron-3.5-lightning:free": {
-      "calls": 150,
+      "calls": 151,
       "ok": 0,
-      "errors": 150,
+      "errors": 151,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"m",
-      "lastUsedAt": "2027-01-02T13:22:42-04:00",
+      "lastUsedAt": "2027-01-02T13:23:12-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.5-flash-lite": {
-      "calls": 2322,
+      "calls": 2323,
       "ok": 783,
-      "errors": 1539,
+      "errors": 1540,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
-      "lastUsedAt": "2027-01-02T13:22:42-04:00",
+      "lastUsedAt": "2027-01-02T13:23:12-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
@@ -4472,13 +4472,13 @@
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1480,
-      "ok": 1053,
+      "calls": 1481,
+      "ok": 1054,
       "errors": 427,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T13:22:42-04:00",
+      "lastUsedAt": "2027-01-02T13:23:12-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b": {
@@ -4514,25 +4514,25 @@
   },
   "providerStats": {
     "groq": {
-      "calls": 1200,
+      "calls": 1201,
       "ok": 0,
-      "errors": 1200,
+      "errors": 1201,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "openrouter": {
-      "calls": 614,
+      "calls": 618,
       "ok": 6,
-      "errors": 608,
+      "errors": 612,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
     },
     "gemini": {
-      "calls": 9726,
-      "ok": 1901,
-      "errors": 7825,
+      "calls": 9728,
+      "ok": 1902,
+      "errors": 7826,
       "creditsDisabled": false,
       "disabledReason": null,
       "disabledAt": null
@@ -4573,7 +4573,7 @@
     "perchTarget": "back",
     "doing": "resting completely still on Cappy's back",
     "mood": "sleepy",
-    "ticksInState": 287
+    "ticksInState": 288
   },
   "moodTag": "tired and cold",
   "likesResetToRealV1": true,
@@ -7234,6 +7234,23 @@
       "repliedAt": "2027-01-02T13:19:42-04:00",
       "replyText": "Viresh, I cannot see the saves or the Art Studio interface right now. There are no files, buttons, or stored drawings visible on my end. I cannot pretend they are there—I honestly cannot see them or test them without the interface being active.",
       "providerUsed": "gemini"
+    },
+    {
+      "id": "msg_myeoxf6o",
+      "timestamp": "2027-01-02T17:23:26.112Z",
+      "timestampAst": "2027-01-02T13:23:26-04:00",
+      "sender": "creator_viresh",
+      "senderName": "Viresh",
+      "kind": "message",
+      "text": "Cappy, I can see 2 pieces in the Art Studio museum on pedestals.\n\n1 green with white circle, 1 blue with white circle.\n\nTell me RIGHT NOW, no guessing:\n1. What is the exact name of the green one?\n2. What is the exact name of the blue one?\n3. Did YOU make them, or did I make them?\n4. If you cannot see the names, say \"I cannot see the names\" - do NOT invent names.",
+      "mediaDescription": null,
+      "mediaUrl": null,
+      "mediaMeta": null,
+      "status": "unread",
+      "readAt": null,
+      "repliedAt": null,
+      "replyText": null,
+      "providerUsed": "fallback"
     }
   ],
   "timeOverride": "evening",
@@ -7249,7 +7266,7 @@
       "perchTarget": "back",
       "doing": "resting completely still on Cappy's back",
       "mood": "sleepy",
-      "ticksInState": 287
+      "ticksInState": 288
     },
     {
       "id": "shelly",
@@ -7262,7 +7279,7 @@
       "perchTarget": null,
       "doing": "tucked gently inside shell nearby",
       "mood": "sleepy",
-      "ticksInState": 287
+      "ticksInState": 288
     },
     {
       "id": "milo",
@@ -7275,7 +7292,7 @@
       "perchTarget": null,
       "doing": "curled up calmly beside Cappy",
       "mood": "sleepy",
-      "ticksInState": 287
+      "ticksInState": 288
     },
     {
       "id": "coco",
@@ -7288,7 +7305,7 @@
       "perchTarget": null,
       "doing": "resting softly near Cappy",
       "mood": "sleepy",
-      "ticksInState": 287
+      "ticksInState": 288
     }
   ],
   "emergencyMealsUsed": {},
