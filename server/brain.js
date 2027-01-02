@@ -68,7 +68,15 @@ import {
   extractUrlsFromText,
   fetchLinkContent,
   normalizeHttpUrl,
+  splitLongTextIntoChunks,
 } from './linkViewer.js';
+
+export const ADMIN_TALK_MAX_CHARS = 20_000;
+export const GUEST_TALK_MAX_CHARS = 500;
+export const ADMIN_NOTE_MAX_CHARS = 10_000;
+export const GUEST_NOTE_MAX_CHARS = 400;
+export const LLM_CHUNK_CHARS = 4_000;
+export const LLM_SINGLE_CALL_MAX_CHARS = 12_000;
 import { ingestMediaPayload } from './mediaPipeline.js';
 import {
   buildSpatialAwareness,
@@ -1258,9 +1266,21 @@ export class CappyBrain {
   }
 
   async receiveTalkMessage(rawMessage, options = {}) {
-    const clean = typeof rawMessage === 'string' ? rawMessage.trim().replace(/\s+/g, ' ').slice(0, 400) : '';
-    if (!clean) return { ok: false, error: 'Message cannot be empty.' };
     const isAdmin = options.role === 'admin';
+    const maxChars = isAdmin ? ADMIN_TALK_MAX_CHARS : GUEST_TALK_MAX_CHARS;
+    const normalizedRaw = typeof rawMessage === 'string'
+      ? rawMessage.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+      : '';
+    if (!normalizedRaw) return { ok: false, error: 'Message cannot be empty.' };
+
+    const originalLength = normalizedRaw.length;
+    const truncated = originalLength > maxChars;
+    const clean = truncated ? normalizedRaw.slice(0, maxChars) : normalizedRaw;
+    const partsCount = isAdmin ? splitLongTextIntoChunks(clean, LLM_CHUNK_CHARS).length : 1;
+    const warning = truncated
+      ? `Message truncated (${originalLength.toLocaleString()} → ${clean.length.toLocaleString()} chars max for ${isAdmin ? 'Admin' : 'Guest'}).`
+      : null;
+
     const guestName = isAdmin ? null : this.sanitizeGuestName(options.guestName);
     if (isAdmin) {
       this.markCreatorSeen();
@@ -1275,7 +1295,7 @@ export class CappyBrain {
       for (const u of adminUrls) {
         if (!merged.includes(u)) merged.push(u);
       }
-      this.state.allowedUrls = merged.slice(-20);
+      this.state.allowedUrls = merged.slice(-50);
     }
 
     const tr = getTrinidadNow();
@@ -1288,6 +1308,8 @@ export class CappyBrain {
           senderName: 'Viresh',
           text: clean,
           ...(adminUrls.length > 0 ? { urls: adminUrls } : {}),
+          ...(partsCount > 1 ? { totalParts: partsCount } : {}),
+          ...(truncated ? { truncated: true, originalLength } : {}),
           t: tr.iso,
           seenByCappy: false,
         }
@@ -1298,6 +1320,7 @@ export class CappyBrain {
           guestName,
           senderName: guestName,
           text: clean,
+          ...(truncated ? { truncated: true, originalLength } : {}),
           t: tr.iso,
           seenByCappy: false,
         };
@@ -1312,8 +1335,8 @@ export class CappyBrain {
       status: 'unread',
     }, tr);
     const memoryLine = isAdmin
-      ? `Creator Viresh said: "${clean}"`.slice(0, 220)
-      : `Guest ${guestName} said: "${clean}"`.slice(0, 220);
+      ? `Creator Viresh said: "${clean}"`.slice(0, 1000)
+      : `Guest ${guestName} said: "${clean}"`.slice(0, 1000);
 
     if (this.world) {
       this.world.memories = [
@@ -1334,15 +1357,24 @@ export class CappyBrain {
       action: isAdmin ? 'creator_talk' : 'guest_talk',
       reason: isAdmin ? 'Viresh sent a message' : `Guest ${guestName} sent a message`,
       say: isAdmin
-        ? `Viresh said: "${clean.slice(0, 105)}"`
-        : `Guest ${guestName} said: "${clean.slice(0, 95)}"`,
+        ? `Viresh said: "${clean.slice(0, 140)}${clean.length > 140 ? '…' : ''}"`
+        : `Guest ${guestName} said: "${clean.slice(0, 120)}${clean.length > 120 ? '…' : ''}"`,
       by: isAdmin ? 'viresh' : 'guest',
     });
-    this.logEvent(isAdmin ? `Talk from Creator Viresh` : `Talk from Guest ${guestName}`);
+    this.logEvent(
+      isAdmin
+        ? `Talk from Creator Viresh (${clean.length} chars${partsCount > 1 ? `, ${partsCount} parts` : ''}${adminUrls.length > 0 ? `, ${adminUrls.length} link(s)` : ''}${truncated ? ' TRUNCATED' : ''})`
+        : `Talk from Guest ${guestName} (${clean.length} chars${truncated ? ' TRUNCATED' : ''})`
+    );
     await this.flushMemory(isAdmin ? 'talk: creator message' : `talk: guest ${guestName}`);
     return {
       ok: true,
       message: entry,
+      truncated,
+      originalLength,
+      savedLength: clean.length,
+      partsCount,
+      warning,
       talkMessages: (this.state.talkMessages || []).slice(-40),
       creatorStatus: this.getCreatorStatus(),
     };
@@ -1350,14 +1382,24 @@ export class CappyBrain {
 
   async addCreatorNote(rawType, rawText, options = {}) {
     const isAdmin = options.role === 'admin';
+    const maxChars = isAdmin ? ADMIN_NOTE_MAX_CHARS : GUEST_NOTE_MAX_CHARS;
     const guestName = isAdmin ? null : this.sanitizeGuestName(options.guestName);
     const type = isAdmin
       ? String(rawType || '').trim().toLowerCase() === 'reminder'
         ? 'reminder'
         : 'note'
       : 'guest_note';
-    const clean = typeof rawText === 'string' ? rawText.trim().replace(/\s+/g, ' ').slice(0, 240) : '';
-    if (!clean) return { ok: false, error: 'Note text cannot be empty.' };
+    const normalizedRaw = typeof rawText === 'string'
+      ? rawText.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+      : '';
+    if (!normalizedRaw) return { ok: false, error: 'Note text cannot be empty.' };
+
+    const originalLength = normalizedRaw.length;
+    const truncated = originalLength > maxChars;
+    const clean = truncated ? normalizedRaw.slice(0, maxChars) : normalizedRaw;
+    const warning = truncated
+      ? `Note truncated (${originalLength.toLocaleString()} → ${clean.length.toLocaleString()} chars max for ${isAdmin ? 'Admin' : 'Guest'}).`
+      : null;
 
     if (isAdmin) {
       this.markCreatorSeen();
@@ -1372,7 +1414,7 @@ export class CappyBrain {
       for (const u of adminNoteUrls) {
         if (!merged.includes(u)) merged.push(u);
       }
-      this.state.allowedUrls = merged.slice(-20);
+      this.state.allowedUrls = merged.slice(-50);
     }
 
     const tr = getTrinidadNow();
@@ -1381,7 +1423,7 @@ export class CappyBrain {
       ? clean
       : /^guest\s+/i.test(clean)
       ? clean
-      : `Guest ${guestName}: ${clean}`.slice(0, 240);
+      : `Guest ${guestName}: ${clean}`.slice(0, maxChars + 40);
     const note = {
       id,
       type,
@@ -1389,6 +1431,7 @@ export class CappyBrain {
       guestName: guestName || undefined,
       text: storedText,
       ...(adminNoteUrls.length > 0 ? { urls: adminNoteUrls } : {}),
+      ...(truncated ? { truncated: true, originalLength } : {}),
       t: tr.iso,
       status: 'unread',
       readAt: null,
@@ -1410,7 +1453,7 @@ export class CappyBrain {
           t: tr.iso,
           place: this.state.place,
           type: isAdmin ? 'creator_note' : 'guest_note',
-          note: (isAdmin ? `Creator ${type}: "${clean}"` : storedText).slice(0, 220),
+          note: (isAdmin ? `Creator ${type}: "${clean}"` : storedText).slice(0, 1000),
         },
       ].slice(-200);
       this.world.updatedAt = tr.iso;
@@ -1422,13 +1465,21 @@ export class CappyBrain {
       action: isAdmin ? (type === 'reminder' ? 'creator_reminder' : 'creator_note') : 'guest_note',
       reason: isAdmin ? `Viresh left a ${type}` : `Guest ${guestName} left a note`,
       say: isAdmin
-        ? `${type === 'reminder' ? 'Reminder' : 'Note'} from Viresh: ${clean.slice(0, 100)}`
+        ? `${type === 'reminder' ? 'Reminder' : 'Note'} from Viresh: ${clean.slice(0, 140)}${clean.length > 140 ? '…' : ''}`
         : storedText.slice(0, 120),
       by: isAdmin ? 'viresh' : 'guest',
     });
-    this.logEvent(isAdmin ? `Creator ${type} saved` : `Guest note from ${guestName}`);
+    this.logEvent(isAdmin ? `Creator ${type} saved (${clean.length} chars${truncated ? ' TRUNCATED' : ''})` : `Guest note from ${guestName}`);
     await this.flushMemory(isAdmin ? `note: creator ${type}` : `note: guest ${guestName}`);
-    return { ok: true, note, creatorNotes: (this.state.creatorNotes || []).slice(-40) };
+    return {
+      ok: true,
+      note,
+      truncated,
+      originalLength,
+      savedLength: clean.length,
+      warning,
+      creatorNotes: (this.state.creatorNotes || []).slice(-40),
+    };
   }
 
   appendCreatorLog(entry = {}, tr = getTrinidadNow()) {
@@ -1441,9 +1492,9 @@ export class CappyBrain {
       sender: entry.sender || 'creator_viresh',
       senderName: entry.senderName || 'Viresh',
       kind: entry.kind || 'note',
-      text: String(entry.text || '').slice(0, 600),
-      mediaDescription: entry.mediaDescription ? String(entry.mediaDescription).slice(0, 1200) : null,
-      mediaUrl: entry.mediaUrl ? String(entry.mediaUrl).slice(0, 500) : null,
+      text: String(entry.text || '').slice(0, ADMIN_TALK_MAX_CHARS),
+      mediaDescription: entry.mediaDescription ? String(entry.mediaDescription).slice(0, 2000) : null,
+      mediaUrl: entry.mediaUrl ? String(entry.mediaUrl).slice(0, 2048) : null,
       mediaMeta: entry.mediaMeta || null,
       status: entry.status === 'read' ? 'read' : 'unread',
       readAt: entry.readAt || null,
@@ -2371,21 +2422,45 @@ export class CappyBrain {
         allPlaces: allPlacesNow,
       });
 
-      const pendingCreatorMessages = (this.state.talkMessages || []).filter(
+      const rawPendingCreatorMessages = (this.state.talkMessages || []).filter(
         (m) => m && (m.from === 'viresh' || m.from === 'guest') && !m.seenByCappy
       );
+      // Automatically split ultra-long Admin messages (> LLM_SINGLE_CALL_MAX_CHARS) across ticks
+      // so NO characters or links are ever silently truncated.
+      const pendingDeliveryPlan = [];
+      const pendingCreatorMessages = rawPendingCreatorMessages.map((m) => {
+        const text = String(m.text || '');
+        if (m.from !== 'viresh' || text.length <= LLM_SINGLE_CALL_MAX_CHARS) {
+          pendingDeliveryPlan.push({ msg: m, complete: true, nextChunkIndex: 0 });
+          return m;
+        }
+        const chunks = splitLongTextIntoChunks(text, LLM_CHUNK_CHARS);
+        const startIdx = Math.max(0, Number(m.deliveredChunkIndex) || 0);
+        const perTickChunks = Math.max(1, Math.floor(LLM_SINGLE_CALL_MAX_CHARS / LLM_CHUNK_CHARS));
+        const endIdx = Math.min(chunks.length, startIdx + perTickChunks);
+        const sliceText = chunks.slice(startIdx, endIdx).join('\n\n');
+        const complete = endIdx >= chunks.length;
+        pendingDeliveryPlan.push({ msg: m, complete, nextChunkIndex: endIdx });
+        return {
+          ...m,
+          text: sliceText,
+          totalParts: chunks.length,
+          partLabel: `${startIdx + 1}-${endIdx} of ${chunks.length}`,
+          awaitingMoreParts: !complete,
+        };
+      });
       const pendingCreatorMessage =
         pendingCreatorMessages[pendingCreatorMessages.length - 1] || null;
       const unreadCreatorNotes = (this.state.creatorNotes || []).filter(
         (n) => n && n.status === 'unread'
       );
 
-      // Gather ONLY links explicitly sent by Creator Viresh (never guests)
+      // Gather ONLY links explicitly sent by Creator Viresh (never guests) — up to 6 per tick
       const sharedUrlCandidates = [];
       const seenUrlSet = new Set();
       const pushSharedUrl = (rawU) => {
         const norm = normalizeHttpUrl(rawU);
-        if (norm && !seenUrlSet.has(norm) && sharedUrlCandidates.length < 2) {
+        if (norm && !seenUrlSet.has(norm) && sharedUrlCandidates.length < 6) {
           seenUrlSet.add(norm);
           sharedUrlCandidates.push(norm);
         }
@@ -2409,7 +2484,7 @@ export class CappyBrain {
         for (const u of sharedUrlCandidates) {
           if (!mergedAllowed.includes(u)) mergedAllowed.push(u);
         }
-        this.state.allowedUrls = mergedAllowed.slice(-20);
+        this.state.allowedUrls = mergedAllowed.slice(-50);
       }
 
       const sharedLinks = [];
@@ -2458,6 +2533,7 @@ export class CappyBrain {
 
       this._lastTickLinkPreviews = previewByUrl;
       this._lastTickFirstSharedLink = sharedLinks[0] || null;
+      this._lastTickDeliveryPlan = pendingDeliveryPlan;
 
       const unreadCreatorLog = this.getUnreadCreatorLogEntries();
       const mediaObservations = this.getRecentMediaObservations();
@@ -2739,7 +2815,10 @@ export class CappyBrain {
     this._lastTickLinkPreviews = null;
     this._lastTickFirstSharedLink = null;
 
-    // If there were unseen messages from Viresh or Guests, mark them seen (and record Cappy's reply ONLY if he spoke!)
+    // If there were unseen messages from Viresh or Guests, advance multi-tick chunk delivery or mark seen
+    const deliveryPlan = Array.isArray(this._lastTickDeliveryPlan) ? this._lastTickDeliveryPlan : [];
+    this._lastTickDeliveryPlan = null;
+    const planById = new Map(deliveryPlan.map((p) => [p.msg.id, p]));
     const unseenMsgs = (this.state.talkMessages || []).filter(
       (m) => m && (m.from === 'viresh' || m.from === 'guest') && !m.seenByCappy
     );
@@ -2749,7 +2828,13 @@ export class CappyBrain {
           ? decision.say.trim().slice(0, 1200)
           : '';
       for (const m of unseenMsgs) {
+        const plan = planById.get(m.id);
+        if (plan && !plan.complete) {
+          m.deliveredChunkIndex = plan.nextChunkIndex;
+          continue;
+        }
         m.seenByCappy = true;
+        delete m.deliveredChunkIndex;
         // Link seen status & reply straight back into the searchable Creator Log
         if (Array.isArray(this.state.creatorLog)) {
           const logItem = this.state.creatorLog.find((e) => e && e.id === m.id);

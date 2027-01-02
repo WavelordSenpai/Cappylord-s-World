@@ -161,14 +161,14 @@ export async function describeImagesWithVision({
           'You are Cappy\'s vision bridge. You are viewing ordered video frames extracted every ~1.5 seconds from video footage sent by Viresh (Cappy\'s creator).',
           'Describe clearly and factually what happens from start to finish across the frames: who/what is visible, positions, UI text, builds, movement, obstacles, colors, and mood.',
           'Keep it concise, concrete, and under 120 words so a text-only model can remember exactly what Cappy saw even after API rotation.',
-          contextPrompt ? `Viresh's message with this video: "${contextPrompt.slice(0, 300)}"` : '',
+          contextPrompt ? `Viresh's message with this video: "${contextPrompt.slice(0, 2000)}"` : '',
           worldContext,
         ].filter(Boolean).join('\n')
       : [
           'You are Cappy\'s vision bridge. You are viewing an image/screenshot sent by Viresh (Cappy\'s creator).',
           'Describe literally and factually what you see BEFORE replying: scene/place, objects or builds visible (and whether anything is floating, sunk, misplaced, or blocking a path), readable text/timestamps/stats/tabs, and key details that answer Viresh\'s note.',
           'Keep it concrete and under 110 words so a text-only model can remember exactly what Cappy saw even after API rotation.',
-          contextPrompt ? `Viresh's message with this image: "${contextPrompt.slice(0, 300)}"` : '',
+          contextPrompt ? `Viresh's message with this image: "${contextPrompt.slice(0, 2000)}"` : '',
           worldContext,
         ].filter(Boolean).join('\n');
 
@@ -269,7 +269,7 @@ export async function transcribeAudioClip({ base64, mimeType, fileName = '' }) {
  */
 export async function ingestMediaPayload(payload = {}, cappyState = null) {
   const kind = String(payload.kind || '').trim().toLowerCase();
-  const caption = typeof payload.caption === 'string' ? payload.caption.trim().slice(0, 400) : '';
+  const caption = typeof payload.caption === 'string' ? payload.caption.trim().slice(0, 2000) : '';
   const fileName = typeof payload.fileName === 'string' ? payload.fileName.trim().slice(0, 80) : '';
 
   if (kind === 'image') {

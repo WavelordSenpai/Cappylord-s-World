@@ -25,10 +25,12 @@ const BLOCKED_HOSTNAME_PATTERNS = [
   /^metadata$/i,
 ];
 
+export const MAX_URL_LENGTH = 2048;
+
 export function normalizeHttpUrl(rawUrl) {
   if (typeof rawUrl !== 'string') return null;
   const trimmed = rawUrl.trim();
-  if (!trimmed || trimmed.length > 500) return null;
+  if (!trimmed || trimmed.length > MAX_URL_LENGTH) return null;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
@@ -54,6 +56,69 @@ export function extractUrlsFromText(text) {
     }
   }
   return cleaned;
+}
+
+/**
+ * Splits long text into chunks of roughly `maxChunkChars`, preferring paragraph,
+ * newline, sentence, or whitespace boundaries — and NEVER splitting inside a URL.
+ */
+export function splitLongTextIntoChunks(rawText, maxChunkChars = 4000) {
+  const text = String(rawText || '');
+  if (!text) return [];
+  const limit = Math.max(200, Number(maxChunkChars) || 4000);
+  if (text.length <= limit) return [text];
+
+  // Collect URL spans so we never split mid-link
+  const urlSpans = [];
+  const urlRx = /https?:\/\/[^\s<>"'()]+/gi;
+  let m;
+  while ((m = urlRx.exec(text)) !== null) {
+    urlSpans.push([m.index, m.index + m[0].length]);
+  }
+  const insideUrl = (pos) => urlSpans.some(([start, end]) => pos > start && pos < end);
+
+  const chunks = [];
+  let cursor = 0;
+  while (cursor < text.length) {
+    if (text.length - cursor <= limit) {
+      chunks.push(text.slice(cursor));
+      break;
+    }
+    const targetEnd = cursor + limit;
+    let splitAt = -1;
+
+    // Prefer paragraph break, then newline, then sentence end, then whitespace
+    const candidates = ['\n\n', '\n', '. ', '! ', '? ', ' '];
+    const minSearch = cursor + Math.floor(limit * 0.45);
+    for (const sep of candidates) {
+      let idx = text.lastIndexOf(sep, targetEnd);
+      while (idx >= minSearch) {
+        const candidatePos = idx + sep.length;
+        if (!insideUrl(candidatePos)) {
+          splitAt = candidatePos;
+          break;
+        }
+        idx = text.lastIndexOf(sep, idx - 1);
+      }
+      if (splitAt > cursor) break;
+    }
+
+    // If still inside a huge URL or unbroken token, jump to the end of that URL/word
+    if (splitAt <= cursor) {
+      const hitSpan = urlSpans.find(([start, end]) => targetEnd > start && targetEnd < end);
+      if (hitSpan) {
+        splitAt = hitSpan[1];
+      } else {
+        const nextSpace = text.indexOf(' ', targetEnd);
+        splitAt = nextSpace > targetEnd ? nextSpace : targetEnd;
+      }
+    }
+
+    const piece = text.slice(cursor, splitAt);
+    if (piece.length > 0) chunks.push(piece);
+    cursor = splitAt;
+  }
+  return chunks;
 }
 
 function isBlockedIpv4(ip) {

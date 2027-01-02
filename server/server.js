@@ -46,7 +46,7 @@ const ALLOWED_ORIGINS = ALLOWED_ORIGIN
   .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-const defaultJsonParser = express.json({ limit: '16kb' });
+const defaultJsonParser = express.json({ limit: '128kb' });
 app.use((req, res, next) => {
   const cleanPath = String(req.path || '').replace(/\/+$/, '');
   if (cleanPath === '/api/studio/songs' && req.method === 'POST') return next();

@@ -1654,10 +1654,17 @@ export default function App() {
           setActionMsg('Backend missing /api/talk — sync & redeploy Render.');
           return;
         }
+        if (res.status === 413) {
+          setActionMsg('Message too large for server limit (HTTP 413).');
+          return { ok: false, warning: 'Message too large (HTTP 413).' };
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = (await res.json()) as {
           talkMessages?: TalkMessageItem[];
           creatorStatus?: string;
+          truncated?: boolean;
+          warning?: string | null;
+          partsCount?: number;
         };
         if (Array.isArray(payload.talkMessages)) {
           setLiveState((prev) =>
@@ -1670,22 +1677,46 @@ export default function App() {
               : prev
           );
         }
-        setActionMsg('Sent to Cappy — he will read it on his next tick.');
+        if (payload.truncated && payload.warning) {
+          setActionMsg(`Warning: ${payload.warning}`);
+        } else if ((payload.partsCount || 1) > 1) {
+          setActionMsg(`Sent full message in ${payload.partsCount} parts — Cappy will read every part.`);
+        } else {
+          setActionMsg('Sent to Cappy — he will read it on his next tick.');
+        }
         void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        return {
+          ok: true,
+          truncated: Boolean(payload.truncated),
+          warning: payload.warning || null,
+          partsCount: payload.partsCount || 1,
+        };
       } catch {
         setActionMsg('Could not send message.');
+        return { ok: false };
       }
-      return;
     }
 
     const nowIso = new Date().toISOString();
+    const localLimit = sendingAsAdmin ? 20000 : 500;
+    const localTruncated = message.length > localLimit;
+    const savedText = localTruncated ? message.slice(0, localLimit) : message;
+    const warning = localTruncated
+      ? `Message truncated (${message.length.toLocaleString()} → ${localLimit.toLocaleString()} chars max).`
+      : null;
     setLocalTalk((prev) => [
       ...prev,
       sendingAsAdmin
-        ? { id: `lm_${Date.now()}`, from: 'viresh', text: message, t: nowIso }
-        : { id: `lm_${Date.now()}`, from: 'guest', guestName: activeGuest, text: message, t: nowIso },
+        ? { id: `lm_${Date.now()}`, from: 'viresh', text: savedText, truncated: localTruncated || undefined, originalLength: localTruncated ? message.length : undefined, t: nowIso }
+        : { id: `lm_${Date.now()}`, from: 'guest', guestName: activeGuest, text: savedText, truncated: localTruncated || undefined, originalLength: localTruncated ? message.length : undefined, t: nowIso },
     ]);
-    setActionMsg('Saved in local preview (connect LIVE to talk to Cappy).');
+    setActionMsg(warning ? `Warning: ${warning}` : 'Saved in local preview (connect LIVE to talk to Cappy).');
+    return {
+      ok: true,
+      truncated: localTruncated,
+      warning,
+      partsCount: sendingAsAdmin && savedText.length > 4000 ? Math.ceil(savedText.length / 4000) : 1,
+    };
   };
 
   const handleSendMedia = async (
@@ -1860,41 +1891,61 @@ export default function App() {
           setActionMsg('Backend missing /api/note — sync & redeploy Render.');
           return;
         }
+        if (res.status === 413) {
+          setActionMsg('Note too large for server limit (HTTP 413).');
+          return { ok: false, warning: 'Note too large (HTTP 413).' };
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = (await res.json()) as { creatorNotes?: CreatorNoteItem[] };
+        const payload = (await res.json()) as {
+          creatorNotes?: CreatorNoteItem[];
+          truncated?: boolean;
+          warning?: string | null;
+        };
         if (Array.isArray(payload.creatorNotes)) {
           setLiveState((prev) =>
             prev ? { ...prev, creatorNotes: payload.creatorNotes } : prev
           );
         }
         setActionMsg(
-          sendingAsAdmin
+          payload.truncated && payload.warning
+            ? `Warning: ${payload.warning}`
+            : sendingAsAdmin
             ? `${type === 'reminder' ? 'Reminder' : 'Note'} left for Cappy.`
             : 'Guest note left for Cappy.'
         );
         void fetchBackendState(backendUrl, authRole, passport, guestName, false);
+        return { ok: true, truncated: Boolean(payload.truncated), warning: payload.warning || null };
       } catch {
         setActionMsg('Could not save note.');
+        return { ok: false };
       }
-      return;
     }
 
     const nowIso = new Date().toISOString();
+    const localNoteLimit = sendingAsAdmin ? 10000 : 400;
+    const localTruncated = text.length > localNoteLimit;
+    const savedText = localTruncated ? text.slice(0, localNoteLimit) : text;
+    const warning = localTruncated
+      ? `Note truncated (${text.length.toLocaleString()} → ${localNoteLimit.toLocaleString()} chars max).`
+      : null;
     setLocalNotes((prev) => [
       ...prev,
       sendingAsAdmin
-        ? { id: `ln_${Date.now()}`, type, from: 'viresh', text, t: nowIso, status: 'unread' }
+        ? { id: `ln_${Date.now()}`, type, from: 'viresh', text: savedText, truncated: localTruncated || undefined, originalLength: localTruncated ? text.length : undefined, t: nowIso, status: 'unread' }
         : {
             id: `ln_${Date.now()}`,
             type: 'guest_note',
             from: 'guest',
             guestName: activeGuest,
-            text: /^guest\s+/i.test(text) ? text : `Guest ${activeGuest}: ${text}`,
+            text: /^guest\s+/i.test(savedText) ? savedText : `Guest ${activeGuest}: ${savedText}`,
+            truncated: localTruncated || undefined,
+            originalLength: localTruncated ? text.length : undefined,
             t: nowIso,
             status: 'unread',
           },
     ]);
-    setActionMsg('Note saved in local preview.');
+    setActionMsg(warning ? `Warning: ${warning}` : 'Note saved in local preview.');
+    return { ok: true, truncated: localTruncated, warning };
   };
 
   const pingPresence = useCallback(() => {

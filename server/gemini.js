@@ -41,6 +41,7 @@ import {
   getWorldSummary,
   sanitizeRealLike,
 } from './worldTools.js';
+import { splitLongTextIntoChunks } from './linkViewer.js';
 
 export {
   GEMINI_MODELS,
@@ -530,22 +531,48 @@ export async function decideWithGemini({
   const formatMsgWithMedia = (m) => {
     const baseText = String(m?.text || '').trim();
     const desc = typeof m?.mediaDescription === 'string' && m.mediaDescription.trim()
-      ? m.mediaDescription.trim().slice(0, 600)
+      ? m.mediaDescription.trim().slice(0, 1000)
       : '';
     return desc ? `${baseText} [Attached ${m.mediaKind || 'media'} — what Cappy saw/heard: ${desc}]` : baseText;
   };
-  const combinedAdminText = adminMsgs.map((m) => `"${formatMsgWithMedia(m)}"`).join(' / ');
+  const formatAdminMessageSegments = (m) => {
+    const full = formatMsgWithMedia(m);
+    const totalParts = Number(m?.totalParts) || 1;
+    const partRange = m?.partLabel ? ` (${m.partLabel})` : '';
+    const subChunks = splitLongTextIntoChunks(full, 4000);
+    if (subChunks.length <= 1 && totalParts <= 1) {
+      return { text: full, parts: [full], isMultiPart: false };
+    }
+    const labeled = subChunks.map(
+      (chunk, idx) => `[Part ${idx + 1}/${subChunks.length}${partRange}] ${chunk}`
+    );
+    return {
+      text: labeled.join('\n\n'),
+      parts: labeled,
+      isMultiPart: true,
+    };
+  };
+  const formattedAdminEntries = adminMsgs.map((m) => formatAdminMessageSegments(m));
+  const hasMultiPartAdmin = formattedAdminEntries.some((e) => e.isMultiPart);
+  const combinedAdminText = formattedAdminEntries
+    .map((e) => (e.isMultiPart ? e.text : `"${e.text}"`))
+    .join('\n\n---\n\n');
   const combinedGuestText = guestMsgs
     .map((m) => `Guest ${m.guestName || 'Friend'} (friend of Viresh): "${formatMsgWithMedia(m)}"`)
     .join(' / ');
-  const pendingSpeakerMessages = queuedCreatorMsgs.map((m) => ({
-    speaker: m.from === 'viresh' ? 'creator_Viresh (admin)' : 'guest',
-    guest_name: m.from === 'guest' ? (m.guestName || 'Friend') : null,
-    text: formatMsgWithMedia(m),
-    media_kind: m.mediaKind || null,
-    media_description: m.mediaDescription || null,
-    t: m.t,
-  }));
+  const pendingSpeakerMessages = queuedCreatorMsgs.map((m) => {
+    const seg = m.from === 'viresh' ? formatAdminMessageSegments(m) : null;
+    return {
+      speaker: m.from === 'viresh' ? 'creator_Viresh (admin)' : 'guest',
+      guest_name: m.from === 'guest' ? (m.guestName || 'Friend') : null,
+      text: seg ? seg.text : formatMsgWithMedia(m),
+      ...(seg && seg.isMultiPart ? { message_parts: seg.parts, read_all_parts_to_end: true } : {}),
+      ...(m?.totalParts > 1 ? { delivery_part: m.partLabel || null, awaiting_more_parts: Boolean(m.awaitingMoreParts) } : {}),
+      media_kind: m.mediaKind || null,
+      media_description: m.mediaDescription || null,
+      t: m.t,
+    };
+  });
 
   const userPayload = {
     time_trinidad: trinidadNow.iso,
@@ -574,14 +601,16 @@ export async function decideWithGemini({
     creator_status: creatorStatus,
     speaker_messages: pendingSpeakerMessages,
     creator_just_said: combinedAdminText
-      ? `speaker: creator_Viresh (admin) — Creator Viresh just said: ${combinedAdminText} — you can reply in \`say\` if you want (emergent, not forced).`
+      ? hasMultiPartAdmin
+        ? `speaker: creator_Viresh (admin) — Creator Viresh sent a LONG multi-part message. Read EVERY part carefully ALL THE WAY TO THE VERY END (including the final lines and any links) before replying in \`say\`:\n\n${combinedAdminText}`
+        : `speaker: creator_Viresh (admin) — Creator Viresh just said: ${combinedAdminText} — you can reply in \`say\` if you want (emergent, not forced).`
       : null,
     guest_just_said: combinedGuestText
       ? `speaker: guest — ${combinedGuestText} — friend of Viresh (NOT your creator). Be friendly, reply in \`say\` if you want.`
       : null,
     creator_notes:
       Array.isArray(unreadCreatorNotes) && unreadCreatorNotes.length > 0
-        ? unreadCreatorNotes.slice(-8).map((n) => ({
+        ? unreadCreatorNotes.slice(-12).map((n) => ({
             speaker: n.from === 'guest' ? 'guest' : 'creator_Viresh (admin)',
             guest_name: n.from === 'guest' ? (n.guestName || 'Friend') : null,
             type: n.type,
@@ -592,7 +621,7 @@ export async function decideWithGemini({
     // Persistent Creator Log (Hardcore Rule: survives API rotation Gemini <-> Groq and timezone differences)
     creator_log_unread:
       Array.isArray(unreadCreatorLog) && unreadCreatorLog.length > 0
-        ? unreadCreatorLog.slice(-10).map((e) => ({
+        ? unreadCreatorLog.slice(-15).map((e) => ({
             id: e.id,
             kind: e.kind,
             sender: e.sender,
@@ -615,7 +644,7 @@ export async function decideWithGemini({
         : [],
     shared_links:
       Array.isArray(sharedLinks) && sharedLinks.length > 0
-        ? sharedLinks.slice(0, 2).map((l) =>
+        ? sharedLinks.slice(0, 6).map((l) =>
             l.ok
               ? {
                   url: l.url,

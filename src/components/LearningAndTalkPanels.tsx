@@ -76,6 +76,9 @@ export interface TalkMessageItem {
   mediaDescription?: string;
   mediaModel?: string | null;
   mediaUrl?: string;
+  totalParts?: number;
+  truncated?: boolean;
+  originalLength?: number;
 }
 
 export interface CreatorNoteItem {
@@ -87,6 +90,8 @@ export interface CreatorNoteItem {
   t: string;
   status: 'unread' | 'read';
   readAt?: string | null;
+  truncated?: boolean;
+  originalLength?: number;
 }
 
 export interface PendingBigProposal {
@@ -948,8 +953,8 @@ interface TalkPanelProps {
   friendPlaceName: string;
   clockStr: string;
   env: WorldEnvData | null;
-  onSendMessage: (message: string) => Promise<void>;
-  onAddNote: (type: 'note' | 'reminder' | 'guest_note', text: string) => Promise<void>;
+  onSendMessage: (message: string) => Promise<{ ok?: boolean; truncated?: boolean; warning?: string | null; partsCount?: number } | void>;
+  onAddNote: (type: 'note' | 'reminder' | 'guest_note', text: string) => Promise<{ ok?: boolean; truncated?: boolean; warning?: string | null } | void>;
   onSendMedia?: (payload: Record<string, unknown>) => Promise<{ ok: boolean; error?: string; description?: string }>;
 }
 
@@ -1106,9 +1111,11 @@ export function TalkToCappyPanel({
 }: TalkPanelProps) {
   const [draftMsg, setDraftMsg] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
+  const [talkWarning, setTalkWarning] = useState<string | null>(null);
   const [noteType, setNoteType] = useState<'note' | 'reminder'>('note');
   const [draftNote, setDraftNote] = useState('');
   const [sendingNote, setSendingNote] = useState(false);
+  const msgTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTab, setMediaTab] = useState<'image' | 'video' | 'audio' | 'url'>('image');
@@ -1304,14 +1311,25 @@ export function TalkToCappyPanel({
     }
   };
 
-  const handleMsgSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleMsgSubmit = async (e?: FormEvent) => {
+    if (e) e.preventDefault();
     const clean = draftMsg.trim();
     if (!clean || sendingMsg) return;
     setSendingMsg(true);
+    setTalkWarning(null);
     try {
-      await onSendMessage(clean);
+      const res = await onSendMessage(clean);
       setDraftMsg('');
+      if (msgTextareaRef.current) {
+        msgTextareaRef.current.style.height = '48px';
+      }
+      if (res && res.truncated && res.warning) {
+        setTalkWarning(res.warning);
+      } else if (res && (res.partsCount || 1) > 1) {
+        setTalkWarning(
+          `Sent full message (${clean.length.toLocaleString()} chars) — auto-split into ${res.partsCount} parts so Cappy reads everything.`
+        );
+      }
     } finally {
       setSendingMsg(false);
     }
@@ -1322,13 +1340,25 @@ export function TalkToCappyPanel({
     const clean = draftNote.trim() || (!isAdmin ? `Guest ${guestName} says hi` : '');
     if (!clean || sendingNote) return;
     setSendingNote(true);
+    setTalkWarning(null);
     try {
-      await onAddNote(isAdmin ? noteType : 'guest_note', clean);
+      const res = await onAddNote(isAdmin ? noteType : 'guest_note', clean);
       setDraftNote('');
+      if (res && res.truncated && res.warning) {
+        setTalkWarning(res.warning);
+      }
     } finally {
       setSendingNote(false);
     }
   };
+
+  const adminTalkLimit = 20000;
+  const guestTalkLimit = 500;
+  const activeTalkLimit = isAdmin ? adminTalkLimit : guestTalkLimit;
+  const activeNoteLimit = isAdmin ? 10000 : 400;
+  const draftOverTalkLimit = draftMsg.length > activeTalkLimit;
+  const draftOverNoteLimit = draftNote.length > activeNoteLimit;
+  const draftPartsCount = isAdmin && draftMsg.length > 4000 ? Math.ceil(draftMsg.length / 4000) : 1;
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-2 text-xs">
@@ -1354,25 +1384,58 @@ export function TalkToCappyPanel({
           </div>
         </div>
 
-        {/* Talk form right at the top — 16px input font on mobile prevents zoom; 48px Send button */}
-        <form onSubmit={handleMsgSubmit} className="flex items-stretch gap-2">
-          <input
-            type="text"
-            value={draftMsg}
-            onChange={(e) => setDraftMsg(e.target.value)}
-            maxLength={400}
-            enterKeyHint="send"
-            placeholder={isAdmin ? 'Talk to Cappy as Creator Viresh...' : `Say hi to Cappy as ${guestName}...`}
-            aria-label="Message to Cappy"
-            className="flex-1 min-w-0 min-h-[48px] px-3 rounded-xl border border-[#94b3d6]/30 bg-[#07121e] text-[#eef3f8] text-base sm:text-xs"
-          />
-          <button
-            type="submit"
-            disabled={sendingMsg || !draftMsg.trim()}
-            className="min-h-[48px] min-w-[76px] px-4 rounded-xl bg-[#c97f4c] text-[#09131d] text-sm sm:text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 touch-manipulation"
-          >
-            {sendingMsg ? '...' : 'Send'}
-          </button>
+        {/* Talk form — auto-growing textarea so long Admin pastes (10,000–20,000 chars) are NEVER silently cut */}
+        <form onSubmit={handleMsgSubmit} className="space-y-1">
+          <div className="flex items-end gap-2">
+            <textarea
+              ref={msgTextareaRef}
+              rows={1}
+              value={draftMsg}
+              onChange={(e) => {
+                setDraftMsg(e.target.value);
+                if (talkWarning) setTalkWarning(null);
+                const el = e.currentTarget;
+                el.style.height = 'auto';
+                el.style.height = `${Math.min(140, Math.max(48, el.scrollHeight))}px`;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !isMobileVp) {
+                  e.preventDefault();
+                  void handleMsgSubmit();
+                }
+              }}
+              maxLength={isAdmin ? undefined : guestTalkLimit}
+              enterKeyHint="send"
+              placeholder={
+                isAdmin
+                  ? 'Talk to Cappy as Creator Viresh (long messages & links supported)...'
+                  : `Say hi to Cappy as ${guestName}...`
+              }
+              aria-label="Message to Cappy"
+              className="flex-1 min-w-0 min-h-[48px] max-h-[140px] px-3 py-2.5 rounded-xl border border-[#94b3d6]/30 bg-[#07121e] text-[#eef3f8] text-base sm:text-xs resize-none overflow-y-auto leading-snug"
+            />
+            <button
+              type="submit"
+              disabled={sendingMsg || !draftMsg.trim()}
+              className="min-h-[48px] min-w-[76px] px-4 rounded-xl bg-[#c97f4c] text-[#09131d] text-sm sm:text-xs font-bold shrink-0 cursor-pointer disabled:opacity-50 touch-manipulation"
+            >
+              {sendingMsg ? '...' : 'Send'}
+            </button>
+          </div>
+          {(draftMsg.length >= 200 || draftOverTalkLimit || talkWarning) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px]">
+              <span className={draftOverTalkLimit ? 'text-[#f6b26b] font-semibold' : 'text-[#8ea4bc] font-mono'}>
+                {draftMsg.length.toLocaleString()} / {activeTalkLimit.toLocaleString()} chars
+                {draftPartsCount > 1 && !draftOverTalkLimit ? ` · auto-splits into ${draftPartsCount} parts` : ''}
+                {draftOverTalkLimit ? ' · Message truncated on send' : ''}
+              </span>
+              {talkWarning && (
+                <span className="text-[#f6b26b] font-semibold break-words">
+                  {talkWarning}
+                </span>
+              )}
+            </div>
+          )}
         </form>
 
         {/* Note / Guest greeting form — collapsed on narrow mobile while Media Attach is open so Send stays above keyboard */}
@@ -1396,7 +1459,7 @@ export function TalkToCappyPanel({
             type="text"
             value={draftNote}
             onChange={(e) => setDraftNote(e.target.value)}
-            maxLength={240}
+            maxLength={isAdmin ? undefined : 400}
             enterKeyHint="done"
             placeholder={
               !isAdmin
@@ -1416,6 +1479,11 @@ export function TalkToCappyPanel({
             {sendingNote ? '...' : isAdmin ? 'Save' : 'Leave'}
           </button>
         </form>
+        {draftOverNoteLimit && (
+          <div className="px-1 text-[10.5px] font-semibold text-[#f6b26b]">
+            Message truncated on save ({draftNote.length.toLocaleString()} / {activeNoteLimit.toLocaleString()} chars max).
+          </div>
+        )}
 
         {/* Media Attach Toggle */}
         {onSendMedia && (
@@ -1649,7 +1717,7 @@ export function TalkToCappyPanel({
                     window.setTimeout(() => syncViewportRef.current(), 100);
                     window.setTimeout(() => syncViewportRef.current(), 350);
                   }}
-                  maxLength={300}
+                  maxLength={2000}
                   enterKeyHint="send"
                   placeholder="Ask Cappy about this..."
                   className="w-full min-w-0 min-h-[38px] px-2.5 rounded-lg border border-[#94b3d6]/25 bg-[#0b1827] text-[#eef3f8] text-base sm:text-xs"
@@ -1741,6 +1809,8 @@ export function TalkToCappyPanel({
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[#8ea4bc] mb-1">
                     <span className="break-words">
                       {senderLabel}
+                      {(m.totalParts || 1) > 1 ? ` · ${m.totalParts} parts` : ''}
+                      {m.truncated ? ' · Message truncated' : ''}
                       {(isCreator || isGuest) && m.seenByCappy === false && isLive ? ' · waiting for tick' : ''}
                     </span>
                     <span className="shrink-0">{fmtShort(m.t)}</span>
