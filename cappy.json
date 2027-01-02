@@ -1,41 +1,40 @@
 {
   "version": 1,
   "name": "CAPPYLORD",
-  "place": "home",
-  "action": "loafing on home cushions",
-  "category": "rest",
-  "target": "home",
+  "place": "pond",
+  "action": "walking to the pond",
+  "category": "explore",
+  "target": "pond",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 3,
-  "lastAction": "loafing on home cushions",
-  "pendingSay": "Viresh, the house is so peaceful tonight. I finished the carrots and now I'm just watching the moon reflect on the Pond's surface.",
-  "pendingReason": "I am already at home and finished my snack, so I am resting to let the energy settle in this quiet space.",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "walking to the pond",
+  "pendingSay": "Viresh, heading to the Pond. I want to see if the water is holding any heat from the day before the night air cools it completely.",
+  "pendingReason": "I want to observe how the night air interacts with the water surface temperature after my snack.",
   "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "Viresh, the house is so peaceful tonight. I finished the carrots and now I'm just watching the moon reflect on the Pond's surface.",
+  "lastSay": "Viresh, heading to the Pond. I want to see if the water is holding any heat from the day before the night air cools it completely.",
   "recentSays": [
-    "Viresh, shifting back to the library. The thermal containment there is so precise compared to the open-air humidity here in the garden.",
     "Viresh, the library is so still tonight. The glass roof holds the day's warmth in a way that feels almost intentional. It is very peaceful.",
     "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "Viresh, heading to the Gazebo. I need to feel that firepit warmth—it's such a different kind of heat than the Library's glass roof.",
     "Viresh, the firepit is working well tonight. The warmth rises and hits the thatch, keeping the air right here perfectly cozy.",
     "Viresh, the firepit is lovely, but my stomach is rumbling. Heading home to snack on those crisp greens.",
     "Viresh, snacking on these carrots. Sometimes the simplest things are the best when the night air is this cool.",
-    "Viresh, the house is so peaceful tonight. I finished the carrots and now I'm just watching the moon reflect on the Pond's surface."
+    "Viresh, the house is so peaceful tonight. I finished the carrots and now I'm just watching the moon reflect on the Pond's surface.",
+    "Viresh, heading to the Pond. I want to see if the water is holding any heat from the day before the night air cools it completely."
   ],
   "needs": {
-    "hunger": 0.83,
-    "energy": 1,
-    "joy": 0.99,
-    "curiosity": 0.952,
-    "chill": 1,
-    "loneliness": 0.216,
+    "hunger": 0.815,
+    "energy": 0.992,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9975,
+    "loneliness": 0.224,
     "boredom": 0
   },
   "interests": [
-    "botanical thermal cycles",
     "botanical nocturnes",
     "nocturnal botany",
     "nocturnal thermal mapping",
@@ -74,7 +73,8 @@
     "lunar stone thermal properties",
     "nocturnal humidity mapping",
     "thermal architecture",
-    "nocturnal home thermal studies"
+    "nocturnal home thermal studies",
+    "thermal dynamics of water"
   ],
   "likes": [
     "sliced fruit",
@@ -104,14 +104,6 @@
     "rapid heat loss"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-01T21:48:42-04:00",
-      "place": "lookout",
-      "action": "contemplating volcanic stone physics",
-      "reflection": "The volcanic stone feels remarkably cold compared to the teak, confirming my theory about thermal retention in different materials.",
-      "learned": "Volcanic stone loses heat much faster than teak wood at night on the island.",
-      "curiosityQuestion": "Does the moai stone hold heat longer if I place a warm lantern directly against it?"
-    },
     {
       "t": "2027-01-01T21:48:57-04:00",
       "place": "gazebo",
@@ -343,6 +335,14 @@
       "reflection": "The garden's thermal blanket and the library's glass-roofed warmth are fascinating, but my hunger is the primary drive right now.",
       "learned": "My hunger levels change how I perceive the temperature of the different zones on the island.",
       "curiosityQuestion": "I wonder if I keep the door open, does the humidity from the Pond reach the interior as fast as the cooling night air?"
+    },
+    {
+      "t": "2027-01-01T21:56:12-04:00",
+      "place": "pond",
+      "action": "walking to the pond",
+      "reflection": "The cool night air and the quiet home space make me think about the thermal differences between the open Pond and my cozy living area.",
+      "learned": "Water surfaces seem to act as a thermal buffer, cooling at a different rate than the surrounding grass.",
+      "curiosityQuestion": "Does the Pond surface temperature drop faster than the air temperature during these cloudy nights?"
     }
   ],
   "creatorAsks": [
@@ -2430,8 +2430,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if I keep the door open, does the humidity from the Pond reach the interior as fast as the cooling night air?",
-  "lastReflection": "The garden's thermal blanket and the library's glass-roofed warmth are fascinating, but my hunger is the primary drive right now.",
+  "openQuestion": "Does the Pond surface temperature drop faster than the air temperature during these cloudy nights?",
+  "lastReflection": "The cool night air and the quiet home space make me think about the thermal differences between the open Pond and my cozy living area.",
   "wants": [
     {
       "id": "w2",
@@ -2672,16 +2672,9 @@
   ],
   "addedSheetLines": [],
   "homeDoorOpen": true,
-  "insideHome": true,
+  "insideHome": false,
   "carryingFood": null,
   "recentActions": [
-    {
-      "action": "listening to lagoon echoes",
-      "category": "explore",
-      "target": "boat_dock",
-      "t": "2027-01-01T21:53:12-04:00",
-      "by": "gemini-3.1-flash-lite"
-    },
     {
       "action": "walking toward the garden",
       "category": "explore",
@@ -2758,10 +2751,17 @@
       "target": "home",
       "t": "2027-01-01T21:55:57-04:00",
       "by": "gemini-3.1-flash-lite"
+    },
+    {
+      "action": "walking to the pond",
+      "category": "explore",
+      "target": "pond",
+      "t": "2027-01-01T21:56:12-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
-    "pond": 437,
+    "pond": 438,
     "lido_beach": 165,
     "market": 120,
     "lookout": 187,
@@ -2791,8 +2791,8 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-01",
-    "geminiCallsToday": 1071,
-    "totalGeminiCalls": 2328,
+    "geminiCallsToday": 1072,
+    "totalGeminiCalls": 2329,
     "refusedCount": 56,
     "fallbackCount": 512,
     "dreamsCount": 0,
@@ -2801,11 +2801,11 @@
     "emailsDate": "2027-01-01",
     "emailsToday": 3,
     "lastEmailAtMs": 1798835608418,
-    "totalTicks": 2419
+    "totalTicks": 2420
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798854957371,
+    "lastGeminiCallMs": 1798854972371,
     "consecutiveGeminiErrors": 0
   },
   "sleep": {
@@ -2828,7 +2828,7 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-01T21:54:44-04:00",
+  "lastSavedAt": "2027-01-01T21:56:00-04:00",
   "lastSaveOk": true,
   "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
@@ -2839,63 +2839,63 @@
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 1861,
+      "calls": 1862,
       "ok": 514,
-      "errors": 1347,
+      "errors": 1348,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T21:55:57-04:00",
+      "lastUsedAt": "2027-01-01T21:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.8-flash": {
-      "calls": 1347,
+      "calls": 1348,
       "ok": 16,
-      "errors": 1331,
+      "errors": 1332,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T21:55:57-04:00",
+      "lastUsedAt": "2027-01-01T21:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.6-flash": {
-      "calls": 1331,
+      "calls": 1332,
       "ok": 5,
-      "errors": 1326,
+      "errors": 1327,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T21:55:57-04:00",
+      "lastUsedAt": "2027-01-01T21:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-helium": {
-      "calls": 1336,
+      "calls": 1337,
       "ok": 19,
-      "errors": 1317,
+      "errors": 1318,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T21:55:57-04:00",
+      "lastUsedAt": "2027-01-01T21:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-4-hydrogen": {
-      "calls": 1308,
+      "calls": 1309,
       "ok": 3,
-      "errors": 1305,
+      "errors": 1306,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-01T21:55:57-04:00",
+      "lastUsedAt": "2027-01-01T21:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1305,
-      "ok": 883,
+      "calls": 1306,
+      "ok": 884,
       "errors": 422,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-01T21:55:57-04:00",
+      "lastUsedAt": "2027-01-01T21:56:12-04:00",
       "statsDate": "2027-01-01"
     },
     "llama-3.3-70b-versatile": {
@@ -2921,9 +2921,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 8488,
-      "ok": 1440,
-      "errors": 7048
+      "calls": 8494,
+      "ok": 1441,
+      "errors": 7053
     },
     "groq": {
       "calls": 850,
@@ -2935,11 +2935,11 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "home",
-    "x": -0.1,
-    "z": -11.5,
-    "doing": "fluffed up resting for the night",
+    "x": 0.1,
+    "z": -9.9,
+    "doing": "perched quietly near the window beam",
     "mood": "sleepy",
-    "ticksInState": 113
+    "ticksInState": 114
   },
   "moodTag": "serene",
   "likesResetToRealV1": true,
