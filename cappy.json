@@ -14,7 +14,7 @@
     "durationMs": 150000,
     "etaMs": 1798901414781,
     "arrivedAt": null,
-    "progress": 0.2,
+    "progress": 0.6,
     "phase": "en_route",
     "ticketId": "tkt_jd7d9_5",
     "landingAck": null,
@@ -135,15 +135,15 @@
     "pilot_maya": {
       "id": "pilot_maya",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 2,
+      "phraseIdx": 0,
       "deflectIdx": 0,
-      "loopCount": 0,
-      "speakCount": 2,
+      "loopCount": 1,
+      "speakCount": 4,
       "talkedByCappyCount": 0,
       "seenInScene": true,
-      "repeatNoticeCount": 0,
-      "lastLine": "Checking altitude and crosswinds. Coastal runway straight ahead on schedule!",
-      "lastSpokeAt": "2027-01-02T10:48:14-04:00",
+      "repeatNoticeCount": 1,
+      "lastLine": "Flaps set, gear down—enjoy the view from the cockpit window!",
+      "lastSpokeAt": "2027-01-02T10:49:14-04:00",
       "lastLocation": "onboard_plane"
     },
     "capt_cruz": {
@@ -526,6 +526,34 @@
       "loopCount": 0,
       "isLoopRepeat": false,
       "t": "2027-01-02T10:48:14-04:00"
+    },
+    {
+      "id": "npc_myejeho0_gijg",
+      "npcId": "pilot_maya",
+      "npcName": "Pilot Maya",
+      "kind": "human",
+      "role": "Skyline Pilot",
+      "location": "onboard_plane",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Clear skies today! Coffee or mango juice while we cruise toward landing?",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:48:44-04:00"
+    },
+    {
+      "id": "npc_myejf4ua_1pav",
+      "npcId": "pilot_maya",
+      "npcName": "Pilot Maya",
+      "kind": "human",
+      "role": "Skyline Pilot",
+      "location": "onboard_plane",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Flaps set, gear down—enjoy the view from the cockpit window!",
+      "heardQuestion": false,
+      "loopCount": 1,
+      "isLoopRepeat": true,
+      "t": "2027-01-02T10:49:14-04:00"
     }
   ],
   "npcKnowledge": {
@@ -559,40 +587,39 @@
       }
     ]
   },
-  "action": "watch clouds pass wing",
+  "action": "preparing for snowy arrival",
   "category": "explore",
   "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
   "ticksAtCurrentPlace": 1,
-  "lastAction": "watch clouds pass wing",
-  "pendingSay": "...",
-  "pendingReason": "gemini_error(groq/llama-3.3-70b-versatile: network/timeout: TypeError: Ca): onboard plane",
-  "pendingBy": "fallback",
+  "lastAction": "preparing for snowy arrival",
+  "pendingSay": "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us.",
+  "pendingReason": "I am nearing the landing for my trip to Frosthaven and am ready to see the snow.",
+  "pendingBy": "gemini-3.1-flash-lite",
   "pendingContent": null,
-  "lastSay": "...",
+  "lastSay": "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us.",
   "recentSays": [
-    "The mountain lodge porch is wonderfully quiet tonight, Viresh. Pico is still snoozing soundly on my back, completely unbothered by the crisp alpine chill. Chill wavelord energy.",
-    "Clackety-clack along the return rails, Viresh! Pico is still sound asleep right on top of my head, lulled by the steady rhythm of the carriage. We're heading right back toward the island.",
-    "Viresh, the train rhythm is so steady tonight. We are moving fast over the water, and even Pico has decided to stay put on my head, completely in tune with the rails. We'll be back at the Food Court soon—I'm looking forward to the smell of the island air again.",
-    "The rail journey is so smooth tonight, Viresh. Pico is still dozing right on my head, letting the rhythm of the train carry us back across the water.",
     "We are pulling right into the station now, Viresh. Pico just fluttered his wings on my head, waking up as the sea air greets us. Load it—we're back home.",
     "We made it back, Viresh! The train doors just slid open, and Pico is giving a happy little stretch on my head as the warm Trinidad air greets us.",
     "Train arrived — I have landed in Home Island at Food Court! Phew, that trip made me a bit tired — I should rest soon.",
-    "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy."
+    "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy.",
+    "Copy that, Viresh. Pico is still tucked in fast asleep on my head as our plane climbs over the clouds toward Frosthaven. Smooth skies and chill wavelord energy all around.",
+    "Viresh, we are still cruising high above the clouds toward Frosthaven. Pico hasn't moved an inch from my head, treating my ears like a warm landing pad while the propellers hum on. Chill wavelord energy in the skies.",
+    "Copy that, Viresh. Pico is still dozing right on my head as the propeller hums us closer to the snow. Chill wavelord energy in the clouds.",
+    "Viresh, the plane is descending now. I can feel the temperature shifting even through the cabin walls. Pico is finally waking up on my head—he seems curious about the white landscape appearing below us."
   ],
   "needs": {
-    "hunger": 0.8,
-    "energy": 0.976,
-    "joy": 0.99,
-    "curiosity": 0.988,
-    "chill": 0.97,
+    "hunger": 0.74,
+    "energy": 0.968,
+    "joy": 1,
+    "curiosity": 1,
+    "chill": 0.9675,
     "loneliness": 1,
     "boredom": 0
   },
   "interests": [
-    "nocturnal botanical heat retention",
     "botanical olfactory mapping",
     "nocturnal fruit preservation",
     "nocturnal botanical humidity",
@@ -631,7 +658,8 @@
     "coastal thermal mapping",
     "train travel",
     "mountain air",
-    "rhythmic travel"
+    "rhythmic travel",
+    "frost observations"
   ],
   "likes": [
     "sliced fruit",
@@ -662,38 +690,6 @@
     "heavy, damp night air"
   ],
   "discoveries": [
-    {
-      "t": "2027-01-02T10:33:02-04:00",
-      "place": "costa_azul",
-      "action": "resting onboard the boat",
-      "reflection": "The boat journey is peaceful, and I am glad to be heading back to Home Island to rest after a long day of exploring.",
-      "learned": "Traveling across regions takes a real toll on my energy, requiring quiet rest back at home.",
-      "curiosityQuestion": "I wonder if the thermal insulation of the Barrel Den will feel even more pronounced after being out in the open sea air?"
-    },
-    {
-      "t": "2027-01-02T10:35:17-04:00",
-      "place": "home",
-      "action": "loafing inside the wooden house",
-      "reflection": "Back home after the long boat ride, my energy is low and the cool night air feels inviting. I'll settle down for a good rest.",
-      "learned": "Traveling back and forth across regions takes a real toll on my energy, making a quiet rest at home essential.",
-      "curiosityQuestion": "I wonder how quickly my energy recovers once I settle into the woven mat?"
-    },
-    {
-      "t": "2027-01-02T10:35:32-04:00",
-      "place": "home",
-      "action": "resting on woven bed",
-      "reflection": "The journey drained me, but being back home with everyone resting nearby feels incredibly grounding. My energy is starting to climb as I settle in.",
-      "learned": "Traveling back and forth across regions takes a real toll on my energy, making a quiet rest at home essential.",
-      "curiosityQuestion": "I wonder how quickly my energy recovers once I settle into the woven mat?"
-    },
-    {
-      "t": "2027-01-02T10:36:47-04:00",
-      "place": "pond",
-      "action": "swimming in emerald pond",
-      "reflection": "Being back home feels steady, and my energy is fully restored. Time to head out to the pond for a slow morning swim.",
-      "learned": "Morning water temperatures at the pond provide an immediate thermal reset after a long journey.",
-      "curiosityQuestion": "I wonder if the lotus pads have shifted since yesterday's tide?"
-    },
     {
       "t": "2027-01-02T10:37:02-04:00",
       "place": "pond",
@@ -901,6 +897,38 @@
       "reflection": "The train brakes hissed to a stop, and we are back at the Food Court with Pico still snoozing gently on my back.",
       "learned": "A long train journey ends with a gentle hiss of brakes right where the island breeze begins.",
       "curiosityQuestion": "I wonder if any sweet mangoes fell from the trees nearby while we were away."
+    },
+    {
+      "t": "2027-01-02T10:48:29-04:00",
+      "place": "food_court",
+      "action": "riding onboard the plane",
+      "reflection": "The plane engines hum steadily while Pico stays snoozing right on my head as we glide toward Frosthaven.",
+      "learned": "A prop-jet flight above the clouds offers a wonderful, quiet altitude to let thoughts drift.",
+      "curiosityQuestion": "I wonder how deep the snow is up in Frosthaven right now."
+    },
+    {
+      "t": "2027-01-02T10:48:44-04:00",
+      "place": "food_court",
+      "action": "watching white clouds drift past",
+      "reflection": "Pico stays firmly planted on my head as the plane cuts through the morning clouds toward the snow.",
+      "learned": "A high-altitude flight gives a Capybara plenty of unhurried time to ponder snow crystals.",
+      "curiosityQuestion": "I wonder what the first snowy gust will feel like when the cabin door opens."
+    },
+    {
+      "t": "2027-01-02T10:48:59-04:00",
+      "place": "food_court",
+      "action": "listening to engine hum",
+      "reflection": "Pico stays firmly planted on my head as the plane cuts through the morning clouds toward the snow.",
+      "learned": "A prop-jet flight above the clouds offers a wonderful, quiet altitude to let thoughts drift.",
+      "curiosityQuestion": "I wonder what the first snowy gust will feel like when the cabin door opens."
+    },
+    {
+      "t": "2027-01-02T10:49:14-04:00",
+      "place": "food_court",
+      "action": "preparing for snowy arrival",
+      "reflection": "The engine hum is fading as the plane begins its descent; the change in air pressure feels like a quiet promise of cold air.",
+      "learned": "High-altitude flights offer a quiet, rhythmic space to ponder the transition between island heat and mountain chill.",
+      "curiosityQuestion": "I wonder what the first snowy gust will feel like when the cabin door opens."
     }
   ],
   "creatorAsks": [
@@ -3548,8 +3576,8 @@
       "readAt": "2027-01-01T09:16:55-04:00"
     }
   ],
-  "openQuestion": "I wonder if any sweet mangoes fell from the trees nearby while we were away.",
-  "lastReflection": "The train brakes hissed to a stop, and we are back at the Food Court with Pico still snoozing gently on my back.",
+  "openQuestion": "I wonder what the first snowy gust will feel like when the cabin door opens.",
+  "lastReflection": "The engine hum is fading as the plane begins its descent; the change in air pressure feels like a quiet promise of cold air.",
   "wants": [
     {
       "id": "w2",
@@ -3794,41 +3822,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "watch ocean out window",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T10:43:47-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "breathe crisp alpine air",
-      "category": "rest",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:44:17-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "resting on alpine timber lodge porch",
-      "category": "rest",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:44:32-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
-      "action": "grab food",
-      "category": "eat",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:44:47-04:00",
-      "by": "fallback"
-    },
-    {
-      "action": "riding the train home",
-      "category": "explore",
-      "target": "andes_ridge",
-      "t": "2027-01-02T10:45:02-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "listening to rail rhythm",
       "category": "explore",
       "target": "andes_ridge",
@@ -3876,6 +3869,41 @@
       "target": "food_court",
       "t": "2027-01-02T10:47:59-04:00",
       "by": "fallback"
+    },
+    {
+      "action": "listen to plane hum",
+      "category": "rest",
+      "target": "food_court",
+      "t": "2027-01-02T10:48:14-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "riding onboard the plane",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:48:29-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "watching white clouds drift past",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:48:44-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "listening to engine hum",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:48:59-04:00",
+      "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "preparing for snowy arrival",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:49:14-04:00",
+      "by": "gemini-3.1-flash-lite"
     }
   ],
   "placeVisits": {
@@ -3911,22 +3939,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 178,
-    "totalGeminiCalls": 2601,
+    "geminiCallsToday": 182,
+    "totalGeminiCalls": 2605,
     "refusedCount": 64,
-    "fallbackCount": 534,
+    "fallbackCount": 535,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2694
+    "totalTicks": 2698
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798901294782,
-    "consecutiveGeminiErrors": 3
+    "lastGeminiCallMs": 1798901354786,
+    "consecutiveGeminiErrors": 0
   },
   "sleep": {
     "isSleeping": false,
@@ -3948,74 +3976,74 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:47:38-04:00",
+  "lastSavedAt": "2027-01-02T10:48:14-04:00",
   "lastSaveOk": true,
-  "lastError": "groq/llama-3.3-70b-versatile: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
+  "lastError": null,
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
   "providerMode": "auto",
-  "lastModel": "gemini-3.5-flash-lite",
+  "lastModel": "gemini-3.1-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
   "modelStats": {
     "gemini-3.5-flash-lite": {
-      "calls": 2121,
-      "ok": 642,
-      "errors": 1479,
+      "calls": 2125,
+      "ok": 645,
+      "errors": 1480,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": null,
-      "lastUsedAt": "2027-01-02T10:47:29-04:00",
+      "lastError": "http_503: { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }",
+      "lastUsedAt": "2027-01-02T10:49:14-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.8-flash": {
-      "calls": 1479,
+      "calls": 1480,
       "ok": 24,
-      "errors": 1455,
+      "errors": 1456,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:45:17-04:00",
+      "lastUsedAt": "2027-01-02T10:49:14-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.6-flash": {
-      "calls": 1455,
+      "calls": 1456,
       "ok": 17,
-      "errors": 1438,
+      "errors": 1439,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
-      "lastUsedAt": "2027-01-02T10:45:17-04:00",
+      "lastUsedAt": "2027-01-02T10:49:14-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-helium": {
-      "calls": 1451,
+      "calls": 1452,
       "ok": 19,
-      "errors": 1432,
+      "errors": 1433,
       "notFoundCount": 0,
       "retiredDate": null,
-      "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:45:17-04:00",
+      "lastError": "rate_limited_429: { \"error\": { \"code\": 429, \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor you",
+      "lastUsedAt": "2027-01-02T10:49:14-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-4-hydrogen": {
-      "calls": 1420,
+      "calls": 1421,
       "ok": 3,
-      "errors": 1417,
+      "errors": 1418,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TimeoutError: The operation was aborted due to timeout",
-      "lastUsedAt": "2027-01-02T10:45:17-04:00",
+      "lastUsedAt": "2027-01-02T10:49:14-04:00",
       "statsDate": "2027-01-02"
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1417,
-      "ok": 992,
+      "calls": 1418,
+      "ok": 993,
       "errors": 425,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": null,
-      "lastUsedAt": "2027-01-02T10:45:17-04:00",
+      "lastUsedAt": "2027-01-02T10:49:14-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
@@ -4041,9 +4069,9 @@
   },
   "providerStats": {
     "gemini": {
-      "calls": 9343,
-      "ok": 1697,
-      "errors": 7646
+      "calls": 9352,
+      "ok": 1701,
+      "errors": 7651
     },
     "groq": {
       "calls": 865,
