@@ -20,7 +20,13 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { CappyBrain } from './brain.js';
-import { getGeminiModelName, hasGeminiApiKey, hasGroqApiKey } from './gemini.js';
+import {
+  getGeminiModelName,
+  hasGeminiApiKey,
+  hasGroqApiKey,
+  hasOpenAiApiKey,
+  hasOpenRouterApiKey,
+} from './gemini.js';
 import { VALID_PROVIDER_MODES, isValidProviderMode } from './llm.js';
 import { getNotifyEmail, sendEmailToViresh } from './mail.js';
 
@@ -876,7 +882,7 @@ async function start() {
     const hasResendKey = String(process.env.RESEND_API_KEY || '').trim().length > 0;
     console.log(`[CAPPYLORD] HTTP listening on :${PORT}`);
     console.log(
-      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | hasGithubToken=${hasGithubToken} | hasAdminPassport=${Boolean(EFFECTIVE_ADMIN_SECRET)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
+      `[CAPPYLORD] config | repo=${repo} | memoryBranch=${memoryBranch} | fakeBrain=${fakeBrain} | model=${getGeminiModelName()} | hasGroqKey=${hasGroqApiKey()} | hasOpenRouterKey=${hasOpenRouterApiKey()} | hasOpenAiKey=${hasOpenAiApiKey()} | hasGeminiKey=${hasGeminiApiKey()} | hasGithubToken=${hasGithubToken} | hasAdminPassport=${Boolean(EFFECTIVE_ADMIN_SECRET)} | hasResendKey=${hasResendKey} | allowedOrigin=${ALLOWED_ORIGIN || '(unset)'}`
     );
   });
 

@@ -125,6 +125,8 @@ interface AdminPanelProps {
   activeProviderName?: string;
   hasGeminiKey?: boolean;
   hasGroqKey?: boolean;
+  hasOpenRouterKey?: boolean;
+  hasOpenAiKey?: boolean;
   hasGrokKey?: boolean;
   keyNamesPresent?: string[];
   lastProvider?: string | null;
@@ -133,6 +135,8 @@ interface AdminPanelProps {
   lastAttempts?: Array<{ provider: string; model: string; keyName?: string; ok: boolean; status: number; error?: string }>;
   geminiModelsList: string[];
   groqModelsList: string[];
+  openRouterModelsList?: string[];
+  openAiModelsList?: string[];
   callsToday?: number;
   callsCap?: number | null;
   emailsToday?: number;
@@ -204,6 +208,10 @@ const MODEL_TIER_LABELS: Record<string, string> = {
   'llama-3.3-70b-versatile': 'llama-3.3-70b-versatile · Groq (manual only)',
   'llama-3.1-8b-instant': 'llama-3.1-8b-instant · Groq (manual only)',
   'openai/gpt-oss-120b': 'openai/gpt-oss-120b · Groq GPT-OSS (default)',
+  'deepseek/deepseek-chat-v3-0324:free': 'deepseek/deepseek-chat-v3-0324:free · OpenRouter Free (#1)',
+  'meta-llama/llama-3.3-70b-instruct:free': 'meta-llama/llama-3.3-70b-instruct:free · OpenRouter Free (#2)',
+  'qwen/qwen3-235b-a22b:free': 'qwen/qwen3-235b-a22b:free · OpenRouter Free (#3)',
+  'gpt-4o-mini': 'gpt-4o-mini · OpenAI',
 };
 
 function labelForModel(m: string): string {
@@ -225,6 +233,8 @@ export function AdminPanel({
   activeProviderName,
   hasGeminiKey,
   hasGroqKey,
+  hasOpenRouterKey,
+  hasOpenAiKey,
   hasGrokKey,
   keyNamesPresent = [],
   lastProvider = null,
@@ -233,6 +243,12 @@ export function AdminPanel({
   lastAttempts = [],
   geminiModelsList,
   groqModelsList,
+  openRouterModelsList = [
+    'deepseek/deepseek-chat-v3-0324:free',
+    'meta-llama/llama-3.3-70b-instruct:free',
+    'qwen/qwen3-235b-a22b:free',
+  ],
+  openAiModelsList = ['gpt-4o-mini'],
   callsToday,
   callsCap,
   emailsToday,
@@ -293,6 +309,8 @@ export function AdminPanel({
     ? 'gemini-3.5-flash-lite'
     : geminiModelsList[geminiModelsList.length - 1];
   const groqPrimary = groqModelsList[0] || 'openai/gpt-oss-120b';
+  const openRouterPrimary = openRouterModelsList[0] || 'deepseek/deepseek-chat-v3-0324:free';
+  const openAiPrimary = openAiModelsList[0] || 'gpt-4o-mini';
 
   const triggerSwitch = async (payload: { provider?: string; model?: string }) => {
     setSwitchingModel(true);
@@ -540,15 +558,25 @@ export function AdminPanel({
           <span>Last reply: {lastProvider || 'none'}{lastModel ? ` / ${lastModel}` : ''}</span>
           <span>
             Keys:{' '}
-            {hasGeminiKey === undefined && hasGroqKey === undefined && keyNamesPresent.length === 0
+            {hasGeminiKey === undefined &&
+            hasGroqKey === undefined &&
+            hasOpenRouterKey === undefined &&
+            hasOpenAiKey === undefined &&
+            keyNamesPresent.length === 0
               ? lastProvider === 'gemini'
-                ? 'GEMINI present (answering) · GROQ unknown'
+                ? 'GEMINI present (answering)'
                 : lastProvider === 'groq'
-                ? 'GROQ present (answering) · GEMINI unknown'
+                ? 'GROQ present (answering)'
+                : lastProvider === 'openrouter'
+                ? 'OPENROUTER present (answering)'
+                : lastProvider === 'openai'
+                ? 'OPENAI present (answering)'
                 : 'checking server env (redeploy backend if missing)'
               : [
-                  `GEMINI ${hasGeminiKey || keyNamesPresent.includes('GEMINI_API_KEY') ? 'present' : 'missing'}`,
                   `GROQ ${hasGroqKey || keyNamesPresent.includes('GROQ_API_KEY') ? 'present' : 'missing'}`,
+                  `OPENROUTER ${hasOpenRouterKey || keyNamesPresent.includes('OPENROUTER_API_KEY') ? 'present' : 'missing'}`,
+                  `OPENAI ${hasOpenAiKey || keyNamesPresent.includes('OPENAI_API_KEY') ? 'present' : 'missing'}`,
+                  `GEMINI ${hasGeminiKey || keyNamesPresent.includes('GEMINI_API_KEY') ? 'present' : 'missing'}`,
                   ...(hasGrokKey ? ['GROK present'] : []),
                 ].join(' · ')}
           </span>
@@ -556,7 +584,11 @@ export function AdminPanel({
         {(() => {
           const requestedExact = modelDropdownValue !== 'auto' ? modelDropdownValue : providerDropdownValue;
           const isForcedExact =
-            requestedExact !== 'auto' && requestedExact !== 'gemini' && requestedExact !== 'groq';
+            requestedExact !== 'auto' &&
+            requestedExact !== 'gemini' &&
+            requestedExact !== 'groq' &&
+            requestedExact !== 'openrouter' &&
+            requestedExact !== 'openai';
           if (!isForcedExact) return null;
           if (lastProvider === 'fallback' || lastModel === 'fallback') {
             return (
@@ -577,6 +609,51 @@ export function AdminPanel({
 
         {/* One-tap quick switches */}
         <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            disabled={switchingModel || hasGroqKey === false}
+            onClick={() => void triggerSwitch({ model: groqPrimary })}
+            title={hasGroqKey === false ? 'Add GROQ_API_KEY on Render to enable Groq GPT-OSS' : `Switch to ${groqPrimary}`}
+            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+              modelDropdownValue === groqPrimary || (providerDropdownValue === 'groq' && modelDropdownValue === 'auto')
+                ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
+                : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
+            }`}
+          >
+            Groq GPT-OSS
+          </button>
+          <button
+            type="button"
+            disabled={switchingModel || hasOpenRouterKey === false}
+            onClick={() => void triggerSwitch({ provider: 'openrouter' })}
+            title={
+              hasOpenRouterKey === false
+                ? 'Add OPENROUTER_API_KEY on Render to enable OpenRouter Free models'
+                : `Rotate OpenRouter Free (${openRouterModelsList.join(' -> ')})`
+            }
+            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+              providerDropdownValue === 'openrouter' || openRouterModelsList.includes(modelDropdownValue)
+                ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
+                : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
+            }`}
+          >
+            OpenRouter
+          </button>
+          <button
+            type="button"
+            disabled={switchingModel || hasOpenAiKey === false}
+            onClick={() => void triggerSwitch({ model: openAiPrimary })}
+            title={
+              hasOpenAiKey === false ? 'Add OPENAI_API_KEY on Render to enable OpenAI GPT-4o-mini' : `Switch to ${openAiPrimary}`
+            }
+            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
+              modelDropdownValue === openAiPrimary || providerDropdownValue === 'openai'
+                ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
+                : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
+            }`}
+          >
+            OpenAI GPT-4o-mini
+          </button>
           <button
             type="button"
             disabled={switchingModel}
@@ -603,21 +680,9 @@ export function AdminPanel({
           </button>
           <button
             type="button"
-            disabled={switchingModel || hasGroqKey === false}
-            onClick={() => void triggerSwitch({ model: groqPrimary })}
-            title={hasGroqKey === false ? 'Add GROQ_API_KEY to enable Groq GPT-OSS' : `Switch to ${groqPrimary}`}
-            className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-45 ${
-              modelDropdownValue === groqPrimary
-                ? 'bg-[#5fa99c] text-[#07111d] border-[#5fa99c]'
-                : 'bg-[#102236] text-[#eef3f8] border-[#94b3d6]/30 hover:border-[#5fa99c]'
-            }`}
-          >
-            Groq GPT-OSS
-          </button>
-          <button
-            type="button"
             disabled={switchingModel}
             onClick={() => void triggerSwitch({ provider: 'auto' })}
+            title="Rotate across Groq -> OpenRouter -> OpenAI -> Gemini"
             className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap disabled:opacity-50 ${
               modelDropdownValue === 'auto' && providerDropdownValue === 'auto'
                 ? 'bg-[#94b3d6]/30 text-[#eef3f8] border-[#94b3d6]/60'
@@ -640,7 +705,28 @@ export function AdminPanel({
               onChange={(e) => void triggerSwitch({ model: e.target.value })}
               className="w-full min-h-[36px] px-2.5 rounded-lg border border-[#c97f4c]/40 bg-[#0b1827] text-[#eef3f8] font-mono text-xs cursor-pointer"
             >
-              <option value="auto">Auto (rotate Gemini → Groq)</option>
+              <option value="auto">Auto (Groq → OpenRouter → OpenAI → Gemini)</option>
+              <optgroup label="Groq">
+                {groqModelsList.map((m) => (
+                  <option key={m} value={m}>
+                    {labelForModel(m)}{hasGroqKey === false ? ' (no key)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="OpenRouter — Free ($0)">
+                {openRouterModelsList.map((m) => (
+                  <option key={m} value={m}>
+                    {labelForModel(m)}{hasOpenRouterKey === false ? ' (no key)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="OpenAI">
+                {openAiModelsList.map((m) => (
+                  <option key={m} value={m}>
+                    {labelForModel(m)}{hasOpenAiKey === false ? ' (no key)' : ''}
+                  </option>
+                ))}
+              </optgroup>
               <optgroup label="Gemini — High Tier & Balanced">
                 {geminiModelsList
                   .filter((m) => !m.includes('lite'))
@@ -659,13 +745,6 @@ export function AdminPanel({
                     </option>
                   ))}
               </optgroup>
-              <optgroup label="Groq / Fast Fallback">
-                {groqModelsList.map((m) => (
-                  <option key={m} value={m}>
-                    {labelForModel(m)}{hasGroqKey === false ? ' (no key)' : ''}
-                  </option>
-                ))}
-              </optgroup>
             </select>
           </div>
           <div className="space-y-1">
@@ -679,9 +758,11 @@ export function AdminPanel({
               onChange={(e) => void triggerSwitch({ provider: e.target.value })}
               className="w-full min-h-[36px] px-2.5 rounded-lg border border-[#94b3d6]/30 bg-[#0b1827] text-[#eef3f8] font-mono text-xs cursor-pointer"
             >
-              <option value="auto">Auto (Gemini → Groq)</option>
-              <option value="gemini">Force Gemini</option>
+              <option value="auto">Auto (Groq → OpenRouter → OpenAI → Gemini)</option>
               <option value="groq">Force Groq</option>
+              <option value="openrouter">Force OpenRouter ({openRouterPrimary.split('/')[0]})</option>
+              <option value="openai">Force OpenAI ({openAiPrimary})</option>
+              <option value="gemini">Force Gemini</option>
             </select>
           </div>
         </div>

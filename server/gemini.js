@@ -20,12 +20,17 @@ import {
   pairKey,
 } from './needs.js';
 import {
+  AUTO_PROVIDER_ORDER,
   GEMINI_MODELS,
   GROQ_MODELS,
+  OPENAI_MODELS,
+  OPENROUTER_MODELS,
   callGeminiWithRotation,
   getGeminiModelName,
   hasGeminiApiKey,
   hasGroqApiKey,
+  hasOpenAiApiKey,
+  hasOpenRouterApiKey,
   isValidProvider,
   isValidProviderMode,
 } from './llm.js';
@@ -45,11 +50,16 @@ import {
 import { splitLongTextIntoChunks } from './linkViewer.js';
 
 export {
+  AUTO_PROVIDER_ORDER,
   GEMINI_MODELS,
   GROQ_MODELS,
+  OPENAI_MODELS,
+  OPENROUTER_MODELS,
   getGeminiModelName,
   hasGeminiApiKey,
   hasGroqApiKey,
+  hasOpenAiApiKey,
+  hasOpenRouterApiKey,
   isValidProvider,
   isValidProviderMode,
 };
@@ -769,6 +779,7 @@ export async function decideWithGemini({
       modelStats: result.modelStats,
       providerStats: result.providerStats,
       attempts: result.attempts,
+      rotationTrail: result.rotationTrail || null,
       error: `refused:${check.reason}`,
     };
   }
@@ -791,11 +802,14 @@ export async function decideWithGemini({
     decision: d,
     provider: result.provider,
     model: result.model,
+    ms: result.ms,
+    status: result.status,
     keyName: result.keyName,
     nextAutoRotationIndex: result.nextAutoRotationIndex,
     modelStats: result.modelStats,
     providerStats: result.providerStats,
     attempts: result.attempts,
+    rotationTrail: result.rotationTrail || null,
     sayDeduped: check.sayDeduped,
     svgDropped: check.svgDropped,
   };
@@ -898,6 +912,7 @@ export async function dreamWithGemini({
       modelStats: result.modelStats,
       providerStats: result.providerStats,
       attempts: result.attempts,
+      rotationTrail: result.rotationTrail || null,
       error: 'bad_dream_payload',
     };
   }
@@ -911,10 +926,13 @@ export async function dreamWithGemini({
     sheetLine,
     provider: result.provider,
     model: result.model,
+    ms: result.ms,
+    status: result.status,
     keyName: result.keyName,
     nextAutoRotationIndex: result.nextAutoRotationIndex,
     modelStats: result.modelStats,
     providerStats: result.providerStats,
     attempts: result.attempts,
+    rotationTrail: result.rotationTrail || null,
   };
 }

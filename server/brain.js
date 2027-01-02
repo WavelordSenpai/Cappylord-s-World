@@ -33,15 +33,22 @@ import {
   hasGeminiApiKey,
 } from './gemini.js';
 import {
+  AUTO_PROVIDER_ORDER,
   GEMINI_AUTO_MODELS,
   GEMINI_MODELS,
   GROQ_AUTO_MODELS,
   GROQ_MODELS,
+  OPENAI_AUTO_MODELS,
+  OPENAI_MODELS,
+  OPENROUTER_AUTO_MODELS,
+  OPENROUTER_MODELS,
   createInitialModelStats,
   createInitialProviderStats,
   getPresentKeyNames,
   hasGroqApiKey,
   hasGrokApiKey,
+  hasOpenAiApiKey,
+  hasOpenRouterApiKey,
   isValidProviderMode,
   normalizeModelStats,
   normalizeProviderStats,
@@ -243,12 +250,15 @@ export class CappyBrain {
         autoRotationIndex: Math.max(0, Number(loaded.state.autoRotationIndex) || 0),
         lastModel:
           typeof loaded.state.lastModel === 'string' &&
-          ([...GEMINI_MODELS, ...GROQ_MODELS].includes(loaded.state.lastModel) || loaded.state.lastModel === 'fallback')
+          ([...GEMINI_MODELS, ...GROQ_MODELS, ...OPENROUTER_MODELS, ...OPENAI_MODELS].includes(loaded.state.lastModel) ||
+            loaded.state.lastModel === 'fallback')
             ? loaded.state.lastModel
             : null,
         lastProvider:
           loaded.state.lastProvider === 'gemini' ||
           loaded.state.lastProvider === 'groq' ||
+          loaded.state.lastProvider === 'openrouter' ||
+          loaded.state.lastProvider === 'openai' ||
           loaded.state.lastProvider === 'fallback'
             ? loaded.state.lastProvider
             : null,
@@ -436,7 +446,7 @@ export class CappyBrain {
     this.ready = true;
     this.lastBootError = null;
     console.log(
-      `[CAPPYLORD] booted (emergent v2, Gemini+Groq rotation) | place=${this.state.place} | phase=${this.state.phase} | ticksAtPlace=${this.state.ticksAtCurrentPlace || 0}/${CONFIG.maxTicksAtPlace} | interests=${this.state.interests.length} | likes=${this.state.likes.length} | asks=${this.state.creatorAsks.length} | diaryToday=${diaryCount} | fakeBrain=${isFakeBrain()} | hasGeminiKey=${hasGeminiApiKey()} | hasGroqKey=${hasGroqApiKey()} | providerMode=${this.state.providerMode} | lastProvider=${this.state.lastProvider || 'none'} | lastModel=${this.state.lastModel || 'none'} | geminiModels=${GEMINI_MODELS.join(',')} | groqModels=${GROQ_MODELS.join(',')} | callsToday=${this.state.counters.geminiCallsToday} (no cap) | branchCreated=${loaded.branchCreated}`
+      `[CAPPYLORD] booted (emergent v2, Groq+OpenRouter+OpenAI+Gemini rotation) | place=${this.state.place} | phase=${this.state.phase} | ticksAtPlace=${this.state.ticksAtCurrentPlace || 0}/${CONFIG.maxTicksAtPlace} | interests=${this.state.interests.length} | likes=${this.state.likes.length} | asks=${this.state.creatorAsks.length} | diaryToday=${diaryCount} | fakeBrain=${isFakeBrain()} | hasGroqKey=${hasGroqApiKey()} | hasOpenRouterKey=${hasOpenRouterApiKey()} | hasOpenAiKey=${hasOpenAiApiKey()} | hasGeminiKey=${hasGeminiApiKey()} | providerMode=${this.state.providerMode} | lastProvider=${this.state.lastProvider || 'none'} | lastModel=${this.state.lastModel || 'none'} | groqModels=${GROQ_MODELS.join(',')} | openRouterModels=${OPENROUTER_MODELS.join(',')} | openAiModels=${OPENAI_MODELS.join(',')} | geminiModels=${GEMINI_MODELS.join(',')} | callsToday=${this.state.counters.geminiCallsToday} (no cap) | branchCreated=${loaded.branchCreated}`
     );
 
     this.startLoops();
@@ -503,13 +513,26 @@ export class CappyBrain {
       console.warn(`[CAPPYLORD] rejected switch to "${clean}": No GROQ_API_KEY in Render`);
       return { ok: false, error: 'No GROQ_API_KEY in Render' };
     }
+    if ((clean === 'openrouter' || OPENROUTER_MODELS.includes(clean)) && !hasOpenRouterApiKey()) {
+      console.warn(`[CAPPYLORD] rejected switch to "${clean}": No OPENROUTER_API_KEY in Render`);
+      return { ok: false, error: 'No OPENROUTER_API_KEY in Render' };
+    }
+    if ((clean === 'openai' || OPENAI_MODELS.includes(clean)) && !hasOpenAiApiKey()) {
+      console.warn(`[CAPPYLORD] rejected switch to "${clean}": No OPENAI_API_KEY in Render`);
+      return { ok: false, error: 'No OPENAI_API_KEY in Render' };
+    }
+    if ((clean === 'gemini' || GEMINI_MODELS.includes(clean)) && !hasGeminiApiKey()) {
+      console.warn(`[CAPPYLORD] rejected switch to "${clean}": No GEMINI_API_KEY in Render`);
+      return { ok: false, error: 'No GEMINI_API_KEY in Render' };
+    }
     const tr = getTrinidadNow();
     const prev = this.state.providerMode || 'auto';
     this.state.providerMode = clean;
     this.state.forcedFailStreak = 0;
     this.dirty = true;
 
-    const isProviderSwitch = clean === 'auto' || clean === 'gemini' || clean === 'groq';
+    const isProviderSwitch =
+      clean === 'auto' || clean === 'gemini' || clean === 'groq' || clean === 'openrouter' || clean === 'openai';
     const note = isProviderSwitch ? `switched provider to ${clean}` : `switched model to ${clean}`;
     console.log(`[CAPPYLORD] ${note} (from ${prev})`);
     this.pushDiary(tr, {
@@ -533,6 +556,8 @@ export class CappyBrain {
       lastAttempts: this.state.lastAttempts || [],
       hasGeminiKey: hasGeminiApiKey(),
       hasGroqKey: hasGroqApiKey(),
+      hasOpenRouterKey: hasOpenRouterApiKey(),
+      hasOpenAiKey: hasOpenAiApiKey(),
       hasGrokKey: hasGrokApiKey(),
       keyNamesPresent: getPresentKeyNames(),
     };
@@ -1111,25 +1136,44 @@ export class CappyBrain {
     if (
       this.state.lastProvider === 'gemini' ||
       this.state.lastProvider === 'groq' ||
+      this.state.lastProvider === 'openrouter' ||
+      this.state.lastProvider === 'openai' ||
       this.state.lastProvider === 'fallback'
     ) {
       return this.state.lastProvider;
     }
     const mode = this.state.providerMode || 'auto';
-    if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) return 'gemini';
     if (mode === 'groq' || GROQ_MODELS.includes(mode)) return 'groq';
-    return hasGeminiApiKey() ? 'gemini' : hasGroqApiKey() ? 'groq' : 'fallback';
+    if (mode === 'openrouter' || OPENROUTER_MODELS.includes(mode)) return 'openrouter';
+    if (mode === 'openai' || OPENAI_MODELS.includes(mode)) return 'openai';
+    if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) return 'gemini';
+    if (hasGroqApiKey()) return 'groq';
+    if (hasOpenRouterApiKey()) return 'openrouter';
+    if (hasOpenAiApiKey()) return 'openai';
+    if (hasGeminiApiKey()) return 'gemini';
+    return 'fallback';
   }
 
   getCurrentModelLabel() {
     if (this.state.lastModel) return this.state.lastModel;
     const mode = this.state.providerMode || 'auto';
-    if (GEMINI_MODELS.includes(mode) || GROQ_MODELS.includes(mode)) {
+    if (
+      GEMINI_MODELS.includes(mode) ||
+      GROQ_MODELS.includes(mode) ||
+      OPENROUTER_MODELS.includes(mode) ||
+      OPENAI_MODELS.includes(mode)
+    ) {
       return mode;
     }
     if (mode === 'groq') return GROQ_AUTO_MODELS[0];
+    if (mode === 'openrouter') return OPENROUTER_AUTO_MODELS[0];
+    if (mode === 'openai') return OPENAI_AUTO_MODELS[0];
     if (mode === 'gemini') return GEMINI_MODELS[0];
-    return hasGeminiApiKey() ? GEMINI_MODELS[0] : hasGroqApiKey() ? GROQ_AUTO_MODELS[0] : 'fallback';
+    if (hasGroqApiKey()) return GROQ_AUTO_MODELS[0];
+    if (hasOpenRouterApiKey()) return OPENROUTER_AUTO_MODELS[0];
+    if (hasOpenAiApiKey()) return OPENAI_AUTO_MODELS[0];
+    if (hasGeminiApiKey()) return GEMINI_MODELS[0];
+    return 'fallback';
   }
 
   getDiaryList(date) {
@@ -2465,9 +2509,13 @@ export class CappyBrain {
     const mode = this.state.providerMode || 'auto';
     if (mode === 'groq' || GROQ_MODELS.includes(mode)) {
       if (!hasGroqApiKey()) return { ok: false, reason: 'No GROQ_API_KEY in Render' };
+    } else if (mode === 'openrouter' || OPENROUTER_MODELS.includes(mode)) {
+      if (!hasOpenRouterApiKey()) return { ok: false, reason: 'No OPENROUTER_API_KEY in Render' };
+    } else if (mode === 'openai' || OPENAI_MODELS.includes(mode)) {
+      if (!hasOpenAiApiKey()) return { ok: false, reason: 'No OPENAI_API_KEY in Render' };
     } else if (mode === 'gemini' || GEMINI_MODELS.includes(mode)) {
-      if (!hasGeminiApiKey()) return { ok: false, reason: 'no_api_key' };
-    } else if (!hasGeminiApiKey() && !hasGroqApiKey()) {
+      if (!hasGeminiApiKey()) return { ok: false, reason: 'No GEMINI_API_KEY in Render' };
+    } else if (!hasGroqApiKey() && !hasOpenRouterApiKey() && !hasOpenAiApiKey() && !hasGeminiApiKey()) {
       return { ok: false, reason: 'no_api_key' };
     }
     // NO daily cap, NO min-gap throttle, NO cooldown — call LLM every 15s tick.
@@ -2622,8 +2670,10 @@ export class CappyBrain {
         (this.state.cooldowns.consecutiveGeminiErrors || 0) + 1;
     }
 
-    // Log every real failed attempt to Admin logs so failures are never silently masked as "fallback".
-    if (Array.isArray(res.attempts) && res.attempts.length > 0) {
+    // Log every real hop / failed attempt to Admin logs so failures are never silently masked as "fallback".
+    if (res.rotationTrail) {
+      this.logEvent(res.rotationTrail);
+    } else if (Array.isArray(res.attempts) && res.attempts.length > 0) {
       for (const a of res.attempts) {
         if (!a.ok) {
           this.logEvent(
@@ -2835,10 +2885,9 @@ export class CappyBrain {
         if (res.svgDropped) this.state.counters.refusedCount += 1;
       } else {
         await this.handleGeminiFailure(res, tr);
-        if (res.rotationTrail) {
-          this.logEvent(res.rotationTrail);
-        }
-        fallbackReason = `llm_error(${String(res.error || 'unknown').slice(0, 120)})`;
+        fallbackReason = res.rotationTrail
+          ? String(res.rotationTrail).slice(0, 160)
+          : `llm_error(${String(res.error || 'unknown').slice(0, 120)})`;
         if (res.refused) {
           this.pushDiary(tr, {
             place: this.state.place,
@@ -4120,6 +4169,8 @@ export class CappyBrain {
       providerStats: this.state.providerStats || createInitialProviderStats(),
       hasGeminiKey: hasGeminiApiKey(),
       hasGroqKey: hasGroqApiKey(),
+      hasOpenRouterKey: hasOpenRouterApiKey(),
+      hasOpenAiKey: hasOpenAiApiKey(),
       hasGrokKey: hasGrokApiKey(),
       keyNamesPresent: getPresentKeyNames(),
       currentModel: this.getCurrentModelLabel(),
@@ -4133,6 +4184,11 @@ export class CappyBrain {
       autoGeminiModels: GEMINI_AUTO_MODELS,
       availableGroqModels: GROQ_MODELS,
       autoGroqModels: GROQ_AUTO_MODELS,
+      availableOpenRouterModels: OPENROUTER_MODELS,
+      autoOpenRouterModels: OPENROUTER_AUTO_MODELS,
+      availableOpenAiModels: OPENAI_MODELS,
+      autoOpenAiModels: OPENAI_AUTO_MODELS,
+      autoProviderOrder: AUTO_PROVIDER_ORDER,
       emailsToday: this.state.counters.emailsToday,
       emailsCap: CONFIG.emailDailyCap,
       refusedCount: this.state.counters.refusedCount,

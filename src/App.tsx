@@ -172,9 +172,13 @@ interface BackendState {
   providerStats?: {
     gemini?: { calls?: number; ok?: number; errors?: number };
     groq?: { calls?: number; ok?: number; errors?: number };
+    openrouter?: { calls?: number; ok?: number; errors?: number };
+    openai?: { calls?: number; ok?: number; errors?: number };
   };
   hasGeminiKey?: boolean;
   hasGroqKey?: boolean;
+  hasOpenRouterKey?: boolean;
+  hasOpenAiKey?: boolean;
   hasGrokKey?: boolean;
   keyNamesPresent?: string[];
   currentModel?: string;
@@ -186,6 +190,10 @@ interface BackendState {
   availableModels?: string[];
   availableGroqModels?: string[];
   autoGroqModels?: string[];
+  availableOpenRouterModels?: string[];
+  autoOpenRouterModels?: string[];
+  availableOpenAiModels?: string[];
+  autoOpenAiModels?: string[];
   emailsToday?: number;
   emailsCap?: number;
   fakeBrain?: boolean;
@@ -270,6 +278,14 @@ const GROQ_MODEL_OPTIONS = [
   'llama-3.3-70b-versatile',
   'llama-3.1-8b-instant',
 ];
+
+const OPENROUTER_MODEL_OPTIONS = [
+  'deepseek/deepseek-chat-v3-0324:free',
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'qwen/qwen3-235b-a22b:free',
+];
+
+const OPENAI_MODEL_OPTIONS = ['gpt-4o-mini'];
 
 const WORLD_PLACE_LABELS: Record<string, string> = {
   pond: 'Pond',
@@ -1576,7 +1592,15 @@ export default function App() {
     if (authRole !== 'admin') return;
     const target = payload.provider ?? payload.model ?? 'auto';
     const groqModels = liveState?.availableGroqModels?.length ? liveState.availableGroqModels : GROQ_MODEL_OPTIONS;
+    const openRouterModels = liveState?.availableOpenRouterModels?.length
+      ? liveState.availableOpenRouterModels
+      : OPENROUTER_MODEL_OPTIONS;
+    const openAiModels = liveState?.availableOpenAiModels?.length
+      ? liveState.availableOpenAiModels
+      : OPENAI_MODEL_OPTIONS;
     const wantsGroq = target === 'groq' || groqModels.includes(target);
+    const wantsOpenRouter = target === 'openrouter' || openRouterModels.includes(target);
+    const wantsOpenAi = target === 'openai' || openAiModels.includes(target);
     if (mode !== 'live' || !backendUrl) {
       setPreviewProviderMode(target);
       writeStorage('cappy_preview_model', target);
@@ -1585,6 +1609,14 @@ export default function App() {
     }
     if (wantsGroq && liveState?.hasGroqKey === false) {
       setActionMsg('No GROQ_API_KEY in Render');
+      return;
+    }
+    if (wantsOpenRouter && liveState?.hasOpenRouterKey === false) {
+      setActionMsg('No OPENROUTER_API_KEY in Render');
+      return;
+    }
+    if (wantsOpenAi && liveState?.hasOpenAiKey === false) {
+      setActionMsg('No OPENAI_API_KEY in Render');
       return;
     }
 
@@ -1615,6 +1647,8 @@ export default function App() {
         providerMode?: string;
         hasGeminiKey?: boolean;
         hasGroqKey?: boolean;
+        hasOpenRouterKey?: boolean;
+        hasOpenAiKey?: boolean;
         hasGrokKey?: boolean;
         keyNamesPresent?: string[];
       };
@@ -1625,6 +1659,9 @@ export default function App() {
               providerMode: switchData.providerMode || target,
               hasGeminiKey: typeof switchData.hasGeminiKey === 'boolean' ? switchData.hasGeminiKey : prev.hasGeminiKey,
               hasGroqKey: typeof switchData.hasGroqKey === 'boolean' ? switchData.hasGroqKey : prev.hasGroqKey,
+              hasOpenRouterKey:
+                typeof switchData.hasOpenRouterKey === 'boolean' ? switchData.hasOpenRouterKey : prev.hasOpenRouterKey,
+              hasOpenAiKey: typeof switchData.hasOpenAiKey === 'boolean' ? switchData.hasOpenAiKey : prev.hasOpenAiKey,
               hasGrokKey: typeof switchData.hasGrokKey === 'boolean' ? switchData.hasGrokKey : prev.hasGrokKey,
               keyNamesPresent: Array.isArray(switchData.keyNamesPresent) ? switchData.keyNamesPresent : prev.keyNamesPresent,
             }
@@ -2436,27 +2473,62 @@ export default function App() {
   const groqModelsList = liveState?.availableGroqModels?.length
     ? liveState.availableGroqModels
     : GROQ_MODEL_OPTIONS;
+  const openRouterModelsList = liveState?.availableOpenRouterModels?.length
+    ? liveState.availableOpenRouterModels
+    : OPENROUTER_MODEL_OPTIONS;
+  const openAiModelsList = liveState?.availableOpenAiModels?.length
+    ? liveState.availableOpenAiModels
+    : OPENAI_MODEL_OPTIONS;
   const geminiModelsList = liveState?.availableModels?.length
     ? liveState.availableModels
     : GEMINI_MODEL_OPTIONS;
   const rawProviderMode = isLive ? (liveState?.providerMode || 'auto') : previewProviderMode;
+  const inferredFromMode =
+    rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
+      ? 'groq'
+      : rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
+      ? 'openrouter'
+      : rawProviderMode === 'openai' || openAiModelsList.includes(rawProviderMode)
+      ? 'openai'
+      : 'gemini';
   // Show which provider/model ACTUALLY answered the last tick (not just what was requested).
   const activeProviderKey = isLive
-    ? (liveState?.lastProvider || liveState?.currentProvider || (rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode) ? 'groq' : 'gemini'))
-    : (rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode) ? 'groq' : 'gemini');
+    ? (liveState?.lastProvider || liveState?.currentProvider || inferredFromMode)
+    : inferredFromMode;
   const activeProviderName =
     activeProviderKey === 'groq'
       ? 'Groq'
+      : activeProviderKey === 'openrouter'
+      ? 'OpenRouter'
+      : activeProviderKey === 'openai'
+      ? 'OpenAI'
       : activeProviderKey === 'fallback'
       ? 'Fallback'
       : 'Gemini';
   const activeModelName = isLive
     ? (liveState?.lastModel ||
        liveState?.currentModel ||
-       (activeProviderKey === 'groq' ? groqModelsList[0] : activeProviderKey === 'fallback' ? 'fallback' : geminiModelsList[0]))
-    : (geminiModelsList.includes(rawProviderMode) || groqModelsList.includes(rawProviderMode)
+       (activeProviderKey === 'groq'
+         ? groqModelsList[0]
+         : activeProviderKey === 'openrouter'
+         ? openRouterModelsList[0]
+         : activeProviderKey === 'openai'
+         ? openAiModelsList[0]
+         : activeProviderKey === 'fallback'
+         ? 'fallback'
+         : geminiModelsList[0]))
+    : (geminiModelsList.includes(rawProviderMode) ||
+       groqModelsList.includes(rawProviderMode) ||
+       openRouterModelsList.includes(rawProviderMode) ||
+       openAiModelsList.includes(rawProviderMode)
        ? rawProviderMode
-       : (activeProviderKey === 'groq' ? groqModelsList[0] : geminiModelsList[0]));
+       : (activeProviderKey === 'groq'
+          ? groqModelsList[0]
+          : activeProviderKey === 'openrouter'
+          ? openRouterModelsList[0]
+          : activeProviderKey === 'openai'
+          ? openAiModelsList[0]
+          : geminiModelsList[0]));
   const statusLine1 = isLive
     ? offlineSince
       ? `FALLBACK (offline ${offlineSince})`
@@ -2479,9 +2551,16 @@ export default function App() {
       ? 'gemini'
       : rawProviderMode === 'groq' || groqModelsList.includes(rawProviderMode)
       ? 'groq'
+      : rawProviderMode === 'openrouter' || openRouterModelsList.includes(rawProviderMode)
+      ? 'openrouter'
+      : rawProviderMode === 'openai' || openAiModelsList.includes(rawProviderMode)
+      ? 'openai'
       : 'auto';
   const modelDropdownValue =
-    geminiModelsList.includes(rawProviderMode) || groqModelsList.includes(rawProviderMode)
+    geminiModelsList.includes(rawProviderMode) ||
+    groqModelsList.includes(rawProviderMode) ||
+    openRouterModelsList.includes(rawProviderMode) ||
+    openAiModelsList.includes(rawProviderMode)
       ? rawProviderMode
       : 'auto';
 
@@ -3964,6 +4043,8 @@ export default function App() {
                 activeProviderName={activeProviderName}
                 hasGeminiKey={liveState?.hasGeminiKey}
                 hasGroqKey={liveState?.hasGroqKey}
+                hasOpenRouterKey={liveState?.hasOpenRouterKey}
+                hasOpenAiKey={liveState?.hasOpenAiKey}
                 hasGrokKey={liveState?.hasGrokKey}
                 keyNamesPresent={liveState?.keyNamesPresent || []}
                 lastProvider={liveState?.lastProvider || null}
@@ -3972,6 +4053,8 @@ export default function App() {
                 lastAttempts={liveState?.lastAttempts || []}
                 geminiModelsList={geminiModelsList}
                 groqModelsList={groqModelsList}
+                openRouterModelsList={openRouterModelsList}
+                openAiModelsList={openAiModelsList}
                 callsToday={liveState?.callsToday}
                 callsCap={liveState?.callsCap}
                 emailsToday={liveState?.emailsToday}
