@@ -3,22 +3,22 @@
   "name": "CAPPYLORD",
   "place": "food_court",
   "travel": {
-    "active": false,
-    "mode": "train",
-    "fromPlace": "andes_ridge",
-    "toPlace": "food_court",
-    "fromRegion": "mountain_country",
-    "toRegion": "island",
-    "startedAt": "2027-01-02T10:44:47-04:00",
-    "startedAtMs": 1798901087602,
+    "active": true,
+    "mode": "plane",
+    "fromPlace": "food_court",
+    "toPlace": "frosthaven",
+    "fromRegion": "island",
+    "toRegion": "snow_country",
+    "startedAt": "2027-01-02T10:47:44-04:00",
+    "startedAtMs": 1798901264781,
     "durationMs": 150000,
-    "etaMs": 1798901237602,
-    "arrivedAt": "2027-01-02T10:47:19-04:00",
-    "progress": 1,
-    "phase": "arrived",
-    "ticketId": "tkt_j9enm_4",
-    "landingAck": "Train arrived — I have landed in Home Island at Food Court!",
-    "seq": 4
+    "etaMs": 1798901414781,
+    "arrivedAt": null,
+    "progress": 0.2,
+    "phase": "en_route",
+    "ticketId": "tkt_jd7d9_5",
+    "landingAck": null,
+    "seq": 5
   },
   "cityDoors": {
     "nightclubOpen": false,
@@ -96,7 +96,7 @@
       "t": "2027-01-02T10:47:19-04:00"
     }
   ],
-  "jetLagged": true,
+  "jetLagged": false,
   "fullBelly": false,
   "missedLastTrain": false,
   "slowUntilMs": 0,
@@ -130,21 +130,21 @@
     "history": []
   },
   "behaviorChoicesLog": [],
-  "coins": 14,
+  "coins": 0,
   "npcRuntime": {
     "pilot_maya": {
       "id": "pilot_maya",
       "brainType": "hardcoded_loop",
-      "phraseIdx": 0,
+      "phraseIdx": 2,
       "deflectIdx": 0,
       "loopCount": 0,
-      "speakCount": 0,
+      "speakCount": 2,
       "talkedByCappyCount": 0,
-      "seenInScene": false,
+      "seenInScene": true,
       "repeatNoticeCount": 0,
-      "lastLine": null,
-      "lastSpokeAt": null,
-      "lastLocation": "plane"
+      "lastLine": "Checking altitude and crosswinds. Coastal runway straight ahead on schedule!",
+      "lastSpokeAt": "2027-01-02T10:48:14-04:00",
+      "lastLocation": "onboard_plane"
     },
     "capt_cruz": {
       "id": "capt_cruz",
@@ -498,6 +498,34 @@
       "loopCount": 1,
       "isLoopRepeat": true,
       "t": "2027-01-02T10:47:14-04:00"
+    },
+    {
+      "id": "npc_myejd7dd_or4u",
+      "npcId": "pilot_maya",
+      "npcName": "Pilot Maya",
+      "kind": "human",
+      "role": "Skyline Pilot",
+      "location": "onboard_plane",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Good day, Captain Cappy! Seatbelts fastened—smooth skies over the channel.",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:47:44-04:00"
+    },
+    {
+      "id": "npc_myejduin_ld7h",
+      "npcId": "pilot_maya",
+      "npcName": "Pilot Maya",
+      "kind": "human",
+      "role": "Skyline Pilot",
+      "location": "onboard_plane",
+      "speakerPrompt": "commuter_chatter",
+      "text": "Checking altitude and crosswinds. Coastal runway straight ahead on schedule!",
+      "heardQuestion": false,
+      "loopCount": 0,
+      "isLoopRepeat": false,
+      "t": "2027-01-02T10:48:14-04:00"
     }
   ],
   "npcKnowledge": {
@@ -531,19 +559,19 @@
       }
     ]
   },
-  "action": "resting at food court table",
-  "category": "sleep",
+  "action": "watch clouds pass wing",
+  "category": "explore",
   "target": "food_court",
   "phase": "doing",
   "walkTicksLeft": 0,
   "actionTicksLeft": 1,
-  "ticksAtCurrentPlace": 2,
-  "lastAction": "resting at food court table",
-  "pendingSay": "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy.",
-  "pendingReason": "After the long train ride from Andes Ridge, my energy is low and I need a quiet moment under the thatch.",
-  "pendingBy": "gemini-3.5-flash-lite",
+  "ticksAtCurrentPlace": 1,
+  "lastAction": "watch clouds pass wing",
+  "pendingSay": "...",
+  "pendingReason": "gemini_error(groq/llama-3.3-70b-versatile: network/timeout: TypeError: Ca): onboard plane",
+  "pendingBy": "fallback",
   "pendingContent": null,
-  "lastSay": "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy.",
+  "lastSay": "...",
   "recentSays": [
     "The mountain lodge porch is wonderfully quiet tonight, Viresh. Pico is still snoozing soundly on my back, completely unbothered by the crisp alpine chill. Chill wavelord energy.",
     "Clackety-clack along the return rails, Viresh! Pico is still sound asleep right on top of my head, lulled by the steady rhythm of the carriage. We're heading right back toward the island.",
@@ -555,11 +583,11 @@
     "Viresh, we are finally back at the Food Court. Pico hasn't moved an inch from my back the whole trip—completely fast asleep. I'm feeling pretty tired after that long journey, so I'm just going to relax here under the thatch for a bit. Chill wavelord energy."
   ],
   "needs": {
-    "hunger": 0.845,
-    "energy": 1,
+    "hunger": 0.8,
+    "energy": 0.976,
     "joy": 0.99,
     "curiosity": 0.988,
-    "chill": 1,
+    "chill": 0.97,
     "loneliness": 1,
     "boredom": 0
   },
@@ -3766,20 +3794,6 @@
   "carryingFood": null,
   "recentActions": [
     {
-      "action": "listening to rail rhythm",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T10:43:02-04:00",
-      "by": "gemini-3.6-flash"
-    },
-    {
-      "action": "stepping off the train onto the alpine platform",
-      "category": "explore",
-      "target": "pond",
-      "t": "2027-01-02T10:43:32-04:00",
-      "by": "gemini-3.5-flash-lite"
-    },
-    {
       "action": "watch ocean out window",
       "category": "explore",
       "target": "pond",
@@ -3848,6 +3862,20 @@
       "target": "food_court",
       "t": "2027-01-02T10:47:29-04:00",
       "by": "gemini-3.5-flash-lite"
+    },
+    {
+      "action": "look around carefully",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:47:44-04:00",
+      "by": "fallback"
+    },
+    {
+      "action": "watch clouds pass wing",
+      "category": "explore",
+      "target": "food_court",
+      "t": "2027-01-02T10:47:59-04:00",
+      "by": "fallback"
     }
   ],
   "placeVisits": {
@@ -3883,22 +3911,22 @@
   },
   "counters": {
     "geminiCallsDate": "2027-01-02",
-    "geminiCallsToday": 175,
-    "totalGeminiCalls": 2598,
+    "geminiCallsToday": 178,
+    "totalGeminiCalls": 2601,
     "refusedCount": 64,
-    "fallbackCount": 532,
+    "fallbackCount": 534,
     "dreamsCount": 0,
     "drawingsCount": 7,
     "writingsCount": 23,
     "emailsDate": "2027-01-02",
     "emailsToday": 2,
     "lastEmailAtMs": 1798899575019,
-    "totalTicks": 2691
+    "totalTicks": 2694
   },
   "cooldowns": {
     "geminiBlockedUntilMs": 0,
-    "lastGeminiCallMs": 1798901249780,
-    "consecutiveGeminiErrors": 0
+    "lastGeminiCallMs": 1798901294782,
+    "consecutiveGeminiErrors": 3
   },
   "sleep": {
     "isSleeping": false,
@@ -3920,12 +3948,12 @@
     "say": "Viresh, I'm documenting the thermal properties of the library tonight. It feels like a silent, warm vault under this glass roof.",
     "file": "creations/2027-01-01_0023.txt"
   },
-  "lastSavedAt": "2027-01-02T10:47:31-04:00",
+  "lastSavedAt": "2027-01-02T10:47:38-04:00",
   "lastSaveOk": true,
-  "lastError": null,
+  "lastError": "groq/llama-3.3-70b-versatile: network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
   "bootedAt": "2026-12-31T12:04:12-04:00",
   "pendingInvite": null,
-  "providerMode": "llama-3.3-70b-versatile",
+  "providerMode": "auto",
   "lastModel": "gemini-3.5-flash-lite",
   "lastProvider": "gemini",
   "forcedFailStreak": 0,
@@ -3991,13 +4019,13 @@
       "statsDate": "2027-01-02"
     },
     "llama-3.3-70b-versatile": {
-      "calls": 434,
+      "calls": 437,
       "ok": 0,
-      "errors": 434,
+      "errors": 437,
       "notFoundCount": 0,
       "retiredDate": null,
       "lastError": "network/timeout: TypeError: Cannot convert argument to a ByteString because the character at index 49 has a value of 55357 which is greater than 255.",
-      "lastUsedAt": "2027-01-02T10:29:17-04:00",
+      "lastUsedAt": "2027-01-02T10:48:14-04:00",
       "statsDate": "2027-01-02"
     },
     "llama-3.1-8b-instant": {
@@ -4018,9 +4046,9 @@
       "errors": 7646
     },
     "groq": {
-      "calls": 862,
+      "calls": 865,
       "ok": 0,
-      "errors": 862
+      "errors": 865
     }
   },
   "friend": {
@@ -4028,13 +4056,13 @@
     "name": "Pico",
     "species": "yellow keskidee bird",
     "place": "food_court",
-    "x": -8.2,
-    "z": 13.6,
-    "behavior": "perched_back",
-    "perchTarget": "back",
-    "doing": "resting completely still on Cappy's back",
-    "mood": "sleepy",
-    "ticksInState": 1
+    "x": 0.7,
+    "z": 0.9,
+    "behavior": "perched_head",
+    "perchTarget": "head",
+    "doing": "perched still on Cappy's head onboard the plane",
+    "mood": "curious",
+    "ticksInState": 0
   },
   "moodTag": "sleepy",
   "likesResetToRealV1": true,
@@ -6331,52 +6359,52 @@
       "name": "Pico",
       "species": "yellow keskidee bird",
       "place": "food_court",
-      "x": -8.2,
-      "z": 13.6,
-      "behavior": "perched_back",
-      "perchTarget": "back",
-      "doing": "resting completely still on Cappy's back",
-      "mood": "sleepy",
-      "ticksInState": 1
+      "x": 0.7,
+      "z": 0.9,
+      "behavior": "perched_head",
+      "perchTarget": "head",
+      "doing": "perched still on Cappy's head onboard the plane",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "shelly",
       "name": "Shelly",
       "species": "green island turtle",
       "place": "food_court",
-      "x": -8.3,
-      "z": 11,
+      "x": 0.4,
+      "z": -1,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "tucked gently inside shell nearby",
-      "mood": "sleepy",
-      "ticksInState": 1
+      "doing": "riding calmly onboard the plane beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "milo",
       "name": "Milo",
       "species": "playful river otter",
       "place": "food_court",
-      "x": -10.2,
-      "z": 13.7,
+      "x": -0.8,
+      "z": 0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "curled up calmly beside Cappy",
-      "mood": "sleepy",
-      "ticksInState": 1
+      "doing": "riding calmly onboard the plane beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     },
     {
       "id": "coco",
       "name": "Coco",
       "species": "curious island bunny",
       "place": "food_court",
-      "x": -10.1,
-      "z": 11.4,
+      "x": -0.8,
+      "z": -0.8,
       "behavior": "rest",
       "perchTarget": null,
-      "doing": "resting softly near Cappy",
-      "mood": "sleepy",
-      "ticksInState": 1
+      "doing": "riding calmly onboard the plane beside Cappy",
+      "mood": "curious",
+      "ticksInState": 0
     }
   ]
 }
